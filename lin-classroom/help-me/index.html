@@ -36,6 +36,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .primary[disabled]{opacity:.5}
 .ghost{font:inherit;color:inherit;cursor:pointer;border:1px solid #8fa7bc66;border-radius:12px;background:#1b3041;padding:9px 11px;font-size:13px}
 .chat{margin-top:14px;display:none;flex-direction:column;gap:10px}
+.vis{scroll-margin-top:118px}
 .problem{border:1px solid #78c8c34f;border-radius:16px;background:#10202cf2;padding:12px;position:sticky;top:6px;z-index:6;box-shadow:0 8px 18px #00000040;backdrop-filter:blur(8px)}
 .problem .lab{color:#8fd6cf;font-size:11px;letter-spacing:.05em;margin-bottom:6px}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -219,6 +220,152 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
   /* ---------- 语音：分句合成，边生成边播，可打断 ---------- */
   var voiceToken = 0;
+
+  function stopVoice(){
+    voiceToken++;
+    speechQ.length = 0;
+    speaking = false;
+    if(speakNode){ setSpeaking(speakNode, false); speakNode = null; }
+    stopBtn.style.display = 'none';
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    if(window.__au){ try{ window.__au.pause(); }catch(e){} window.__au = null; }
+  }
+
+  function splitSentences(t){
+    var parts = t.replace(/\s+/g,' ').split(/(?<=[。！？；])/).filter(function(s){ return s.trim(); });
+    var out = [];
+    parts.forEach(function(s){
+      if(s.length <= 42) out.push(s);
+      else {
+        var buf = '';
+        for(var i=0;i<s.length;i++){
+          buf += s[i];
+          if(buf.length >= 34 && /[，、,]/ .test(s[i])){ out.push(buf); buf=''; }
+        }
+        if(buf) out.push(buf);
+      }
+    });
+    return out.length ? out : [t];
+  }
+
+  var speakNode = null;
+  function playChunk(text, token, doneCb, hl){
+    var end = function(){ if(hl) hl.classList.remove('on'); if(doneCb) doneCb(); };
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){
+        if(token !== voiceToken) return;
+        if(hl) hl.classList.add('on');
+        visHot(text);
+        var raw = atob(j.audio || '');
+        var buf = new Uint8Array(raw.length);
+        for(var k=0;k<raw.length;k++) buf[k]=raw.charCodeAt(k);
+        var a = new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/mpeg'})));
+        window.__au = a;
+        a.onended = end;
+        a.onerror = end;
+        a.play().catch(end);
+      })
+      .catch(function(){ // 退回浏览器本地语音，保证“老师一定开口”
+        if(token !== voiceToken) return;
+        if(hl) hl.classList.add('on');
+        visHot(text);
+        try{
+          var u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05;
+          u.onend = end; window.speechSynthesis.speak(u);
+        }catch(e){ end(); }
+      });
+  }
+
+  /* 语音：一条消息只合成一次，开口快、不空档、不叠音 */
+  function ttsFetch(text){
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){
+        var raw = atob(j.audio || '');
+        if(!raw.length) throw 0;
+        var buf = new Uint8Array(raw.length);
+        for(var k = 0; k < raw.length; k++) buf[k] = raw.charCodeAt(k);
+        return new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/mpeg'})));
+      });
+  }
+
+  var speechQ = [], speaking = false, speakNode = null, hlTimers = [];
+
+  function clearHL(){
+    hlTimers.forEach(clearTimeout); hlTimers = [];
+    if(speakNode){
+      speakNode.querySelectorAll('.sent').forEach(function(x){ x.classList.remove('on'); });
+    }
+  }
+
+  function speak(text, node){
+    if(!soundOn || !text) return;
+    var t = String(text);
+    speechQ.push({ t:t, n: node || null });
+    if(!speaking) nextSpeech();
+  }
+
+  function nextSpeech(){
+    var item = speechQ.shift();
+    if(!item){ speaking = false; stopBtn.style.display = 'none'; return; }
+    speaking = true;
+    speakNode = item.n;
+    var token = ++voiceToken;
+    stopBtn.style.display = 'block';
+    if(item.n){ setSpeaking(item.n, true); visHot(item.t); }
+
+    var chunks = splitSentences(item.t);
+    var spans = item.n ? Array.prototype.slice.call(item.n.querySelectorAll('.sent')) : [];
+
+    function finish(){
+      clearHL();
+      if(item.n) setSpeaking(item.n, false);
+      speakNode = null;
+      setTimeout(nextSpeech, 90);
+    }
+
+    function localVoice(){
+      try{
+        var u = new SpeechSynthesisUtterance(item.t);
+        u.lang = 'zh-CN'; u.rate = 1.05;
+        u.onend = function(){ if(token === voiceToken) finish(); };
+        u.onerror = function(){ if(token === voiceToken) finish(); };
+        window.speechSynthesis.speak(u);
+      }catch(e){ finish(); }
+    }
+
+    ttsFetch(item.t).then(function(a){
+      if(token !== voiceToken) return;
+      window.__au = a;
+      var sched = function(){
+        if(token !== voiceToken) return;
+        var scale = a.duration && isFinite(a.duration) ? a.duration : 0;
+        if(scale <= 0.2) return;
+        // 按每句字数占比，把句子高亮对到音频时间轴上
+        if(spans.length < chunks.length) return;
+        var total = 0; chunks.forEach(function(c){ total += c.length; });
+        var acc = 0;
+        chunks.forEach(function(c, i){
+          var st = scale * (acc / total); acc += c.length;
+          hlTimers.push(setTimeout(function(){
+            if(token !== voiceToken) return;
+            spans.forEach(function(x){ x.classList.remove('on'); });
+            spans[i].classList.add('on');
+            visHot(c);
+          }, st * 1000));
+        });
+      };
+      if(a.readyState >= 1) sched();
+      else{
+        a.addEventListener('loadedmetadata', sched);
+        setTimeout(sched, 400);
+      }
+      a.onended = function(){ if(token === voiceToken) finish(); };
+      a.onerror = function(){ if(token === voiceToken){ clearHL(); localVoice(); } };
+      a.play().catch(function(){ if(token === voiceToken){ clearHL(); localVoice(); } });
+    }).catch(function(){ if(token === voiceToken) localVoice(); });
+  }
 
   function stopVoice(){
     voiceToken++;
@@ -519,7 +666,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       this.textContent = open ? '收起' : '看全文';
     };
     pr.querySelector('.eye').onclick = function(){
-      if(VIS) VIS.scrollIntoView({ behavior:'smooth', block:'center' });
+      if(VIS) VIS.scrollIntoView({ behavior:'smooth', block:'start' });
       else window.scrollTo({ top:0, behavior:'smooth' });
     };
     chat.appendChild(pr);
@@ -833,6 +980,9 @@ img = cv.toDataURL('image/jpeg', 0.8);
   }
 
   window.__visHot = visHot;
+  window.__guessVisual = guessVisual;
+  window.__renderVisual = renderVisual;
+  window.__countProblems = countProblems;
 
   var secondDone = false;
   function hasTwoParts(t){
@@ -840,6 +990,17 @@ img = cv.toDataURL('image/jpeg', 0.8);
     return /[（(]1[）)]|①/.test(p) && /[（(]2[）)]|②/.test(p);
   }
 
+
+  function countProblems(t){
+    var p = String(t || '');
+    var marks = [];
+    var re = /(?:^|[。；;\s])(\d{1,2})\s*[、.．]\s*/g, m;
+    while((m = re.exec(p))){ marks.push(Number(m[1])); }
+    var ti = p.match(/第\s*\d{1,2}\s*题/g) || [];
+    if(marks.length >= 2 && ti.length < 2) return marks.length;
+    if(ti.length >= 2) return ti.length;
+    return 0;
+  }
   function startStep(extra){
     busy = true; go.disabled = true;
     say('正在读题…先在心里数一下题目给了几个条件 <span class="sec">0 秒</span>', true);
@@ -868,16 +1029,43 @@ img = cv.toDataURL('image/jpeg', 0.8);
             if(v2){ chat.appendChild(v2); v2.scrollIntoView({ behavior:'smooth', block:'center' }); }
           }
         }
+        var np = countProblems(d.problem);
+        if(np >= 2 && !/只讲第/.test(noteOut)){
+          pickProblem(np);
+          return;
+        }
         addBubble('lin', d.say);
         if(d.focus){
           var fx = String(d.focus).replace(/^\s*(考点\s*[:：]?\s*(是|为)?\s*)/, '');
-          addBubble('lin', '考点：' + fx, false);
+          addBubble('lin', '考点：' + fx, false, true);
         }
         askQuestion(d.ask, d.choices);
       })
       .catch(function(){ busy = false; go.disabled = false; say(''); errBubble('网络没通，或者服务端没回应。点重试再来一次。', startNow); });
   }
 
+
+  function pickProblem(n){
+    var box = document.createElement('div');
+    box.className = 'bubble';
+    box.innerHTML = '<div class="ava">林</div><div class="body"><div class="askedline"><div class="asked"></div></div><div class="choices"></div></div>';
+    box.querySelector('.asked').textContent = '这张图里好像有 ' + n + ' 道题。咱们一次只做一道，先做哪道？';
+    var ch = box.querySelector('.choices');
+    for(var i = 1; i <= Math.min(n, 6); i++){
+      (function(k){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = '第 ' + k + ' 题';
+        b.onclick = function(){
+          box.remove();
+          history = []; stepIdx = 0;
+          startStep('这张图里有好几道题，只讲第 ' + k + ' 题，其它题全部不管，也不要混在一起讲');
+        };
+        ch.appendChild(b);
+      })(i);
+    }
+    chat.appendChild(box);
+    speak(box.querySelector('.asked').textContent, box);
+    box.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
   function askQuestion(ask, choices){
     if(!ask) return;
     history.push({ ask: ask, answer: '' });
