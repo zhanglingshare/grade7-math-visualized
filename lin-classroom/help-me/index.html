@@ -222,8 +222,13 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   var voiceToken = 0;
 
   function stopVoice(){
-    voiceToken++;
+    var pend = speechQ.slice();
     speechQ.length = 0;
+    pend.forEach(function(it){ if(it.cb) setTimeout(it.cb, 300); });
+    var cur = speechCur && speechCur.cb;
+    speechCur = null;
+    if(cur) setTimeout(cur, 300);
+    voiceToken++;
     speaking = false;
     if(speakNode){ setSpeaking(speakNode, false); speakNode = null; }
     stopBtn.style.display = 'none';
@@ -290,7 +295,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       });
   }
 
-  var speechQ = [], speaking = false, speakNode = null, hlTimers = [];
+  var speechQ = [], speaking = false, speakNode = null, hlTimers = [], speechCur = null;
 
   function clearHL(){
     hlTimers.forEach(clearTimeout); hlTimers = [];
@@ -299,10 +304,10 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     }
   }
 
-  function speak(text, node){
-    if(!soundOn || !text) return;
+  function speak(text, node, onDone){
+    if(!soundOn || !text){ if(onDone) setTimeout(onDone, 250); return; }
     var t = String(text);
-    speechQ.push({ t:t, n: node || null });
+    speechQ.push({ t:t, n: node || null, cb: onDone || null });
     if(!speaking) nextSpeech();
   }
 
@@ -310,6 +315,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     var item = speechQ.shift();
     if(!item){ speaking = false; stopBtn.style.display = 'none'; return; }
     speaking = true;
+    speechCur = item;
     speakNode = item.n;
     var token = ++voiceToken;
     stopBtn.style.display = 'block';
@@ -322,7 +328,11 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       clearHL();
       if(item.n) setSpeaking(item.n, false);
       speakNode = null;
-      setTimeout(nextSpeech, 90);
+      var cb = item.cb;
+      setTimeout(function(){
+        nextSpeech();
+        if(cb) setTimeout(cb, 700);
+      }, 90);
     }
 
     function localVoice(){
@@ -555,7 +565,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       return pre + '<span class="eq">' + tok + '</span>';
     });
   }
-  function addBubble(who, text, canReplay, noVoice){
+  function addBubble(who, text, canReplay, noVoice, onDone){
     var d = document.createElement('div');
     d.className = 'bubble' + (who === 'me' ? ' mine' : '');
     if(who === 'me'){
@@ -578,7 +588,8 @@ img = cv.toDataURL('image/jpeg', 0.8);
       }
       var b = d.querySelector('.listen');
       if(b) b.onclick = function(){ speak(text, d); };
-      if(!noVoice && text) speak(text, d);
+      if(!noVoice && text) speak(text, d, onDone);
+      else if(onDone) setTimeout(onDone, 350);
     }
     chat.appendChild(d);
     d.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -1037,12 +1048,13 @@ img = cv.toDataURL('image/jpeg', 0.8);
           pickProblem(np);
           return;
         }
-        addBubble('lin', d.say);
         if(d.focus){
           var fx = String(d.focus).replace(/^\s*(考点\s*[:：]?\s*(是|为)?\s*)/, '');
           addBubble('lin', '考点：' + fx, false, true);
         }
-        askQuestion(d.ask, d.choices);
+        addBubble('lin', d.say, true, false, function(){
+          if(d.ask) askQuestion(d.ask, d.choices);
+        });
       })
       .catch(function(){ busy = false; go.disabled = false; say(''); errBubble('网络没通，或者服务端没回应。点重试再来一次。', startNow); });
   }
@@ -1122,7 +1134,9 @@ img = cv.toDataURL('image/jpeg', 0.8);
           else errBubble('这一次没接通：' + ((d && d.error) || '服务超时') + '。重试会把刚才的答案再发一次。', function(){ submit(ans, box); });
           return;
         }
-        addBubble('lin', d.say);
+        var sayNode = addBubble('lin', d.say, true, false, function(){
+          if(d.ask) askQuestion(d.ask, d.choices);
+        });
         if(d.done){
           finished = true;
           updateSteps(stepIdx || 1, true);
@@ -1153,7 +1167,6 @@ img = cv.toDataURL('image/jpeg', 0.8);
           r.scrollIntoView({ behavior:'smooth', block:'center' });
           return;
         }
-        if(d.ask) askQuestion(d.ask, d.choices);
       })
       .catch(function(){ busy = false; thinking.remove(); errBubble('网络断了一下。点重试。', function(){ submit(ans, box); }); });
   }
