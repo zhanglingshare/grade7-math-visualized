@@ -58,6 +58,12 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .answerbar{display:flex;gap:8px;margin-top:10px}
 .answerbar input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid #8fa7bc66;background:#0e1e2b;color:#f2f5f8;font:inherit;font-size:13px}
 .answerbar button{font:inherit;font-size:13px;color:#1a1207;border:0;border-radius:12px;background:#ffd387;padding:0 14px;cursor:pointer}
+.plist{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.pcard{border:1px solid #7fa3b855;border-radius:14px;padding:10px 12px;background:#12232f}
+.pcard .pno{font-size:12.5px;color:#ffd387;letter-spacing:.5px;margin-bottom:5px}
+.pcard p{margin:0 0 9px;font-size:13.5px;line-height:1.55;color:#e6f0f7;max-height:4.6em;overflow:hidden}
+.pcard button{font:inherit;font-size:13px;color:#1a1207;border:0;border-radius:10px;background:#ffd387;padding:8px 14px;cursor:pointer}
+.sayans{background:#8fd6cf!important;color:#08211f!important}
 .soft{width:100%;margin-top:8px;font:inherit;font-size:12.5px;color:#9fc4d6;border:1px dashed #8fa7bc66;border-radius:12px;background:none;padding:9px;cursor:pointer}
 .wrap{border:1px solid #cbb9f566;border-radius:16px;background:linear-gradient(160deg,#1d2a3f,#14212f);padding:12px}
 .wrap h3{margin:0 0 8px;font-size:13px;color:#d2c2ff}
@@ -213,7 +219,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   var KID = '峰玮';
   var $ = function(id){ return document.getElementById(id); };
   var img = '', mode = 'step', soundOn = true, busy = false;
-  var profile = '', history = [], finished = false;
+  var profile = '', history = [], finished = false, problems = [];
 
   var cam=$('cam'), gal=$('gal'), fc=$('f-cam'), fg=$('f-gal'), preview=$('preview'), shot=$('shot');
   var go=$('go'), note=$('note'), status=$('status'), chat=$('chat');
@@ -561,7 +567,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; profile=''; history=[]; finished=false; }
 
-  function showProblem(text){
+  function showProblem(text, no){
     QN = countSub(text);
     var pr = document.createElement('div');
     pr.className = 'problem';
@@ -569,6 +575,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       '<div class="fix"><button class="more" type="button">看全文</button>' +
       '<button class="eye" type="button">看图</button>' +
       '<button class="reshot" type="button">读错了？重拍</button></div>';
+    if(no) pr.querySelector('.lab').textContent = '第' + no + '题 · 一直跟着你';
     pr.querySelector('p').textContent = text || '（题目文字没完全读出来，我按图片理解）';
     pr.querySelector('.more').onclick = function(){
       var open = pr.classList.toggle('open');
@@ -941,8 +948,13 @@ img = cv.toDataURL('image/jpeg', 0.8);
           return;
         }
         stopVoice();
-        profile = d.problem || '';
-        showProblem(d.problem);
+        problems = (d.problems && d.problems.length) ? d.problems : (d.problem ? [{no:'', text:d.problem}] : []);
+        if(problems.length >= 2 && !/只讲第/.test(noteOut)){
+          problemPick(problems);
+          return;
+        }
+        profile = problems.length ? String(problems[0].text || '') : (d.problem || '');
+        showProblem(profile, problems.length ? (problems[0].no || '') : '');
         var dv = d.visual, vv = null;
         if(dv){
           var thin = (dv.type === 'numberline' && (!dv.points || dv.points.length < 2)) ||
@@ -956,11 +968,6 @@ img = cv.toDataURL('image/jpeg', 0.8);
         }
         if(!vv && dv) vv = renderVisual(dv);
         if(vv){ chat.appendChild(vv); vv.scrollIntoView({ behavior:'smooth', block:'center' }); }
-        var np = countProblems(d.problem);
-        if(np >= 2 && !/只讲第/.test(noteOut)){
-          pickProblem(np);
-          return;
-        }
         if(d.focus){
           var fx = String(d.focus).replace(/^\s*(考点\s*[:：]?\s*(是|为)?\s*)/, '');
           addBubble('lin', '考点：' + fx, false, true);
@@ -973,25 +980,38 @@ img = cv.toDataURL('image/jpeg', 0.8);
   }
 
 
-  function pickProblem(n){
+  function problemPick(list){
     var box = document.createElement('div');
     box.className = 'bubble';
-    box.innerHTML = '<div class="ava">林</div><div class="body"><div class="askedline"><div class="asked"></div></div><div class="choices"></div></div>';
-    box.querySelector('.asked').textContent = '这张图里好像有 ' + n + ' 道题。咱们一次只做一道，先做哪道？';
-    var ch = box.querySelector('.choices');
-    for(var i = 1; i <= Math.min(n, 6); i++){
-      (function(k){
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = '第 ' + k + ' 题';
-        b.onclick = function(){
-          box.remove();
-          history = []; stepIdx = 0;
-          startStep('这张图里有好几道题，只讲第 ' + k + ' 题，其它题全部不管，也不要混在一起讲');
-        };
-        ch.appendChild(b);
-      })(i);
-    }
+    box.innerHTML = '<div class="ava">林</div><div class="body">' +
+      '<div class="askedline"><div class="asked"></div><button class="listen mini" type="button">\ud83d\udd0a</button></div>' +
+      '<div class="plist"></div></div>';
+    var nos = list.map(function(p){ return '第' + (p.no || '?') + '题'; }).join('、');
+    var asked = '这张照片里我读到 ' + list.length + ' 道题：' + nos + '。咱们一次只做一道，你先挑一道。';
+    box.querySelector('.asked').textContent = asked;
+    box.querySelector('.listen').onclick = function(){ speak(asked, box); };
+    speak(asked, box);
+    var pl = box.querySelector('.plist');
+    list.forEach(function(p){
+      var card = document.createElement('div');
+      card.className = 'pcard';
+      card.innerHTML = '<div class="pno"></div><p></p><button type="button">先做这一题</button>';
+      card.querySelector('.pno').textContent = '第' + (p.no || '?') + '题';
+      card.querySelector('p').textContent = String(p.text || '');
+      card.querySelector('button').onclick = function(){
+        if(busy) return;
+        box.remove();
+        clearChat();
+        startStep('这张照片里有多道题，这次只讲第 ' + (p.no || '1') + ' 题，其它题一道都不许带进来，也不许混在一起讲。');
+      };
+      pl.appendChild(card);
+    });
     chat.appendChild(box);
-    speak(box.querySelector('.asked').textContent, box);
+    // 把每道题的题号先念一遍，再让孩子点
+    var short = function(t){ t = String(t || '').replace(/\s+/g,''); return t.length > 34 ? t.slice(0, 34) + '…' : t; };
+    var seq = list.map(function(p, i){ return '第' + (i + 1) + '道，第' + (p.no || '?') + '题，' + short(p.text); }).join('。');
+    var sayAll = seq + '。想先做哪道，点一下就行。';
+    speak(sayAll, box);
     box.scrollIntoView({ behavior:'smooth', block:'center' });
   }
   function askQuestion(ask, choices){
@@ -1001,37 +1021,81 @@ img = cv.toDataURL('image/jpeg', 0.8);
     updateSteps(stepIdx, false);
     var box = document.createElement('div');
     box.className = 'bubble';
-    box.innerHTML = '<div class="ava">林</div><div class="body"><div class="askedline"><div class="asked"></div>' +
+    var sr = hasSR();
+    box.innerHTML = '<div class="ava">林</div><div class="body">' +
+      '<div class="askedline"><div class="asked"></div>' +
       '<button class="listen mini" type="button">\ud83d\udd0a</button></div>' +
       '<div class="choices"></div>' +
-      '<div class="answerbar"><input type="text" placeholder="自己写答案也可以"><button type="button">答</button></div>' +
+      (sr ? '<div class="answerbar"><button class="sayans" type="button">\ud83c\udfa4 我说答案</button></div>'
+          : '<div class="answerbar"><input type="text" placeholder="这里只能打字：写答案"><button type="button">答</button></div>') +
       '<button class="soft" type="button">我还是没看懂，再细一点</button></div>';
     box.querySelector('.asked').textContent = ask;
     box.querySelector('.listen').onclick = function(){ speak(ask, box); };
     speak(ask, box);
     var ch = box.querySelector('.choices');
-    (choices || []).forEach(function(c, ci){
+    var opts = goodChoices(choices);
+    opts.forEach(function(c, ci){
       var b = document.createElement('button'); b.type='button'; b.textContent = c;
       b.style.setProperty('--i', ci);
       b.onclick = function(){ submit(b.textContent, box); };
       ch.appendChild(b);
     });
+    if(!opts.length) ch.style.display = 'none';
     chat.appendChild(box);
     box.scrollIntoView({ behavior:'smooth', block:'center' });
 
     var input = box.querySelector('input');
-    box.querySelector('.answerbar button').onclick = function(){
-      var v = input.value.trim(); if(v) submit(v, box);
-    };
-    input.onkeydown = function(e){ if(e.key === 'Enter'){ var v = input.value.trim(); if(v) submit(v, box); } };
+    if(input){
+      box.querySelector('.answerbar button').onclick = function(){
+        var v = input.value.trim(); if(v) submit(v, box);
+      };
+      input.onkeydown = function(e){ if(e.key === 'Enter'){ var v = input.value.trim(); if(v) submit(v, box); } };
+    }
+    var sa = box.querySelector('.sayans');
+    if(sa) sa.onclick = function(){ askByVoice(sa, box); };
     box.querySelector('.soft').onclick = function(){ submit('我还是没看懂，再细一点', box); };
   }
 
+  // 选项去歧义：残缺式子、省略号、和别的选项重复的，全部丢掉
+  function goodChoices(list){
+    var out = [];
+    (list || []).forEach(function(c){
+      var t = String(c == null ? '' : c).trim().replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+      if(!t) return;
+      if(/[.…]{2,}|…|？|\?/.test(t)) return;                 // 半截式/问句，不要
+      if(/[=<>\+\-\*\/×÷·×]$/.test(t)) return;             // 以运算符结尾 = 没写完
+      if(/^(的|是)$/.test(t)) return;
+      if(out.some(function(x){ return x.replace(/\s+/g,'') === t.replace(/\s+/g,''); })) return; // 重复
+      if(t.length > 40) return;
+      out.push(t);
+    });
+    return out.slice(0, 4);
+  }
+
+  // 不改键盘也能答：说一句，自动提交
+  function askByVoice(btn, box){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ btn.textContent = '这台设备没有语音，点选项就好'; return; }
+    try{
+      var r = new SR();
+      r.lang = 'zh-CN'; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
+      btn.disabled = true; var old = btn.textContent; btn.textContent = '🎙 听着呢…';
+      r.onresult = function(e){
+        var t = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+        btn.disabled = false; btn.textContent = old;
+        t = t.trim();
+        if(t) submit(t, box);
+      };
+      r.onerror = function(){ btn.disabled = false; btn.textContent = old; };
+      r.onend = function(){ btn.disabled = false; btn.textContent = old; };
+      r.start();
+    }catch(e){ btn.disabled = false; btn.textContent = '麦克风起不来，点选项就好'; }
+  }
   function submit(ans, box){
     if(busy || finished) return;
     busy = true;
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = true; });
-    box.querySelector('input').disabled = true;
+    var inp = box.querySelector('input'); if(inp) inp.disabled = true;
     var last = history[history.length - 1];
     if(last) last.answer = ans;
     addBubble('me', ans);
