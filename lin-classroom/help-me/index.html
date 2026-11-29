@@ -299,7 +299,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
          .replace(/\u2260/g, '不等于').replace(/\u00b1/g, '正负')
          .replace(/\u2248/g, '约等于');
     s = s.replace(/[（(]/g, '，括号，').replace(/[）)]/g, '，括号');
-    s = s.replace(/\bcm\b/gi, '厘米').replace(/\bmm\b/gi, '毫米');
+    s = s.replace(/(\d)\s*cm/gi, '$1厘米').replace(/(\d)\s*mm/gi, '$1毫米')
+         .replace(/cm/gi, '厘米').replace(/mm/gi, '毫米').replace(/km/gi, '千米');
     s = s.replace(/×|\*/g, '乘').replace(/÷/g, '除以')
          .replace(/\+/g, '加').replace(/[-\u2212]/g, '减').replace(/[=＝]/g, '等于');
     s = s.replace(/，\s*，/g, '，').replace(/\s{2,}/g, ' ').trim();
@@ -597,7 +598,10 @@ img = cv.toDataURL('image/jpeg', 0.8);
     t.textContent = text;
     g.appendChild(t);
   }
-  function tok(name){ VIS_TOKENS.push(name); return name; }
+  function tok(name){
+    String(name).split('|').forEach(function(k){ if(k) VIS_TOKENS.push(k); });
+    return name;
+  }
 
   function fitPoints(pts){
     var xs = [], ys = [];
