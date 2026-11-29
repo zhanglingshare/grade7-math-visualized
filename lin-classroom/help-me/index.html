@@ -221,18 +221,15 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   /* ---------- 语音：分句合成，边生成边播，可打断 ---------- */
   var voiceToken = 0;
 
-  /* ---------- 语音：一条消息合成一次；念完、停一拍，再做下一步 ---------- */
-  var voiceToken = 0;
-  var speechQ = [], speaking = false, speakNode = null, speechCur = null, hlTimers = [];
-
   function stopVoice(){
     var pend = speechQ.slice();
     speechQ.length = 0;
+    pend.forEach(function(it){ if(it.cb) setTimeout(it.cb, 300); });
+    var cur = speechCur && speechCur.cb;
+    speechCur = null;
+    if(cur) setTimeout(cur, 300);
     voiceToken++;
     speaking = false;
-    pend.forEach(function(it){ if(it.cb) setTimeout(it.cb, 300); });
-    if(speechCur && speechCur.cb) setTimeout(speechCur.cb, 300);
-    speechCur = null;
     if(speakNode){ setSpeaking(speakNode, false); speakNode = null; }
     stopBtn.style.display = 'none';
     try{ window.speechSynthesis.cancel(); }catch(e){}
@@ -248,7 +245,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
         var buf = '';
         for(var i=0;i<s.length;i++){
           buf += s[i];
-          if(buf.length >= 34 && /[，、,]/.test(s[i])){ out.push(buf); buf = ''; }
+          if(buf.length >= 34 && /[，、,]/ .test(s[i])){ out.push(buf); buf=''; }
         }
         if(buf) out.push(buf);
       }
@@ -256,13 +253,36 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     return out.length ? out : [t];
   }
 
-  function clearHL(){
-    hlTimers.forEach(clearTimeout); hlTimers = [];
-    if(speakNode){
-      Array.prototype.forEach.call(speakNode.querySelectorAll('.sent'), function(x){ x.classList.remove('on'); });
-    }
+  var speakNode = null;
+  function playChunk(text, token, doneCb, hl){
+    var end = function(){ if(hl) hl.classList.remove('on'); if(doneCb) doneCb(); };
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){
+        if(token !== voiceToken) return;
+        if(hl) hl.classList.add('on');
+        visHot(text);
+        var raw = atob(j.audio || '');
+        var buf = new Uint8Array(raw.length);
+        for(var k=0;k<raw.length;k++) buf[k]=raw.charCodeAt(k);
+        var a = new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/mpeg'})));
+        window.__au = a;
+        a.onended = end;
+        a.onerror = end;
+        a.play().catch(end);
+      })
+      .catch(function(){ // 退回浏览器本地语音，保证“老师一定开口”
+        if(token !== voiceToken) return;
+        if(hl) hl.classList.add('on');
+        visHot(text);
+        try{
+          var u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05;
+          u.onend = end; window.speechSynthesis.speak(u);
+        }catch(e){ end(); }
+      });
   }
 
+  /* 语音：一条消息只合成一次，开口快、不空档、不叠音 */
   function ttsFetch(text){
     return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -275,9 +295,19 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       });
   }
 
+  var speechQ = [], speaking = false, speakNode = null, hlTimers = [], speechCur = null;
+
+  function clearHL(){
+    hlTimers.forEach(clearTimeout); hlTimers = [];
+    if(speakNode){
+      speakNode.querySelectorAll('.sent').forEach(function(x){ x.classList.remove('on'); });
+    }
+  }
+
   function speak(text, node, onDone){
     if(!soundOn || !text){ if(onDone) setTimeout(onDone, 250); return; }
-    speechQ.push({ t:String(text), n: node || null, cb: onDone || null });
+    var t = String(text);
+    speechQ.push({ t:t, n: node || null, cb: onDone || null });
     if(!speaking) nextSpeech();
   }
 
@@ -293,8 +323,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
     var chunks = splitSentences(item.t);
     var spans = item.n ? Array.prototype.slice.call(item.n.querySelectorAll('.sent')) : [];
-    var fired = false;
 
+    var fired = false;
     function finish(){
       if(fired) return;
       fired = true;
@@ -327,8 +357,10 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       window.__au = a;
       var sched = function(){
         if(token !== voiceToken) return;
-        var scale = (a.duration && isFinite(a.duration)) ? a.duration : 0;
-        if(scale <= 0.2 || spans.length < chunks.length) return;
+        var scale = a.duration && isFinite(a.duration) ? a.duration : 0;
+        if(scale <= 0.2) return;
+        // 按每句字数占比，把句子高亮对到音频时间轴上
+        if(spans.length < chunks.length) return;
         var total = 0; chunks.forEach(function(c){ total += c.length; });
         var acc = 0;
         chunks.forEach(function(c, i){
@@ -341,11 +373,101 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
           }, st * 1000));
         });
       };
-      if(a.readyState >= 1) sched(); else a.addEventListener('loadedmetadata', sched);
+      if(a.readyState >= 1) sched();
+      else{
+        a.addEventListener('loadedmetadata', sched);
+        setTimeout(sched, 400);
+      }
       a.onended = function(){ if(token === voiceToken) finish(); };
       a.onerror = function(){ if(token === voiceToken){ clearHL(); localVoice(); } };
       a.play().catch(function(){ if(token === voiceToken){ clearHL(); localVoice(); } });
     }).catch(function(){ if(token === voiceToken) localVoice(); });
+  }
+
+  function localVoice(t){
+    if(!soundOn) return;
+    try{
+      var ss = window.speechSynthesis; if(!ss) return;
+      var u = new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=1.05; ss.speak(u);
+    }catch(e){}
+  }
+
+  cam.onclick = function(){ fc.click(); };
+  gal.onclick = function(){ fg.click(); };
+  fc.onchange = function(){ handle(fc.files[0]); };
+  fg.onchange = function(){ handle(fg.files[0]); };
+
+  function say(msg, spin){
+    status.style.display = msg ? 'block' : 'none';
+    status.innerHTML = msg ? (spin ? '<span class="spinner"></span>' : '') + msg : '';
+  }
+
+  function handle(file){
+    if(!file) return;
+    if(!/image\//.test(file.type)){ say('这不是图片，换一张。'); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      var max = 1500, w = im.naturalWidth, h = im.naturalHeight;
+      if(Math.max(w,h) > max){ var k = max/Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      var cx = cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
+      img = cv.toDataURL('image/jpeg', 0.8);
+      shot.src = img; preview.style.display='block'; say('');
+      URL.revokeObjectURL(url);
+img = cv.toDataURL('image/jpeg', 0.8);
+      shot.src = img; preview.style.display='block'; say('');
+      URL.revokeObjectURL(url);
+      localVoice('让我看看你遇到了什么难题。');
+      startNow();
+    };
+    im.onerror = function(){ say('这张图片打不开，重新拍一张。'); };
+    im.src = url;
+  }
+
+  function post(path, payload){
+    return fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json(); });
+  }
+
+  function esc(t){ return String(t).replace(/[&<>\"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]; }); }
+  function fmt(t){
+    return esc(t).replace(/[A-Za-z0-9xX()\uff08\uff09+\-*\/\u00b7\u00b2\u00b3.\u2212 ]{2,}=\s?[A-Za-z0-9xX()\uff08\uff09+\-*\/\u00b7\u00b2\u00b3.\u2212 ]{1,}/g, function(m){
+      var v = m.replace(/\s+$/,'');
+      if(v.length > 26) return m;
+      return '<span class="eq">' + v + '</span>';
+    }).replace(/(^|[^A-Za-z0-9])([0-9]+[a-zA-Z]+)(?![A-Za-z0-9])/g, function(m, pre, tok){
+      return pre + '<span class="eq">' + tok + '</span>';
+    });
+  }
+  function addBubble(who, text, canReplay, noVoice, onDone){
+    var d = document.createElement('div');
+    d.className = 'bubble' + (who === 'me' ? ' mine' : '');
+    if(who === 'me'){
+      d.innerHTML = '<div class="body"></div>';
+      d.firstChild.textContent = text;
+    } else {
+      d.innerHTML = '<div class="ava">林</div><div class="body"><div class="tx"></div>' +
+        (canReplay === false ? '' : '<button class="listen" type="button">\ud83d\udd0a 再念一遍</button>') + '</div>';
+      var tx = d.querySelector('.tx');
+      var parts = splitSentences(String(text || ''));
+      if(parts.length > 1 && String(text).length < 260 && !/\n/.test(String(text))){
+        parts.forEach(function(one){
+          var sp = document.createElement('span');
+          sp.className = 'sent';
+          sp.innerHTML = fmt(one);
+          tx.appendChild(sp);
+        });
+      } else {
+        tx.innerHTML = fmt(text || '');
+      }
+      var b = d.querySelector('.listen');
+      if(b) b.onclick = function(){ speak(text, d); };
+      if(!noVoice && text) speak(text, d, onDone);
+      else if(onDone) setTimeout(onDone, 350);
+    }
+    chat.appendChild(d);
+    d.scrollIntoView({ behavior:'smooth', block:'center' });
+    return d;
   }
 
   function setSpeaking(node, on){
