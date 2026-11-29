@@ -560,11 +560,17 @@ img = cv.toDataURL('image/jpeg', 0.8);
       tlabel(pg, pts[n][0], pts[n][1] - 5.6, n, 'lb');
       g.appendChild(pg);
     });
+    var cx = 0, cy = 0;
+    names.forEach(function(n){ cx += pts[n][0]; cy += pts[n][1]; });
+    cx /= names.length; cy /= names.length;
     (spec.marks || []).forEach(function(m, i){
       if(!m || !m.at) return;
       var a = pts[m.at[0]], b = pts[m.at[1]];
       if(!a || !b) return;
-      tlabel(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 1.6, String(m.text || ''), 'mk');
+      var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      var dx = mx - cx, dy = my - cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var off = 4.4 + (String(m.text || '').length > 5 ? 2 : 0);
+      tlabel(g, mx + dx / len * off, my + dy / len * off + 1, String(m.text || ''), 'mk');
     });
     return true;
   }
@@ -584,13 +590,79 @@ img = cv.toDataURL('image/jpeg', 0.8);
     return true;
   }
 
-  function renderVisual(spec){
+  /* 后端没给图形时，按题目文字做一张保守的示意草图：只画题目已明说的对象和条件，猜不准就不画 */
+  function guessVisual(p){
+    var t = String(p || '');
+    if(!t) return null;
+
+    // 一、一元一次方程 → 天平
+    var eq = t.match(/([0-9A-Za-zxX()（）+\-*\/·×÷\s．.]{2,40}?)\s*[=＝]\s*([0-9A-Za-zxX()（）+\-*\/·×÷\s．.]{1,18})/);
+    if(eq && /[xX]/.test(eq[1] + eq[2])){
+      var L = eq[1].replace(/\s+/g,'').replace(/^[0-9]+[.．、]+/,'').replace(/[,，。；;:：]$/,'');
+      var R = eq[2].replace(/\s+/g,'').replace(/[,，。；;:：]$/,'');
+      if(L && R && L.length <= 14 && R.length <= 10 && !/方程|几|多少/.test(L + R)){
+        return { type:'balance', left:L, right:R };
+      }
+    }
+
+    // 二、数轴 / 动点 → 数轴图
+    if(/数轴|动点|正方向|向右|向左|负半轴|正半轴/.test(t)){
+      var pts = [], m, re = /([A-Za-z])\s*(?:表示|对应|在|是|＝|=|:)\s*(-?\d+(?:\.\d+)?)/g;
+      while((m = re.exec(t)) && pts.length < 4){
+        pts.push({ label: m[1].toUpperCase(), x: Number(m[2]) });
+      }
+      if(pts.length){
+        var lo = Math.min.apply(null, pts.map(function(q){ return q.x; }));
+        var hi = Math.max.apply(null, pts.map(function(q){ return q.x; }));
+        var sp = /每秒\s*([\d.]+)\s*个单位|([\d.]+)\s*个单位\s*(?:\/\s*秒|每秒)?/.exec(t);
+        var moving = null;
+        if(sp){
+          moving = { dir: /向左|负方向/.test(t) ? -1 : 1, label: '动点' };
+          moving.from = lo;
+          for(var i = 0; i < pts.length; i++){
+            if(/P|Q|M/.test(pts[i].label)){ moving.from = pts[i].x; moving.label = pts[i].label; }
+          }
+          moving.text = '每秒 ' + String(sp[1] || sp[2]) + ' 个单位';
+        }
+        return { type:'numberline', range:[Math.floor(lo - 1), Math.ceil(hi + 3)], points:pts, moving:moving };
+      }
+    }
+
+    // 三、三角形 / 边长已知 → 几何草图
+    if(/三角形|等腰|等边|直角|∠|⊥/.test(t)){
+      var lens = {}, lm, lre = /([A-Z])\s*([A-Z])\s*[=＝]\s*([\d.]+)(?:\s*(cm|厘米|米))?/g;
+      while((lm = lre.exec(t))){ lens[lm[1] + lm[2]] = lm[3] + (lm[4] === '厘米' ? 'cm' : (lm[4] === 'cm' ? 'cm' : (lm[4] === '米' ? 'm' : ''))); }
+      var ns = [];
+      var tri = /三角形\s*([A-Z])\s*([A-Z])\s*([A-Z])/.exec(t);
+      if(tri){ ns = [tri[1], tri[2], tri[3]]; }
+      else {
+        Object.keys(lens).forEach(function(k){ [k[0], k[1]].forEach(function(c){ if(ns.indexOf(c) < 0) ns.push(c); }); });
+      }
+      if(ns.length >= 3){
+        var a = ns[0], b = ns[1], c = ns[2];
+        var P = {}; P[a] = [0, -1]; P[b] = [-1, 1]; P[c] = [1, 1];
+        var lines = [[a,b], [b,c], [a,c]].filter(function(q){ return P[q[0]] && P[q[1]]; });
+        var marks = [];
+        lines.forEach(function(q){
+          var k1 = q[0] + q[1], k2 = q[1] + q[0];
+          if(lens[k1] || lens[k2]){ marks.push({ at:q, text:(lens[k1] ? q[0] + q[1] + '=' + lens[k1] : '') }); }
+        });
+        return { type:'geometry', points:P, lines:lines, marks:marks };
+      }
+    }
+
+    return null;
+  }
+
+  function renderVisual(spec, guessed){
     if(!spec || typeof spec !== 'object') return null;
     var type = String(spec.type || '');
     VIS_TOKENS = [];
     var host = document.createElement('div');
     host.className = 'vis';
-    host.innerHTML = '<div class="cap"><b>🧭 老师先把题画成这样</b><span>先看懂图，再动笔</span></div>';
+    host.innerHTML = guessed
+      ? '<div class="cap"><b>🧭 照题目画的草图</b><span>示意，看关系就够，不必量准</span></div>'
+      : '<div class="cap"><b>🧭 老师先把题画成这样</b><span>先看懂图，再动笔</span></div>';
     var svg = sv('svg', { viewBox:'0 0 100 46', role:'img' });
     var ok = false;
     try{
@@ -642,6 +714,12 @@ img = cv.toDataURL('image/jpeg', 0.8);
         if(d.visual){
           var v = renderVisual(d.visual);
           if(v){ chat.appendChild(v); v.scrollIntoView({ behavior:'smooth', block:'center' }); }
+        } else {
+          var gv = guessVisual(d.problem);
+          if(gv){
+            var v2 = renderVisual(gv, true);
+            if(v2){ chat.appendChild(v2); v2.scrollIntoView({ behavior:'smooth', block:'center' }); }
+          }
         }
         addBubble('lin', d.say);
         speak(d.say);
