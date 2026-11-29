@@ -57,7 +57,10 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .wrap{border:1px solid #cbb9f566;border-radius:16px;background:linear-gradient(160deg,#1d2a3f,#14212f);padding:12px}
 .wrap h3{margin:0 0 8px;font-size:13px;color:#d2c2ff}
 .wrap p{margin:0;font-size:14px;line-height:1.8;white-space:pre-wrap}
-.listen{font-size:11px;color:#ffd387;background:#ffd3871a;border:1px solid #ffd38744;padding:3px 9px;margin-top:9px;cursor:pointer;border-radius:99px;line-height:1.6}
+.askedline{display:flex;gap:8px;align-items:flex-start}
+    .askedline .asked{flex:1}
+    .listen.mini{margin-top:0;padding:1px 7px;font-size:12px}
+    .listen{font-size:11px;color:#ffd387;background:#ffd3871a;border:1px solid #ffd38744;padding:3px 9px;margin-top:9px;cursor:pointer;border-radius:99px;line-height:1.6}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .status{margin-top:10px;font-size:13px;color:#9fc4d6;display:none;line-height:1.7}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid #9fc4d633;border-top-color:#9fc4d6;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:sp .8s linear infinite}
@@ -215,6 +218,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
   function stopVoice(){
     voiceToken++;
+    speechQ.length = 0;
+    speaking = false;
     if(speakNode){ setSpeaking(speakNode, false); speakNode = null; }
     stopBtn.style.display = 'none';
     try{ window.speechSynthesis.cancel(); }catch(e){}
@@ -267,19 +272,27 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       });
   }
 
+  /* 语音队列：老师这次说的每一句都要念出来，一句接一句，不互相打断 */
+  var speechQ = [], speaking = false;
   function speak(text, node){
     if(!soundOn || !text) return;
-    stopVoice();
-    speakNode = node || null;
-    var token = voiceToken;
-    var chunks = splitSentences(String(text)).slice(0, 8);
-    var spans = node ? node.querySelectorAll('.sent') : null;
-    var i = 0;
+    speechQ.push({ t:String(text), n: node || null });
+    if(!speaking) nextSpeech();
+  }
+  function nextSpeech(){
+    var item = speechQ.shift();
+    if(!item){ speaking = false; stopBtn.style.display = 'none'; return; }
+    speaking = true;
+    speakNode = item.n;
+    var token = ++voiceToken;
+    var chunks = splitSentences(item.t).slice(0, 8);
+    var spans = item.n ? item.n.querySelectorAll('.sent') : null;
     stopBtn.style.display = 'block';
-    if(node) setSpeaking(node, true);
+    if(item.n) setSpeaking(item.n, true);
+    var i = 0;
     (function next(){
-      if(token !== voiceToken){ if(node) setSpeaking(node, false); return; }
-      if(i >= chunks.length){ stopBtn.style.display='none'; if(node) setSpeaking(node, false); return; }
+      if(token !== voiceToken){ if(item.n) setSpeaking(item.n, false); speaking = false; return; }
+      if(i >= chunks.length){ if(item.n) setSpeaking(item.n, false); setTimeout(nextSpeech, 120); return; }
       var idx = i;
       var c = chunks[i++];
       var hl = (spans && spans[idx] && spans.length >= chunks.length) ? spans[idx] : null;
@@ -350,7 +363,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       return pre + '<span class="eq">' + tok + '</span>';
     });
   }
-  function addBubble(who, text, canReplay){
+  function addBubble(who, text, canReplay, noVoice){
     var d = document.createElement('div');
     d.className = 'bubble' + (who === 'me' ? ' mine' : '');
     if(who === 'me'){
@@ -373,6 +386,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       }
       var b = d.querySelector('.listen');
       if(b) b.onclick = function(){ speak(text, d); };
+      if(!noVoice && text) speak(text, d);
     }
     chat.appendChild(d);
     d.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -695,11 +709,18 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   window.__visHot = visHot;
 
-  function startStep(){
+  var secondDone = false;
+  function hasTwoParts(t){
+    var p = String(t || '');
+    return /[（(]1[）)]|①/.test(p) && /[（(]2[）)]|②/.test(p);
+  }
+
+  function startStep(extra){
     busy = true; go.disabled = true;
     say('正在读题…先在心里数一下题目给了几个条件 <span class="sec">0 秒</span>', true);
     chat.style.display = 'flex';
-    post('/api/step0', { image: img, note: note.value.trim(), kid: KID })
+    var noteOut = [note.value.trim(), extra].filter(Boolean).join('；');
+    post('/api/step0', { image: img, note: noteOut, kid: KID })
       .then(function(d){
         busy = false; go.disabled = false; say('');
         if(!d || d.error || !d.say){
@@ -722,7 +743,6 @@ img = cv.toDataURL('image/jpeg', 0.8);
           }
         }
         addBubble('lin', d.say);
-        speak(d.say);
         if(d.focus){
           var fx = String(d.focus).replace(/^\s*(考点\s*[:：]?\s*(是|为)?\s*)/, '');
           addBubble('lin', '考点：' + fx, false);
@@ -739,11 +759,14 @@ img = cv.toDataURL('image/jpeg', 0.8);
     updateSteps(stepIdx, false);
     var box = document.createElement('div');
     box.className = 'bubble';
-    box.innerHTML = '<div class="ava">林</div><div class="body"><div class="asked"></div>' +
+    box.innerHTML = '<div class="ava">林</div><div class="body"><div class="askedline"><div class="asked"></div>' +
+      '<button class="listen mini" type="button">\ud83d\udd0a</button></div>' +
       '<div class="choices"></div>' +
       '<div class="answerbar"><input type="text" placeholder="自己写答案也可以"><button type="button">答</button></div>' +
       '<button class="soft" type="button">我还是没看懂，再细一点</button></div>';
     box.querySelector('.asked').textContent = ask;
+    box.querySelector('.listen').onclick = function(){ speak(ask, box); };
+    speak(ask, box);
     var ch = box.querySelector('.choices');
     (choices || []).forEach(function(c, ci){
       var b = document.createElement('button'); b.type='button'; b.textContent = c;
@@ -770,7 +793,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     var last = history[history.length - 1];
     if(last) last.answer = ans;
     addBubble('me', ans);
-    var thinking = addBubble('lin', '嗯……让我想想', false);
+    var thinking = addBubble('lin', '嗯……让我想想', false, true);
     thinking.classList.add('thinking');
     post('/api/step', { profile: profile, history: history, answer: ans })
       .then(function(d){
@@ -782,7 +805,6 @@ img = cv.toDataURL('image/jpeg', 0.8);
           return;
         }
         addBubble('lin', d.say);
-        speak(d.say);
         if(d.done){
           finished = true;
           updateSteps(stepIdx || 1, true);
@@ -797,9 +819,18 @@ img = cv.toDataURL('image/jpeg', 0.8);
           }
           var r = document.createElement('div');
           r.className = 'row';
-          r.innerHTML = '<button class="ghost" type="button">再来一题</button>';
+          var two = hasTwoParts(profile) && !secondDone;
+          r.innerHTML = (two ? '<button class="ghost" type="button">接着讲第 2 问</button>' : '') +
+            '<button class="ghost" type="button">再来一题</button>';
           var bs = r.querySelectorAll('button');
-          bs[0].onclick = function(){ resetAll(); cam.click(); };
+          if(two){
+            bs[0].onclick = function(){
+              secondDone = true;
+              clearChat();
+              startStep('这张照片里有两问，第 1 问已经讲完，这次只讲第 2 问');
+            };
+          }
+          bs[bs.length - 1].onclick = function(){ resetAll(); cam.click(); };
           chat.appendChild(r);
           r.scrollIntoView({ behavior:'smooth', block:'center' });
           return;
@@ -874,7 +905,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     clearChat();
     chat.style.display = 'flex';
     addBubble('me', q);
-    var thinking = addBubble('lin', '嗯……让我想想', false);
+    var thinking = addBubble('lin', '嗯……让我想想', false, true);
     thinking.classList.add('thinking');
     post('/api/topic', { text: q })
       .then(function(d){
@@ -885,8 +916,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
           errBubble('这次没接通：' + m + '。再问一次就行。', function(){ startTopic(q); });
           return;
         }
-        var node = addBubble('lin', d.text);
-        speak(d.text, node);
+        addBubble('lin', d.text);
         var r = document.createElement('div');
         r.className = 'row';
         r.innerHTML = '<button class="ghost" type="button">再问一个题型</button><button class="ghost" type="button">拍照问题目</button>';
@@ -906,6 +936,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   function startNow(){
     if(!img || busy) return;
+    secondDone = false;
     clearChat();
     startedAt = Date.now(); clearInterval(ticker);
     ticker = setInterval(function(){
@@ -924,6 +955,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       '<div class="answerbar" style="margin-top:8px"><button type="button" style="padding:9px 14px">重试</button>' +
       '<a href="https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/help-me/" style="align-self:center;color:#8fb3c6;font-size:12px">重新登录</a></div></div>';
     d.querySelector('.tx').textContent = t;
+    speak(t);
     d.querySelector('button').onclick = function(){ d.remove(); retry && retry(); };
     chat.appendChild(d);
     d.scrollIntoView({ behavior:'smooth', block:'center' });
