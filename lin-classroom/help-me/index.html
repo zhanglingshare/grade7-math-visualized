@@ -1019,16 +1019,19 @@ img = cv.toDataURL('image/jpeg', 0.8);
         stopVoice();
         profile = d.problem || '';
         showProblem(d.problem);
-        if(d.visual){
-          var v = renderVisual(d.visual);
-          if(v){ chat.appendChild(v); v.scrollIntoView({ behavior:'smooth', block:'center' }); }
-        } else {
-          var gv = guessVisual(d.problem);
-          if(gv){
-            var v2 = renderVisual(gv, true);
-            if(v2){ chat.appendChild(v2); v2.scrollIntoView({ behavior:'smooth', block:'center' }); }
-          }
+        var dv = d.visual, vv = null;
+        if(dv){
+          var thin = (dv.type === 'numberline' && (!dv.points || dv.points.length < 2)) ||
+                     (dv.type === 'route' && (!dv.legs || dv.legs.length < 2)) ||
+                     (dv.type === 'geometry' && (!dv.lines || dv.lines.length < 2));
+          if(!thin) vv = renderVisual(dv);
         }
+        if(!vv){
+          var gv = guessVisual(d.problem);
+          if(gv) vv = renderVisual(gv, true);
+        }
+        if(!vv && dv) vv = renderVisual(dv);
+        if(vv){ chat.appendChild(vv); vv.scrollIntoView({ behavior:'smooth', block:'center' }); }
         var np = countProblems(d.problem);
         if(np >= 2 && !/只讲第/.test(noteOut)){
           pickProblem(np);
