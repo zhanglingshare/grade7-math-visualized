@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>林老师，帮帮我 · 林老师数学教室</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100dvh;color:#f2f5f8;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420);font:15px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:560px;margin:auto;padding:14px 14px 28px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+header a{color:#91adbd;text-decoration:none;font-size:12px;border:1px solid #8fa7bc66;border-radius:99px;padding:6px 10px}
+header strong{font-size:16px;flex:1}
+header button{font:inherit;font-size:12px;color:#b9cddb;border:1px solid #8fa7bc66;border-radius:99px;background:#1b3041;padding:6px 10px;cursor:pointer}
+h1{font-size:21px;margin:4px 0 8px}
+.lead{color:#b9cddb;font-size:13px;line-height:1.75;margin:0 0 14px}
+.panel{border:1px solid #64809366;border-radius:20px;background:#132535;padding:14px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{font:inherit;color:inherit;cursor:pointer;border:1px solid #8fa7bc66;border-radius:16px;background:#1b3041;padding:16px 10px;font-size:14px;display:grid;gap:5px;justify-items:center}
+.pick button span{font-size:24px;line-height:1}
+.pick button small{color:#91adbd;font-size:12px}
+h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
+.modes{display:grid;gap:8px}
+.mode{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid #8fa7bc66;border-radius:14px;background:#0e1e2b;padding:11px 12px}
+.mode .em{font-size:19px;line-height:1.3}
+.mode b{display:block;font-size:14px;font-weight:600}
+.mode small{color:#91adbd;font-size:12px;line-height:1.5}
+.mode[aria-pressed="true"]{border-color:#ffd387;background:linear-gradient(120deg,#233446,#1b2c3d)}
+.preview{display:none;margin-top:12px}
+.preview img{width:100%;max-height:32vh;object-fit:contain;border-radius:14px;border:1px solid #64809366;background:#0a1420;display:block}
+.note{width:100%;margin-top:10px;padding:11px 12px;border-radius:12px;border:1px solid #8fa7bc66;background:#0e1e2b;color:#f2f5f8;font:inherit;font-size:13px}
+.primary{width:100%;margin-top:12px;font:inherit;font-size:16px;font-weight:600;color:#1a1207;border:0;border-radius:14px;padding:15px;background:linear-gradient(120deg,#ffd387,#f1b25f);cursor:pointer}
+.primary[disabled]{opacity:.5}
+.ghost{font:inherit;color:inherit;cursor:pointer;border:1px solid #8fa7bc66;border-radius:12px;background:#1b3041;padding:9px 11px;font-size:13px}
+.chat{margin-top:14px;display:none;flex-direction:column;gap:10px}
+.problem{border:1px solid #78c8c34f;border-radius:16px;background:#10202c;padding:12px}
+.problem .lab{color:#8fd6cf;font-size:11px;letter-spacing:.05em;margin-bottom:6px}
+.problem p{margin:0;font-size:13.5px;line-height:1.7;color:#dfeaf2;white-space:pre-wrap}
+.problem .fix{margin-top:8px}
+.problem .fix button{font:inherit;font-size:11px;color:#8fb3c6;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.bubble{display:flex;gap:9px;align-items:flex-start}
+.ava{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#ffd387,#e79b45);display:grid;place-items:center;font-size:15px}
+.bubble .body{border:1px solid #64809366;border-radius:14px;border-top-left-radius:4px;background:#152837;padding:10px 12px;font-size:14px;line-height:1.75;color:#eaf1f7}
+.bubble.mine{justify-content:flex-end}
+.bubble.mine .body{background:#20364a;border-color:#8fa7bc66;border-top-left-radius:14px;border-top-right-radius:4px;color:#d8e6f1}
+.asked{color:#ffe3b0;font-size:14px;margin-top:4px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.choices button{font:inherit;font-size:13.5px;color:#ffe3b0;border:1px solid #ffd38788;border-radius:99px;background:#2b3a49;padding:9px 13px;cursor:pointer}
+.answerbar{display:flex;gap:8px;margin-top:10px}
+.answerbar input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid #8fa7bc66;background:#0e1e2b;color:#f2f5f8;font:inherit;font-size:13px}
+.answerbar button{font:inherit;font-size:13px;color:#1a1207;border:0;border-radius:12px;background:#ffd387;padding:0 14px;cursor:pointer}
+.soft{width:100%;margin-top:8px;font:inherit;font-size:12.5px;color:#9fc4d6;border:1px dashed #8fa7bc66;border-radius:12px;background:none;padding:9px;cursor:pointer}
+.wrap{border:1px solid #cbb9f566;border-radius:16px;background:linear-gradient(160deg,#1d2a3f,#14212f);padding:12px}
+.wrap h3{margin:0 0 8px;font-size:13px;color:#d2c2ff}
+.wrap p{margin:0;font-size:14px;line-height:1.8;white-space:pre-wrap}
+.listen{font-size:11px;color:#8fb3c6;background:none;border:0;padding:0;margin-top:8px;cursor:pointer;text-decoration:underline}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.status{margin-top:10px;font-size:13px;color:#9fc4d6;display:none;line-height:1.7}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #9fc4d633;border-top-color:#9fc4d6;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{color:#6f8a9c;font-size:11px;line-height:1.7;margin-top:18px}
+#stop{position:fixed;right:14px;bottom:18px;font:inherit;font-size:13px;color:#1a1207;background:#ffd387;border:0;border-radius:99px;padding:11px 16px;box-shadow:0 6px 18px #0006;cursor:pointer;display:none;z-index:9}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../math-home/">‹ 数学教室</a><strong>林老师，帮帮我</strong><button id="sound" type="button" aria-pressed="true">🔊 声音</button></header>
+
+<h1>遇到难题了？拍给我看看</h1>
+<p class="lead">峰玮，把不会做的题目拍给林老师。我会先看题、先说话，再带你一步一步找突破口，而不是直接给你抄答案。</p>
+
+<div class="panel" id="setup">
+  <div class="pick">
+    <button id="cam" type="button"><span>📷</span>拍照上传<small>课本 · 作业 · 试卷</small></button>
+    <button id="gal" type="button"><span>🖼️</span>从相册选<small>已拍好的题目</small></button>
+  </div>
+  <input id="f-cam" type="file" accept="image/*" capture="environment" hidden>
+  <input id="f-gal" type="file" accept="image/*" hidden>
+
+  <h2 class="sec">选择老师帮你的方式</h2>
+  <div class="modes" role="group" aria-label="帮助方式">
+    <button class="mode" id="m-step" type="button" aria-pressed="true"><span class="em">🧭</span><span><b>带着我一步一步做</b><small>每次只解决一个小问题，我答一句，老师往下带</small></span></button>
+    <button class="mode" id="m-hint" type="button" aria-pressed="false"><span class="em">💡</span><span><b>给我一点提示</b><small>我想自己试着做，只要一个突破口</small></span></button>
+    <button class="mode" id="m-full" type="button" aria-pressed="false"><span class="em">📖</span><span><b>请高手完整讲解</b><small>实在卡住了，完整讲一遍</small></span></button>
+  </div>
+
+  <div class="preview" id="preview">
+    <img id="shot" alt="题目照片预览">
+    <input class="note" id="note" type="text" maxlength="80" placeholder="哪一步不会？可以不填">
+    <button class="primary" id="go" type="button">发给林老师</button>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<div class="chat" id="chat"></div>
+<p class="foot">照片只用于这一次识别，不保存、不上传到公开位置。相机拍不清时，用相册里截图的题目往往更清楚。</p>
+</main>
+<button id="stop" type="button">⏹ 停下</button>
+
+<script>
+(function(){
+  var API = 'https://lin-math-voice.zhangyu0703.workers.dev';
+  var KID = '峰玮';
+  var $ = function(id){ return document.getElementById(id); };
+  var img = '', mode = 'step', soundOn = true, busy = false;
+  var profile = '', history = [], finished = false;
+
+  var cam=$('cam'), gal=$('gal'), fc=$('f-cam'), fg=$('f-gal'), preview=$('preview'), shot=$('shot');
+  var go=$('go'), note=$('note'), status=$('status'), chat=$('chat');
+  var mStep=$('m-step'), mHint=$('m-hint'), mFull=$('m-full'), soundBtn=$('sound'), stopBtn=$('stop');
+
+  /* ---------- 语音：分句合成，边生成边播，可打断 ---------- */
+  var voiceToken = 0;
+
+  function stopVoice(){
+    voiceToken++;
+    stopBtn.style.display = 'none';
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    if(window.__au){ try{ window.__au.pause(); }catch(e){} window.__au = null; }
+  }
+
+  function splitSentences(t){
+    var parts = t.replace(/\s+/g,' ').split(/(?<=[。！？；])/).filter(function(s){ return s.trim(); });
+    var out = [];
+    parts.forEach(function(s){
+      if(s.length <= 42) out.push(s);
+      else {
+        var buf = '';
+        for(var i=0;i<s.length;i++){
+          buf += s[i];
+          if(buf.length >= 34 && /[，、,]/ .test(s[i])){ out.push(buf); buf=''; }
+        }
+        if(buf) out.push(buf);
+      }
+    });
+    return out.length ? out : [t];
+  }
+
+  function playChunk(text, token, doneCb){
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: text.slice(0,300) }) })
+      .then(function(r){ if(!r.ok) throw 0; return r.blob(); })
+      .then(function(b){
+        if(token !== voiceToken) return;
+        var a = new Audio(URL.createObjectURL(b));
+        window.__au = a;
+        a.onended = doneCb;
+        a.onerror = doneCb;
+        a.play().catch(doneCb);
+      })
+      .catch(function(){ // 退回浏览器本地语音，保证“老师一定开口”
+        if(token !== voiceToken) return;
+        try{
+          var u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05;
+          u.onend = doneCb; window.speechSynthesis.speak(u);
+        }catch(e){ doneCb(); }
+      });
+  }
+
+  function speak(text){
+    if(!soundOn || !text) return;
+    stopVoice();
+    var token = voiceToken;
+    var chunks = splitSentences(String(text)).slice(0, 8);
+    var i = 0;
+    stopBtn.style.display = 'block';
+    (function next(){
+      if(token !== voiceToken){ return; }
+      if(i >= chunks.length){ stopBtn.style.display='none'; return; }
+      var c = chunks[i++];
+      playChunk(c, token, function(){ setTimeout(next, 60); });
+    })();
+  }
+  stopBtn.onclick = function(){ stopVoice(); };
+
+  soundBtn.onclick = function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 声音' : '🔇 静音';
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    if(!soundOn) stopVoice();
+  };
+
+  function localVoice(t){
+    if(!soundOn) return;
+    try{
+      var ss = window.speechSynthesis; if(!ss) return;
+      var u = new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=1.05; ss.speak(u);
+    }catch(e){}
+  }
+
+  function setMode(m){
+    mode = m;
+    [[mStep,'step'],[mHint,'hint'],[mFull,'full']].forEach(function(p){
+      p[0].setAttribute('aria-pressed', p[1] === m ? 'true' : 'false');
+    });
+  }
+  mStep.onclick = function(){ setMode('step'); };
+  mHint.onclick = function(){ setMode('hint'); };
+  mFull.onclick = function(){ setMode('full'); };
+
+  cam.onclick = function(){ fc.click(); };
+  gal.onclick = function(){ fg.click(); };
+  fc.onchange = function(){ handle(fc.files[0]); };
+  fg.onchange = function(){ handle(fg.files[0]); };
+
+  function say(msg, spin){
+    status.style.display = msg ? 'block' : 'none';
+    status.innerHTML = msg ? (spin ? '<span class="spinner"></span>' : '') + msg : '';
+  }
+
+  function handle(file){
+    if(!file) return;
+    if(!/image\//.test(file.type)){ say('这不是图片，换一张。'); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      var max = 1500, w = im.naturalWidth, h = im.naturalHeight;
+      if(Math.max(w,h) > max){ var k = max/Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      var cx = cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
+      img = cv.toDataURL('image/jpeg', 0.8);
+      shot.src = img; preview.style.display='block'; say('');
+      URL.revokeObjectURL(url);
+      localVoice('让我看看你遇到了什么难题。');
+    };
+    im.onerror = function(){ say('这张图片打不开，重新拍一张。'); };
+    im.src = url;
+  }
+
+  function post(path, payload){
+    return fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json(); });
+  }
+
+  function addBubble(who, text, canReplay){
+    var d = document.createElement('div');
+    d.className = 'bubble' + (who === 'me' ? ' mine' : '');
+    if(who === 'me'){
+      d.innerHTML = '<div class="body"></div>';
+      d.firstChild.textContent = text;
+    } else {
+      d.innerHTML = '<div class="ava">林</div><div class="body"><div class="tx"></div>' +
+        (canReplay === false ? '' : '<button class="listen" type="button">🔊 再念一遍</button>') + '</div>';
+      d.querySelector('.tx').textContent = text;
+      var b = d.querySelector('.listen');
+      if(b) b.onclick = function(){ speak(text); };
+    }
+    chat.appendChild(d);
+    d.scrollIntoView({ behavior:'smooth', block:'center' });
+    return d;
+  }
+
+  function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; profile=''; history=[]; finished=false; }
+
+  function showProblem(text){
+    var pr = document.createElement('div');
+    pr.className = 'problem';
+    pr.innerHTML = '<div class="lab">我看到的题目（先核对一下）</div><p></p><div class="fix"><button type="button">读错了？重拍一张</button></div>';
+    pr.querySelector('p').textContent = text || '（题目文字没完全读出来，我按图片理解）';
+    chat.appendChild(pr);
+    pr.querySelector('button').onclick = function(){ resetAll(); cam.click(); };
+  }
+
+  function startStep(){
+    busy = true; go.disabled = true;
+    say('正在读题…先在心里数一下题目给了几个条件', true);
+    chat.style.display = 'flex';
+    post('/api/step0', { image: img, note: note.value.trim(), kid: KID })
+      .then(function(d){
+        busy = false; go.disabled = false; say('');
+        if(!d || d.error || !d.say){ say('这次没接通，再点一次“发给林老师”。'); return; }
+        profile = d.problem || '';
+        showProblem(d.problem);
+        addBubble('lin', d.say);
+        speak(d.say);
+        if(d.focus) addBubble('lin', '考点：' + d.focus, false);
+        askQuestion(d.ask, d.choices);
+      })
+      .catch(function(){ busy = false; go.disabled = false; say('网络没通，换个网络再点一次。'); });
+  }
+
+  function askQuestion(ask, choices){
+    if(!ask) return;
+    history.push({ ask: ask, answer: '' });
+    var box = document.createElement('div');
+    box.className = 'bubble';
+    box.innerHTML = '<div class="ava">林</div><div class="body"><div class="asked"></div>' +
+      '<div class="choices"></div>' +
+      '<div class="answerbar"><input type="text" placeholder="自己写答案也可以"><button type="button">答</button></div>' +
+      '<button class="soft" type="button">我还是没看懂，再细一点</button></div>';
+    box.querySelector('.asked').textContent = ask;
+    var ch = box.querySelector('.choices');
+    (choices || []).forEach(function(c){
+      var b = document.createElement('button'); b.type='button'; b.textContent = c;
+      b.onclick = function(){ submit(b.textContent, box); };
+      ch.appendChild(b);
+    });
+    chat.appendChild(box);
+    box.scrollIntoView({ behavior:'smooth', block:'center' });
+
+    var input = box.querySelector('input');
+    box.querySelector('.answerbar button').onclick = function(){
+      var v = input.value.trim(); if(v) submit(v, box);
+    };
+    input.onkeydown = function(e){ if(e.key === 'Enter'){ var v = input.value.trim(); if(v) submit(v, box); } };
+    box.querySelector('.soft').onclick = function(){ submit('我还是没看懂，再细一点', box); };
+  }
+
+  function submit(ans, box){
+    if(busy || finished) return;
+    busy = true;
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = true; });
+    box.querySelector('input').disabled = true;
+    var last = history[history.length - 1];
+    if(last) last.answer = ans;
+    addBubble('me', ans);
+    var thinking = addBubble('lin', '嗯……', false);
+    post('/api/step', { profile: profile, history: history, answer: ans })
+      .then(function(d){
+        busy = false; thinking.remove();
+        if(!d || d.error || !d.say){ addBubble('lin', '刚才卡了一下，把答案再发一次？'); return; }
+        addBubble('lin', d.say);
+        speak(d.say);
+        if(d.done){
+          finished = true;
+          if(d.wrap){
+            var w = document.createElement('div');
+            w.className = 'wrap';
+            w.innerHTML = '<h3>这道题完整走一遍</h3><p></p><button class="listen" type="button">🔊 念完整解法</button>';
+            w.querySelector('p').textContent = d.wrap;
+            w.querySelector('.listen').onclick = function(){ speak(d.wrap); };
+            chat.appendChild(w);
+          }
+          var r = document.createElement('div');
+          r.className = 'row';
+          r.innerHTML = '<button class="ghost" type="button">再来一题</button><button class="ghost" type="button">换提示模式</button>';
+          var bs = r.querySelectorAll('button');
+          bs[0].onclick = function(){ resetAll(); cam.click(); };
+          bs[1].onclick = function(){ setMode('hint'); resetAll(); };
+          chat.appendChild(r);
+          r.scrollIntoView({ behavior:'smooth', block:'center' });
+          return;
+        }
+        if(d.ask) askQuestion(d.ask, d.choices);
+      })
+      .catch(function(){ busy = false; thinking.remove(); addBubble('lin', '网络断了一下，再发一次刚才的答案。'); });
+  }
+
+  function startOneShot(m){
+    busy = true; go.disabled = true;
+    say(m === 'hint' ? '正在找突破口…约 8 秒' : '正在写完整解法…约 15 秒', true);
+    chat.style.display = 'flex';
+    post('/api/solve', { image: img, mode: m, note: note.value.trim() })
+      .then(function(d){
+        busy = false; go.disabled = false; say('');
+        if(!d || d.error || !d.text){ say('这次没接通，再点一次。'); return; }
+        var box = document.createElement('div');
+        box.className = 'wrap';
+        box.innerHTML = '<h3></h3><p></p><button class="listen" type="button">🔊 念给我听</button>' +
+          '<div class="row"><button class="ghost" type="button">再来一题</button>' +
+          (m === 'hint' ? '<button class="ghost" type="button">讲完整些</button>' : '') + '</div>';
+        box.querySelector('h3').textContent = m === 'hint' ? '林老师给的提示' : '完整解法';
+        box.querySelector('p').textContent = d.text;
+        box.querySelector('.listen').onclick = function(){ speak(d.text); };
+        speak(d.text);
+        var bs = box.querySelectorAll('.row button');
+        bs[0].onclick = function(){ resetAll(); cam.click(); };
+        if(bs[1]) bs[1].onclick = function(){ chat.innerHTML = ''; startOneShot('full'); };
+        chat.appendChild(box);
+        box.scrollIntoView({ behavior:'smooth', block:'center' });
+      })
+      .catch(function(){ busy = false; go.disabled = false; say('网络没通，换个网络再点一次。'); });
+  }
+
+  go.onclick = function(){
+    if(!img) return;
+    clearChat();
+    if(mode === 'step') startStep(); else startOneShot(mode);
+  };
+
+  function resetAll(){
+    clearChat();
+    preview.style.display = 'none';
+    img = ''; note.value = '';
+    say('');
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+})();
+</script>
+</body>
+</html>
