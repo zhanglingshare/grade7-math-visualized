@@ -276,33 +276,74 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       });
   }
 
-  /* 语音队列：老师这次说的每一句都要念出来，一句接一句，不互相打断 */
+  /* 语音：整段话先并行取回音频，再按顺序放，句句紧接、不空档 */
+  function ttsFetch(text){
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){
+        var raw = atob(j.audio || '');
+        if(!raw.length) throw 0;
+        var buf = new Uint8Array(raw.length);
+        for(var k = 0; k < raw.length; k++) buf[k] = raw.charCodeAt(k);
+        return new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/mpeg'})));
+      });
+  }
+
   var speechQ = [], speaking = false;
+  var speakNode = null;
   function speak(text, node){
     if(!soundOn || !text) return;
-    speechQ.push({ t:String(text), n: node || null });
+    var t = String(text);
+    var chunks = splitSentences(t).slice(0, 8);
+    // 先把每一句的音频并行要回来，轮到谁就能立刻出声
+    var pend = chunks.map(function(c){ return ttsFetch(c).catch(function(){ return 'local'; }); });
+    speechQ.push({ t:t, n: node || null, chunks:chunks, pend:pend });
     if(!speaking) nextSpeech();
   }
+
   function nextSpeech(){
     var item = speechQ.shift();
     if(!item){ speaking = false; stopBtn.style.display = 'none'; return; }
     speaking = true;
     speakNode = item.n;
     var token = ++voiceToken;
-    var chunks = splitSentences(item.t).slice(0, 8);
     var spans = item.n ? item.n.querySelectorAll('.sent') : null;
+    var total = item.chunks.length;
     stopBtn.style.display = 'block';
     if(item.n) setSpeaking(item.n, true);
-    var i = 0;
-    (function next(){
+
+    (function play(i){
       if(token !== voiceToken){ if(item.n) setSpeaking(item.n, false); speaking = false; return; }
-      if(i >= chunks.length){ if(item.n) setSpeaking(item.n, false); setTimeout(nextSpeech, 120); return; }
-      var idx = i;
-      var c = chunks[i++];
-      var hl = (spans && spans[idx] && spans.length >= chunks.length) ? spans[idx] : null;
-      playChunk(c, token, function(){ setTimeout(next, 60); }, hl);
-    })();
+      if(i >= total){ if(item.n) setSpeaking(item.n, false); setTimeout(nextSpeech, 80); return; }
+      item.pend[i].then(function(a){
+        if(token !== voiceToken) return;
+        var hl = (spans && spans[i] && spans.length >= total) ? spans[i] : null;
+        if(hl) hl.classList.add('on');
+        visHot(item.chunks[i]);
+        var once = false;
+        var done = function(){
+          if(once) return; once = true;
+          if(hl) hl.classList.remove('on');
+          setTimeout(function(){ play(i + 1); }, 50);
+        };
+        var wd = setTimeout(done, 20000);
+        var fin = function(){ clearTimeout(wd); done(); };
+        if(a && a !== 'local'){
+          window.__au = a;
+          a.onended = fin; a.onerror = fin;
+          a.play().catch(fin);
+        } else {
+          try{
+            var u = new SpeechSynthesisUtterance(item.chunks[i]);
+            u.lang = 'zh-CN'; u.rate = 1.05;
+            u.onend = fin; u.onerror = fin;
+            window.speechSynthesis.speak(u);
+          }catch(e){ fin(); }
+        }
+      });
+    })(0);
   }
+
   stopBtn.onclick = function(){ stopVoice(); };
 
   soundBtn.onclick = function(){
@@ -414,18 +455,34 @@ img = cv.toDataURL('image/jpeg', 0.8);
     }
   }
 
-  var stepIdx = 0;
+  var stepIdx = 0, QN = 0;
+  function countSub(t){
+    var m = String(t || '').match(/[（(]\s?(\d)\s?[）)]/g) || [];
+    var n = 0;
+    m.forEach(function(x){ var d = x.replace(/[^0-9]/g, ''); if(d) n = Math.max(n, Number(d)); });
+    if(n < 2){
+      var c = String(t || '').match(/①|②|③|④|⑤/g);
+      n = c ? c.length : 0;
+    }
+    return n;
+  }
   function updateSteps(n, done){
     var bar = $('steps');
     if(!bar) return;
     bar.innerHTML = '';
     var lab = document.createElement('span');
-    lab.textContent = done ? '走完了，共 ' + n + ' 步' : '第 ' + Math.max(1, n) + ' 步';
+    var k = Math.max(1, n);
+    if(QN >= 2 && n <= QN){
+      lab.textContent = done ? '这题的 ' + QN + ' 问都走完了' : '第 ' + k + ' 问 / 共 ' + QN + ' 问';
+    } else {
+      lab.textContent = done ? '走完了，共 ' + n + ' 步' : '第 ' + k + ' 步';
+    }
     bar.appendChild(lab);
-    var total = Math.max(3, n + (done ? 0 : 1));
+    var total = QN >= 2 && n <= QN ? QN : Math.max(3, n + (done ? 0 : 1));
+    var filled = done ? total : Math.min(n, total);
     for(var i = 0; i < total; i++){
       var dot = document.createElement('span');
-      dot.className = 'dot' + (i < n ? ' f' : '') + (!done && i === n ? ' c' : '');
+      dot.className = 'dot' + (i < filled ? ' f' : '') + (!done && i === filled ? ' c' : '');
       bar.appendChild(dot);
     }
   }
@@ -449,6 +506,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; profile=''; history=[]; finished=false; }
 
   function showProblem(text){
+    QN = countSub(text);
     var pr = document.createElement('div');
     pr.className = 'problem';
     pr.innerHTML = '<div class="phead"><div class="lab">题目（一直跟着你）</div><div class="steps" id="steps"></div></div><p></p>' +
@@ -797,6 +855,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
           else errBubble('这次没接通：' + ((d && d.error) || '网络或服务超时') + '。可以重试，或者换张更清楚的图。', startNow);
           return;
         }
+        stopVoice();
         profile = d.problem || '';
         showProblem(d.problem);
         if(d.visual){
@@ -865,6 +924,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     post('/api/step', { profile: profile, history: history, answer: ans })
       .then(function(d){
         busy = false; thinking.remove();
+        stopVoice();
         if(!d || d.error || !d.say){
           if(d && d.limit) errBubble(d.error, null);
           else if(d && d.auth) errBubble('登录过期了，点“重新登录”输一次口令。', null);
