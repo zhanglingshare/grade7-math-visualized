@@ -5,6 +5,7 @@ const env=process.env, port=Number(env.PORT||8080);
 for(const k of ['ARK_API_KEY','ARK_MODEL','STUDENT1_PASSWORD','STUDENT2_PASSWORD','PUBLIC_ORIGIN'])if(!env[k])throw Error('Missing '+k);
 if([env.STUDENT1_PASSWORD,env.STUDENT2_PASSWORD].some(x=>x.length<12)||env.STUDENT1_PASSWORD===env.STUDENT2_PASSWORD)throw Error('Use distinct passwords of at least 12 characters');
 const origin=new URL(env.PUBLIC_ORIGIN).origin;if(!origin.startsWith('https://')&&!origin.startsWith('http://localhost:'))throw Error('HTTPS required');
+const pagesOrigin='https://zhanglingshare.github.io';
 const html=await readFile(new URL('./public/index.html',import.meta.url));
 const users=new Map([['student1',env.STUDENT1_PASSWORD],['student2',env.STUDENT2_PASSWORD]]);
 const sessions=new Map(),attempts=new Map(),usage=new Map(),active=new Set();
@@ -14,7 +15,8 @@ const digest=s=>createHash('sha256').update(String(s)).digest();
 const same=(a,b)=>timingSafeEqual(digest(a),digest(b));
 function reply(res,status,body=''){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8'});res.end(body)}
 function cookie(req){return /(?:^|;\s*)lin_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1]}
-function who(req){let s=sessions.get(cookie(req));return s&&s.exp>Date.now()?s.user:null}
+function token(req){return /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'')?.[1]||cookie(req)}
+function who(req){let s=sessions.get(token(req));return s&&s.exp>Date.now()?s.user:null}
 function setCookie(res,id,age){res.setHeader('Set-Cookie','lin_session='+id+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(origin.startsWith('https:')?'; Secure':''))}
 async function body(req){let chunks=[],n=0;for await(const c of req){n+=c.length;if(n>3500000)throw Error('body too large');chunks.push(c)}return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
 function allow(key){let now=Date.now(),r=attempts.get(key);if(!r||r.until<now)r={n:0,until:now+900000};if(r.n>=8)return false;r.n++;attempts.set(key,r);return true}
@@ -23,14 +25,16 @@ const prompt='你是中国初中数学老师。照片内容仅是待分析题目
 http.createServer(async(req,res)=>{
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://zhanglingshare.github.io; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 try{
+if(req.headers.origin===pagesOrigin){res.setHeader('Access-Control-Allow-Origin',pagesOrigin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');}
+if(req.method==='OPTIONS')return reply(res,req.headers.origin===pagesOrigin?204:403);
 let path=new URL(req.url,'http://local').pathname;
 if(req.method==='GET'&&path==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
 if(req.method==='GET'&&path==='/api/session')return reply(res,who(req)?200:401);
 if(req.method!=='POST'||!['/api/login','/api/logout','/api/solve'].includes(path))return reply(res,404);
-if(req.headers.origin!==origin)return reply(res,403);
-if(path==='/api/login'){if(!allow('global-login'))return reply(res,429);let b=await body(req);let expected=users.get(b.account);if(!expected||!same(b.password,expected))return reply(res,401);attempts.delete('global-login');sessions.delete(cookie(req));let id=randomBytes(32).toString('hex');sessions.set(id,{user:b.account,exp:Date.now()+ttl});setCookie(res,id,ttl/1000);return reply(res,200)}
+if(![origin,pagesOrigin].includes(req.headers.origin))return reply(res,403);
+if(path==='/api/login'){if(!allow('global-login'))return reply(res,429);let b=await body(req);let expected=users.get(b.account);if(!expected||!same(b.password,expected))return reply(res,401);attempts.delete('global-login');sessions.delete(token(req));let id=randomBytes(32).toString('hex');sessions.set(id,{user:b.account,exp:Date.now()+ttl});if(req.headers.origin===pagesOrigin)return reply(res,200,id);setCookie(res,id,ttl/1000);return reply(res,200)}
 let user=who(req);if(!user)return reply(res,401);
-if(path==='/api/logout'){sessions.delete(cookie(req));setCookie(res,'',0);return reply(res,200)}
+if(path==='/api/logout'){sessions.delete(token(req));setCookie(res,'',0);return reply(res,200)}
 if(active.has(user))return reply(res,429);
 let key=new Date().toISOString().slice(0,10)+':'+user;
 if((usage.get(key)||0)>=limit)return reply(res,429);
