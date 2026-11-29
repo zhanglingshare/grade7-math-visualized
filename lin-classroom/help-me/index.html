@@ -61,6 +61,15 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 @keyframes sp{to{transform:rotate(360deg)}}
 .foot{color:#6f8a9c;font-size:11px;line-height:1.7;margin-top:18px}
 #stop{position:fixed;right:14px;bottom:18px;font:inherit;font-size:13px;color:#1a1207;background:#ffd387;border:0;border-radius:99px;padding:11px 16px;box-shadow:0 6px 18px #0006;cursor:pointer;display:none;z-index:9}
+
+#gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420)}
+#gate .box{width:100%;max-width:360px;border:1px solid #64809366;border-radius:20px;background:#132535;padding:22px 18px;text-align:center}
+#gate .lk{font-size:28px}
+#gate h2{font-size:18px;margin:10px 0 6px}
+#gate p{color:#b9cddb;font-size:13px;line-height:1.7;margin:0 0 14px}
+#gate input{width:100%;padding:13px;border-radius:12px;border:1px solid #8fa7bc66;background:#0e1e2b;color:#f2f5f8;font:inherit;font-size:16px;text-align:center}
+#gate button{width:100%;margin-top:10px;font:inherit;font-weight:600;color:#1a1207;border:0;border-radius:12px;padding:13px;background:linear-gradient(120deg,#ffd387,#f1b25f);cursor:pointer}
+#gate .m{margin-top:10px;font-size:13px;color:#ffb0a3;min-height:18px}
 </style>
 </head>
 <body>
@@ -95,12 +104,25 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
 <div class="chat" id="chat"></div>
 <p class="foot">照片只用于这一次识别，不保存、不上传到公开位置。相机拍不清时，用相册里截图的题目往往更清楚。</p>
+
+<div id="gate">
+  <div class="box">
+    <div class="lk">🔒</div>
+    <h2>林老师 · 私人辅导室</h2>
+    <p>只给两个孩子用。<br>输入口令，30 天内不用再输。</p>
+    <input id="gp" type="password" autocomplete="off" placeholder="输入口令">
+    <button id="gb" type="button">进入</button>
+    <div class="m" id="gm"></div>
+  </div>
+</div>
 </main>
 <button id="stop" type="button">⏹ 停下</button>
 
 <script>
 (function(){
   var API = 'https://lin-math-voice.zhangyu0703.workers.dev';
+  var PASS = '';
+  try { PASS = localStorage.getItem('lin_pass') || ''; } catch(e) {}
   var TOKEN = '';
   var KID = '峰玮';
   var $ = function(id){ return document.getElementById(id); };
@@ -139,7 +161,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   }
 
   function playChunk(text, token, doneCb){
-    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: text.slice(0,300) }) })
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
       .then(function(r){ if(!r.ok) throw 0; return r.blob(); })
       .then(function(b){
         if(token !== voiceToken) return;
@@ -232,7 +254,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   }
 
   function post(path, payload){
-    return fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+    return fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify(payload) })
       .then(function(r){ return r.json(); });
   }
 
@@ -430,6 +452,30 @@ img = cv.toDataURL('image/jpeg', 0.8);
     say('');
     window.scrollTo({ top:0, behavior:'smooth' });
   }
+
+  // ---- 口令门 ----
+  (function(){
+    var gate = document.getElementById('gate');
+    var gp = document.getElementById('gp'), gb = document.getElementById('gb'), gm = document.getElementById('gm');
+    function hide(){ if(gate) gate.style.display = 'none'; }
+    function check(code){
+      if(!code){ gm.textContent = '先输入口令'; return; }
+      gm.textContent = '正在核对…';
+      fetch(API + '/api/pass', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ k: code }) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(d && d.ok){
+            PASS = code;
+            try{ localStorage.setItem('lin_pass', code); }catch(e){}
+            hide();
+          } else { gm.textContent = '口令不对'; gp.select(); }
+        })
+        .catch(function(){ gm.textContent = '网络没接通，再点一次'; });
+    }
+    if(gb) gb.onclick = function(){ check(gp.value.trim()); };
+    if(gp) gp.onkeydown = function(e){ if(e.key === 'Enter') check(gp.value.trim()); };
+    if(PASS){ check(PASS); } else { setTimeout(function(){ if(gp) gp.focus(); }, 200); }
+  })();
 })();
 </script>
 </body>
