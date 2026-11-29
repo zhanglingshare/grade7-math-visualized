@@ -615,7 +615,49 @@ img = cv.toDataURL('image/jpeg', 0.8);
     return true;
   }
 
-  /* 后端没给图形时，按题目文字做一张保守的示意草图：只画题目已明说的对象和条件，猜不准就不画 */
+  /* 路线图：一个人/车依次走了几段，途经几处 → 沿线画出来，只标距离与先后，不写坐标 */
+  function drawRoute(spec, g){
+    var legs = (spec.legs || []).slice(0, 6);
+    if(legs.length < 2) return false;
+    var names = [String(spec.start || '起点').slice(0, 4)], pos = [0], acc = 0;
+    legs.forEach(function(l, i){
+      acc += (Number(l.dir) >= 0 ? 1 : -1) * Math.max(0.1, Number(l.dist) || 0);
+      pos.push(acc);
+      names.push(String(l.to || ('第' + (i + 1) + '站')).slice(0, 4));
+    });
+    var lo = Math.min.apply(null, pos), hi = Math.max.apply(null, pos);
+    if(hi - lo < 0.2) return false;
+    var pad = (hi - lo) * 0.1;
+    var X = function(v){ return 10 + (v - (lo - pad)) / ((hi - lo) + 2 * pad) * 80; };
+    var ay = 26;
+    g.appendChild(sv('line', { x1:7, y1:ay, x2:93, y2:ay, class:'ln draw' }));
+    g.appendChild(sv('path', { d:'M93 ' + ay + ' l-2.6 -1.8 M93 ' + ay + ' l-2.6 1.8', class:'ln' }));
+    g.appendChild(sv('path', { d:'M7 ' + ay + ' l2.6 -1.8 M7 ' + ay + ' l2.6 1.8', class:'ln' }));
+    tlabel(g, 7, ay + 7.6, '西', 'lbq');
+    tlabel(g, 93, ay + 7.6, '东', 'lbq');
+
+    names.forEach(function(n, i){
+      var pg = sv('g', { 'data-tok': tok(n) });
+      pg.appendChild(sv('circle', { cx:X(pos[i]), cy:ay, r:1.7, class:'ring' }));
+      var c = sv('circle', { cx:X(pos[i]), cy:ay, r:2.1, class:'pt' });
+      c.style.animationDelay = (0.35 + i * 0.16) + 's';
+      pg.appendChild(c);
+      tlabel(pg, X(pos[i]), ay - (i % 2 ? 4.8 : 9.4), n, 'lb');
+      if(i === 0) tlabel(pg, X(pos[i]), ay + 5.6, '0', 'lbq');
+      g.appendChild(pg);
+    });
+
+    legs.forEach(function(l, i){
+      var a = X(pos[i]), b = X(pos[i + 1]);
+      var ry = ay + 10 + i * 6.2;
+      var dirX = b >= a ? -1 : 1;
+      g.appendChild(sv('path', { d:'M' + a + ' ' + ry + ' H' + b, class:'ln' }));
+      g.appendChild(sv('path', { d:'M' + b + ' ' + ry + ' l' + (dirX * 2.4) + ' -1.6 M' + b + ' ' + ry + ' l' + (dirX * 2.4) + ' 1.6', class:'ln' }));
+      tlabel(g, (a + b) / 2, ry - 1.6, String(l.dist) + '千米', 'note');
+    });
+    return true;
+  }
+
   function guessVisual(p){
     var t = String(p || '');
     if(!t) return null;
@@ -630,7 +672,20 @@ img = cv.toDataURL('image/jpeg', 0.8);
       }
     }
 
-    // 二、数轴 / 动点 → 数轴图
+    // 二、行程 / 路线（向东向西走了几段）→ 路线图
+    if(/向东|向西|正东|正西/.test(t) && /[\d.]+\s*(千米|公里|km)/.test(t)){
+      var sm = /从([\u4e00-\u9fa5]{2,6}?)(?:出发|开始)/.exec(t);
+      var startName = sm ? sm[1] : '起点';
+      var legs = [], lm, dirS = 1;
+      var lre = /(?:向(东|西))?\s*(?:继续|然后|接着|又|再)?\s*(?:走了|走|行驶了|行驶|行了)?\s*([\d.]+)\s*(?:千米|公里|km)(?:\s*(?:到达|到|来到))?\s*([\u4e00-\u9fa5]{2,6}?家|超市|学校|车站|终点)/g;
+      while((lm = lre.exec(t)) && legs.length < 6){
+        if(lm[1]) dirS = (lm[1] === '东' ? 1 : -1);
+        legs.push({ dist: Number(lm[2]), dir: dirS, to: lm[3] });
+      }
+      if(legs.length >= 2) return { type:'route', start:startName, legs:legs };
+    }
+
+    // 三、数轴 / 动点 → 数轴图
     if(/数轴|动点|正方向|向右|向左|负半轴|正半轴/.test(t)){
       var pts = [], m, re = /([A-Za-z])\s*(?:表示|对应|在|是|＝|=|:)\s*(-?\d+(?:\.\d+)?)/g;
       while((m = re.exec(t)) && pts.length < 4){
@@ -653,7 +708,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       }
     }
 
-    // 三、三角形 / 边长已知 → 几何草图
+    // 四、三角形 / 边长已知 → 几何草图
     if(/三角形|等腰|等边|直角|∠|⊥/.test(t)){
       var lens = {}, lm, lre = /([A-Z])\s*([A-Z])\s*[=＝]\s*([\d.]+)(?:\s*(cm|厘米|米))?/g;
       while((lm = lre.exec(t))){ lens[lm[1] + lm[2]] = lm[3] + (lm[4] === '厘米' ? 'cm' : (lm[4] === 'cm' ? 'cm' : (lm[4] === '米' ? 'm' : ''))); }
@@ -688,10 +743,11 @@ img = cv.toDataURL('image/jpeg', 0.8);
     host.innerHTML = guessed
       ? '<div class="cap"><b>🧭 照题目画的草图</b><span>示意，看关系就够，不必量准</span></div>'
       : '<div class="cap"><b>🧭 老师先把题画成这样</b><span>先看懂图，再动笔</span></div>';
-    var svg = sv('svg', { viewBox:'0 0 100 46', role:'img' });
+    var svg = sv('svg', { viewBox:'0 0 100 ' + (type === 'route' ? 56 : 46), role:'img' });
     var ok = false;
     try{
       if(type === 'numberline'){ drawNumberline(spec, svg); ok = true; }
+      else if(type === 'route'){ ok = drawRoute(spec, svg); }
       else if(type === 'segment'){ ok = drawSegment(spec, svg); }
       else if(type === 'geometry'){ ok = drawGeometry(spec, svg); }
       else if(type === 'balance'){ ok = drawBalance(spec, svg); }
