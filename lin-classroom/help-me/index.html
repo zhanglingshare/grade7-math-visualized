@@ -138,6 +138,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .vis g.hot .ring{opacity:1;r:4.6}
 .vis g.hot .lb{fill:#ffe9c2}
 .vis g.hot{filter:drop-shadow(0 0 4px #ffd38799)}
+.vis g.hot .ln{stroke:#ffe1a8}
+.vis g.hot .expr{fill:#ffe9c2}
 .vis .note{fill:#9fc4d6;font-size:3.5px;text-anchor:middle}
 .vis .ghost{color:#9fc4d6}
 #gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420)}
@@ -283,6 +285,27 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   }
 
   /* 语音：一条消息只合成一次，开口快、不空档、不叠音 */
+
+  /* 数学符号先翻成人话再念，别让朗读念成"减号斜杠" */
+  function mathSay(t){
+    var s = String(t || '');
+    s = s.replace(/(^|[^0-9A-Za-z）)])\s*[-\u2212\u2013]\s*(?=\d)/g, '$1负');
+    s = s.replace(/(\d+)\s*\/\s*(\d+)/g, '$2分之$1');
+    s = s.replace(/\u00b2/g, '的平方').replace(/\u00b3/g, '的立方')
+         .replace(/\u221a\s*/g, '根号').replace(/\u2220/g, '角')
+         .replace(/\u25b3/g, '三角形').replace(/\u00b0/g, '度')
+         .replace(/\u22a5/g, '垂直').replace(/\u2225/g, '平行')
+         .replace(/\u2264/g, '小于等于').replace(/\u2265/g, '大于等于')
+         .replace(/\u2260/g, '不等于').replace(/\u00b1/g, '正负')
+         .replace(/\u2248/g, '约等于');
+    s = s.replace(/[（(]/g, '，括号，').replace(/[）)]/g, '，括号');
+    s = s.replace(/\bcm\b/gi, '厘米').replace(/\bmm\b/gi, '毫米');
+    s = s.replace(/×|\*/g, '乘').replace(/÷/g, '除以')
+         .replace(/\+/g, '加').replace(/[-\u2212]/g, '减').replace(/[=＝]/g, '等于');
+    s = s.replace(/，\s*，/g, '，').replace(/\s{2,}/g, ' ').trim();
+    return s;
+  }
+
   function ttsFetch(text){
     return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -662,9 +685,11 @@ img = cv.toDataURL('image/jpeg', 0.8);
     if(!names.length) return false;
     (spec.lines || []).forEach(function(pair, i){
       if(!pair || !pts[pair[0]] || !pts[pair[1]]) return;
+      var eg = sv('g', { 'data-tok': tok(pair[0] + pair[1] + '|边' + pair[0] + pair[1]) });
       var l = sv('line', { x1:pts[pair[0]][0], y1:pts[pair[0]][1], x2:pts[pair[1]][0], y2:pts[pair[1]][1], class:'ln draw' });
       l.style.animationDelay = (i * 0.12) + 's';
-      g.appendChild(l);
+      eg.appendChild(l);
+      g.appendChild(eg);
     });
     names.forEach(function(n, i){
       var pg = sv('g', { 'data-tok': tok(n) });
@@ -693,14 +718,20 @@ img = cv.toDataURL('image/jpeg', 0.8);
   function drawBalance(spec, g){
     if(!spec.left && !spec.right) return false;
     var y = 12;
-    g.appendChild(sv('line', { x1:18, y1:y, x2:82, y2:y, class:'ln draw' }));
+    var beam = sv('g', { 'data-tok': tok('等式|两边|天平|一样重') });
+    beam.appendChild(sv('line', { x1:18, y1:y, x2:82, y2:y, class:'ln draw' }));
+    g.appendChild(beam);
     g.appendChild(sv('path', { d:'M50 ' + (y + 0) + ' l-3 5 h6 z', class:'ln' }));
     g.appendChild(sv('line', { x1:24, y1:y, x2:24, y2:y + 6, class:'ln' }));
     g.appendChild(sv('line', { x1:76, y1:y, x2:76, y2:y + 6, class:'ln' }));
-    g.appendChild(sv('rect', { x:8, y:y + 6, width:32, height:12, rx:2, class:'boxfill' }));
-    g.appendChild(sv('rect', { x:60, y:y + 6, width:32, height:12, rx:2, class:'boxfill' }));
-    tlabel(g, 24, y + 13.6, String(spec.left || ''), 'expr');
-    tlabel(g, 76, y + 13.6, String(spec.right || ''), 'expr');
+    var lg = sv('g', { 'data-tok': tok(String(spec.left || '') + '|左边') });
+    lg.appendChild(sv('rect', { x:8, y:y + 6, width:32, height:12, rx:2, class:'boxfill' }));
+    tlabel(lg, 24, y + 13.6, String(spec.left || ''), 'expr');
+    g.appendChild(lg);
+    var rg = sv('g', { 'data-tok': tok(String(spec.right || '') + '|右边') });
+    rg.appendChild(sv('rect', { x:60, y:y + 6, width:32, height:12, rx:2, class:'boxfill' }));
+    tlabel(rg, 76, y + 13.6, String(spec.right || ''), 'expr');
+    g.appendChild(rg);
     tlabel(g, 50, y - 3, '两边一样重', 'note');
     return true;
   }
@@ -858,7 +889,10 @@ img = cv.toDataURL('image/jpeg', 0.8);
     });
     var gs = VIS.querySelectorAll('g[data-tok]');
     Array.prototype.forEach.call(gs, function(g){
-      var on = hit.indexOf(g.getAttribute('data-tok')) >= 0;
+      var keys = String(g.getAttribute('data-tok')).split('|');
+      var on = false;
+      keys.forEach(function(k){ if(hit.indexOf(k) >= 0) on = true; });
+
       if(on) g.classList.add('hot'); else g.classList.remove('hot');
     });
     if(hit.length) setTimeout(function(){ if(VIS) Array.prototype.forEach.call(VIS.querySelectorAll('g.hot'), function(g){ g.classList.remove('hot'); }); }, 2600);
@@ -868,6 +902,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   window.__guessVisual = guessVisual;
   window.__renderVisual = renderVisual;
   window.__countProblems = countProblems;
+  window.__mathSay = mathSay;
 
   var secondDone = false;
   function hasTwoParts(t){
