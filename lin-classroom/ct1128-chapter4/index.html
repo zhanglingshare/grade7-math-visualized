@@ -756,9 +756,9 @@ function show(j,help=false){
  $('scene').innerHTML=renderArt(b.v,0,false);
  $('ld-result').textContent=before||read?'':label(b.q);
  let audioDone=false,motionDone=read||before,finished=false;
- const finish=()=>{if(!valid(id)||finished||!audioDone||!motionDone)return;finished=true;playing=false;$('ld-pause').textContent='重听';$('ld-status').textContent='停一下。看懂图形和算式，准备好再继续。';$('ld-next').textContent=read?'开始理解 →':before?'看懂条件 · 看演示 →':at===lessons.length-1?'我看懂了 · 本课完成 →':'我看懂了 · 继续 →'};
+ let readingResult=false;const finish=()=>{if(!valid(id)||finished||!audioDone||!motionDone)return;if(j===1&&!help&&!readingResult){readingResult=true;audioDone=false;speech(answerText(b),()=>{if(!valid(id))return;audioDone=true;finish()});return;}finished=true;playing=false;$('ld-pause').textContent='重听';$('ld-status').textContent='停一下。看懂图形和算式，准备好再继续。';$('ld-next').textContent=read?'开始理解 →':before?'看懂条件 · 看演示 →':at===lessons.length-1?'我看懂了 · 本课完成 →':'我看懂了 · 继续 →'};
  if(!motionDone){let start=performance.now(),duration=Math.max(3200,Math.min(9000,spoken.length*135));function frame(now){if(!valid(id))return;let p=cl((now-start)/duration);$('scene').innerHTML=renderArt(b.v,p,p===1);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;$('ld-result').textContent=label(b.q)+'：'+b.ans[0];finish()}}raf=requestAnimationFrame(frame)}
- speech(spoken,()=>{if(!valid(id))return;if(j===1&&!help){$('scene').innerHTML=renderArt(b.v,1,true);$('ld-result').textContent=label(b.q)+'：'+b.ans[0];motionDone=true;const end=()=>{audioDone=true;finish()};speech(answerText(b),end)}else{audioDone=true;finish()}});
+ speech(spoken,()=>{if(!valid(id))return;audioDone=true;finish()});
 }
 function complete(){
  stop();view='done';stage='summary';$('pacebar').hidden=true;document.body.classList.remove('paced');const l=D[idx],b=lessons.at(-1);
