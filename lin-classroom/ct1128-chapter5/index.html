@@ -1277,13 +1277,24 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  const oldHome=home, oldChoose=choose, oldVoice=$('voice').onclick;
  let n=0,answer=null,serial=0,active=false,lastP=0;
  const slides=[
- {title:'乒乓球：还差几分？',say:'峰玮，你打乒乓球时，假设现在七比五。你已经拿了七分，想先拿到十一分。接下来还需要赢几个球？每赢一球加一分。先别急着算，看记分牌。',q:'还不知道的数量是什么？',opts:['已经拿到的7分','还需要赢的球数'],ok:1,why:'七分已经知道，目标十一分也知道。还需要赢几球，才是未知数。',hint:'七分是已知数。还缺多少分才是我们要找的。'},
+ {title:'乒乓球：还差几分？',say:'峰玮，你打乒乓球时，假设现在七比五。你已经拿了七分，假设对手分数不变，想先拿到十一分。接下来还需要赢几个球？每赢一球加一分。先别急着算，看记分牌。',q:'还不知道的数量是什么？',opts:['已经拿到的7分','还需要赢的球数'],ok:1,why:'七分已经知道，目标十一分也知道。还需要赢几球，才是未知数。',hint:'七分是已知数。还缺多少分才是我们要找的。'},
  {title:'把不知道的数叫作 x',say:'我们给还需要赢的球数取个名字，叫 x。它不代表乘号，只代表一个暂时不知道的数。已经拿到的七分，加上以后赢的 x 分，正好是目标十一分。',q:'哪个式子表达这个关系？',opts:['7+x=11','7×x=11','11+x=7'],ok:0,why:'原有分数加上新增分数等于目标分数。这个含未知数的等式就是方程。',hint:'记分牌每赢一球加一分，不是把原来的七分乘起来。'},
  {title:'亲眼看见 x 的值',say:'现在看动画。每赢一个球，记分牌增加一分。从七到八，到九，到十，到十一。我们一共增加了四分。因此 x 等于四。把四放回七加 x，结果确实是十一。',q:'为什么 x=4 是方程的解？',opts:['因为7+4=11','因为x只能是4'],ok:0,why:'把四代回这个方程，等号左右相等，所以四是这个方程的解。其他方程的解可能不同。',hint:'判断一个数是不是方程的解，就把它代回原来的等式。'},
  {title:'游戏仓库：物资怎么数？',say:'再想象三角洲游戏的仓库。这里我们只数补给，不讨论游戏规则。三个相同的补给箱，每箱的物资数量一样，箱外还有两件，总数十四件。每箱几件还不知道，仍然可以用 x 表示。',q:'三个箱子里的物资合起来怎么表示？',opts:['x+3','3x','x³'],ok:1,why:'三箱，每箱都有 x 件，合计 x+x+x，也就是3x。',hint:'是三个相同的 x 相加，不是三个 x 相乘。'},
  {title:'把场景变成方程',say:'三个箱子一共三乘以 x 件，再加箱外两件，恰好等于十四件。你看，图上的箱子、零散物资和总数，可以一项一项翻译成数学式子。',q:'应该写出哪个方程？',opts:['3x=14','3x+2=14','3+x+2=14'],ok:1,why:'三个箱子的总量3x，加箱外2件，才是总量14。',hint:'别漏掉箱外的两件物资。'},
  {title:'把总数分回每个箱子',say:'十四件先去掉箱外的两件，剩十二件。把十二件平均放进三个箱子，每箱四件。看物资怎样移动。代回方程，三乘四加二等于十四。',q:'每个箱子装多少件？',opts:['12件','4件','6件'],ok:1,why:'(14−2)÷3=4。三个箱子共12件，加箱外2件等于14件。',hint:'先去掉箱外两件，再把剩下的十二件平均分三份。'},
  {title:'认识方程的两个条件',say:'刚才的七加 x 等于十一，还有三乘以 x 加二等于十四，都是方程。为什么？它们有等号，还含有未知数。七加四等于十一虽然也是等式，但没有未知数，所以不是方程。接下来我们再学习什么叫一元一次方程。',q:'下面哪个是方程？',opts:['7+4=11','7+x=11','7+x'],ok:1,why:'方程必须同时满足两个条件：含有未知数，并且是等式。',hint:'先找等号，再找还不知道的数，两个条件缺一不可。'}
+ ];
+
+ /* LIFE-SLOW-TEACHING: a separate spoken cue for each visual action. */
+ const cues=[
+ [['峰玮，想象你正在打乒乓球。先不算，我们来看记分牌。左边是你的七分，右边是对手的五分。',0,.12],['今天只做一个小练习：假设对手的分数不变，你想先把自己的分数增加到十一。看下面的记分格，蓝色表示已经拿到的分。',.12,.45],['七分是知道的，十一分这个目标也是知道的。可是还要赢几个球，我们暂时不知道。这个不知道的数量，就是今天要找的未知数。',.45,.8],['现在先不急着找答案。我想问你：题目里，到底哪个数量还不知道？你看着记分牌，自己选一下。',.8,1]],
+ [['刚才我们找到了未知数。接下来给它取个名字，叫字母 x。它不是乘号，也不是固定等于某个数。这里专门表示还要拿到的分数。',0,.2],['看下方的蓝色格子，已经有七分。再看右边没有填上的格子，它们合起来就是还没有得到的 x 分。',.2,.55],['已拿到的分数，加上以后拿到的分数，就等于目标分数。所以写成七加 x 等于十一。等号表示两边说的是同样的总量。',.55,1],['为什么不是七乘 x？因为每赢一球只是增加一分，并不是把原来的七分变成几倍。试着选出正确的式子。',1,1]],
+ [['现在我们来检验刚才的方程。先看七分，还没有新增分数。每多赢一个球，只加一分。',0,0],['赢第一个球，七分加一分，变成八分。看新增的绿色格子。',0,.25],['再赢第二个球，八分变九分。注意，这时一共新增了两分。',.25,.5],['第三个球，九分变十分。',.5,.75],['第四个球，十分变十一分。达到目标了。一共新增四分，所以 x 等于四。',.75,1],['我们还要检查一下。把原式中的 x 换成四，七加四等于十一，正好成立。这叫代入检验。四是这个方程的解，不代表所有方程的解都是四。',1,1]],
+ [['换一个你熟悉的情境。想象三角洲游戏里的补给仓库，不过这里是我们自己设定的数学练习，不涉及实际游戏规则。',0,0],['看左、中、右三个箱子。它们里面的物资数量相同，具体数量我们还不知道。注意，是每个箱子里面的数量相同。',0,.65],['我们仍然用 x 表示每箱物资的数量。第一个箱子是一个 x，第二个也是一个 x，第三个还是一个 x。',.65,1],['箱外还有两件物资，但我现在只问箱内三个箱子的合计。三个相同的数相加，可以怎样表示？想一想，三个 x 相加和三个 x 相乘有什么不同。',1,1]],
+ [['这次我们把仓库里所有物资都算进去。先看三个箱子。每箱 x 件，三箱就是三个 x 相加。写成三乘以 x，通常省略乘号，写作三 x。',0,.6],['再看下方两件黄色物资。它们没有装进箱子，因此还要加上二。千万不要把二也乘以三。',.6,.83],['题目说全部有十四件，所以箱内的三 x 加上箱外的二，等于十四。这就是三 x 加二等于十四。',.83,1],['你看，方程不是凭空变出来的。图上每个数量都能找到对应的数学符号。现在选出能表达全部数量关系的方程。',1,1]],
+ [['我们知道全部十四件，箱外有两件。要找每箱的数量，第一步先把这两件单独留下。剩下的十二件才是箱内物资。',0,.15],['接下来把十二件平均分给三个相同的箱子。看蓝色物资移动的过程。每个箱子必须分到一样多，不能随便分。',.15,.87],['分完了。数一下每个箱子，有四件。十二除以三等于四。因此未知数 x 等于四。',.87,1],['最后我们把答案放回原题。三个箱子各四件，就是十二件，再加外面两件，合计十四件。原来的条件全部满足，答案才可靠。',1,1]],
+ [['现在把乒乓球和仓库两个例子放在一起。第一个式子，七加 x 等于十一，有一个不知道的分数，也有等号。',0,1/3],['第二个式子，三 x 加二等于十四，有一个不知道的箱内数量，也有等号。这两个式子都属于方程。',1/3,2/3],['再看七加四等于十一。它是一个正确的等式，但是七、四、十一都已经知道，没有未知数，所以不是方程。',2/3,1],['记住，不是看到字母就叫方程，也不是看到等号就叫方程。必须同时满足两个条件：含有未知数，而且是等式。七加 x 只有表达式，没有等号，也不是方程。现在自己判断一下。',1,1]]
  ];
  const clamp=x=>Math.max(0,Math.min(1,x));
  const C={bg:'#102633',green:'#91dbad',gold:'#f3ce82',blue:'#83d1ef',white:'#eef5f6',dim:'#abc1cb',line:'#3e6271',red:'#ffa592'};
@@ -1336,10 +1347,20 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  document.head.appendChild(css);
  function run(){
   stop();const id=++serial,tk=token,s=slides[n];lastP=0;
-  $('narr').textContent=s.say;$('life-scene').innerHTML=scene(n,0,answer===s.ok);
-  const start=performance.now(),duration=n===2?5200:n===5?3800:2200;
-  function frame(now){if(!active||id!==serial||tk!==token||stage!=='intro'||!$('life-scene'))return;lastP=clamp((now-start)/duration);$('life-scene').innerHTML=scene(n,lastP,answer===s.ok);if(lastP<1)raf=requestAnimationFrame(frame);}
-  raf=requestAnimationFrame(frame);speak(s.say);
+  const valid=()=>active&&id===serial&&tk===token&&stage==='intro'&&!!$('life-scene');
+  const script=cues[n];let k=0;
+  $('life-feedback').textContent='先听老师讲，再看图上的变化。';
+  function cue(){
+   if(!valid())return;
+   if(k>=script.length){$('life-feedback').textContent='老师讲完了。现在轮到你思考。';return}
+   const [words,from,to]=script[k++];$('narr').textContent=words;
+   let speechDone=false,motionDone=from===to;const started=performance.now(),duration=n===2?1300:n===5?2600:1400;
+   const finish=()=>{if(valid()&&speechDone&&motionDone)setTimeout(cue,900)};
+   lastP=from;$('life-scene').innerHTML=scene(n,from,answer===s.ok);
+   if(!motionDone){function frame(now){if(!valid())return;const p=clamp((now-started)/duration);lastP=from+(to-from)*p;$('life-scene').innerHTML=scene(n,lastP,answer===s.ok);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame);}
+   speak(words,()=>{speechDone=true;finish()});
+  }
+  cue();
  }
  function render(){
   stop();stage='intro';syncPace();const s=slides[n];answer=null;
@@ -1357,6 +1378,6 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  home=function(){active=false;serial++;oldHome();if($('lin-start')){$('lin-start').textContent='从乒乓球开始 · 认识方程';$('lin-start').onclick=start;}};
  choose=function(){if(idx===4){start();return;}active=false;oldChoose()};
  $('voice').onclick=()=>{if(active&&stage==='intro'){muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(muted){stop();serial++;}else run();}else oldVoice()};
- window.CH5_AUDIT.lifeEntry={scene,slides,start};window.CH5_AUDIT.choose=choose;window.CH5_AUDIT.home=home;
+ window.CH5_AUDIT.lifeEntry={scene,slides,cues,start};window.CH5_AUDIT.choose=choose;window.CH5_AUDIT.home=home;
  home();
 })();</script></body></html>
