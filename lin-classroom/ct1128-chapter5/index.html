@@ -725,6 +725,13 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
     }
     priorAnimate(k,v,f,challenge,si);
   };
+  const priorArt=art;
+  art=function(k,v,t=0,f='',challenge=false,si=0){
+    if(!challenge&&stage==='watch'&&['classify','check','balance','combine','move','expand','fraction','pipeline'].includes(k)){
+      return teachingScene(k,si,t);
+    }
+    return priorArt(k,v,t,f,challenge,si);
+  };
   function runChallengeMotion(l,q){
     if(!q||!$('scene'))return;
     /* 挑战页只动画题目条件，不呈现任何解题步骤或答案。 */
