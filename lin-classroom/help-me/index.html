@@ -30,6 +30,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .mode small{color:#91adbd;font-size:12px;line-height:1.5}
 .mode[aria-pressed="true"]{border-color:#ffd387;background:linear-gradient(120deg,#233446,#1b2c3d)}
 .preview{display:none;margin-top:12px}
+#setup.hasimg .pick{display:none}
+#setup.hasimg .howto{display:none}
 .preview img{width:100%;max-height:32vh;object-fit:contain;border-radius:14px;border:1px solid #64809366;background:#0a1420;display:block}
 .note{width:100%;margin-top:10px;padding:11px 12px;border-radius:12px;border:1px solid #8fa7bc66;background:#0e1e2b;color:#f2f5f8;font:inherit;font-size:13px}
 .primary{width:100%;margin-top:12px;font:inherit;font-size:16px;font-weight:600;color:#1a1207;border:0;border-radius:14px;padding:15px;background:linear-gradient(120deg,#ffd387,#f1b25f);cursor:pointer}
@@ -64,6 +66,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .pcard p{margin:0 0 9px;font-size:13.5px;line-height:1.55;color:#e6f0f7;max-height:4.6em;overflow:hidden}
 .pcard button{font:inherit;font-size:13px;color:#1a1207;border:0;border-radius:10px;background:#ffd387;padding:8px 14px;cursor:pointer}
 .pcard .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pcard button{white-space:nowrap}
 .pcard .say2{background:transparent;color:#9fc9dd;border:1px solid #7fa3b866}
 .sayans{background:#8fd6cf!important;color:#08211f!important}
 .soft{width:100%;margin-top:8px;font:inherit;font-size:12.5px;color:#9fc4d6;border:1px dashed #8fa7bc66;border-radius:12px;background:none;padding:9px;cursor:pointer}
@@ -153,6 +156,45 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .vis .ckn{fill:#8fb3c6;font-size:3.2px;text-anchor:middle}
 .vis .slot{fill:none;stroke:#8fbccd;stroke-width:1;stroke-dasharray:2 1.6;opacity:.7}
 .vis .ghost{color:#9fc4d6}
+
+/* ---------- 自适应：手机 / 平板 / 电脑，三套排法 ---------- */
+.top{max-width:560px;margin:0 auto;padding:14px 14px 0}
+.stage{max-width:560px;margin:0 auto;padding:0 14px 28px}
+.col-a,.col-b{min-width:0}
+.wait{margin:14px 0 0;padding:18px 16px;border:1px dashed #7fa3b866;border-radius:16px;color:#9fc4d6;font-size:14px;line-height:1.8;text-align:center}
+@media (min-width:600px){
+  main{max-width:100%}
+  .top{max-width:760px;padding:20px 20px 0}
+  .stage{max-width:760px;padding:0 20px 34px}
+  h1{font-size:26px}
+  .lead{font-size:14px}
+  .preview img{max-height:46vh}
+  .bubble .body{font-size:15.5px}
+  .choices button{font-size:15px;padding:12px 18px;min-height:46px}
+  .pcard p{font-size:15px}
+  .pcard button{font-size:14.5px;min-height:44px}
+  #stop{right:26px;bottom:26px;font-size:14px}
+  .wait{margin-top:18px}
+}
+@media (min-width:1024px){
+  main{max-width:100%}
+  .top{max-width:1240px;padding:22px 30px 0}
+  .stage{max-width:1240px;padding:0 30px 44px;display:grid;grid-template-columns:minmax(300px,40%) minmax(0,1fr);gap:32px;align-items:start}
+  h1{font-size:29px;margin-top:6px}
+  .lead{font-size:15px;max-width:760px}
+  .col-a{position:sticky;top:16px}
+  .preview{margin-top:14px}
+  .preview img{max-height:64vh}
+  .wait{margin:0;padding:40px 24px;font-size:15px}
+  .chat{margin-top:0;gap:12px}
+  .bubble .body{font-size:16px;line-height:1.8;max-width:680px}
+  .ava{flex:0 0 36px;width:36px;height:36px;font-size:17px}
+  .choices button{font-size:16px;padding:13px 20px}
+  .pcard p{font-size:15.5px}
+  .problem p{font-size:15px}
+  .foot{max-width:1240px;margin:0 auto;padding:0 30px 30px}
+}
+
 #gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420)}
 #gate .box{width:100%;max-width:360px;border:1px solid #64809366;border-radius:20px;background:#132535;padding:22px 18px;text-align:center}
 #gate .lk{font-size:28px}
@@ -165,11 +207,16 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 </head>
 <body>
 <main>
+<div class="top">
 <header><a href="../math-home/">‹ 数学教室</a><strong>林老师，帮帮我</strong><button id="sound" type="button" aria-pressed="true">🔊 声音</button></header>
 
 <h1>遇到难题了？拍给我看看</h1>
 <p class="lead">峰玮，把不会做的题目拍给林老师。我会先看题、先说话，再带你一步一步找突破口，而不是直接给你抄答案。</p>
 
+</div>
+
+<div class="stage">
+<div class="col-a">
 <div class="panel" id="setup">
   <div class="pick">
     <button id="cam" type="button"><span>📷</span>拍照上传<small>课本 · 作业 · 试卷</small></button>
@@ -199,7 +246,13 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   <div class="status" id="status"></div>
 </div>
 
+</div>
+<div class="col-b">
+<p class="wait" id="wait">拍完照，我就在这儿一句一句带你走：先看图、再张口，不猜题。</p>
 <div class="chat" id="chat"></div>
+</div>
+</div>
+
 <p class="foot">照片只用于这一次识别，不保存、不上传到公开位置。相机拍不清时，用相册里截图的题目往往更清楚。</p>
 
 <div id="gate">
@@ -444,7 +497,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
       var cx = cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
       img = cv.toDataURL('image/jpeg', 0.8);
-      shot.src = img; preview.style.display='block'; say('');
+      shot.src = img; preview.style.display='block'; $('setup').classList.add('hasimg'); say('');
       URL.revokeObjectURL(url);
 img = cv.toDataURL('image/jpeg', 0.8);
       shot.src = img; preview.style.display='block'; say('');
@@ -567,7 +620,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     setTimeout(function(){ c.remove(); }, 1900);
   }
 
-  function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; profile=''; history=[]; finished=false; }
+  function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; var __w2=$('wait'); if(__w2) __w2.style.display=''; profile=''; history=[]; finished=false; }
 
   function showProblem(text, no){
     QN = countSub(text);
@@ -991,7 +1044,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   function startStep(extra, isRetry){
     busy = true; go.disabled = true;
     say('正在读题…先在心里数一下题目给了几个条件 <span class="sec">0 秒</span>', true);
-    chat.style.display = 'flex';
+    chat.style.display = 'flex'; var __w=$('wait'); if(__w) __w.style.display='none';
     var noteOut = [note.value.trim(), extra].filter(Boolean).join('；');
     post('/api/step0', { image: img, note: noteOut, kid: KID })
       .then(function(d){
@@ -1298,7 +1351,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     if(busy) return;
     busy = true; askGo.disabled = true; askHint.textContent = '';
     clearChat();
-    chat.style.display = 'flex';
+    chat.style.display = 'flex'; var __w=$('wait'); if(__w) __w.style.display='none';
     addBubble('me', q);
     var thinking = addBubble('lin', '嗯……让我想想', false, true);
     thinking.classList.add('thinking');
