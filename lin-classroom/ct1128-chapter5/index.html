@@ -800,4 +800,104 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   if(noSS){btn.textContent='开始学习（本设备不支持语音）';gate.querySelector('.sg-sub').textContent='本设备浏览器不支持语音，可看文字和动画学习。';}
  }catch(e){}
 })();
-</script><script src="./lecture-animation.js?v=ct1130-lecture2"></script></body></html>
+</script><script src="./lecture-animation.js?v=ct1130-lecture2"></script><script>/* CT1130-CLASSROOM-DIRECT: one classroom, no mode menu */
+(function(){
+ const audit=window.CH5_AUDIT;
+ if(!audit||typeof audit.lectureScene!=='function')return;
+ let currentLine=-1,ready=false,helpOpen=false;
+ const hard=new Set([3,12,22,23]);
+ const css=document.createElement('style');
+ css.textContent='body.lin-direct #pacebar{display:none!important}body.lin-direct main{padding-bottom:18px;max-width:620px}body.lin-direct header{min-height:48px}body.lin-direct header button{min-height:36px;font-size:12px;padding:5px 9px}body.lin-direct header b{font-size:13px}.ld-class{display:flex;flex-direction:column;gap:10px}.ld-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ld-top h2{font-size:20px;line-height:1.3;margin:5px 0}.ld-count{font-size:11px;flex:none;color:#a6bec8}.ld-track{height:4px;background:#244250;border-radius:3px;overflow:hidden}.ld-track i{display:block;height:100%;background:#efca83;transition:width .25s}.ld-scene{margin:0;border:0!important;border-radius:16px!important;background:#102633;box-shadow:0 8px 24px #0002}.ld-scene svg{max-height:49dvh!important;min-height:0!important;width:100%;height:auto}.ld-prompt{font-size:15px;line-height:1.6;color:#dce8eb;margin:0}.ld-speech{min-height:96px;padding:6px 0}.ld-speech .teacher{align-items:flex-start;gap:11px;padding:0}.ld-speech .teacher img{width:70px;height:88px;border-radius:13px}.ld-speech .teacher strong{font-size:12px}.ld-speech #narr{font-size:15px;line-height:1.65;min-height:0}.ld-current{font-size:17px;font-weight:700;color:#f2d391;line-height:1.5;text-align:center;overflow-wrap:anywhere;padding:4px 8px}.ld-current:empty{display:none}.ld-status{font-size:12px;color:#a6c0c9;line-height:1.4;text-align:center;min-height:16px}.ld-main{width:100%;min-height:53px;font-size:17px}.ld-minor{display:flex;justify-content:space-around;align-items:center;gap:4px}.ld-minor button{background:transparent;border:0;color:#a9c2ce;font-size:13px;padding:7px 5px;min-height:38px;flex:1}.ld-minor button:disabled{opacity:.3}.ld-original{font-size:12px;color:#9ab3c0;padding:3px 0}.ld-original summary{cursor:pointer}.ld-original p{color:#d9e4e8;line-height:1.6}.ld-end{font-size:21px;line-height:1.4;margin:12px 0}.ld-class .ld-advanced{margin-top:5px;font-size:13px;width:100%}.ld-class .ld-summary-text{font-size:15px;line-height:1.7;color:#c6d8e0}@media(max-width:375px){.ld-top h2{font-size:18px}.ld-speech #narr{font-size:14px}.ld-scene svg{max-height:43dvh!important}.ld-class{gap:8px}}';
+ document.head.appendChild(css);
+ const oldSync=syncPace;
+ syncPace=function(){oldSync();document.body.classList.toggle('lin-direct',stage==='watch'||stage==='summary');if(stage==='watch'||stage==='summary')$('pacebar').hidden=true};
+ const exact=(l,s,j,p)=>{
+  if(l.kind==='classify')return classifyScene(s,j,p);
+  let svg=audit.lectureScene(l,s,j,p);
+  // The scene already contains the explanation; omit the old generic footer and step formula.
+  svg=svg.replace(/<rect x="10" y="211"[^>]*\/>/,'').replace(/<text x="180" y="230"[^>]*>[\s\S]*?<\/text>/,'').replace(/<text x="180" y="197"[^>]*>[\s\S]*?<\/text>/,'');
+  return svg.replace('viewBox="0 0 360 250"','viewBox="0 0 360 207"');
+ };
+ function classifyScene(s,j,p){
+  const E=['3x + 1 = 7','x² = 9','x + y = 5','3 + 4 = 7','2/x = 1'];
+  const G='#94d7ae',R='#ffab98',W='#f0f7f9',M='#aac0ca',Y='#f2cc80';
+  const tt=(x,y,v,c=W,z=15,a='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+z+'" font-weight="650" text-anchor="'+a+'" fill="'+c+'">'+esc(v)+'</text>';
+  let out='<svg viewBox="0 0 360 256" role="img" aria-label="逐个筛选方程" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="256" rx="14" fill="#102633"/>';
+  out+=tt(16,25,j<0?'观察这五个式子':s===0?'第一关：有未知数的等式':'第二关：一元、一次、整式',Y,15);
+  for(let n=0;n<5;n++){
+   let status='',color=M,opacity=1;
+   if(j>=0&&s===0){
+    const checked=j>0||n<Math.ceil(p*5);
+    if(checked){status=n===3?'无未知数':'是方程';color=n===3?R:G;}
+    if(j===1&&n!==3)opacity=.65;
+   }else if(j>=0&&s===1){
+    if(n===3){status='非方程';color=M;opacity=.55;}
+    else if(n===1&&j>=0){status='二次';color=R;}
+    else if(n===2&&j>=0){status='两个未知数';color=R;}
+    else if(n===4&&j>=1){status='分母含未知数';color=R;}
+    else if(n===0&&j>=2){status='一元一次';color=G;}
+   }
+   const yy=39+n*38;
+   out+='<g opacity="'+opacity+'"><rect x="13" y="'+yy+'" width="334" height="33" rx="7" fill="#1b3947" stroke="'+(status?color:'#355563')+'" stroke-width="1.2"/>'+tt(24,yy+23,'①②③④⑤'.charAt(n),M,13)+tt(50,yy+23,E[n],W,16)+tt(336,yy+22,status,color,11,'end')+'</g>';
+  }
+  const foot=j<0?'先找等号，再找未知数':s===0?(j===2?'共有 4 个方程':'有等号，还必须含未知数'):(j===2?'只有①是一元一次方程':'逐项排除不满足条件的式子');
+  return out+tt(180,244,foot,Y,12,'middle')+'</svg>';
+ }
+ function renderFrame(l,j,p){
+  if(!$('scene'))return;
+  if(j<0){$('scene').innerHTML=l.kind==='classify'?classifyScene(0,-1,0):art(l.kind,l.v,0,'',true,0);return;}
+  $('scene').innerHTML=exact(l,step,j,p);
+ }
+ function show(j,explainAgain=false){
+  stop();const id=token,l=D[idx],rows=NARRATION[l.kind][step],board=BOARD[l.kind][step];
+  currentLine=j;ready=false;helpOpen=explainAgain;watchPlaying=true;watchDone=false;
+  const valid=()=>token===id&&stage==='watch'&&!!$('scene');
+  const spoken=j<0?(l.kind==='classify'?'先观察这五个式子。我们不急着算，今天只学会判断，什么是方程，什么是一元一次方程。':l.problem.replace(/[。！？]+$/,'')+'。先看图中的已知条件，想一想我们要求什么。'):explainAgain?COACH[l.kind][step].join('。')+'。再观察这一步。':rows[j];
+  $('narr').textContent=spoken;$('chalk').textContent=j<0?'':board[j];$('wpause').textContent='暂停';
+  $('watchstatus').textContent='听老师讲，看图形变化';$('wnext').textContent=j<0?'开始理解 →':'我看懂了 · 继续 →';
+  $('wprev').disabled=step===0&&j<0;
+  $('ld-progress').style.width=(100*(step+(j+1)/(rows.length+1))/l.steps.length)+'%';
+  renderFrame(l,j,0);
+  let motionDone=j<0,audioDone=false;const start=performance.now(),duration=Math.max(1300,Math.min(5500,spoken.length*100));
+  function finish(){if(!valid()||!motionDone||!audioDone)return;ready=true;watchPlaying=false;$('wpause').textContent='重听';$('watchstatus').textContent='老师在等你。想明白再继续。';}
+  if(j>=0){function frame(now){if(!valid())return;const p=Math.min(1,(now-start)/duration);renderFrame(l,j,p);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame);}
+  speak(spoken,()=>{audioDone=true;finish()});
+ }
+ function advance(){
+  if(stage!=='watch')return;
+  const count=NARRATION[D[idx].kind][step].length;
+  if(currentLine+1<count){show(currentLine+1);return;}
+  stop();
+  if(returnStep!==null){step=returnStep;returnStep=null;lesson(false);return;}
+  if(step+1<D[idx].steps.length){step++;watch(false,true);return;}
+  watchSummary();
+ }
+ watch=function(complete=false,start=true){
+  stop();stage='watch';mode='watch';autoWatch=false;syncPace();
+  const l=D[idx],s=step;
+  $('head').textContent='第五章 · 林老师课堂';
+  root.innerHTML='<article class="ld-class"><div class="ld-top"><h2>'+esc(l.title)+'</h2><span class="ld-count">'+(s+1)+' / '+l.steps.length+' 步</span></div><div class="ld-track"><i id="ld-progress"></i></div><div class="scene ld-scene" id="scene"></div><div id="chalk" class="ld-current"></div><div class="ld-speech">'+teacher('先观察图形。')+'</div><div id="watchstatus" class="ld-status"></div><button class="primary ld-main" id="wnext">继续 →</button><div class="ld-minor"><button id="wprev">‹ 上一步</button><button id="wpause">暂停</button><button id="wreplay">重看</button><button id="ld-help">没看懂</button></div>'+(l.kind==='classify'?'':'<details class="ld-original"><summary>查看原题</summary><p>'+esc(l.problem)+'</p></details>')+'</article>';
+  $('wnext').onclick=advance;
+  $('wprev').onclick=()=>{if(currentLine>0)show(currentLine-1);else if(step>0){step--;watch(false,true);show(NARRATION[D[idx].kind][step].length-1)}else show(-1)};
+  $('wreplay').onclick=()=>show(currentLine,false);
+  $('wpause').onclick=()=>{if(watchPlaying){stop();$('wpause').textContent='重听';$('watchstatus').textContent='已暂停，准备好再继续。'}else show(currentLine,false)};
+  $('ld-help').onclick=()=>show(currentLine,currentLine>=0);
+  show(s===0?-1:0);
+  try{window.scrollTo(0,0)}catch{}
+ };
+ choose=function(){stop();returnStep=null;step=0;watch(false,true)};
+ watchSummary=function(){
+  stop();stage='summary';syncPace();const l=D[idx];
+  $('head').textContent='第五章 · 本课完成';
+  root.innerHTML='<article class="ld-class"><h2 class="ld-end">现在，换一道题试试。</h2><div class="scene ld-scene">'+exact(l,l.steps.length-1,NARRATION[l.kind][l.steps.length-1].length-1,1)+'</div><div class="ld-speech">'+teacher('刚才的思路已经讲完了。试着自己做一道新题，看看是不是真的懂了。')+'</div><button class="primary ld-main" id="ld-test">我来试一道新题 →</button><div class="ld-minor"><button id="ld-guide">跟老师再做一遍</button><button id="ld-repeat">重新听课</button></div>'+(hard.has(idx)?'<button class="ld-advanced" id="ld-expert">高手换一种思路</button>':'')+'<button id="ld-home">返回课程目录</button></article>';
+  $('ld-test').onclick=()=>{qidx=0;practiceTopic=idx;practiceRun={};practiceHelp={};practice()};
+  $('ld-guide').onclick=()=>{step=0;guidedRun={};lesson(true)};
+  $('ld-repeat').onclick=()=>{step=0;watch(false,true)};
+  $('ld-home').onclick=home;
+  if(hard.has(idx))$('ld-expert').onclick=()=>{mode='watch';expert()};
+  speak('刚才的思路已经讲完了。现在试着自己做一道新题。');
+ };
+ // Existing global voice and visibility controls retain access to the expected IDs.
+ $('voice').onclick=()=>{muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(stage==='watch'){if(muted){stop();renderFrame(D[idx],currentLine,1);$('wpause').textContent='重听';$('watchstatus').textContent='语音已关闭，可以看图继续。'}else show(currentLine,false)}else{stop();if(!muted&&last)speak(last)}};
+ audit.choose=choose;audit.watch=watch;audit.watchSummary=watchSummary;audit.directClassroom={version:'ct1130-direct',classifyScene,exact};
+})();</script></body></html>
