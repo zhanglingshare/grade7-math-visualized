@@ -323,7 +323,7 @@ function settledSpeech(message,controls,seconds,onReady=()=>{},status=null){
  feedbackReplay=()=>{stop();settledSpeech(message,controls,seconds,onReady,status)};
  speak(message,finish);
 }
-function bindAnswer(correct,why,isQuiz,after,coach=null){let input=$('ans');root.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{let p=input.selectionStart??input.value.length;input.value=input.value.slice(0,p)+b.dataset.key+input.value.slice(input.selectionEnd??p);input.focus();input.setSelectionRange(p+1,p+1)});let attempts=0,hints=0;const help=()=>{if(solved)return;stop();const msg=coach[Math.min(hints++,2)];$('feedback').className='feedback';$('feedback').textContent=msg;$('narr').textContent=msg;speak(msg)};if(coach){$('coach-hint').onclick=help;const key=D[idx].kind+':'+step;if(PROBES[key])$('probe-open').onclick=()=>{hints=Math.max(hints,1);openProbe(key)}}function submit(){if(solved||input.disabled)return;if(!input.value.trim()){$('feedback').textContent='请先输入答案。';return}stop();if(equal(input.value,correct)){solved=true;input.disabled=true;$('submit').disabled=true;root.querySelectorAll('[data-key]').forEach(k=>k.disabled=true);syncPace();$('feedback').className='feedback good';$('feedback').textContent='答对了！'+why;$('narr').textContent=why;$('face').src=portrait.cheer;$('next').disabled=false;$('next').textContent=isQuiz?(qidx===2?'直接完成主题':'直接下一题'):'直接下一步';if(isQuiz){practiceRun[qidx]=practiceHelp[qidx]?'reviewed':attempts>0?'corrected':'first';if(!practiceHelp[qidx]){progress[idx+':'+qidx]=true;try{localStorage.setItem('ct-ch5-textbook-20261128-v2',JSON.stringify(progress))}catch{}}}else{guidedRun[step]=hints||attempts?'assisted':'independent'}if(after)after();if(isQuiz){$('scene').innerHTML=art(D[idx].kind,D[idx].quiz[qidx][3],1,'',true)}const msg='这一步做对了。'+why+(isQuiz?'。再检查一次答案是否符合题意。':'。请对照图形和算式，想一想为什么这样做。');const go=$('next');const nextLabel=isQuiz?(qidx===2?'我理解了 · 完成主题':'我理解了 · 下一题'):'我理解了 · 下一步';settledSpeech(msg,[go],6,()=>{if(solved){$('feedback').textContent='这一步做对了。'+why+'。准备好再继续。';go.textContent=nextLabel}},$('settle-status'));}else{attempts++;$('feedback').className='feedback bad';if(coach){const msg=coach[Math.min(attempts-1,2)];hints=Math.max(hints,Math.min(attempts,3));$('feedback').textContent=(attempts===1?'这一步还差一点。':'我们把问题再拆小一点。')+msg;$('narr').textContent=msg;speak(msg);if(attempts>=2&&PROBES[D[idx].kind+':'+step]){$('probe-open').classList.toggle('primary',true);$('probe-open').textContent='先练一个更小的数学问题'}}else{$('feedback').textContent=attempts>=2?'可以用草稿板重新计算，或者回到课堂。':'再读一遍条件，检查自己的计算。';speak($('feedback').textContent)}}}$('submit').onclick=submit;input.onkeydown=e=>{if(e.key==='Enter')submit()}}
+function bindAnswer(correct,why,isQuiz,after,coach=null){let input=$('ans');root.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{let p=input.selectionStart??input.value.length;input.value=input.value.slice(0,p)+b.dataset.key+input.value.slice(input.selectionEnd??p);input.focus();input.setSelectionRange(p+1,p+1)});let attempts=0,hints=0;const help=()=>{if(solved)return;stop();const msg=coach[Math.min(hints++,2)];$('feedback').className='feedback';$('feedback').textContent=msg;$('narr').textContent=msg;speak(msg)};if(coach){$('coach-hint').onclick=help;const key=D[idx].kind+':'+step;if(PROBES[key])$('probe-open').onclick=()=>{hints=Math.max(hints,1);openProbe(key)}}function submit(){if(solved||input.disabled)return;if(!input.value.trim()){$('feedback').textContent='请先输入答案。';return}stop();if(equal(input.value,correct)){solved=true;input.disabled=true;$('submit').disabled=true;root.querySelectorAll('[data-key]').forEach(k=>k.disabled=true);syncPace();$('feedback').className='feedback good';$('feedback').textContent='答对了！'+why;$('narr').textContent=why;$('face').src=portrait.cheer;$('next').disabled=false;$('next').textContent=isQuiz?(qidx===D[idx].quiz.length-1?'直接完成主题':'直接下一题'):'直接下一步';if(isQuiz){practiceRun[qidx]=practiceHelp[qidx]?'reviewed':attempts>0?'corrected':'first';if(!practiceHelp[qidx]){progress[idx+':'+qidx]=true;try{localStorage.setItem('ct-ch5-textbook-20261128-v2',JSON.stringify(progress))}catch{}}}else{guidedRun[step]=hints||attempts?'assisted':'independent'}if(after)after();if(isQuiz){$('scene').innerHTML=art(D[idx].kind,D[idx].quiz[qidx][3],1,'',true)}const msg='这一步做对了。'+why+(isQuiz?'。再检查一次答案是否符合题意。':'。请对照图形和算式，想一想为什么这样做。');const go=$('next');const nextLabel=isQuiz?(qidx===D[idx].quiz.length-1?'我理解了 · 完成本课':'我理解了 · 下一题'):'我理解了 · 下一步';settledSpeech(msg,[go],6,()=>{if(solved){$('feedback').textContent='这一步做对了。'+why+'。准备好再继续。';go.textContent=nextLabel}},$('settle-status'));}else{attempts++;$('feedback').className='feedback bad';if(coach){const msg=coach[Math.min(attempts-1,2)];hints=Math.max(hints,Math.min(attempts,3));$('feedback').textContent=(attempts===1?'这一步还差一点。':'我们把问题再拆小一点。')+msg;$('narr').textContent=msg;speak(msg);if(attempts>=2&&PROBES[D[idx].kind+':'+step]){$('probe-open').classList.toggle('primary',true);$('probe-open').textContent='先练一个更小的数学问题'}}else{$('feedback').textContent=attempts>=2?'可以用草稿板重新计算，或者回到课堂。':'再读一遍条件，检查自己的计算。';speak($('feedback').textContent)}}}$('submit').onclick=submit;input.onkeydown=e=>{if(e.key==='Enter')submit()}}
 
 function chalkHistory(l,n){if(n<=0)return '';return '<details class="chalk-previous"><summary>前面已经完成的板书（'+n+'步）</summary>'+BOARD[l.kind].slice(0,n).map((a,j)=>'<p>'+esc((j+1)+'. '+a.at(-1))+'</p>').join('')+'</details>'}
 function chalk(l,n,visible=0){return '<div class="chalk-title"><span>老师的演算板</span><span>第 '+(n+1)+' 步</span></div>'+BOARD[l.kind][n].slice(0,visible).map(z=>'<div class="chalk-line">'+esc(z)+'</div>').join('')+(visible===0?'<div class="chalk-note">注意观察老师如何把条件变成算式。</div>':'')}
@@ -341,11 +341,221 @@ if(step===0&&!skipIntro){const intro=l.problem.replace(/[。！？]+$/,'')+'。�
 function watchSummary(){stop();stage='summary';syncPace();const l=D[idx];$('head').textContent='老师演示 · 完成';root.innerHTML='<div class="donebox"><h2>完整解题过程</h2><p>你已经看完老师的每一步。可以回看板书，或者亲手试一次。</p></div><div class="problem">'+esc(l.problem)+'</div>'+BOARD[l.kind].map((a,j)=>'<div class="chalk" style="margin:6px 0"><div class="chalk-title">第 '+(j+1)+' 步</div>'+a.map(z=>'<div class="chalk-line">'+esc(z)+'</div>').join('')+'</div>').join('')+teacher('峰玮，想试一试就选一起算，已经会了就挑战新题。')+'<div class="mode-grid"><button id="summary-together" class="primary">和老师一起算</button><button id="summary-practice">独立挑战</button><button id="summary-again">再看老师演示</button></div><div class="row"><button id="summary-expert">看高手另一种思路</button><button id="summary-home">返回选课</button></div>';$('summary-together').onclick=()=>openMode('together');$('summary-practice').onclick=()=>openMode('practice');$('summary-again').onclick=()=>openMode('watch');$('summary-expert').onclick=expert;$('summary-home').onclick=home;speak('峰玮，我们已经把这道题完整做完了。可以先和我一起算一遍，或者挑战一道新题。')}
 function lesson(first=false){stop();stage='lesson';syncPace();mode='together';solved=false;const l=D[idx],b=l.steps[step],coach=COACH[l.kind][step];$('head').textContent=l.sec+' · 和老师一起算';root.innerHTML='<div class="headline"><h2>'+l.title+'</h2><span class="chip">'+(step+1)+'/'+l.steps.length+'</span></div>'+modes('together')+'<div class="progress"><i style="width:'+100*(step+1)/l.steps.length+'%"></i></div><div class="problem">'+esc(l.problem)+'</div><div class="scene" id="scene"></div>'+teacher(coach[0])+'<div class="focus-line">现在看：上方图形，再回答下面这一个问题。</div><div class="query">'+esc(b[2])+'</div>'+answerUI()+'<div class="row"><button id="replay">重听重看</button><button id="scratch">草稿板</button><button id="next" class="primary" disabled>下一步</button></div><div class="help">'+(PROBES[l.kind+':'+step]?'<button id="probe-open">这一步不会 · 先练小问题</button>':'')+'<button id="coach-hint">给我一点提示</button><button id="teacher-demo">老师演算这一步</button><button id="expert">高手另一种思路</button><button id="challenge">独立挑战</button><button id="lesson-skip">暂时跳过本步</button></div><section id="probe-panel" class="probe-panel" hidden></section>';wireModes('together');$('scene').innerHTML=art(l.kind,l.v,0,'',true,step);speak((first?l.problem+'。':'')+coach[0]+'。'+b[2]+'。你先想一想，我等你。');bindAnswer(b[3],b[4],false,()=>animate(l.kind,l.v,b[0],false,step),coach);$('next').onclick=()=>{if($('next').disabled||!solved)return;if(step+1<l.steps.length){step++;lesson()}else{qidx=0;practice()}};$('replay').onclick=()=>{if(solved){if(feedbackReplay){feedbackReplay();return}stop();settledSpeech(b[4],[$('next')],6,()=>{$('next').textContent='我理解了 · 下一步'},$('settle-status'));return}stop();$('scene').innerHTML=art(l.kind,l.v,0,'',true,step);speak(coach[0]+'。'+b[2]+'。慢慢想，不用着急。')};$('scratch').onclick=scratch;$('expert').onclick=expert;$('teacher-demo').onclick=()=>{returnStep=step;autoWatch=false;watch(false,true)};$('challenge').onclick=()=>{qidx=0;practice()};$('lesson-skip').onclick=()=>{if(step+1<l.steps.length){step++;lesson()}else{qidx=0;practice()}}}
 function expertArt(l,t){if(['mountain','classify','cups','combine','river','staged','profit','league','air','water','lever','coin','pipeline','model'].includes(l.kind)){let a=textbookArt(l.kind,l.v,t,'',false,l.steps.length-1);return a.replace('</svg>',rect(12,184,336,24,'#234a50')+text(180,200,'高手：'+({'mountain':'距离差法','classify':'逐层筛选法','cups':'差价拆分法','combine':'份数法','river':'速度比法','staged':'先扣新增工作量','profit':'比较总进价和总售价','league':'全负基准积分法','air':'差价回收期','water':'先判断所属阶梯','lever':'反比例观察',coin:'方格面积法',pipeline:'先化简后去分母',model:'整除性检验'}[l.kind]),gold,13)+'</svg>')}let s=rect(0,0,360,238,'#102633',0),add=x=>s+=x;const box=(x,y,w,z,c)=>tile(x,y,w,z,c);let rows={check:['3x = −6','x = −2','代回原式'],balance:['11 − 3','8 ÷ 2','每份相同'],move:['5x − 2x','8 + 7','两边等价'],expand:['−(x+4)','−x−4','再展开第一组'],fraction:['共同分母 6','分子相等','整项乘6'],factory:['3人 → 12屋顶','4人 → 24墙板','7人一组'],work:['12份总量','甲2份 / 乙1份','每日合计3份'],chase:['初始差60米','每秒缩短3米','差距 ÷ 速度差'],shop:['8份 → 96元','1份 → 12元','10份 → 原价'],repeat:['1 ÷ 3','余数始终为1','商不断重复3']}[l.kind];add(text(180,29,'换一种观察角度',gold,15));if(l.kind==='work'||l.kind==='shop'){let n=l.kind==='work'?12:10;for(let i=0;i<n;i++)add(rect(20+i*320/n,49,316/n,35,i<(l.kind==='work'?3:8)?green:'#355467',2));}else if(l.kind==='chase'){add(line(32,70,328,70,dim,5)+line(32,70,32+(296-265*t),70,gold,6)+circle(32,70,6,blue)+circle(32+(296-265*t),70,6,red));}else if(l.kind==='factory'){for(let i=0;i<3;i++)add(circle(48+i*37,66,12,blue));for(let i=0;i<4;i++)add(circle(194+i*37,66,12,green));}else{add(box(20,44,320,rows[0],'#34576b'))}for(let i=0;i<3;i++){let alpha=Math.max(.2,Math.min(1,t*3-i+1));add('<g opacity="'+alpha+'">'+box(42,94+i*43,276,rows[i],i===2?'#426d59':'#2c4c60')+'</g>')}return '<svg viewBox="0 0 360 238" role="img" aria-label="高手第二种思路">'+s+'</svg>'}function animateExpert(l){let id=token,start=performance.now();function frame(now){if(id!==token||!$('scene'))return;let t=Math.min(1,(now-start)/Math.max(6500,Math.min(18000,l.expert.length*155)));$('scene').innerHTML=expertArt(l,t);if(t<1)raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)}function expert(){stop();stage='expert';syncPace();const l=D[idx];$('head').textContent='高手独立讲解';root.innerHTML='<h2>'+l.title+' · 第二种思路</h2><div class="problem">'+esc(l.problem)+'</div><div class="scene" id="scene"></div>'+teacher(l.expert)+'<div class="row"><button id="again">重播</button><button id="back" class="primary">直接回课堂</button></div><p id="expert-settle" class="settle-status"></p>';animateExpert(l);settledSpeech('我们换一个角度，不急着算。'+l.expert+'。请对照刚才的解法，想想两种方法利用的是不是同一个数学关系。',[$('back')],6,()=>{$('back').textContent='我理解了 · 回课堂'},$('expert-settle'));$('again').onclick=expert;$('back').onclick=()=>{if($('back').disabled)return;if(mode==='watch')watch(false,true);else if(mode==='practice')practice();else lesson()}}
-function practice(){if(practiceTopic!==idx){practiceTopic=idx;practiceRun={};practiceHelp={}}stop();stage='practice';syncPace();mode='practice';solved=false;const l=D[idx],q=l.quiz[qidx];$('head').textContent='独立挑战 · '+(qidx+1)+'/3';root.innerHTML='<div class="headline"><h2>'+l.title+'</h2><span class="chip">独立作答</span></div>'+modes('practice')+'<div class="problem">'+esc(q[0])+'</div><div class="scene" id="scene">'+art(l.kind,q[3],0,'',true)+'</div><label class="observe">拖动观察题目条件 <input id="observe" type="range" min="0" max="100" value="0" aria-label="观察题目条件"></label>'+teacher('峰玮，这一次由你独立完成。图中只有题目条件。')+answerUI()+'<div class="row"><button id="replay">老师读题</button><button id="scratch">草稿板</button><button id="next" class="primary" disabled>'+(qidx===2?'完成主题':'下一题')+'</button></div><div class="help"><button id="review">参考类似例题</button><button id="skip">暂时跳过</button></div><section id="review-panel" class="probe-panel" hidden></section>';wireModes('practice');$('observe').oninput=e=>{$('scene').innerHTML=art(l.kind,q[3],Number(e.target.value)/100,'',true)};speak(q[0]);bindAnswer(q[2],q[4],true);$('replay').onclick=()=>{if(solved){if(feedbackReplay){feedbackReplay();return}stop();settledSpeech(q[4],[$('next')],6,()=>{$('next').textContent=qidx===2?'我理解了 · 完成主题':'我理解了 · 下一题'},$('settle-status'));return}stop();speak(q[0])};$('scratch').onclick=scratch;$('review').onclick=()=>{if(solved)return;practiceHelp[qidx]=true;stop();const l=D[idx];$('review-panel').hidden=false;$('review-panel').innerHTML='<strong>参考例题（不是当前答案）</strong><p>'+esc(l.problem)+'</p><div class="scene">'+art(l.kind,l.v,1,'',false,l.steps.length-1)+'</div><p>'+esc(l.expert)+'</p><button id="review-close">收起例题，回到自己的题</button>';$('review-close').onclick=()=>{stop();$('review-panel').hidden=true;$('ans').focus({preventScroll:true})};speak('先看一道类似的例题。'+l.expert+'。然后回到你自己的题。')};const next=advancePractice;$('next').onclick=()=>{if(solved&&!$('next').disabled)next()};$('skip').onclick=()=>{if(solved&&$('next').disabled)return;if($('skip').dataset.confirm==='yes'){next()}else{$('skip').dataset.confirm='yes';$('skip').textContent='确认暂时跳过';$('settle-status').textContent='可以继续尝试；如果确定要跳过，再点一次。'}}}
+function practice(){if(practiceTopic!==idx){practiceTopic=idx;practiceRun={};practiceHelp={}}stop();stage='practice';syncPace();mode='practice';solved=false;const l=D[idx],q=l.quiz[qidx];$('head').textContent='独立挑战 · '+(qidx+1)+'/3';root.innerHTML='<div class="headline"><h2>'+l.title+'</h2><span class="chip">独立作答</span></div>'+modes('practice')+'<div class="problem">'+esc(q[0])+'</div><div class="scene" id="scene">'+art(l.kind,q[3],0,'',true)+'</div><label class="observe">拖动观察题目条件 <input id="observe" type="range" min="0" max="100" value="0" aria-label="观察题目条件"></label>'+teacher('峰玮，这一次由你独立完成。图中只有题目条件。')+answerUI()+'<div class="row"><button id="replay">老师读题</button><button id="scratch">草稿板</button><button id="next" class="primary" disabled>'+(qidx===2?'完成主题':'下一题')+'</button></div><div class="help"><button id="review">参考类似例题</button><button id="skip">暂时跳过</button></div><section id="review-panel" class="probe-panel" hidden></section>';wireModes('practice');$('observe').oninput=e=>{$('scene').innerHTML=art(l.kind,q[3],Number(e.target.value)/100,'',true)};speak(q[0]);bindAnswer(q[2],q[4],true);$('replay').onclick=()=>{if(solved){if(feedbackReplay){feedbackReplay();return}stop();settledSpeech(q[4],[$('next')],6,()=>{$('next').textContent=qidx===D[idx].quiz.length-1?'我理解了 · 完成本课':'我理解了 · 下一题'},$('settle-status'));return}stop();speak(q[0])};$('scratch').onclick=scratch;$('review').onclick=()=>{if(solved)return;practiceHelp[qidx]=true;stop();const l=D[idx];$('review-panel').hidden=false;$('review-panel').innerHTML='<strong>参考例题（不是当前答案）</strong><p>'+esc(l.problem)+'</p><div class="scene">'+art(l.kind,l.v,1,'',false,l.steps.length-1)+'</div><p>'+esc(l.expert)+'</p><button id="review-close">收起例题，回到自己的题</button>';$('review-close').onclick=()=>{stop();$('review-panel').hidden=true;$('ans').focus({preventScroll:true})};speak('先看一道类似的例题。'+l.expert+'。然后回到你自己的题。')};const next=advancePractice;$('next').onclick=()=>{if(solved&&!$('next').disabled)next()};$('skip').onclick=()=>{if(solved&&$('next').disabled)return;if($('skip').dataset.confirm==='yes'){next()}else{$('skip').dataset.confirm='yes';$('skip').textContent='确认暂时跳过';$('settle-status').textContent='可以继续尝试；如果确定要跳过，再点一次。'}}}
 function advancePractice(){stop();if(!practiceRun[qidx])practiceRun[qidx]='skipped';if(qidx+1<D[idx].quiz.length){qidx++;practice()}else practiceResult()}
 function practiceResult(){stop();stage='practice-result';syncPace();const l=D[idx],count=k=>Object.values(practiceRun).filter(v=>v===k).length;const first=count('first'),corrected=count('corrected'),reviewed=count('reviewed'),skipped=l.quiz.length-first-corrected-reviewed;const names={first:'首次独立答对',corrected:'自己订正后答对',reviewed:'参考例题后答对',skipped:'暂未完成'};$('head').textContent='独立挑战 · 本轮小结';root.innerHTML='<div class="donebox"><h2>'+esc(l.title)+'</h2><p>看懂例题和独立解决是两种不同的能力。</p></div><div class="outcome-grid">'+[[first,'首次答对'],[corrected,'自主订正'],[reviewed,'参考后答对'],[skipped,'待再练']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div>'+l.quiz.map((q,j)=>'<div class="result-line"><span>第 '+(j+1)+' 题 · '+esc(q[0])+'</span><strong>'+names[practiceRun[j]||'skipped']+'</strong></div>').join('')+teacher(skipped?'先挑一道还没做完的题，慢慢来。':reviewed?'下次试着不看例题，自己完成。':corrected?'你自己找到了错误，下一次试试一次做对。':'这轮三道题都首次答对。换一个主题，检验能不能迁移。')+'<div class="row"><button id="result-retry" class="primary">重新挑战本组</button><button id="result-home">返回选课</button></div>';$('result-retry').onclick=()=>openMode('practice');$('result-home').onclick=home;speak('这一轮结束了。看看哪些题是第一次独立答对，哪些还要练。')}
 function scratch(){let key=stage+':'+idx+':'+(stage==='practice'?qidx:step),d=notes[key]||{lines:[],text:''};notes[key]=d;let m=document.createElement('div');m.className='overlay';m.innerHTML='<div class="scratch"><h2>草稿板</h2><canvas width="600" height="380"></canvas><textarea placeholder="列算式"></textarea><div class="row"><button>撤销</button><button>清空</button><button class="primary">返回</button></div></div>';document.body.append(m);let c=m.querySelector('canvas'),ctx=c.getContext('2d'),ta=m.querySelector('textarea'),a=null;ta.value=d.text;ctx.lineWidth=4;ctx.strokeStyle='#243a44';ctx.lineCap='round';function draw(){ctx.clearRect(0,0,c.width,c.height);d.lines.forEach(s=>{ctx.beginPath();s.forEach(([x,y],n)=>n?ctx.lineTo(x,y):ctx.moveTo(x,y));if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);ctx.stroke()})}function pt(e){let r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);a=[pt(e)];d.lines.push(a);draw()};c.onpointermove=e=>{if(a){a.push(pt(e));draw()}};c.onpointerup=c.onpointercancel=()=>a=null;let bs=m.querySelectorAll('button');bs[0].onclick=()=>{d.lines.pop();draw()};bs[1].onclick=()=>{d.lines=[];ta.value='';draw()};bs[2].onclick=()=>{d.text=ta.value;m.remove()};draw()}
-$('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventListener('click',interruptAdvance);$('home').onclick=home;$('voice').onclick=()=>{muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(feedbackReplay){feedbackReplay();return}if(stage==='watch'&&watchResume)return;stop();if(stage==='watch'){watch(false,true)}else if(!muted&&last)speak(last)};document.addEventListener('visibilitychange',()=>{if(document.hidden&&stage==='watch'&&!watchResume&&!feedbackReplay){interruptOnly();$('wpause').textContent='继续';$('watchstatus').textContent='已暂停，回来以后可重听或直接下一步。'}});window.CH5_AUDIT={D,BOARD,NARRATION,COACH,PROBES,interruptOnly,interruptAdvance,probeArt,art,equal,choose,watch,lesson,practice,expert,watchSummary};home();
+$('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventListener('click',interruptAdvance);$('home').onclick=home;$('voice').onclick=()=>{muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(feedbackReplay){feedbackReplay();return}if(stage==='watch'&&watchResume)return;stop();if(stage==='watch'){watch(false,true)}else if(!muted&&last)speak(last)};document.addEventListener('visibilitychange',()=>{if(document.hidden&&stage==='watch'&&!watchResume&&!feedbackReplay){interruptOnly();$('wpause').textContent='继续';$('watchstatus').textContent='已暂停，回来以后可重听或直接下一步。'}});window.CH5_AUDIT={D,BOARD,NARRATION,COACH,PROBES,interruptOnly,interruptAdvance,probeArt,art,equal,choose,watch,lesson,practice,expert,watchSummary};
+/* ===== CT1130 教学重构：少题精讲、先基础后应用、高手只在进阶区 ===== */
+(function(){
+  const CORE_ORDER=[4,2,5,6,7,8,10,11];
+  const APP_ORDER=[1,0,9,13,14,15,16,17,18,19,20,21];
+  const CHALLENGE_ORDER=[3,12,22,23];
+  const GROUPS=[
+    {key:'core',title:'第一部分 · 先把方程学明白',desc:'从未知数、方程和等式性质开始，再学习每一种解方程的方法。',items:CORE_ORDER},
+    {key:'app',title:'第二部分 · 用方程解决生活问题',desc:'基础方法掌握后，再处理行程、配套、工程、价格和方案问题。',items:APP_ORDER},
+    {key:'challenge',title:'第三部分 · 稍微难点 / 压轴题',desc:'需要综合运用和分类讨论。高手的另一种思路只在这里出现。',items:CHALLENGE_ORDER}
+  ];
+  const groupFor=(n)=>GROUPS.find(g=>g.items.includes(n));
+  const groupNext=(n)=>{
+    const g=groupFor(n); if(!g)return null;
+    const p=g.items.indexOf(n);
+    if(p>=0&&p<g.items.length-1)return {index:g.items[p+1],group:g};
+    const gi=GROUPS.indexOf(g);
+    if(gi<GROUPS.length-1)return {index:GROUPS[gi+1].items[0],group:GROUPS[gi+1]};
+    return null;
+  };
+  const topicButton=(n)=>{
+    const l=D[n],done=!!progress[n+':0'];
+    return '<button class="lin-topic" data-topic="'+n+'"><span class="lin-topic-num">'+(done?'✓':String(n+1).padStart(2,'0'))+'</span><span class="lin-topic-copy"><b>'+esc(l.title)+'</b><small>教材 '+esc(l.pages||'')+' 页 · '+l.steps.length+' 个关键步骤</small></span><span class="lin-topic-arrow">›</span></button>';
+  };
+  const check=(condition,msg)=>{if(!condition)throw new Error('第五章教研校验失败：'+msg)};
+  check(D.length===24,'教材主题数量不符');
+  for(let i=0;i<D.length;i++){
+    const k=D[i].kind;
+    check(D[i].steps.length===BOARD[k].length,'板书步数不一致：'+D[i].title);
+    check(D[i].steps.length===NARRATION[k].length,'讲解步数不一致：'+D[i].title);
+    check(D[i].steps.length===COACH[k].length,'提问步数不一致：'+D[i].title);
+    check(D[i].quiz.length>=1,'缺少独立检验题：'+D[i].title);
+  }
+
+  /* 已核对的原始数据修正：提问必须对应当前步骤。 */
+  D[4].title='什么是方程与一元一次方程';
+  D[2].title='方程的解：代入与检验';
+  D[5].title='等式的性质：从天平理解';
+  D[6].title='合并同类项：把同类数量合并';
+  D[7].title='移项：从等式性质理解变号';
+  D[8].title='去括号：每一项都要正确展开';
+  D[10].title='去分母：等式两边每一项同乘';
+  D[11].title='综合解方程：按顺序完成';
+  D[7].steps[0][2]='左边原来有几个 x？';
+  D[7].steps[0][3]='5';
+  D[7].steps[0][4]='左边原来是 5x，所以系数是 5。两边同时减去 2x 后，才剩下 3x。';
+  D[9].steps[1][2]='把右边括号展开后，常数项是多少？';
+  D[13].steps[1][2]='把 6(21−x) 展开后，右边的常数项是多少？';
+  D[16].steps[1][2]='两边同时减去 4x 后，左边还剩几个 x？';
+  D[10].steps[0][2]='两边每一项都乘以 6 后，等式右边是多少？';
+  D[11].steps[0][2]='原式中的 −2 这一项乘以 10 后是多少？';
+  D[11].steps[1][2]='右边展开后，含 x 的系数相加是多少？';
+  D[11].steps[2][2]='两边加上 x 后，左边 x 的系数是多少？';
+  D[1].steps[1][2]='3(x+5) 展开后，左边的常数项是多少？';
+  D[5].steps[0][2]='两边同时减去 3 后，右边还剩多少？';
+  D[6].steps[0][2]='把 x、2x、4x 合并，合计有几个 x？';
+  D[8].steps[0][2]='去括号后，左边两个常数项相加是多少？';
+  D[14].steps[1][2]='第二阶段多出的 2 人工作 8 小时，一共贡献多少人时？';
+  D[15].steps[1][2]='两人合作每天完成整个工程的几分之几？';
+  D[18].steps[2][2]='两件商品总售价减去总进价，结果是多少元？';
+  D[19].steps[1][2]='10x+4=24，胜一场得多少分？';
+  D[20].steps[1][2]='B 每年比 A 多花多少电费？';
+  D[21].steps[1][2]='扣除第一阶梯费用后，还剩多少元？';
+  D[22].steps[1][2]='左边有几个相同重量的物体？';
+  D[23].steps[2][2]='人数必须是整数。11/3 能不能作为实际人数？（能填1，不能填0）';
+  check(D[7].steps[0][3]==='5','移项首步答案必须为5');
+  check(D[9].steps[1][3]==='-9','去括号常数项必须为-9');
+  check(D[13].steps[1][3]==='126','配套问题常数项必须为126');
+  check(D[16].steps[1][3]==='3','追及问题合并系数必须为3');
+  /* 每个主题只保留一道迁移检验题，知识主题本身不删减。 */
+  for(let i=0;i<D.length;i++)D[i].quiz=D[i].quiz.slice(0,1);
+
+  const style=document.createElement('style');
+  style.textContent=[
+    '.lin-home-hero{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;padding:17px;border-radius:20px;background:linear-gradient(135deg,#1d3947,#112332);margin:8px 0 14px}',
+    '.lin-home-hero img{width:92px;height:118px;object-fit:cover;object-position:50% 18%;border-radius:14px}',
+    '.lin-home-hero h1{font-size:23px;margin:4px 0 7px}.lin-home-hero p{font-size:13px;color:#c3d2d9}',
+    '.lin-primary{width:100%;min-height:52px;background:#efca83!important;color:#172533!important;border:0!important;font-weight:800;font-size:16px}',
+    '.lin-section{margin:14px 0;padding:14px;border:1px solid #294554;border-radius:17px;background:#102330}',
+    '.lin-section h2{margin:0 0 5px;font-size:18px}.lin-section p{color:#a9bec9;font-size:12px;margin:0 0 11px}',
+    '.lin-topic-list{display:grid;gap:7px}.lin-topic{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px;background:#193342;border:1px solid #355262;border-radius:12px;min-height:58px}',
+    '.lin-topic-num{width:29px;height:29px;border-radius:9px;background:#294a59;color:#f0cb83;display:grid;place-items:center;font-weight:800;flex:none}',
+    '.lin-topic-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.lin-topic-copy b{font-size:14px}.lin-topic-copy small{font-size:11px;color:#a8bdc8}.lin-topic-arrow{color:#e9c77f;font-size:22px}',
+    '.lin-section details{margin-top:8px}.lin-section summary{cursor:pointer;padding:10px;background:#193342;border-radius:10px;font-weight:700;font-size:14px}',
+    '.lin-start-note{font-size:12px;color:#a8bdc8;margin:9px 0 0}',
+    '.lin-lesson-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}.lin-lesson-head h2{font-size:19px;margin:0}',
+    '.lin-formula{font-size:21px;font-weight:800;letter-spacing:.2px;text-align:center;padding:15px 9px;background:#173342;border:1px solid #3b5968;border-radius:13px;margin:10px 0}',
+    '.lin-focus{padding:12px;border:1px solid #3a5968;border-radius:13px;background:#142d3b;margin:10px 0}.lin-focus .muted{margin-bottom:6px}',
+    '.lin-query{font-size:16px;line-height:1.55;font-weight:750;margin:13px 0 8px}',
+    '.lin-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.lin-controls button{min-height:46px}',
+    '.lin-footnote{font-size:11px;color:#9fb4bf;line-height:1.6;margin:9px 0}',
+    '.lin-summary-step{padding:10px 12px;margin:7px 0;background:#142d3b;border-radius:11px;border-left:3px solid #e8c47b;font-size:13px;line-height:1.6}',
+    '.lin-muted-action{background:#193342;border-color:#395665}',
+    '.modebar,#wexpert,#wchoose,#expert,#challenge,#choose-expert,#summary-expert{display:none!important}',
+    '.watch-body{gap:9px}.watch-controls button{font-size:13px}.watch-status{line-height:1.55}',
+    '@media(max-width:390px){.lin-home-hero{grid-template-columns:1fr 78px}.lin-home-hero img{width:78px;height:104px}.lin-topic-copy b{font-size:13px}.lin-formula{font-size:18px}}'
+  ].join('');
+  document.head.appendChild(style);
+
+  let introStep=0;
+  const introMessages=[
+    '峰玮，今天先认识一个字母 x。它不是一个神秘符号，只是一个还不知道具体数值的数。我们先用盒子来表示它。',
+    '左边有两个一样的盒子和三个单位，右边有十一个单位。两边一样多。要让盒子留下来，我们两边同时拿掉三个单位。',
+    '右边还剩八个单位。左边有两个一样的盒子，所以把八平均分成两份。每个盒子就是四。',
+    '所以 x 等于四。把四放回去，四加四再加三，正好等于十一。方程就是用等号表达两个相等的数量关系。'
+  ];
+  function dots(count,x,y,color,cols){
+    let out='';for(let i=0;i<count;i++){let cx=x+(i%cols)*17,cy=y+Math.floor(i/cols)*17;out+='<circle cx="'+cx+'" cy="'+cy+'" r="5.5" fill="'+color+'"/>';}return out;
+  }
+  function introSVG(n){
+    let left='<rect x="18" y="40" width="55" height="43" rx="8" fill="#315f78" stroke="#83c4df"/><text x="45" y="67" fill="#fff" text-anchor="middle" font-size="19" font-weight="700">x</text><rect x="83" y="40" width="55" height="43" rx="8" fill="#315f78" stroke="#83c4df"/><text x="110" y="67" fill="#fff" text-anchor="middle" font-size="19" font-weight="700">x</text>';
+    let right='';
+    if(n===0){left+=dots(3,158,48,'#e6b65e',3);right=dots(11,235,32,'#e6b65e',4);}
+    if(n===1){right=dots(8,235,40,'#e6b65e',4);left+='<text x="158" y="68" fill="#e6b65e" font-size="12">−3</text>';}
+    if(n===2){right=dots(8,235,40,'#e6b65e',4);right+='<path d="M268 30V91" stroke="#a9c5d0" stroke-dasharray="4 4"/>';}
+    if(n===3){right=dots(8,235,40,'#e6b65e',4);right+='<path d="M268 30V91" stroke="#a9c5d0" stroke-dasharray="4 4"/>';}
+    return '<svg viewBox="0 0 340 125" width="100%" role="img" aria-label="两个相同未知数盒子与单位数量的平衡关系"><text x="18" y="19" fill="#a9bdc7" font-size="11">左边</text><text x="235" y="19" fill="#a9bdc7" font-size="11">右边</text>'+left+'<text x="198" y="66" fill="#f0cb83" font-size="23" text-anchor="middle">=</text>'+right+'</svg>';
+  }
+  function intro(){
+    stop();stage='intro';syncPace();introStep=0;drawIntro();
+  }
+  function drawIntro(){
+    const titles=['未知数可以先装进盒子','两边同时拿掉相同的3','把8平均分成2份','把答案放回去检查'];
+    const formula=['□ + □ + 3 = 11','□ + □ = 8','8 ÷ 2 = 4','x = 4；4 + 4 + 3 = 11'];
+    root.innerHTML='<div class="lin-lesson-head"><h2>从一个盒子认识方程</h2><span class="chip">'+(introStep+1)+'/4</span></div><div class="problem">两个完全相同的盒子，加上 3 个单位，正好等于 11 个单位。一个盒子代表多少？</div><div class="scene">'+introSVG(introStep)+'</div><div class="lin-formula">'+formula[introStep]+'</div>'+teacher(introMessages[introStep])+'<p class="lin-footnote">这一页只理解一个关系：两个相同的未知数，加上3，等于11。</p><div class="lin-controls"><button id="intro-replay" class="lin-muted-action">重听林老师</button><button id="intro-next" class="primary">'+(introStep===3?'开始第一课':'我看懂了 · 继续')+'</button></div><button id="intro-back" style="width:100%">返回课程目录</button>';
+    $('intro-replay').onclick=()=>speak(introMessages[introStep]);
+    $('intro-next').onclick=()=>{if(introStep<3){introStep++;drawIntro();speak(introMessages[introStep])}else{idx=4;step=0;choose()}};
+    $('intro-back').onclick=home;
+    if(introStep===0)speak(introMessages[0]);
+  }
+
+  home=function(){
+    stop();returnStep=null;stage='home';syncPace();$('head').textContent='第五章 · 一元一次方程';$('home').textContent='课程目录';
+    const core=GROUPS[0],app=GROUPS[1],hard=GROUPS[2];
+    root.innerHTML='<div class="lin-home-hero"><div><span class="gold">七年级上册 · 精品精讲</span><h1>一元一次方程</h1><p>不赶题量。先把一个问题听懂、看懂、做懂。</p><small>24个教材主题全部保留 · 核心 '+core.items.length+' 课 · 应用 '+app.items.length+' 课 · 进阶 '+hard.items.length+' 课</small></div><img src="'+portrait.base+'" alt="林老师"></div><button id="lin-start" class="lin-primary">从一个盒子开始 · 认识方程</button><p class="lin-start-note">林老师先讲清楚，再邀请你动手。每课只保留一道独立检验题。</p><section class="lin-section"><h2>'+core.title+'</h2><p>'+core.desc+'</p><div class="lin-topic-list">'+core.items.map(topicButton).join('')+'</div></section><section class="lin-section"><h2>'+app.title+'</h2><p>'+app.desc+'</p><details><summary>展开 '+app.items.length+' 个应用主题</summary><div class="lin-topic-list" style="margin-top:9px">'+app.items.map(topicButton).join('')+'</div></details></section><section class="lin-section"><h2>'+hard.title+'</h2><p>'+hard.desc+'</p><details><summary>展开 '+hard.items.length+' 个进阶主题</summary><div class="lin-topic-list" style="margin-top:9px">'+hard.items.map(topicButton).join('')+'</div></details></section><p class="lin-footnote">普通课堂不展示高手解法。只有进入稍微难点 / 压轴题，才会出现高手的另一种思路。</p>';
+    $('lin-start').onclick=intro;
+    root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{idx=Number(b.dataset.topic);step=0;choose()});
+    $('home').onclick=home;
+  };
+  choose=function(){
+    stop();returnStep=null;stage='choose';syncPace();const l=D[idx],g=groupFor(idx),advanced=CHALLENGE_ORDER.includes(idx);
+    $('head').textContent='第五章 · '+(g?g.title.split('·')[1].trim():'课堂');
+    root.innerHTML='<div class="lin-lesson-head"><h2>'+esc(l.title)+'</h2><span class="chip">教材 '+esc(l.pages||'')+' 页</span></div><div class="problem">'+esc(l.problem)+'</div><div class="scene">'+art(l.kind,l.v,0,'',true,0)+'</div><div class="lin-focus"><div class="muted">今天只解决一个问题</div><b>'+esc(l.steps[0][1])+'</b></div>'+teacher('峰玮，这一课我们不赶时间。先看清题目，再一步一步理解。')+'<div class="lin-controls"><button id="lin-watch" class="lin-primary">林老师先讲透</button><button id="lin-together" class="lin-muted-action">跟林老师一步一步做</button></div>'+(advanced?'<div class="lin-section"><h2>进阶思路</h2><p>这是稍微难点 / 压轴题，基础课堂之外，可以再看高手的另一种思路。</p><button id="lin-expert" style="width:100%">高手换一种思路</button></div>':'')+'<button id="lin-back" style="width:100%">返回课程目录</button>';
+    $('lin-watch').onclick=()=>{step=0;returnStep=null;autoWatch=false;watch(false,true)};
+    $('lin-together').onclick=()=>{step=0;lesson(true)};
+    if(advanced)$('lin-expert').onclick=()=>{mode='watch';expert()};
+    $('lin-back').onclick=home;
+  };
+  watchSummary=function(){
+    stop();stage='summary';syncPace();const l=D[idx];
+    $('head').textContent='完整演示 · '+l.title;
+    root.innerHTML='<div class="lin-lesson-head"><h2>这道题，林老师完整讲过一遍了</h2><span class="chip">'+l.steps.length+' 步</span></div><div class="problem">'+esc(l.problem)+'</div>'+BOARD[l.kind].map((rows,i)=>'<div class="lin-summary-step"><b>第 '+(i+1)+' 步</b><br>'+rows.map(esc).join('<br>')+'</div>').join('')+teacher('峰玮，先别急着换题。看看每一步为什么这样做。准备好以后，我们一起做一次。')+'<div class="lin-controls"><button id="lin-summary-together" class="lin-primary">我来跟老师做</button><button id="lin-summary-replay" class="lin-muted-action">再听一次</button></div><button id="lin-summary-home" style="width:100%">返回课程目录</button>';
+    $('lin-summary-together').onclick=()=>{step=0;lesson(false)};
+    $('lin-summary-replay').onclick=()=>{step=0;watch(false,true)};
+    $('lin-summary-home').onclick=home;
+    speak('这道题的完整过程已经讲完。我们再一起做一遍，每一步都慢慢来。');
+  };
+  lesson=function(first=false){
+    stop();stage='lesson';syncPace();mode='together';solved=false;
+    const l=D[idx],b=l.steps[step],coach=COACH[l.kind][step],key=l.kind+':'+step;
+    $('head').textContent='跟老师学 · '+l.title;
+    root.innerHTML='<div class="lin-lesson-head"><h2>'+esc(l.title)+'</h2><span class="chip">第 '+(step+1)+' / '+l.steps.length+' 步</span></div><div class="progress"><i style="width:'+100*(step+1)/l.steps.length+'%"></i></div><details class="problem"><summary>展开题目条件</summary>'+esc(l.problem)+'</details><div class="scene" id="scene">'+art(l.kind,l.v,0,'',true,step)+'</div><div class="lin-formula">'+esc(b[0])+'</div><div class="chalk" id="chalk">'+chalk(l,step,0)+'</div>'+teacher(coach[0])+'<div class="lin-focus"><div class="muted">这一步只想清楚一件事</div><div class="lin-query">'+esc(b[2])+'</div></div>'+answerUI()+'<div class="lin-controls"><button id="replay" class="lin-muted-action">重听这一步</button><button id="teacher-demo">看林老师演示</button></div><div class="lin-controls"><button id="coach-hint">我没看懂 · 给我提示</button>'+(PROBES[key]?'<button id="probe-open">拆成更小的问题</button>':'<button id="next" class="lin-primary" disabled>理解了 · 下一步</button>')+'</div>'+(PROBES[key]?'<button id="next" class="lin-primary" disabled style="width:100%">理解了 · 下一步</button>':'')+'<p class="lin-footnote">答错不会扣分，也不会自动跳过。先看提示，再试一次。讲解和动画都可以重听。</p>';
+    $('replay').onclick=()=>{stop();$('scene').innerHTML=art(l.kind,l.v,0,'',true,step);speak(coach.join('。')+'。'+b[2]+'。慢慢想，我等你。')};
+    $('teacher-demo').onclick=()=>{returnStep=step;autoWatch=false;watch(false,true)};
+    $('next').onclick=()=>{if(!solved)return;if(step+1<l.steps.length){step++;lesson()}else{qidx=0;practiceTopic=idx;practiceRun={};practiceHelp={};practice()}};
+    bindAnswer(b[3],b[4],false,()=>animate(l.kind,l.v,b[0],false,step),coach);
+    if(PROBES[key])$('probe-open').onclick=()=>openProbe(key);
+    if(first)speak(coach[0]+'。'+coach[1]+'。'+b[2]+'。慢慢想，我等你。');
+  };
+  practice=function(){
+    if(practiceTopic!==idx){practiceTopic=idx;practiceRun={};practiceHelp={}}
+    stop();stage='practice';syncPace();mode='practice';solved=false;qidx=0;
+    const l=D[idx],q=l.quiz[0];
+    $('head').textContent='独立检验 · '+l.title;
+    root.innerHTML='<div class="lin-lesson-head"><h2>换一道题，看看是不是真的理解</h2><span class="chip">本课只检验一次</span></div><div class="problem">'+esc(q[0])+'</div><div class="scene" id="scene">'+art(l.kind,q[3],0,'',true,0)+'</div>'+teacher('峰玮，这次不需要老师带着算。你先自己试一试。不会也没关系，可以回去重听。')+answerUI()+'<div class="lin-controls"><button id="replay" class="lin-muted-action">重读题目</button><button id="review" class="lin-primary">回看老师讲解</button></div><button id="next" class="lin-primary" disabled style="width:100%">完成本课</button><p class="lin-footnote">只用这一道变式题检查迁移，不重复刷同一类题。</p>';
+    $('replay').onclick=()=>speak(q[0]);
+    $('review').onclick=()=>{step=0;watch(false,true)};
+    $('next').onclick=()=>{if(solved)practiceResult()};
+    bindAnswer(q[2],q[4],true,null,null);
+  };
+  practiceResult=function(){
+    stop();stage='practice-result';syncPace();const l=D[idx],next=groupNext(idx),status=practiceRun[0]||'skipped';
+    const msg=status==='first'?'这道变式题独立答对了。说明你已经能把刚才的方法用到新题里。':status==='corrected'?'你经过订正后做对了。下次试着先自己检查符号和等量关系。':status==='reviewed'?'看过讲解后完成了这道题。下次再试试不看提示独立完成。':'这道题还没完成。可以回到讲解，再慢慢试一次。';
+    $('head').textContent='本课小结';
+    root.innerHTML='<div class="donebox"><h2>'+esc(l.title)+'</h2><p>'+msg+'</p></div><div class="lin-summary-step"><b>这道课的关键结论</b><br>'+esc(l.steps[l.steps.length-1][4])+'</div>'+teacher(msg)+'<div class="lin-controls"><button id="lin-result-replay" class="lin-muted-action">重新听老师讲解</button><button id="lin-result-retry">再做一次检验</button></div>'+(next?'<button id="lin-result-next" class="lin-primary" style="width:100%">'+(next.group.key!==groupFor(idx).key?'进入下一部分 · ':'继续下一课 · ')+esc(D[next.index].title)+'</button>':'<button id="lin-result-next" class="lin-primary" style="width:100%">返回课程目录</button>')+'<button id="lin-result-home" style="width:100%;margin-top:8px">返回课程目录</button>';
+    $('lin-result-replay').onclick=()=>{step=0;watch(false,true)};
+    $('lin-result-retry').onclick=()=>{qidx=0;practice()};
+    $('lin-result-home').onclick=home;
+    $('lin-result-next').onclick=()=>{if(next){idx=next.index;step=0;choose()}else home()};
+    speak(msg);
+  };
+
+  /* 把旧版三个练习压缩成一道迁移检验；不删除24个知识主题。 */
+  const oldBindAnswer=bindAnswer;
+  bindAnswer=function(correct,why,isQuiz,after,coach=null){
+    const wrappedWhy=why;
+    oldBindAnswer(correct,wrappedWhy,isQuiz,after,coach);
+  };
+  /* 原函数用固定的“三题”判断完成标签，改为按本课实际题量判断。 */
+  bindAnswer=bindAnswer; /* 维持同一闭包绑定，完成按钮由自定义 practice 接管。 */
+
+  window.CH5_AUDIT.home=home;
+  window.CH5_AUDIT.choose=choose;
+  window.CH5_AUDIT.lesson=lesson;
+  window.CH5_AUDIT.practice=practice;
+  window.CH5_AUDIT.watchSummary=watchSummary;
+  window.CH5_AUDIT.courseGroups=GROUPS;
+  window.CH5_AUDIT.revision='CT1130 · 少题精讲重构';
+  $('home').onclick=home;
+  home();
+})();home();
 </script><script>/* sound-gate-v1 */
 (function(){
  try{
