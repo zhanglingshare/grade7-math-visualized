@@ -147,6 +147,9 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .vis g.hot .ln{stroke:#ffe1a8}
 .vis g.hot .expr{fill:#ffe9c2}
 .vis .note{fill:#9fc4d6;font-size:3.5px;text-anchor:middle}
+.vis .ck{fill:#ffe9c2;font-size:3.5px;text-anchor:middle}
+.vis .ckn{fill:#8fb3c6;font-size:3.2px;text-anchor:middle}
+.vis .slot{fill:none;stroke:#8fbccd;stroke-width:1;stroke-dasharray:2 1.6;opacity:.7}
 .vis .ghost{color:#9fc4d6}
 #gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420)}
 #gate .box{width:100%;max-width:360px;border:1px solid #64809366;border-radius:20px;background:#132535;padding:22px 18px;text-align:center}
@@ -747,6 +750,41 @@ img = cv.toDataURL('image/jpeg', 0.8);
     return true;
   }
 
+  /* 卡片题：几张写着式子的卡片，要求化简后上数轴 → 卡片原文照摆，下面给一条空数轴等人来放 */
+  function drawCards(spec, g){
+    var cards = (spec.cards || []).map(function(c){
+      return String(c || '').replace(/^[\s;；,，、]+|[\s。；;,，、]+$/g, '');
+    }).filter(function(c){ return c && c.length <= 16; }).slice(0, 6);
+    if(cards.length < 2) return false;
+    var cw = 46, ch = 7.8, gx = 2, gy = 2.4;
+    cards.forEach(function(c, i){
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = 2 + col * (cw + gx), y = 1 + row * (ch + gy);
+      var cg = sv('g', { 'data-tok': tok(c) });
+      cg.appendChild(sv('rect', { x:x, y:y, width:cw, height:ch, rx:2, class:'boxfill' }));
+      tlabel(cg, x + 2.4, y + ch / 2 + 1.2, String(i + 1), 'ckn');
+      var tx = sv('text', { x:x + cw / 2 + 2.2, y:y + ch / 2 + 1.2, class:'ck' });
+      tx.textContent = c;
+      cg.appendChild(tx);
+      g.appendChild(cg);
+    });
+    var rows = Math.ceil(cards.length / 2);
+    var ay = 1 + rows * (ch + gy) + 6;
+    var ag = sv('g', { 'data-tok': tok('数轴|化简|从小到大|从小到大排') });
+    ag.appendChild(sv('line', { x1:8, y1:ay, x2:92, y2:ay, class:'ln draw' }));
+    ag.appendChild(sv('path', { d:'M92 ' + ay + ' l-2.6 -1.7 M92 ' + ay + ' l-2.6 1.7', class:'ln' }));
+    ag.appendChild(sv('path', { d:'M8 ' + ay + ' l2.6 -1.7 M8 ' + ay + ' l2.6 1.7', class:'ln' }));
+    for(var k = 0; k < 9; k++){
+      var xx = 8 + k * 10.5;
+      ag.appendChild(sv('line', { x1:xx, y1:ay - 1.5, x2:xx, y2:ay + 1.5, class:'ln' }));
+      if(k > 0 && k < 8) ag.appendChild(sv('circle', { cx:xx, cy:ay - 4.6, r:1.7, class:'slot' }));
+    }
+    tlabel(ag, 50, ay + 5.4, '0', 'lbq');
+    g.appendChild(ag);
+    tlabel(g, 50, ay + 10.6, '先化简每张卡片，再把结果从左往右排上去', 'note');
+    return true;
+  }
+
   /* 路线图：一个人/车依次走了几段，途经几处 → 沿线画出来，只标距离与先后，不写坐标 */
   function drawRoute(spec, g){
     var legs = (spec.legs || []).slice(0, 6);
@@ -790,9 +828,26 @@ img = cv.toDataURL('image/jpeg', 0.8);
     return true;
   }
 
+  function pickCards(t){
+    var m = String(t).match(/卡片\s*[:：]\s*([\s\S]{4,150})/);
+    if(!m) return null;
+    var seg = m[1].split(/。|给你|每张卡片|每张都|张卡片/)[0];
+    var arr = seg.split(/[;；]/);
+    if(arr.length < 2) arr = seg.split(/[、,，]/);
+    arr = arr.map(function(c){ return c.replace(/^[\s.,，、;；]+|[\s.,，、;；]+$/g, ''); })
+      .filter(function(c){ return c && c.length <= 16 && !/^(如图|如下|卡片|请你|如果)/.test(c); });
+    return arr.length >= 2 ? arr.slice(0, 6) : null;
+  }
+
   function guessVisual(p){
     var t = String(p || '');
     if(!t) return null;
+
+    // 零、几张卡片化简后上数轴 → 卡片 + 空数轴
+    if(/卡片/.test(t) && /数轴|从小到大|<|连接|排列/.test(t)){
+      var cs = pickCards(t);
+      if(cs) return { type:'cards', cards:cs };
+    }
 
     // 一、一元一次方程 → 天平
     var eq = t.match(/([0-9A-Za-zxX()（）+\-*\/·×÷\s．.]{2,40}?)\s*[=＝]\s*([0-9A-Za-zxX()（）+\-*\/·×÷\s．.]{1,18})/);
@@ -875,7 +930,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     host.innerHTML = guessed
       ? '<div class="cap"><b>🧭 照题目画的草图</b><span>示意，看关系就够，不必量准</span></div>'
       : '<div class="cap"><b>🧭 老师先把题画成这样</b><span>先看懂图，再动笔</span></div>';
-    var svg = sv('svg', { viewBox:'0 0 100 ' + (type === 'route' ? 56 : 46), role:'img' });
+    var svg = sv('svg', { viewBox:'0 0 100 ' + ((type === 'route' || type === 'cards') ? 56 : 46), role:'img' });
     var ok = false;
     try{
       if(type === 'numberline'){ drawNumberline(spec, svg); ok = true; }
@@ -883,6 +938,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       else if(type === 'segment'){ ok = drawSegment(spec, svg); }
       else if(type === 'geometry'){ ok = drawGeometry(spec, svg); }
       else if(type === 'balance'){ ok = drawBalance(spec, svg); }
+      else if(type === 'cards'){ ok = drawCards(spec, svg); }
     }catch(e){ ok = false; }
     if(!ok) return null;
     host.appendChild(svg);
