@@ -161,6 +161,11 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .top{max-width:560px;margin:0 auto;padding:14px 14px 0}
 .stage{max-width:560px;margin:0 auto;padding:0 14px 28px}
 .col-a,.col-b{min-width:0}
+.rail{display:none}
+.rail .rlab{font-size:13px;color:#9fc4d6;letter-spacing:.02em}
+.rail .grow{flex:1}
+.rail button{font:inherit;font-size:13px;color:#b9cddb;border:1px solid #8fa7bc66;border-radius:99px;background:#1b3041;padding:7px 12px;cursor:pointer}
+.rail #rstop{color:#1a1207;border:0;background:#ffd387;display:none}
 .wait{margin:14px 0 0;padding:18px 16px;border:1px dashed #7fa3b866;border-radius:16px;color:#9fc4d6;font-size:14px;line-height:1.8;text-align:center}
 @media (min-width:600px){
   main{max-width:100%}
@@ -185,10 +190,14 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   /* 左栏=题目：整栏固定在视口高度内，照片吃满剩下的空间，讲课时原题一直可见 */
   .col-a{position:sticky;top:14px;height:calc(100dvh - 28px);overflow:hidden;display:flex;flex-direction:column}
   .col-a>#setup{flex:1;min-height:0;display:flex;flex-direction:column}
-  .preview{margin-top:14px;flex:1;min-height:0}
-  .preview img{height:100%;max-height:none;object-fit:contain}
+  .preview{margin-top:14px;flex:1;min-height:0;display:flex;flex-direction:column}
+  .preview img{flex:1;min-height:0;height:auto;width:100%;max-height:none;object-fit:contain}
+  .problem{top:46px}
   #setup.hasimg #askBox{display:none}
+  #setup.hasimg .note,#setup.hasimg #go{display:none}
   .wait{margin:0;padding:40px 24px;font-size:15px}
+  #stop{display:none !important}
+  .rail{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:7;padding:8px 10px 10px;background:linear-gradient(#0b1725f2,#0b1725cc 70%,#0b172500);backdrop-filter:blur(6px)}
   .chat{margin-top:0;gap:12px}
   .bubble .body{font-size:16px;line-height:1.8;max-width:680px}
   .ava{flex:0 0 36px;width:36px;height:36px;font-size:17px}
@@ -251,6 +260,12 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
 </div>
 <div class="col-b">
+<div class="rail" id="rail">
+  <span class="rlab" id="rlab">等你拍照</span>
+  <span class="grow"></span>
+  <button id="rsound" type="button" aria-pressed="true">🔊 声音</button>
+  <button id="rstop" type="button">⏹ 停下</button>
+</div>
 <p class="wait" id="wait">拍完照，我就在这儿一句一句带你走：先看图、再张口，不猜题。</p>
 <div class="chat" id="chat"></div>
 </div>
@@ -279,13 +294,23 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   var TOKEN = '';
   var KID = '峰玮';
   var $ = function(id){ return document.getElementById(id); };
-  var img = '', mode = 'step', soundOn = true, busy = false;
+  var img = '', mode = 'step', soundOn = true, busy = false, CURNO = '';
   var profile = '', history = [], finished = false, problems = [];
 
   var cam=$('cam'), gal=$('gal'), fc=$('f-cam'), fg=$('f-gal'), preview=$('preview'), shot=$('shot');
   var go=$('go'), note=$('note'), status=$('status'), chat=$('chat');
   var soundBtn=$('sound'), stopBtn=$('stop');
   var micBtn=$('mic'), askText=$('askText'), askGo=$('askGo'), askHint=$('askHint');
+  function setSound(on){
+    soundOn = on;
+    var lab = on ? '🔊 声音' : '🔇 静音';
+    [soundBtn, $('rsound')].forEach(function(b){ if(b){ b.textContent = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); } });
+    if(!on) stopVoice();
+  }
+  function visibleStop(on){
+    stopBtn.style.display = on ? 'block' : 'none';
+    var r = $('rstop'); if(r) r.style.display = on ? 'inline-block' : 'none';
+  }
 
   /* ---------- 语音：分句合成，边生成边播，可打断 ---------- */
   var voiceToken = 0;
@@ -300,7 +325,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     voiceToken++;
     speaking = false;
     if(speakNode){ setSpeaking(speakNode, false); speakNode = null; }
-    stopBtn.style.display = 'none';
+    visibleStop(false);
     try{ window.speechSynthesis.cancel(); }catch(e){}
     if(window.__au){ try{ window.__au.pause(); }catch(e){} window.__au = null; }
   }
@@ -406,12 +431,12 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
   function nextSpeech(){
     var item = speechQ.shift();
-    if(!item){ speaking = false; stopBtn.style.display = 'none'; return; }
+    if(!item){ speaking = false; visibleStop(false); return; }
     speaking = true;
     speechCur = item;
     speakNode = item.n;
     var token = ++voiceToken;
-    stopBtn.style.display = 'block';
+    visibleStop(true);
     if(item.n){ setSpeaking(item.n, true); visHot(item.t); }
 
     var chunks = splitSentences(item.t);
@@ -480,6 +505,11 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     }catch(e){}
   }
 
+  soundBtn.onclick = function(){ setSound(!soundOn); };
+  (function(){ var r=$('rsound'), t=$('rstop');
+    if(r) r.onclick = function(){ setSound(!soundOn); };
+    if(t) t.onclick = function(){ stopVoice(); };
+  })();
   cam.onclick = function(){ fc.click(); };
   gal.onclick = function(){ fg.click(); };
   fc.onchange = function(){ handle(fc.files[0]); };
@@ -598,6 +628,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       lab.textContent = done ? '走完了，共 ' + n + ' 步' : '第 ' + k + ' 步';
     }
     bar.appendChild(lab);
+    var rl = $('rlab'); if(rl) rl.textContent = (CURNO ? '第' + CURNO + '题 · ' : '') + lab.textContent;
     var total = QN >= 2 && n <= QN ? QN : Math.max(3, n + (done ? 0 : 1));
     var filled = done ? total : Math.min(n, total);
     for(var i = 0; i < total; i++){
@@ -633,6 +664,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       '<div class="fix"><button class="more" type="button">看全文</button>' +
       '<button class="eye" type="button">看图</button>' +
       '<button class="reshot" type="button">读错了？重拍</button></div>';
+    CURNO = no || '';
     if(no) pr.querySelector('.lab').textContent = '第' + no + '题 · 一直跟着你';
     pr.querySelector('p').textContent = text || '（题目文字没完全读出来，我按图片理解）';
     pr.querySelector('.more').onclick = function(){
@@ -1129,6 +1161,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       pl.appendChild(card);
     });
     chat.appendChild(box);
+    var rl = $('rlab'); if(rl) rl.textContent = '这页 ' + list.length + ' 道题，挑一道';
     // 把每道题的题号先念一遍，再让孩子点
     var hintOf = function(t){
       var c = String(t || '').replace(/\s+/g,'').replace(/^\d{1,2}\s*[.．、]\s*/,'');
