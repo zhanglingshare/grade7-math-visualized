@@ -273,7 +273,43 @@ function textbookArt(k,v,t,f,challenge,si){
  if(f&&!challenge)add(rect(10,185,340,25,'#1c3c49')+text(180,202,f,gold,13));
  return '<svg viewBox="0 0 360 238" role="img" aria-label="教材同步数学场景">'+s+'</svg>'
 }
-function art(k,v,t=0,f='',challenge=false,si=0){if(['mountain','classify','cups','combine','river','staged','profit','league','air','water','lever','coin','pipeline','model'].includes(k))return textbookArt(k,v,t,f,challenge,si);let s=rect(0,0,360,238,'#102633',0),add=x=>s+=x;const cap=z=>add(text(180,226,z,dim,12));let a=v[0],b=v[1],c=v[2];if(!challenge&&k==='balance'&&si===1){a='2x';b='8'}if(!challenge&&k==='move'){if(si===1){a='3x−7';b='8'}if(si===2){a='3x';b='15'}}if(!challenge&&k==='expand'&&si>0){v=si===1?['2x−6','−x−4','5']:['x−10','5'];a=v[0];b=v[1];c=v[2]}if(!challenge&&k==='fraction'&&si>0){v=si===1?['3(x−1)','2(x+2)','12']:['5x','11'];a=v[0];b=v[1];c=v[2]}
+
+function conditionScene(k,v,P=0){
+ const p=Math.max(0,Math.min(1,P)), [a,b,c,d,e,g]=v, n=v.map(Number);
+ let z=rect(0,0,360,250,'#102633',12);
+ const T=(x,y,t,col=ink,size=14)=>text(x,y,String(t),col,size);
+ const R=(x,y,w,h,col='#284858')=>rect(x,y,w,h,col,5);
+ const L=(x,y,X,Y,col=dim,w=2)=>line(x,y,X,Y,col,w);
+ const B=(x,y,w,t,col='#315568')=>R(x,y,w,38,col)+T(x+w/2,y+24,t,ink,14);
+ const H=t=>T(180,23,t,gold,14);
+ const F=t=>T(180,232,t,dim,12);
+ const focus=(x,y,w)=>R(x,y,w,3,gold);
+ const active=(i,len)=>Math.min(len-1,Math.floor(p*len))===i;
+ const rows=(arr)=>arr.forEach((q,i)=>{z+=B(20,40+i*55,320,q,active(i,arr.length)?'#416658':'#284858')});
+ const bar=(x,y,w,h,col)=>R(x,y,w,h,col);
+ if(k==='classify'){z+=H('逐个观察式子，不显示分类');rows(v);z+=F('检查未知数、次数与等号');}
+ else if(k==='check'||k==='move'||k==='balance'){z+=H(k==='check'?'给定 '+c:'等式两边的原始条件');z+=B(15,65,155,a,active(0,2)?'#426476':'#294655')+B(190,65,155,b,active(1,2)?'#426658':'#294655')+T(180,89,'=',gold,20);z+=T(92,135,'左边',blue)+T(267,135,'右边',green);if(k==='check')z+=T(180,177,'将给定值代入后自行比较',dim);else z+=L(35,151,325,151,dim)+T(180,180,'两边必须保持相等关系',dim);z+=F('不显示计算结果');}
+ else if(k==='expand'||k==='fraction'||k==='pipeline'){z+=H(k==='expand'?'观察括号及外部符号':'观察各项与分母');const left=k==='pipeline'?[a]:[a,b],right=k==='pipeline'?b:c;left.forEach((q,i)=>{const y=43+i*52;z+=B(17,y,184,q,active(i,left.length+1)?'#426476':'#294655');if(k==='fraction'){const m=q.match(/\/(\d+)/);if(m)for(let j=0;j<Number(m[1]);j++)z+=R(23+j*170/Number(m[1]),y+40,170/Number(m[1])-2,7,blue);}});z+=T(216,100,'=',gold,21)+B(231,76,114,right,active(left.length,left.length+1)?'#426658':'#294655');z+=T(180,190,k==='expand'?'注意括号前的负号':'等号两边每一项都要考虑',dim,13)+F('保留原式，不展示变形结果');}
+ else if(k==='cups'){z+=H('两组总价相同');[n[0],n[1]].forEach((m,j)=>{const y=45+j*82;for(let i=0;i<m;i++){const x=40+i*280/Math.max(n[0],n[1]);z+='<path d="M'+x+' '+y+'h32l-5 35h-22Z" fill="'+(j?blue:gold)+'"/>'; }z+=T(180,y+56,j?'小杯 '+m+' 个':'大杯 '+m+' 个，每个贵 '+c+' 元',ink,13)});z+=F('比较两组总价，而非杯数');}
+ else if(k==='combine'){z+=H('总量 '+d);[n[0],n[1],n[2]].forEach((m,i)=>{const y=40+i*52,w=230/Math.max(...n.slice(0,3));z+=T(34,y+21,'第'+(i+1)+'组',dim,12);for(let j=0;j<m;j++)z+=R(72+j*w,y,w-3,35,[blue,gold,green][i]);});z+=F('每个色块代表相同的一份');}
+ else if(k==='chase'||k==='mountain'){const m=k==='mountain',gap=m?n[1]-n[0]:n[0],slow=m?n[3]:n[1],fast=m?n[2]:n[2],start=m?n[0]:0,tm=p*Math.min(1,gap/(fast-slow)*.15),scale=260/(start+gap+fast+slow+1),x=25+(start+fast*tm)*scale,y=25+(start+gap+slow*tm)*scale,u=m?'千米':'米';z+=H('同向运动 · 同一时间标尺')+L(25,73,335,73)+L(25,142,335,142)+circle(x,73,10,blue)+circle(y,142,10,gold)+T(180,52,'后方速度 '+fast,blue)+T(180,124,'前方速度 '+slow,gold)+T(180,190,'初始领先 '+gap+' '+u,ink)+F('只演示起步，不演示追上时刻');}
+ else if(k==='river'){z+=H('往返同一路程');z+=R(20,43,320,123,'#285b70');for(let i=0;i<5;i++){let x=30+i*61+12*p;z+=L(x,104,x+21,104,blue,3);}const boat=(x,y,col)=>'<path d="M'+(x-18)+' '+y+'h36l-8 11h-20Z" fill="'+col+'"/>';z+=boat(45+70*p,75,gold)+boat(315-70*p,143,blue)+T(180,66,'顺水 '+a+' 小时',gold)+T(180,135,'逆水 '+b+' 小时',ink)+T(180,192,'水速 '+c+' 千米/小时',blue)+F('两段路程相等，速度不同');}
+ else if(k==='factory'){z+=H('工人总数 '+a+' 人');for(let i=0;i<n[0];i++){z+=R(19+(i%12)*27,37+Math.floor(i/12)*16,22,12,'#607e8b');}z+=T(180,104,'每人每天生产',dim,12);for(let i=0;i<n[1];i++){let x=27+i*39;z+='<path d="M'+x+' 146l15 -18 15 18Z" fill="'+blue+'"/>';}for(let i=0;i<n[2];i++)z+=R(197+(i%3)*43,122+Math.floor(i/3)*26,31,20,gold);z+=T(90,181,a===undefined?'屋顶':'屋顶 '+b+' 个',blue,12)+T(260,181,'墙板 '+c+' 块',gold,12)+T(180,207,'每套：1屋顶 + 2墙板',ink,13)+F('工人分配未知');}
+ else if(k==='staged'){const w=308/(n[1]+n[2]);z+=H('总工作量 '+a+' 人时')+R(26,69,n[1]*w,55,'#315568')+R(26+n[1]*w,69,n[2]*w,55,'#426658')+T(26+n[1]*w/2,91,b+'小时',ink)+T(26+n[1]*w/2,111,'原人数',blue,12)+T(26+(n[1]+n[2]/2)*w,91,c+'小时',ink)+T(26+(n[1]+n[2]/2)*w,111,'原人数 + '+d,gold,12);z+=L(26,145,334,145,dim)+circle(26+308*p,145,5,gold)+F('新增人员只参与第二阶段');}
+ else if(k==='work'){z+=H('两人分别完成同一份工程');[n[0],n[1]].forEach((m,i)=>{let y=50+i*77;z+=T(180,y-8,(i?'乙':'甲')+' 独做 '+m+' 天',i?gold:blue);for(let j=0;j<m;j++)z+=R(20+j*320/m,y,320/m-2,35,'#294b5c');z+=R(20,y,320/m*p,35,i?gold:blue);});z+=F('每条代表同样的总工作量');}
+ else if(k==='shop'){z+=H('标价未知 · 实付 '+b+' 元')+R(20,57,320,44,'#665c47')+R(20,57,320*n[0]/100,44,'#45856b')+T(180,44,'原标价（100%）',ink)+T(180,132,'折扣 '+a+'%',green)+L(20,148,20+320*n[0]/100,148,green,4)+T(180,184,'实付 '+b+' 元',gold)+F('不显示原价金额');}
+ else if(k==='profit'){z+=H('售价相同，进价未必相同');[1,-1].forEach((q,i)=>{let x=20+i*166;z+=B(x,48,154,'售价 '+a+' 元')+B(x,106,154,i?'亏损 '+b+'%':'盈利 '+b+'%',i?'#704c49':'#376851')+T(x+77,180,'进价未知',dim,13);});z+=F('百分比均以各自的进价为基准');}
+ else if(k==='air'){z+=H('购价与每年电费');[0,1].forEach((i)=>{let x=20+i*168;z+=R(x,41,152,43,'#dce7eb')+T(x+76,66,i?'B':'A','#233747',18)+B(x,99,152,'购价 '+(i?c:a)+' 元')+B(x,148,152,'年费 '+(i?d:b)+' 元',i?'#665c47':'#315568');});z+=F('比较同一使用年数的总费用');}
+ else if(k==='water'){z+=H('账单：'+g+' 元');const w=[192,64,64],rate=[c,d,e],labels=['0–'+a,a+'–'+b,b+'以上'];let x=20;w.forEach((ww,i)=>{z+=R(x,70,ww-2,50,['#356776','#527a61','#a58250'][i])+T(x+ww/2,91,rate[i]+'元',ink,12)+T(x+ww/2,110,labels[i],ink,10);if(active(i,3))z+=focus(x,128,ww-2);x+=ww;});z+=T(180,168,'每一段按自己的单价计费',ink,13)+F('未知用水量，不显示落在哪一段');}
+ else if(k==='coin'){const w=210,h=w*n[1]/n[0],x=(360-w)/2,y=43;z+=H('长宽比 '+a+'∶'+b)+R(x,y,w,h,'#345d70');for(let i=1;i<n[0];i++)z+=L(x+i*w/n[0],y,x+i*w/n[0],y+h,dim,1);for(let i=1;i<n[1];i++)z+=L(x,y+i*h/n[1],x+w,y+i*h/n[1],dim,1);z+=T(180,y+h/2,'面积 '+c+' mm²',gold,14)+F('长设为 x，观察长宽比例');}
+ else if(k==='repeat'){z+=H('观察无限循环的数字');z+=B(20,65,320,a);z+=T(180,148,'循环节：'+b,blue);z+=focus(105+25*Math.floor(p*3),109,35)+F('不展示移动小数点后的结果');}
+ else if(k==='lever'){z+=H('木杆长 '+a+' 厘米，支点居中');z+=L(30,82,330,82,gold,5)+'<path d="M165 139L195 139L180 82Z" fill="#7896a7"/>'+L(90,82,90,111)+L(330,82,330,111);for(let i=0;i<n[1];i++)z+=R(80,111+i*17,20,15,blue);z+=R(320,111,20,15,gold)+T(90,60,'左挂点未知',blue,12)+T(259,60,'右力臂 '+n[0]/2+' cm',gold,12)+F('挂点位置仅为示意，不代表平衡答案');}
+ else if(k==='model'){z+=H('总人数 '+a);z+=B(20,54,320,'乙组人数未知');const w=300/(n[1]+1);for(let i=0;i<n[1];i++)z+=B(20+i*w,112,w-4,'乙组人数','#426658');z+=B(20+n[1]*w,112,w-4,'+'+c,'#665c47')+T(180,178,'甲组：乙组的 '+b+' 倍多 '+c+' 人',ink,13)+F('最后要检查人数是否为整数');}
+ else return null;
+ return '<svg viewBox="0 0 360 250" role="img" aria-label="题目条件图">'+z+'</svg>';
+}
+
+function art(k,v,t=0,f='',challenge=false,si=0){if(challenge){const scene=conditionScene(k,v,t);if(scene)return scene;}if(['mountain','classify','cups','combine','river','staged','profit','league','air','water','lever','coin','pipeline','model'].includes(k))return textbookArt(k,v,t,f,challenge,si);let s=rect(0,0,360,238,'#102633',0),add=x=>s+=x;const cap=z=>add(text(180,226,z,dim,12));let a=v[0],b=v[1],c=v[2];if(!challenge&&k==='balance'&&si===1){a='2x';b='8'}if(!challenge&&k==='move'){if(si===1){a='3x−7';b='8'}if(si===2){a='3x';b='15'}}if(!challenge&&k==='expand'&&si>0){v=si===1?['2x−6','−x−4','5']:['x−10','5'];a=v[0];b=v[1];c=v[2]}if(!challenge&&k==='fraction'&&si>0){v=si===1?['3(x−1)','2(x+2)','12']:['5x','11'];a=v[0];b=v[1];c=v[2]}
 if(k==='check'&&challenge){add(text(180,28,'给定 '+c,gold,15));add(rect(12,49,158,103,'#264454',8)+rect(190,49,158,103,'#2b5148',8));add(text(91,70,'左边',blue,13)+text(269,70,'右边',green,13)+text(91,105,a,ink,17)+text(269,105,b,ink,17)+text(180,105,'？',gold,20));add(text(91,137,'代入后计算',dim,12)+text(269,137,'独立计算',dim,12));if(t>0)add(line(25,116,25+130*t,116,gold,2));cap('两边是否相等？自己检验，不公布答案')}else if(k==='balance'||k==='check'){add(line(180,75,180,171,gold,5)+line(138,171,222,171,gold,5)+line(42,75,318,75,gold,5)+circle(180,75,7,blue));[87,273].forEach((x,n)=>{add(line(x,75,x-48,128)+line(x,75,x+48,128)+line(x-48,128,x+48,128,blue,4));add(tile(x-59,88,118,n?b:a,n?'#376851':'#345970'))});if(c)add(text(180,35,c,gold));if(challenge&&t>0)add('<circle cx="'+(87+186*t)+'" cy="74" r="12" fill="none" stroke="'+gold+'" stroke-width="3"/>');if(k==='balance'&&!challenge){let z=si===0?'同时 −3':'同时 ÷2';add(text(90,151-t*12,z,red,12)+text(270,151-t*12,z,red,12))}cap(k==='check'?'代入后比较两边':'两边做同一个运算，平衡不变')}
 else if(k==='move'){add(rect(12,41,158,111,'#264454')+rect(190,41,158,111,'#2b5148')+text(180,103,'=',gold,25)+tile(20,66,142,a)+tile(198,66,142,b,'#3d6e58'));if(!challenge){let z=si===0?'−2x':si===1?'+7':'÷3';add(text(90,137-t*13,z,red,16)+text(270,137-t*13,z,red,16))}if(challenge&&t>0)add(rect(20+178*t,112,142,4,gold,2));cap('同加、同减、同乘或同除非零数')}
 else if(k==='expand'){v.forEach((z,n)=>{let x=12+n*116;add(tile(x,40,106,z,n===1?'#704d4a':'#34586d'));if(n<2&&(!challenge||t>0)){add(line(x+53,80,x+18,100+30*t,blue)+line(x+53,80,x+89,100+30*t,red));add(circle(x+18,110+30*t,7,blue)+circle(x+89,110+30*t,7,red))}});cap('观察括号外的因数和符号')}
@@ -895,7 +931,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    }else{return null;}
   }else if(k==='mountain'||k==='chase'){
    const mountain=k==='mountain',meet=mountain?5:20,startA=mountain?1:0,startB=mountain?3:60,va=mountain?1.2:7,vb=mountain?.8:4,max=mountain?8:160,u=mountain?'千米':'米',timeUnit=mountain?'小时':'秒';
-   let tm=s===0?(j===0?0:p*Math.min(1,meet)):s===1?(j===0?0:p*Math.min(2,meet/2)):j===0?0:j===1?meet*p:meet;
+   let tm=s===0?(j===0?0:p*Math.min(1,meet)):s===1?(j===0?0:p*Math.min(2,meet/2)):j===0?meet*p:meet;
    if(mountain&&s===0)tm=0;
    const a=startA+va*tm,b=startB+vb*tm,x=n=>27+n/max*306;
    z+=note('同一时间、同一方向，位置在同一标尺上');
@@ -930,7 +966,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    else z+=rt(180,150,'墙板总数 = 屋顶总数 × 2',RC.green,15)+rt(180,182,s===2?'9 人做屋顶，12 人做墙板':'两类零件需要配套',RC.muted,12);
   }else if(k==='air'){
    z+=note('购买价 + 每年电费 = 累计总费用');
-   const x=t=>43+t*28,y=v=>183-(v-2500)*.032,end=s===0?0:s===1?Math.min(4,p*4):s===2&&j===0?5*p:10;
+   const x=t=>43+t*28,y=v=>183-(v-2500)*.03,end=s===0?0:s===1?Math.min(4,p*4):s===2&&j===0?5*p:10;
    z+=rl(43,37,43,183,RC.muted,1)+rl(43,183,335,183,RC.muted,1);
    for(const v of [3000,4500,6000])z+=rl(43,y(v),323,y(v),RC.edge,1,'3 4')+rt(39,y(v)+4,v,RC.muted,9,'end');
    for(const t of [0,5,10])z+=rt(x(t),197,t+'年',RC.muted,10);
@@ -1000,8 +1036,8 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    if(s===2&&j<2){z=note('任意胜场数 m：剩余都是负场')+rb(20,63,150,52,'胜 m 场',RC.green)+rb(190,63,150,52,'负 14−m 场',RC.gold)+rt(180,158,'两种比赛合计 14 场',RC.ink,14);}
   }else if(k==='lever'){
    z+=note('平衡比较的是重量 × 到支点的距离');
-   const pivot=180,rx=330,lx=s===2?130:80+50*p;
-   z+=rl(30,91,330,91,RC.gold,5)+'<path d="M164 143 L196 143 L180 92 Z" fill="'+RC.edge+'"/>'+rc(pivot,91,5,RC.gold);if(s===1)z+=rt(180,40,'水平画法仅表示力臂位置',RC.muted,11);
+   const pivot=180,rx=330,lx=s===2?130:95;
+   z+=rl(30,91,330,91,RC.gold,5)+'<path d="M164 143 L196 143 L180 92 Z" fill="'+RC.edge+'"/>'+rc(pivot,91,5,RC.gold);if(s===1)z+=rt(180,40,'位置示意，不代表已经平衡',RC.muted,11);
    z+=rl(pivot,65,rx,65,RC.gold,2)+rt(255,55,'30 cm',RC.gold,13);
    if(s>0){z+=rl(lx,65,pivot,65,RC.blue,2)+rt((lx+pivot)/2,55,s===2?'10 cm':'x',RC.blue,13)+rl(lx,91,lx,122,RC.blue,2);
     for(let i=0;i<3;i++)z+=rr(lx-10,122+i*16,20,14,RC.blue,RC.edge,2);
@@ -1123,14 +1159,14 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   stop();const id=token,l=D[idx],rows=NARRATION[l.kind][step],board=BOARD[l.kind][step];
   currentLine=j;ready=false;helpOpen=explainAgain;watchPlaying=true;watchDone=false;
   const valid=()=>token===id&&stage==='watch'&&!!$('scene');
-  const spoken=j<0?(l.kind==='classify'?'先观察这五个式子。我们不急着算，今天只学会判断，什么是方程，什么是一元一次方程。':l.problem.replace(/[。！？]+$/,'')+'。先看图中的已知条件，想一想我们要求什么。'):explainAgain?(rows[j]+'。'+(j===rows.length-1?(deepReason[l.kind]?.[step]||''):'请对照画面，先弄清这一句所说的数量。')):rows[j];
+  const spoken=j<0?(l.kind==='classify'?'先观察这五个式子。我们不急着算，今天只学会判断，什么是方程，什么是一元一次方程。':(l.read||l.problem).replace(/[。！？]+$/,'')+'。先看图中的已知条件，想一想我们要求什么。'):explainAgain?(rows[j]+'。'+(j===rows.length-1?(deepReason[l.kind]?.[step]||''):'请对照画面，先弄清这一句所说的数量。')):rows[j];
   $('narr').textContent=spoken;$('chalk').textContent=j<0||l.kind!=='classify'?'':board[j];$('wpause').textContent='暂停';
   $('watchstatus').textContent='听老师讲，看图形变化';$('wnext').textContent=j<0?'开始理解 →':'直接下一句 →';
   $('wprev').disabled=step===0&&j<0;
   $('ld-progress').style.width=(100*(step+(j+1)/(rows.length+1))/l.steps.length)+'%';
   renderFrame(l,j,0);
   let motionDone=j<0,audioDone=false;const start=performance.now(),duration=Math.max(1300,Math.min(5500,spoken.length*100));
-  function finish(){if(!valid()||!motionDone||!audioDone||ready)return;ready=true;if(j>=0&&j<rows.length-1&&!explainAgain){$('watchstatus').textContent='观察一下，老师接着讲。';setTimeout(()=>{if(valid())show(j+1)},1600);return;}watchPlaying=false;$('wpause').textContent='重听';$('wnext').textContent=j<0?'开始理解 →':'我看懂了 · 继续 →';$('watchstatus').textContent='老师在等你。想明白再继续。';}
+  function finish(){if(!valid()||!motionDone||!audioDone||ready)return;ready=true;if(j>=0&&j<rows.length-1&&!explainAgain){watchPlaying=false;$('wpause').textContent='重听';$('wnext').textContent='看懂这一句 · 继续 →';$('watchstatus').textContent='停一下，观察图形与算式。准备好再继续。';return;}watchPlaying=false;$('wpause').textContent='重听';$('wnext').textContent=j<0?'开始理解 →':'我看懂了 · 继续 →';$('watchstatus').textContent='老师在等你。想明白再继续。';}
   if(j>=0){function frame(now){if(!valid())return;const p=Math.min(1,(now-start)/duration);renderFrame(l,j,p);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame);}
   speak(spoken,()=>{if(!valid())return;const why=j>=0&&j===rows.length-1&&!explainAgain?deepReason[l.kind]?.[step]:null;if(why){setTimeout(()=>{if(!valid())return;renderFrame(l,j,1);$('narr').textContent=why;speak(why,()=>{audioDone=true;finish()})},900)}else{audioDone=true;finish()}});
  }
