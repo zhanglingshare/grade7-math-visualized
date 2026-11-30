@@ -1135,7 +1135,67 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }
   return null;
  }
+ 
+ function showcase(l,s,j,P){
+ const p=rp(P),k=l.kind;let z='',f=BOARD[k][s][j];
+ const T=(x,y,t,c=RC.ink,size=14)=>rt(x,y,t,c,size);
+ const R=(x,y,w,h,c,st=c,rad=5,o=1)=>rr(x,y,w,h,c,st,rad,o);
+ const L=(x,y,X,Y,c=RC.edge,w=2)=>rl(x,y,X,Y,c,w);
+ const badge=(x,y,w,t,c)=>R(x,y,w,25,'#193747',c,6)+T(x+w/2,y+17,t,c,12);
+ const cell=(x,y,t,c,op=1)=>R(x,y,24,23,'#244757',c,4,op)+'<g opacity="'+op+'">'+T(x+12,y+16,t,c,12)+'</g>';
+ const roof=(x,y,w,c,op=1)=>'<path d="M'+x+' '+(y+12)+'l'+w/2+' -12 '+w/2+' 12Z" fill="'+c+'" opacity="'+op+'"/>';
+ const grid=(n,x,y,cols,kind,c)=>{let a='';for(let i=0;i<n;i++){let X=x+(i%cols)*12,Y=y+Math.floor(i/cols)*11;a+=kind==='roof'?roof(X,Y,10,c):R(X,Y+2,9,8,c,c,1);}return a};
+ const wrap=(title,sub)=>'<svg viewBox="0 0 360 320" role="img" aria-label="'+esc(l.title)+'"><rect width="360" height="320" rx="14" fill="#102633"/>'+T(180,23,title,RC.gold,15)+z+T(180,261,sub,RC.muted,12)+R(10,272,340,38,'#193746','#52717a',7)+T(180,296,f,RC.gold,Math.max(10,Math.min(18,Math.floor(320/Math.max(1,[...f].reduce((n,c)=>n+(/[\u3400-\u9fff]/.test(c)?1:.62),0))))))+'</svg>';
+ if(k==='factory'){
+  z+=badge(108,35,144,'总工人数 21',RC.ink)+L(180,60,180,69)+L(180,69,89,69,RC.blue)+L(180,69,271,69,RC.gold)+L(89,69,89,80,RC.blue)+L(271,69,271,80,RC.gold);
+  const solved=s===2, a=solved?'9 人':'x 人',b=solved?'12 人':'21−x 人';
+  z+=badge(14,80,150,'屋顶工 '+a,RC.blue)+badge(196,80,150,'墙板工 '+b,RC.gold);
+  for(let i=0;i<21;i++){const x=25+i*15;z+=R(x,111,11,11,solved?(i<9?RC.blue:RC.gold):'#567584','#567584',3);}
+  z+=L(89,126,89,146,RC.blue)+L(271,126,271,146,RC.gold)+T(60,140,'×4',RC.blue,12)+T(242,140,'×6',RC.gold,12);
+  z+=badge(14,148,150,solved?'36 个屋顶':s===0&&j===0?'每人4个屋顶':'4x 个屋顶',RC.blue)+badge(196,148,150,solved?'72 块墙板':s===0&&j===0?'每人6块墙板':'6(21−x) 块',RC.gold);
+  if(solved&&j>=1){const reveal=j===2?1:p;const aN=Math.floor(36*reveal+1e-8),bN=2*aN;z+=grid(aN,24,180,12,'roof',RC.blue)+grid(bN,200,180,12,'wall',RC.gold);if(j===2)z+=T(180,244,'36 套恰好配齐',RC.green,16);}
+  else {z+=roof(70,185,38,RC.blue)+R(247,185,16,23,RC.gold)+R(271,185,16,23,RC.gold);if(s>=1){z+=L(89,211,89,226,RC.blue)+L(89,226,271,226,RC.green,2)+L(271,211,271,226,RC.gold)+T(180,218,'×2 才能配套',RC.green,13);}}
+  return wrap('猫屋工厂 · 人数与产量','每套猫屋 = 1 个屋顶 + 2 块墙板');
+ }
+ if(k==='chase'){
+  const t=s===0?(j===0?0:j===1?0:p):s===1?1:s===2?(j===0?1+19*p:20):0;
+  const a=7*t,b=60+4*t,gap=b-a,X=v=>22+v*2.16;
+  const cat=(x,y,c)=>'<g transform="translate('+x+' '+y+')"><path d="M-11 -5 L-10 -16 L-3 -10 L3 -10 L10 -16 L11 -5 Q15 10 0 12 Q-15 10 -11 -5Z" fill="'+c+'"/><circle cx="-4" cy="0" r="1.6" fill="#102633"/><circle cx="4" cy="0" r="1.6" fill="#102633"/></g>';
+  z+=badge(12,35,160,'小橘 · 7米/秒',RC.blue)+badge(188,35,160,'小蓝 · 4米/秒',RC.gold);
+  z+=T(180,80,'同一计时器 '+rf(t)+' 秒',RC.ink,17);
+  [115,171].forEach(y=>{z+=L(22,y,335,y,'#49616d',2);for(let v=0;v<=140;v+=20)z+=L(X(v),y-4,X(v),y+4,RC.edge,1);});
+  z+=L(22,115,X(a),115,RC.blue,4)+L(22,171,X(b),171,RC.gold,4)+cat(X(a),115,RC.blue)+cat(X(b),171,RC.gold);
+  z+=T(180,99,'小橘位置 '+rf(a)+' 米',RC.blue,12)+T(180,154,'小蓝位置 '+rf(b)+' 米',RC.gold,12);
+  z+=L(X(a),202,X(b),202,RC.green,3)+L(X(a),195,X(a),209,RC.green)+L(X(b),195,X(b),209,RC.green);
+  z+=T(180,228,gap<1e-7?'位置重合！':'距离差 '+rf(gap)+' 米',gap<1e-7?RC.green:RC.ink,18);
+  if(s===2&&j===0&&p<1)f='60 ÷ 3 = 20（秒）';
+  return wrap('追及 · 同一方向，同一标尺','位置 = 起点位置 + 速度 × 时间');
+ }
+ if(k==='balance'){
+  const boxes=(n,x,y)=>{let a='';for(let i=0;i<n;i++)a+=R(x+i*37,y,32,34,'#244757',RC.blue,5)+T(x+i*37+16,y+22,'x',RC.blue,17);return a};
+  const units=(n,x,y,fade=0)=>{let a='';for(let i=0;i<n;i++){const op=i>=n-fade?1-p:1;a+=R(x+i%6*17,y-Math.floor(i/6)*18,13,13,RC.gold,RC.gold,2,op);}return a};
+  if(s===0){
+   z+=L(180,72,180,215,RC.gold,4)+L(132,215,228,215,RC.gold,4)+L(31,72,329,72,RC.gold,5)+rc(180,72,6,RC.gold);
+   z+=L(91,72,39,156,RC.edge)+L(91,72,143,156,RC.edge)+L(269,72,217,156,RC.edge)+L(269,72,321,156,RC.edge)+L(31,156,151,156,RC.blue,3)+L(209,156,329,156,RC.gold,3);
+   z+=boxes(2,43,91)+units(j===2?0:3,48,139,j===1?3:0)+units(j===2?8:11,218,139,j===1?3:0);
+   z+=T(91,183,j===2||j===1&&p===1?'2x':'2x + 3',RC.blue,18)+T(269,183,j===2||j===1&&p===1?'8':'11',RC.gold,18);
+   if(j===1){z+=T(91,51,'−3',RC.red,17)+T(269,51,'−3',RC.red,17);f=p===1?'2x = 8':'2x+3−3 = 11−3';}
+   z+=T(180,241,j===1?'同时取走相同的量':'等量关系保持',RC.green,15);
+  }else if(j<2){
+   for(let i=0;i<2;i++){const y=54+i*87;z+=R(21,y,148,68,'#193746',RC.blue,7)+R(191,y,148,68,'#193746',RC.gold,7)+boxes(1,79,y+15)+T(180,y+38,'=',RC.ink,20);for(let q=0;q<4;q++)z+=R(211+q*28,y+24,20,20,RC.gold,RC.gold,3);}
+   z+=T(180,239,j===0?'左右各分成两份':'一份 x 对应 4 个单位',RC.green,16);
+  }else{
+   z+=badge(20,55,150,'2 × 4 + 3',RC.blue)+badge(190,55,150,'11',RC.gold);
+   for(let i=0;i<11;i++){z+=R(27+i%6*21,114+Math.floor(i/6)*25,17,17,i<8?RC.blue:RC.gold);z+=R(197+i%6*21,114+Math.floor(i/6)*25,17,17,RC.gold);}
+   z+=T(180,184,'11 = 11',RC.green,24)+T(180,231,'代入原式，等式成立',RC.green,15);
+  }
+  return wrap('天平实验 · 两边同步变化','同加、同减、同除非零数，等式仍成立');
+ }
+ return null;
+ }
+
  const exact=(l,s,j,p)=>{
+  const feature=showcase(l,s,j,p);if(feature)return feature;
   if(l.kind==='classify')return classifyScene(s,j,p);
   const learned=v4Visual(l,s,j,p);if(learned)return learned;
   const combined=relationScene(l,s,j,p);if(combined)return combined;
