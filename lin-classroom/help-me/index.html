@@ -967,6 +967,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   window.__visHot = visHot;
   window.__guessVisual = guessVisual;
+  window.__goodChoices = goodChoices;
   window.__renderVisual = renderVisual;
   window.__countProblems = countProblems;
   window.__mathSay = mathSay;
@@ -1116,16 +1117,18 @@ img = cv.toDataURL('image/jpeg', 0.8);
   function goodChoices(list){
     var out = [];
     (list || []).forEach(function(c){
-      var t = String(c == null ? '' : c).trim().replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+      var t = String(c == null ? '' : c).trim();
       if(!t) return;
-      if(/[.…]{2,}|…|？|\?/.test(t)) return;                 // 半截式/问句，不要
-      if(/[=<>\+\-\*\/×÷·×]$/.test(t)) return;             // 以运算符结尾 = 没写完
-      if(/^(的|是)$/.test(t)) return;
-      if(out.some(function(x){ return x.replace(/\s+/g,'') === t.replace(/\s+/g,''); })) return; // 重复
-      if(t.length > 40) return;
+      if(/[.…]{2,}|…|？|\?/.test(t)) return;                              // 省略号/问句：不要
+      var op = (t.match(/[（(]/g) || []).length, cl = (t.match(/[）)]/g) || []).length;
+      if(op !== cl) return;                                             // 括号没闭合：多半是写到一半被切了
+      if(/[=<>+\-−×÷·,，;；:：、(（]$/.test(t)) return;                   // 结尾挂着符号/连接词：没写完
+      if(/^(的|是|也|就|用|把)$/.test(t)) return;
+      if(t.replace(/\s+/g,'').length > 18) return;                       // 太长：是句子不是答案
+      if(out.some(function(x){ return x.replace(/\s+/g,'') === t.replace(/\s+/g,''); })) return;
       out.push(t);
     });
-    return out.slice(0, 4);
+    return out.slice(0, 3);
   }
 
   // 不改键盘也能答：说一句，自动提交
