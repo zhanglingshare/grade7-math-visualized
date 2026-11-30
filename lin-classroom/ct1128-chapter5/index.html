@@ -280,12 +280,12 @@ function conditionScene(k,v,P=0){
  const T=(x,y,t,col=ink,size=14)=>text(x,y,String(t),col,size);
  const R=(x,y,w,h,col='#284858')=>rect(x,y,w,h,col,5);
  const L=(x,y,X,Y,col=dim,w=2)=>line(x,y,X,Y,col,w);
- const B=(x,y,w,t,col='#315568')=>R(x,y,w,38,col)+T(x+w/2,y+24,t,ink,14);
+ const B=(x,y,w,t,col='#315568')=>R(x,y,w,38,col)+T(x+w/2,y+24,t,ink,Math.max(9,Math.min(14,Math.floor((w-10)/(Math.max(1,[...String(t)].length)*.72)))));
  const H=t=>T(180,23,t,gold,14);
  const F=t=>T(180,232,t,dim,12);
  const focus=(x,y,w)=>R(x,y,w,3,gold);
  const active=(i,len)=>Math.min(len-1,Math.floor(p*len))===i;
- const rows=(arr)=>arr.forEach((q,i)=>{z+=B(20,40+i*55,320,q,active(i,arr.length)?'#416658':'#284858')});
+ const rows=(arr)=>arr.forEach((q,i)=>{const pitch=arr.length>3?37:55,y=34+i*pitch;z+=R(20,y,320,pitch-4,active(i,arr.length)?'#416658':'#284858')+T(180,y+(pitch-4)/2+5,q,ink,15)});
  const bar=(x,y,w,h,col)=>R(x,y,w,h,col);
  if(k==='classify'){z+=H('逐个观察式子，不显示分类');rows(v);z+=F('检查未知数、次数与等号');}
  else if(k==='check'||k==='move'||k==='balance'){z+=H(k==='check'?'给定 '+c:'等式两边的原始条件');z+=B(15,65,155,a,active(0,2)?'#426476':'#294655')+B(190,65,155,b,active(1,2)?'#426658':'#294655')+T(180,89,'=',gold,20);z+=T(92,135,'左边',blue)+T(267,135,'右边',green);if(k==='check')z+=T(180,177,'将给定值代入后自行比较',dim);else z+=L(35,151,325,151,dim)+T(180,180,'两边必须保持相等关系',dim);z+=F('不显示计算结果');}
