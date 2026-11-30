@@ -55,6 +55,11 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .bubble.mine{justify-content:flex-end}
 .bubble.mine .body{background:#20364a;border-color:#8fa7bc66;border-top-left-radius:14px;border-top-right-radius:4px;color:#d8e6f1}
 .asked{color:#ffe3b0;font-size:14px;margin-top:4px}
+.waitline{margin-top:9px}
+.waitline i{display:block;height:2px;width:0;background:linear-gradient(90deg,#8fd6cf,#ffd387);border-radius:99px;transition:width 3s linear}
+.waitline em{display:block;margin-top:5px;font-style:normal;font-size:12px;color:#9fc4d6;opacity:.9;transition:opacity .5s}
+.waitline i.run{width:100%}
+.waitline.fade i,.waitline.fade em{opacity:0}
 .kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .kids button{font:inherit;font-size:13px;color:#9fc4d6;background:#16293a;border:1px solid #7fa3b866;border-radius:99px;padding:8px 12px;cursor:pointer}
 .kids .done2{color:#ffd387;border-color:#ffd38788}
@@ -84,7 +89,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .status{margin-top:10px;font-size:13px;color:#9fc4d6;display:none;line-height:1.7}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid #9fc4d633;border-top-color:#9fc4d6;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.foot{color:#6f8a9c;font-size:11px;line-height:1.7;margin-top:18px}
+.foot{color:#6f8a9c;font-size:11px;line-height:1.7;margin-top:18px;padding-bottom:96px}
 #skip{position:fixed;right:100px;bottom:18px;font:inherit;font-size:13px;color:#b9cddb;background:#1b3041;border:1px solid #8fa7bc66;border-radius:99px;padding:10px 14px;box-shadow:0 6px 18px #0006;cursor:pointer;z-index:9}
 #rate{position:fixed;right:206px;bottom:18px;font:inherit;font-size:13px;color:#9fc4d6;background:#132535;border:1px solid #8fa7bc66;border-radius:99px;padding:10px 14px;cursor:pointer;z-index:9}
 @media (min-width:1024px){#skip,#rate{display:none}}
@@ -1218,6 +1223,20 @@ img = cv.toDataURL('image/jpeg', 0.8);
     var m = String(txt || '').match(/([^，。；！？]{4,70}[？?])\s*$/);
     return m ? m[1].replace(/^\s*(峰玮|好|那|那么|现在)[，,]?/, '').trim() : '';
   }
+  function startWaitLine(box){
+    if(!box || !box.querySelector) return;
+    var body = box.querySelector('.body'); if(!body) return;
+    if(body.querySelector('.waitline')) return;
+    var w = document.createElement('div');
+    w.className = 'waitline';
+    w.innerHTML = '<i></i><em>慢慢来，我在等你想</em>';
+    body.appendChild(w);
+    var i = w.querySelector('i');
+    setTimeout(function(){ if(i) i.classList.add('run'); }, 40);
+    setTimeout(function(){ w.classList.add('fade'); }, 3600);
+    setTimeout(function(){ if(w.parentNode) w.remove(); }, 4200);
+  }
+
   function askQuestion(ask, choices, silent){
     if(!ask) return;
     history.push({ ask: ask, answer: '' });
@@ -1237,7 +1256,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       '<button class="soft" type="button">我还是没看懂，再细一点</button></div>';
     box.querySelector('.asked').textContent = ask;
     box.querySelector('.listen').onclick = function(){ speak(ask, box); };
-    if(!silent) speak(ask, box);
+    if(!silent) speak(ask, box, function(){ startWaitLine(box); });
     var ch = box.querySelector('.choices');
     var opts = goodChoices(choices);
     opts.forEach(function(c, ci){
