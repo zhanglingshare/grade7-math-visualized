@@ -1037,7 +1037,8 @@ img = cv.toDataURL('image/jpeg', 0.8);
           addBubble('lin', '考点：' + fx, false, true);
         }
         addBubble('lin', d.say, true, false, function(){
-          if(d.ask) askQuestion(d.ask, d.choices);
+          var q = d.ask || lastAsk(d.say);
+          if(q) askQuestion(q, d.choices, !d.ask);
         });
       })
       .catch(function(){ busy = false; go.disabled = false; say(''); errBubble('网络没通，或者服务端没回应。点重试再来一次。', startNow); });
@@ -1083,7 +1084,13 @@ img = cv.toDataURL('image/jpeg', 0.8);
     speak('想先做哪道，点一下就行。', box);
     box.scrollIntoView({ behavior:'smooth', block:'center' });
   }
-  function askQuestion(ask, choices){
+
+  // 老师说完了、但没单独给 ask：把最后那句问话捞出来，让选项照样有落点
+  function lastAsk(txt){
+    var m = String(txt || '').match(/([^，。；！？]{4,70}[？?])\s*$/);
+    return m ? m[1].replace(/^\s*(峰玮|好|那|那么|现在)[，,]?/, '').trim() : '';
+  }
+  function askQuestion(ask, choices, silent){
     if(!ask) return;
     history.push({ ask: ask, answer: '' });
     stepIdx = history.length;
@@ -1100,7 +1107,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       '<button class="soft" type="button">我还是没看懂，再细一点</button></div>';
     box.querySelector('.asked').textContent = ask;
     box.querySelector('.listen').onclick = function(){ speak(ask, box); };
-    speak(ask, box);
+    if(!silent) speak(ask, box);
     var ch = box.querySelector('.choices');
     var opts = goodChoices(choices);
     opts.forEach(function(c, ci){
