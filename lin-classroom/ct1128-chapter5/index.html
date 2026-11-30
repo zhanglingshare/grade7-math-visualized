@@ -819,7 +819,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  const rc=(x,y,r,c=RC.blue,o=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+o+'"/>';
  const rb=(x,y,w,h,label,c=RC.blue,o=1)=>'<g opacity="'+o+'">'+rr(x,y,w,h,'#244757',c,5)+rt(x+w/2,y+h/2+4,label,c,13)+'</g>';
  const rp=(n)=>Math.max(0,Math.min(1,n));
- const rf=(n)=>Math.abs(n-Math.round(n))<1e-7?String(Math.round(n)):n.toFixed(1);
+ const rf=(n)=>Math.abs(n-Math.round(n))<1e-7?String(Math.round(n)):String(Math.round(n*100)/100);
  function formulaBand(v){
   const a=String(v||'');const weight=[...a].reduce((n,c)=>n+(/[\u3400-\u9fff]/.test(c)?1:.62),0),size=Math.max(10,Math.min(18,Math.floor(315/Math.max(1,weight))));
   return rr(10,213,340,43,'#192f3b','#526e73',9)+rt(180,240,a,RC.gold,size);
@@ -930,7 +930,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    else z+=rt(180,150,'墙板总数 = 屋顶总数 × 2',RC.green,15)+rt(180,182,s===2?'9 人做屋顶，12 人做墙板':'两类零件需要配套',RC.muted,12);
   }else if(k==='air'){
    z+=note('购买价 + 每年电费 = 累计总费用');
-   const x=t=>43+t*28,y=v=>183-(v-2500)*.032,end=s===0?0:s===1?Math.min(10,p*10):s===2&&j===0?5*p:10;
+   const x=t=>43+t*28,y=v=>183-(v-2500)*.032,end=s===0?0:s===1?Math.min(4,p*4):s===2&&j===0?5*p:10;
    z+=rl(43,37,43,183,RC.muted,1)+rl(43,183,335,183,RC.muted,1);
    for(const v of [3000,4500,6000])z+=rl(43,y(v),323,y(v),RC.edge,1,'3 4')+rt(39,y(v)+4,v,RC.muted,9,'end');
    for(const t of [0,5,10])z+=rt(x(t),197,t+'年',RC.muted,10);
@@ -953,7 +953,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }else if(k==='profit'){
    z+=note('利润率和亏损率都以进价为基数');
    if(s<2){const cost=s===0?48:80,extra=s===0?12:20,scale=3.2;z+=rt(20,47,'进价',RC.blue,12,'start')+scaleBar(20,56,320,26,cost/100,RC.blue)+rt(20,111,'售价',RC.gold,12,'start')+scaleBar(20,120,320,26,60/100,RC.gold);
-    if(j>=1)z+=rr(20+Math.min(cost,60)*scale,s===0?120:56,extra*scale*p,26,s===0?RC.green:RC.red,s===0?RC.green:RC.red,4);
+    if(j>=1)z+=rr(20+(s===0?cost:60)*scale,s===0?120:56,extra*scale*p,26,s===0?RC.green:RC.red,s===0?RC.green:RC.red,4);
     if(j===2)z+=rt(180,184,'进价 '+cost+' 元 · '+(s===0?'盈利':'亏损')+extra+' 元',RC.green,13);}
    else{z+=rt(20,52,'总售价 120 元',RC.blue,13,'start')+scaleBar(20,60,320,30,120/140,RC.blue)+rt(20,112,'总进价 128 元',RC.gold,13,'start')+scaleBar(20,120,320,30,128/140,RC.gold)+rr(20+120/140*320,120,(8/140*320)*p,30,RC.red,RC.red,3)+rt(180,187,'差额 8 元，不是零',RC.red,15);}
   }else if(k==='river'){
@@ -1125,12 +1125,12 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   const valid=()=>token===id&&stage==='watch'&&!!$('scene');
   const spoken=j<0?(l.kind==='classify'?'先观察这五个式子。我们不急着算，今天只学会判断，什么是方程，什么是一元一次方程。':l.problem.replace(/[。！？]+$/,'')+'。先看图中的已知条件，想一想我们要求什么。'):explainAgain?(rows[j]+'。'+(j===rows.length-1?(deepReason[l.kind]?.[step]||''):'请对照画面，先弄清这一句所说的数量。')):rows[j];
   $('narr').textContent=spoken;$('chalk').textContent=j<0||l.kind!=='classify'?'':board[j];$('wpause').textContent='暂停';
-  $('watchstatus').textContent='听老师讲，看图形变化';$('wnext').textContent=j<0?'开始理解 →':'我看懂了 · 继续 →';
+  $('watchstatus').textContent='听老师讲，看图形变化';$('wnext').textContent=j<0?'开始理解 →':'直接下一句 →';
   $('wprev').disabled=step===0&&j<0;
   $('ld-progress').style.width=(100*(step+(j+1)/(rows.length+1))/l.steps.length)+'%';
   renderFrame(l,j,0);
   let motionDone=j<0,audioDone=false;const start=performance.now(),duration=Math.max(1300,Math.min(5500,spoken.length*100));
-  function finish(){if(!valid()||!motionDone||!audioDone)return;ready=true;watchPlaying=false;$('wpause').textContent='重听';$('watchstatus').textContent='老师在等你。想明白再继续。';}
+  function finish(){if(!valid()||!motionDone||!audioDone||ready)return;ready=true;if(j>=0&&j<rows.length-1&&!explainAgain){$('watchstatus').textContent='观察一下，老师接着讲。';setTimeout(()=>{if(valid())show(j+1)},1600);return;}watchPlaying=false;$('wpause').textContent='重听';$('wnext').textContent=j<0?'开始理解 →':'我看懂了 · 继续 →';$('watchstatus').textContent='老师在等你。想明白再继续。';}
   if(j>=0){function frame(now){if(!valid())return;const p=Math.min(1,(now-start)/duration);renderFrame(l,j,p);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame);}
   speak(spoken,()=>{if(!valid())return;const why=j>=0&&j===rows.length-1&&!explainAgain?deepReason[l.kind]?.[step]:null;if(why){setTimeout(()=>{if(!valid())return;renderFrame(l,j,1);$('narr').textContent=why;speak(why,()=>{audioDone=true;finish()})},900)}else{audioDone=true;finish()}});
  }
@@ -1254,7 +1254,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   $('wreplay').onclick=()=>show(currentLine,false);
   $('wpause').onclick=()=>{if(watchPlaying){stop();$('wpause').textContent='重听';$('watchstatus').textContent='已暂停，准备好再继续。'}else show(currentLine,false)};
   $('ld-help').onclick=()=>show(currentLine,currentLine>=0);
-  if(hasLab(l.kind)){const b=document.createElement('button');b.className='ld-advanced';b.textContent='亲手试一试 · 改变数学关系';b.onclick=openV4Lab;root.querySelector('.ld-class').appendChild(b);}
+  if(hasLab(l.kind)){const b=document.createElement('button');b.className='ld-advanced';b.textContent='还没明白？亲手改变数量（可选）';b.onclick=openV4Lab;root.querySelector('.ld-class').appendChild(b);}
   show(s===0?-1:0);
   try{window.scrollTo(0,0)}catch{}
  };
@@ -1262,7 +1262,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  watchSummary=function(){
   stop();stage='summary';syncPace();const l=D[idx];
   $('head').textContent='第五章 · 本课完成';
-  root.innerHTML='<article class="ld-class"><h2 class="ld-end">现在，换一道题试试。</h2><div class="scene ld-scene">'+exact(l,l.steps.length-1,NARRATION[l.kind][l.steps.length-1].length-1,1)+'</div><div class="ld-speech">'+teacher('刚才的思路已经讲完了。试着自己做一道新题，看看是不是真的懂了。')+'</div><button class="primary ld-main" id="ld-test">我来试一道新题 →</button><div class="ld-minor"><button id="ld-guide">跟老师再做一遍</button><button id="ld-repeat">重新听课</button></div>'+(hard.has(idx)?'<button class="ld-advanced" id="ld-expert">高手换一种思路</button>':'')+'<button id="ld-home">返回课程目录</button></article>';
+  root.innerHTML='<article class="ld-class"><h2 class="ld-end">现在，换一道题试试。</h2><div class="scene ld-scene">'+exact(l,l.steps.length-1,NARRATION[l.kind][l.steps.length-1].length-1,1)+'</div><div class="ld-speech">'+teacher('刚才的思路已经讲完了。试着自己做一道新题，看看是不是真的懂了。')+'</div><button class="primary ld-main" id="ld-test">我来试一道新题 →</button><div class="ld-minor"><button id="ld-guide">需要帮助，再做一遍</button><button id="ld-repeat">重新听课</button></div>'+(hard.has(idx)?'<button class="ld-advanced" id="ld-expert">高手换一种思路</button>':'')+'<button id="ld-home">返回课程目录</button></article>';
   $('ld-test').onclick=()=>{qidx=0;practiceTopic=idx;practiceRun={};practiceHelp={};practice()};
   $('ld-guide').onclick=()=>{step=0;guidedRun={};lesson(true)};
   $('ld-repeat').onclick=()=>{step=0;watch(false,true)};
