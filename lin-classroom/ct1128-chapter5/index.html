@@ -344,7 +344,7 @@ function conditionScene(k,v,P=0){
  else if(k==='cups'){z+=H('两组总价相同');[n[0],n[1]].forEach((m,j)=>{const y=45+j*82;for(let i=0;i<m;i++){const x=40+i*280/Math.max(n[0],n[1]);z+='<path d="M'+x+' '+y+'h32l-5 35h-22Z" fill="'+(j?blue:gold)+'"/>'; }z+=T(180,y+56,j?'小杯 '+m+' 个':'大杯 '+m+' 个，每个贵 '+c+' 元',ink,13)});z+=F('比较两组总价，而非杯数');}
  else if(k==='combine'){z+=H('总量 '+d);[n[0],n[1],n[2]].forEach((m,i)=>{const y=40+i*52,w=230/Math.max(...n.slice(0,3));z+=T(34,y+21,'第'+(i+1)+'组',dim,12);for(let j=0;j<m;j++)z+=R(72+j*w,y,w-3,35,[blue,gold,green][i]);});z+=F('每个色块代表相同的一份');}
  else if(k==='chase'||k==='mountain'){const m=k==='mountain',gap=m?n[1]-n[0]:n[0],slow=m?n[3]:n[1],fast=m?n[2]:n[2],start=m?n[0]:0,tm=p*Math.min(1,gap/(fast-slow)*.15),scale=260/(start+gap+fast+slow+1),x=25+(start+fast*tm)*scale,y=25+(start+gap+slow*tm)*scale,u=m?'千米':'米';z+=H('同向运动 · 同一时间标尺')+L(25,73,335,73)+L(25,142,335,142)+circle(x,73,10,blue)+circle(y,142,10,gold)+T(180,52,'后方速度 '+fast,blue)+T(180,124,'前方速度 '+slow,gold)+T(180,190,'初始领先 '+gap+' '+u,ink)+F('只演示起步，不演示追上时刻');}
- else if(k==='river'){z+=H('往返同一路程');z+=R(20,43,320,123,'#285b70');for(let i=0;i<5;i++){let x=30+i*61+12*p;z+=L(x,104,x+21,104,blue,3);}const boat=(x,y,col)=>'<path d="M'+(x-18)+' '+y+'h36l-8 11h-20Z" fill="'+col+'"/>';z+=boat(45+70*p,75,gold)+boat(315-70*p,143,blue)+T(180,66,'顺水 '+a+' 小时',gold)+T(180,135,'逆水 '+b+' 小时',ink)+T(180,192,'水速 '+c+' 千米/小时',blue)+F('两段路程相等，速度不同');}
+ else if(k==='river'){z+=H('往返同一路程');z+=R(20,43,320,123,'#d4e5e8');for(let i=0;i<5;i++){let x=30+i*61+12*p;z+=L(x,104,x+21,104,blue,3);}const boat=(x,y,col)=>'<path d="M'+(x-18)+' '+y+'h36l-8 11h-20Z" fill="'+col+'"/>';z+=boat(45+70*p,75,gold)+boat(315-70*p,143,blue)+T(180,66,'顺水 '+a+' 小时',gold)+T(180,135,'逆水 '+b+' 小时',ink)+T(180,192,'水速 '+c+' 千米/小时',blue)+F('两段路程相等，速度不同');}
  else if(k==='factory'){z+=H('工人总数 '+a+' 人');for(let i=0;i<n[0];i++){z+=R(19+(i%12)*27,37+Math.floor(i/12)*16,22,12,'#607e8b');}z+=T(180,104,'每人每天生产',dim,12);for(let i=0;i<n[1];i++){let x=27+i*39;z+='<path d="M'+x+' 146l15 -18 15 18Z" fill="'+blue+'"/>';}for(let i=0;i<n[2];i++)z+=R(197+(i%3)*43,122+Math.floor(i/3)*26,31,20,gold);z+=T(90,181,a===undefined?'屋顶':'屋顶 '+b+' 个',blue,12)+T(260,181,'墙板 '+c+' 块',gold,12)+T(180,207,'每套：1屋顶 + 2墙板',ink,13)+F('工人分配未知');}
  else if(k==='staged'){const w=308/(n[1]+n[2]);z+=H('总工作量 '+a+' 人时')+R(26,69,n[1]*w,55,'#dbe5e8')+R(26+n[1]*w,69,n[2]*w,55,'#dce9df')+T(26+n[1]*w/2,91,b+'小时',ink)+T(26+n[1]*w/2,111,'原人数',blue,12)+T(26+(n[1]+n[2]/2)*w,91,c+'小时',ink)+T(26+(n[1]+n[2]/2)*w,111,'原人数 + '+d,gold,12);z+=L(26,145,334,145,dim)+circle(26+308*p,145,5,gold)+F('新增人员只参与第二阶段');}
  else if(k==='work'){z+=H('两人分别完成同一份工程');[n[0],n[1]].forEach((m,i)=>{let y=50+i*77;z+=T(180,y-8,(i?'乙':'甲')+' 独做 '+m+' 天',i?gold:blue);for(let j=0;j<m;j++)z+=R(20+j*320/m,y,320/m-2,35,'#d9e2df');z+=R(20,y,320/m*p,35,i?gold:blue);});z+=F('每条代表同样的总工作量');}
@@ -1202,9 +1202,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=T(180,59,'相遇条件 · 两个位置相等',RC.ink,18)+tag(17,86,153,'小橘位置 7x',RC.blue)+tag(190,86,153,'小蓝位置 60+4x',RC.gold);
    z+=L(94,114,94,135,RC.blue)+L(267,114,267,135,RC.gold)+L(94,135,267,135,RC.green)+T(180,153,'相等',RC.green,15);
    if(j===0){z+=T(180,205,'同一时刻，同一位置',RC.green,19)+T(180,241,'这里先列方程，尚未求出时刻',RC.muted,12);}
-   else{for(let i=0;i<7;i++)z+=R(16+i*25,177,21,23,'#dbe5e8',RC.blue,3,i>=3?(j===2?.15:1-p*.85):1)+T(26+i*25,193,'x',RC.blue,11);
-    for(let i=0;i<4;i++)z+=R(237+i*25,177,21,23,'#f4eee0',RC.gold,3,j===2?.15:1-p*.85)+T(247+i*25,193,'x',RC.gold,11);
-    z+=T(180,228,j===1?'两边同时减去 4x':'剩下 3x = 60',RC.green,16)+T(180,257,'原来的60米差距保持不变',RC.muted,12);}
+   else{const removed=j===2?4:Math.floor(p*4+1e-8);for(let i=0;i<7-removed;i++)z+=R(12+i*23,177,20,23,'#dbe5e8',RC.blue,3)+T(22+i*23,193,'x',RC.blue,11);z+=T(180,193,'=',RC.ink,16)+R(194,177,44,23,'#f4eee0',RC.gold,4)+T(216,193,'60',RC.gold,12);for(let i=0;i<4-removed;i++)z+=R(244+i*25,177,21,23,'#f4eee0',RC.gold,3)+T(254+i*25,193,'x',RC.gold,11);f=(7-removed)+'x = 60'+(4-removed?' + '+(4-removed)+'x':'');z+=T(180,228,removed===4?'剩下 3x = 60':'两边已同时减去 '+removed+'x',RC.green,16)+T(180,257,'右边的常数60不能被消去',RC.muted,12);}
   }else{
    const t=s===0?(j<2?0:p):s===2&&j===0?1+19*p:s===2?20:0;
    const a=7*t,b=60+4*t,gap=b-a,X=v=>25+v*2.13;
@@ -1253,7 +1251,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  };
  function classifyScene(s,j,p){
   const E=['3x + 1 = 7','x² = 9','x + y = 5','3 + 4 = 7','2/x = 1'];
-  const G='#94d7ae',R='#ffab98',W='#f0f7f9',M='#aac0ca',Y='#f2cc80';
+  const G='#287b65',R='#b44958',W='#303832',M='#626b64',Y='#986023';
   const tt=(x,y,v,c=W,z=15,a='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+z+'" font-weight="650" text-anchor="'+a+'" fill="'+c+'">'+esc(v)+'</text>';
   let out='<svg viewBox="0 0 360 256" role="img" aria-label="逐个筛选方程" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="256" rx="14" fill="#f3f2eb"/>';
   out+=tt(16,25,j<0?'观察这五个式子':s===0?'第一关：有未知数的等式':'第二关：一元、一次、整式',Y,15);
