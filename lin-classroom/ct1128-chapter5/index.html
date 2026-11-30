@@ -912,7 +912,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    for(let i=0;i<12;i++){const x=18+(i%6)*54,y=47+Math.floor(i/6)*52,fa=rp(a-i),fb=Math.max(0,Math.min(i+1,a+b)-Math.max(i,a));
     z+=rr(x,y,48,43,'#203e4d',RC.edge,5);if(fa>0)z+=rr(x,y,48*fa,43,RC.blue,RC.blue,3);if(fb>0)z+=rr(x+48*fa,y,48*fb,43,RC.gold,RC.gold,3);}
    z+=rt(18,166,'蓝：小橘 1/6 / 天',RC.blue,12,'start')+rt(342,166,'金：小蓝 1/12 / 天',RC.gold,12,'end');
-   z+=rt(180,192,s===2?'共完成 '+rf(p*100)+'%':s===0&&j===0?'空白格表示还未完成': '每天合做 3/12 个工程',RC.green,12);
+   z+=rt(180,192,s===2?'共完成 '+rf(p*100)+'%':s===0&&j===0?'空白格表示还未完成':'图中已填 '+rf(a+b)+' / 12 格；每天共完成 3 格',RC.green,11);
   }else if(k==='staged'){
    z+=note('每人每小时完成 1 个工作单位');
    z+=rt(20,50,'第一阶段 · 4小时',RC.blue,12,'start')+rt(20,109,'第二阶段 · 8小时',RC.gold,12,'start');
@@ -924,7 +924,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }else if(k==='factory'){
    z+=note('一间猫屋需要 1 个屋顶和 2 块墙板');
    const roof=(x,y,c)=>'<path d="M'+x+' '+(y+20)+' L'+(x+28)+' '+y+' L'+(x+56)+' '+(y+20)+' Z" fill="'+c+'" stroke="'+RC.edge+'"/>';
-   z+=roof(152,40,RC.blue)+rr(136+(20*p),82,24,40,RC.gold,RC.gold,3)+rr(200-(20*p),82,24,40,RC.gold,RC.gold,3);
+   z+=roof(152,40,RC.blue)+rr(106+46*p,82-22*p,24,40,RC.gold,RC.gold,3)+rr(230-46*p,82-22*p,24,40,RC.gold,RC.gold,3);
    if(s===2&&j===2)z+=rt(180,147,'36 个屋顶 + 72 块墙板',RC.green,16)+rt(180,178,'恰好 36 套，无剩余',RC.gold,14);
    else if(s===0)z+=rt(85,151,'屋顶工：'+(j===0?'x 人':'4x 个'),RC.blue,14)+rt(265,151,'墙板工：'+(j===0?'21−x 人':'6(21−x) 块'),RC.gold,13);
    else z+=rt(180,150,'墙板总数 = 屋顶总数 × 2',RC.green,15)+rt(180,182,s===2?'9 人做屋顶，12 人做墙板':'两类零件需要配套',RC.muted,12);
@@ -942,7 +942,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    const w1=216,w2=72,w3=24,start=24;
    z+=rr(start,64,w1,37,'#244757',RC.blue,3)+rr(start+w1,64,w2,37,'#244757',RC.gold,3)+rr(start+w1+w2,64,w3,37,'#244757',RC.red,3);
    z+=rt(132,87,'前180方 · 4.5元',RC.blue,13)+rt(276,87,'6元',RC.gold,12)+rt(324,87,'8',RC.red,10);
-   const use=s===0?(j===0?180*p:180+60*p):s===1?(j<2?180:180+20*p):200;
+   const use=s===0?(j===0?180*p:j===1?180+60*p:200):s===1?(j<2?180:180+20*p):200;
    z+=rr(start,108,use*1.2,22,RC.green,RC.green,4)+rt(180,151,rf(use)+' 立方米'+(s===1||s===2?'（演示）':''),RC.green,13);
    z+=rt(180,180,s===0?'第一段上限810元；第二段上限1170元':s===1?'超出部分按6元/方计算':'810 + 20×6 = 930 元',RC.ink,12);
   }else if(k==='shop'){
@@ -1001,7 +1001,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }else if(k==='lever'){
    z+=note('平衡比较的是重量 × 到支点的距离');
    const pivot=180,rx=330,lx=s===2?130:80+50*p;
-   z+=rl(30,91,330,91,RC.gold,5)+'<path d="M164 143 L196 143 L180 92 Z" fill="'+RC.edge+'"/>'+rc(pivot,91,5,RC.gold);
+   z+=rl(30,91,330,91,RC.gold,5)+'<path d="M164 143 L196 143 L180 92 Z" fill="'+RC.edge+'"/>'+rc(pivot,91,5,RC.gold);if(s===1)z+=rt(180,40,'水平画法仅表示力臂位置',RC.muted,11);
    z+=rl(pivot,65,rx,65,RC.gold,2)+rt(255,55,'30 cm',RC.gold,13);
    if(s>0){z+=rl(lx,65,pivot,65,RC.blue,2)+rt((lx+pivot)/2,55,s===2?'10 cm':'x',RC.blue,13)+rl(lx,91,lx,122,RC.blue,2);
     for(let i=0;i<3;i++)z+=rr(lx-10,122+i*16,20,14,RC.blue,RC.edge,2);
