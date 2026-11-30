@@ -715,15 +715,79 @@ function play(){
   speech(words,()=>{speechDone=true;finish()});function frame(t){if(!active||id!==serial)return;let p=lim((t-start)/duration);phase=from+(to-from)*p;$('ch4-scene').innerHTML=scene(n,phase,answered);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame)
  }nextCue()
 }
-function render(){interrupt();active=true;stage='intro4';syncPace();answered=false;const sl=slides[n];$('head').textContent='第四章 · 从生活认识整式';root.innerHTML='<article class="ch4-life"><div class="headline"><h2>'+E(sl.title)+'</h2><small>'+(n+1)+' / '+slides.length+'</small></div><div class="progress"><i style="width:'+((n+1)/slides.length*100)+'%"></i></div><div id="ch4-scene" class="scene">'+scene(n,0,false)+'</div><div class="teacher"><img src="'+portrait.base+'" alt="林老师"><div><strong>林老师</strong><p id="narr">先看图上的数量，再听老师说明。</p></div></div><button id="ch4-play">看动画 · 听老师</button><div class="ch4-question">'+E(sl.q)+'</div><div class="ch4-options">'+sl.opts.map((o,j)=>'<button data-ch4-answer="'+j+'">'+E(o)+'</button>').join('')+'</div><div id="ch4-feedback" role="status"></div><button id="ch4-next" class="primary" disabled>下一步 →</button><div class="ch4-actions"><button id="ch4-prev" '+(n===0?'disabled':'')+'>上一步</button><button id="ch4-pause">打断 / 暂停</button><button id="ch4-skip">跳过</button></div></article>';
+function render(){interrupt();active=true;stage='intro4';syncPace();answered=false;const sl=slides[n];$('head').textContent='第四章 · 从生活认识整式';root.innerHTML='<article class="ch4-life"><div class="headline"><h2>'+E(sl.title)+'</h2><small>'+(n+1)+' / '+slides.length+'</small></div><div class="progress"><i style="width:'+((n+1)/slides.length*100)+'%"></i></div><div id="ch4-scene" class="scene">'+scene(n,0,false)+'</div><div class="teacher"><img src="'+portrait.base+'" alt="林老师"><div><strong>林老师</strong><p id="narr">先看图上的数量，再听老师说明。</p></div></div><button id="ch4-play">看动画 · 听老师</button><div class="ch4-question">'+E(sl.q)+'</div><div class="ch4-options">'+sl.opts.map((o,j)=>'<button data-ch4-answer="'+j+'">'+E(o)+'</button>').join('')+'</div><div id="ch4-feedback" role="status"></div><button id="ch4-next" class="primary" disabled>我看懂了 · 继续 →</button><div class="ch4-actions"><button id="ch4-prev" '+(n===0?'disabled':'')+'>上一步</button><button id="ch4-pause">打断 / 暂停</button><button id="ch4-skip">直接下一步</button></div></article>';
 $('ch4-play').onclick=play;$('ch4-pause').onclick=()=>{interrupt();$('ch4-play').disabled=false;$('ch4-feedback').textContent='暂停了，可以继续观察或重听。'};
 root.querySelectorAll('[data-ch4-answer]').forEach(b=>b.onclick=()=>{if(answered)return;interrupt();$('ch4-play').disabled=false;const ok=+b.dataset.ch4Answer===sl.ok;root.querySelectorAll('[data-ch4-answer]').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');answered=ok;$('ch4-next').disabled=!ok;$('ch4-scene').innerHTML=scene(n,1,ok);$('narr').textContent=ok?sl.why:sl.hint;$('ch4-feedback').textContent=ok?'正确。准备好再继续。':'再想想。';speech(ok?sl.why:sl.hint)});
 function advance(){if(n<slides.length-1){n++;render()}else goTopic(0)}
 $('ch4-next').onclick=()=>{if(answered)advance()};$('ch4-skip').onclick=advance;$('ch4-prev').onclick=()=>{if(n>0){n--;render()}};play();window.scrollTo(0,0)}
 function start(i=0){n=i;render()}
-home=function(){interrupt();active=false;stage='home';syncPace();$('head').textContent='第四章 · 整式的加减';root.innerHTML='<section class="ch4-entry"><div class="ch4-intro-hero"><div><small>人教版七年级上册 · 第四章</small><h1>看见整式的秘密</h1><p>从乒乓球、积分到数学关系，跟林老师一步一步学。</p></div><img src="'+portrait.base+'" alt="林老师"></div><div class="scene">'+scene(1,.45,false)+'</div><button class="primary ch4-launch" id="ch4-start">跟林老师学 · 从生活开始 →</button><div class="ch4-flow"><button data-ch4-topic="0">4.1 认识整式 · 系数与次数</button><button data-ch4-topic="6">4.2 同类项 · 为什么可以合并</button><button data-ch4-topic="14">4.2 去括号 · 为什么要变号</button><button data-ch4-topic="16">4.2 整式加减 · 一起化简</button><button id="ch4-all">全部34个主题与43道训练 →</button></div></section>';
+home=function(){interrupt();active=false;stage='home';syncPace();$('head').textContent='第四章 · 整式的加减';root.innerHTML='<section class="ch4-entry"><div class="ch4-intro-hero"><div><small>人教版七年级上册 · 第四章</small><h1>看见整式的秘密</h1><p>从乒乓球、积分到数学关系，跟林老师一步一步学。</p></div><img src="'+portrait.base+'" alt="林老师"></div><div class="scene">'+scene(1,.45,false)+'</div><button class="primary ch4-launch" id="ch4-start">跟林老师学 · 从生活开始 →</button><div class="ch4-flow"><button data-ch4-topic="0">4.1 认识整式 · 系数与次数</button><button data-ch4-topic="6">4.2 同类项 · 为什么可以合并</button><button data-ch4-topic="14">4.2 去括号 · 为什么要变号</button><button data-ch4-topic="16">4.2 整式加减 · 一起化简</button><button id="ch4-all">课程目录 →</button></div></section>';
 $('ch4-start').onclick=()=>start();$('ch4-all').onclick=()=>{active=false;oldHome()};root.querySelectorAll('[data-ch4-topic]').forEach(b=>b.onclick=()=>goTopic(+b.dataset.ch4Topic))};
 $('home').onclick=home;$('voice').onclick=()=>{if(active){muted=!muted;interrupt();$('voice').textContent=muted?'语音 关':'语音 开';$('ch4-play').disabled=false;if(!muted)play()}else oldVoice()};
 window.CH4_AUDIT.intro={scene,slides,start};home();
 })();
-</script></body></html>
+</script>
+<style id="ch4-direct-classroom">
+.ch4-direct{display:grid;gap:7px;padding-bottom:12px}.ch4-direct .ld-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ch4-direct h2{margin:3px 0;font-size:20px;line-height:1.3}.ch4-direct .ld-top span{font-size:12px;white-space:nowrap;color:#626b64}.ch4-direct .scene{margin:0;padding:0;border:0;overflow:hidden}.ch4-direct .scene svg{width:100%;height:auto;max-height:48dvh!important;display:block}.ch4-direct .teacher{margin:0;padding:5px 0;align-items:flex-start}.ch4-direct .teacher img{width:63px;height:77px;object-fit:cover}.ch4-direct .teacher #narr{font-size:15px;line-height:1.65}.ld-result{min-height:0;text-align:center;font-size:17px;font-weight:700;color:#287b65;overflow-wrap:anywhere}.ld-result:empty{display:none}.ch4-direct .ld-status{font-size:13px;color:#626b64;line-height:1.5;min-height:20px}.ch4-direct .ld-main{width:100%;min-height:49px;font-size:17px}.ch4-direct .ld-minor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ch4-direct .ld-minor button,.ch4-direct .ld-secondary{font-size:12px;min-height:40px;background:transparent;border:0;padding:5px 2px;color:#59665c}.ch4-direct .ld-original{font-size:13px;color:#626b64;margin:0}.ch4-direct .ld-original p{margin:4px 0;line-height:1.6}.ch4-directory section{margin:14px 0}.ch4-directory h2{font-size:15px;color:#397ca2;margin:6px 0}.ch4-directory button{display:flex;justify-content:space-between;text-align:left;width:100%;min-height:44px;margin:4px 0;font-size:15px}.ch4-directory button span{color:#626b64}
+</style><script>
+(function(){
+'use strict';
+const entryHome=home,entryVoice=$('voice').onclick,groups=[["4.1 认识整式",[0,1,2,3,4,5]],["4.2 合并同类项",[6,7,8,9,10,11]],["4.2 去括号与整式加减",[14,15,16,17,22]],["课本例题与生活应用",[12,13,18,19,20,21,24,32,33]],["课本综合例题",[23,25,26,27,28,29,30,31]]];
+let at=0,part=0,playing=false,lessons=[],view='home';
+const E=esc;
+function plan(i){
+ const l=D[i],a=l.routes.flatMap((r,j)=>r.steps.map((b,k)=>({...b,route:j,step:k})));
+ // Repeated alternative solutions are not a required detour. Distinct concepts remain in one teaching sequence.
+ const omit={0:[2],9:[2,3],11:[3,4],13:[3],17:[2,3],19:[2],22:[3,4],25:[2,3],26:[2,3],29:[2,3]};
+ return a.filter((_,j)=>!(omit[i]||[]).includes(j));
+}
+function label(s){return String(s||'').replace(/[？?]+$/,'')}
+function answerText(b){return '这一步的结果是 '+b.ans[0]+'。'}
+function valid(id){return token===id&&stage==='lesson'&&view==='class'&&!!$('scene')}
+function show(j,help=false){
+ stop();part=j;playing=true;const id=token,b=lessons[at],l=D[idx];
+ const before=j===0,read=j===-1;
+ const words=read?l.problem+'。先看清已知的条件，想一想要找什么。':before?b.a:b.b;
+ const spoken=help?words+(before?'。先只看图中当前的数学对象，弄清它代表什么。':read?'。不用急着计算，先分清给出的量和要找的量。':'。'+answerText(b)+'注意每一步图形的变化与算式对应。'):words;
+ $('narr').textContent=spoken;$('ld-status').textContent='听林老师讲，看图上的变化。';
+ $('ld-next').textContent=read?'直接开始讲解 →':before?'直接看演示 →':'直接下一步 →';
+ $('ld-prev').disabled=at===0&&part===-1;$('ld-pause').textContent='暂停';
+ $('ld-progress').style.width=(100*(at+(j+1)/3)/lessons.length)+'%';
+ $('scene').innerHTML=renderArt(b.v,0,false);
+ $('ld-result').textContent=before||read?'':label(b.q);
+ let audioDone=false,motionDone=read||before,finished=false;
+ const finish=()=>{if(!valid(id)||finished||!audioDone||!motionDone)return;finished=true;playing=false;$('ld-pause').textContent='重听';$('ld-status').textContent='停一下。看懂图形和算式，准备好再继续。';$('ld-next').textContent=read?'开始理解 →':before?'看懂条件 · 看演示 →':at===lessons.length-1?'我看懂了 · 本课完成 →':'我看懂了 · 继续 →'};
+ if(!motionDone){let start=performance.now(),duration=Math.max(3200,Math.min(9000,spoken.length*135));function frame(now){if(!valid(id))return;let p=cl((now-start)/duration);$('scene').innerHTML=renderArt(b.v,p,p===1);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;$('ld-result').textContent=label(b.q)+'：'+b.ans[0];finish()}}raf=requestAnimationFrame(frame)}
+ speech(spoken,()=>{if(!valid(id))return;if(j===1&&!help){$('scene').innerHTML=renderArt(b.v,1,true);$('ld-result').textContent=label(b.q)+'：'+b.ans[0];motionDone=true;const end=()=>{audioDone=true;finish()};speech(answerText(b),end)}else{audioDone=true;finish()}});
+}
+function complete(){
+ stop();view='done';stage='summary';$('pacebar').hidden=true;document.body.classList.remove('paced');const l=D[idx],b=lessons.at(-1);
+ $('head').textContent='第四章 · 本课完成';
+ root.innerHTML='<article class="ch4-direct"><h2>'+E(l.title)+'</h2><div class="scene">'+renderArt(b.v,1,true)+'</div><div class="teacher"><img src="'+portrait.base+'" alt="林老师"><div><strong>林老师</strong><p id="narr">'+E(b.b)+'</p></div></div><p class="ld-status">本课已经讲完。没看懂的地方，可以重听。</p><button id="ld-home" class="primary ld-main">返回课程目录</button><button id="ld-repeat" class="ld-secondary">重新听这一课</button></article>';
+ $('ld-home').onclick=home;$('ld-repeat').onclick=()=>open(idx);speech('这节课我们已经讲完了。你可以回去选择下一节，也可以把这一课再听一遍。');
+}
+function advance(){if(view!=='class'||stage!=='lesson')return;if(part<1){show(part+1);return}if(at+1<lessons.length){at++;paint();return}complete()}
+function previous(){if(part>0){show(part-1);return}if(part===0&&at===0){show(-1);return}if(at>0){at--;paint(1)}}
+function pause(){if(!playing){show(part);return}stop();playing=false;$('ld-pause').textContent='重听';$('ld-status').textContent='已暂停，可以慢慢观察，或直接下一步。'}
+function paint(initial=at===0?-1:0){
+ stop();view='class';stage='lesson';mode='teacher';const l=D[idx],b=lessons[at];$('pacebar').hidden=true;document.body.classList.remove('paced');
+ $('head').textContent='第四章 · 林老师课堂';
+ root.innerHTML='<article class="ch4-direct"><div class="ld-top"><h2>'+E(l.title)+'</h2><span>'+ (at+1)+' / '+lessons.length+'</span></div><div class="progress"><i id="ld-progress"></i></div><div class="scene" id="scene">'+renderArt(b.v,0,false)+'</div><div id="ld-result" class="ld-result" aria-live="polite"></div><div class="teacher"><img src="'+portrait.base+'" alt="林老师"><div><strong>林老师</strong><p id="narr"></p></div></div><div id="ld-status" class="ld-status" role="status"></div><button id="ld-next" class="primary ld-main">继续 →</button><div class="ld-minor"><button id="ld-prev">‹ 上一步</button><button id="ld-pause">暂停</button><button id="ld-replay">重看重听</button><button id="ld-help">没看懂</button></div><details class="ld-original"><summary>查看原题</summary><p>'+E(l.problem)+'</p></details></article>';
+ $('ld-next').onclick=advance;$('ld-prev').onclick=previous;$('ld-pause').onclick=pause;$('ld-replay').onclick=()=>show(part);$('ld-help').onclick=()=>show(part,true);
+ show(initial);try{window.scrollTo(0,0)}catch{}
+}
+function open(i,start=0){idx=i;lessons=plan(i);at=Math.max(0,Math.min(start,lessons.length-1));paint()}
+function directory(){
+ stop();view='directory';stage='home';$('pacebar').hidden=true;document.body.classList.remove('paced');$('head').textContent='第四章 · 课程目录';
+ root.innerHTML='<section class="ch4-directory"><h1>林老师讲整式</h1><p>每次只弄懂一个数学关系。</p>'+groups.map(([g,a])=>'<section><h2>'+E(g)+'</h2>'+a.map(i=>'<button data-lesson4="'+i+'">'+E(D[i].title)+'<span>›</span></button>').join('')+'</section>').join('')+'</section>';
+ root.querySelectorAll('[data-lesson4]').forEach(b=>b.onclick=()=>open(+b.dataset.lesson4))
+}
+lesson=function(){open(idx,0)};
+advanceLesson=advance;advanceByChild=advance;stopByChild=pause;
+transition=function(){complete()};compare=function(){complete()};beginPractice=function(){complete()};practice=function(){complete()};
+home=function(){view='home';entryHome();if($('ch4-all')){$('ch4-all').textContent='课程目录 →';$('ch4-all').onclick=directory}root.querySelectorAll('[data-ch4-topic]').forEach(b=>b.onclick=()=>open(+b.dataset.ch4Topic));};
+$('home').onclick=home;
+$('voice').onclick=()=>{if(view==='class'&&stage==='lesson'){muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(muted){stop();playing=false;$('ld-pause').textContent='重听';$('ld-status').textContent='语音已关闭。可以直接继续看图。'}else show(part)}else entryVoice()};
+window.CH4_AUDIT.open=open;window.CH4_AUDIT.direct={plan,open,advance,directory,state:()=>({view,at,part,idx})};delete window.CH4_AUDIT.practice;
+home();
+})();</script></body></html>
