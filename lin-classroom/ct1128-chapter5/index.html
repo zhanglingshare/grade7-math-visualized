@@ -821,7 +821,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  const rp=(n)=>Math.max(0,Math.min(1,n));
  const rf=(n)=>Math.abs(n-Math.round(n))<1e-7?String(Math.round(n)):n.toFixed(1);
  function formulaBand(v){
-  const a=String(v||'');const size=a.length>45?11:a.length>33?13:a.length>24?15:18;
+  const a=String(v||'');const weight=[...a].reduce((n,c)=>n+(/[\u3400-\u9fff]/.test(c)?1:.62),0),size=Math.max(10,Math.min(18,Math.floor(315/Math.max(1,weight))));
   return rr(10,213,340,43,'#192f3b','#526e73',9)+rt(180,240,a,RC.gold,size);
  }
  function relWrap(title,z,f){return '<svg viewBox="0 0 360 266" role="img" aria-label="'+esc(title)+'" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="266" rx="14" fill="'+RC.bg+'"/>'+z+formulaBand(f)+'</svg>'}
@@ -863,10 +863,10 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=rl(180,36,180,171,RC.edge,1,'3 4')+rt(180,115,'=',RC.gold,23);
    if(s===0){const n=j===2?3:5,m=j===2?0:2,fade=j===1?2:0;z+=tiles(n,22,55,5,RC.blue,fade)+tiles(m,215,55,5,RC.blue,fade)+tiles(7,22,100,5,RC.red,0,'−1')+tiles(8,215,100,5,RC.gold,0,'+1');
     if(j===1){z+=rt(83,42,'−2x',RC.red,12)+rt(263,42,'−2x',RC.red,12);f=p<1?'5x−7−2x = 2x+8−2x':'3x−7 = 8';}}
-   else if(s===1){z+=tiles(3,22,48,5)+tiles(j===1?0:7,22,86,5,RC.red,0,'−1')+tiles(8,215,48,5,RC.gold,0,'+1');
+   else if(s===1){z+=tiles(3,22,48,5)+tiles(j===1?0:7,22,86,5,RC.red,j===0?7:0,'−1')+tiles(8,215,48,5,RC.gold,0,'+1');
     if(j===0){z+='<g opacity="'+(1-p)+'">'+tiles(7,22,142,5,RC.gold,0,'+1')+'</g>'+tiles(7,215,110,5,RC.gold,0,'+1');f=p<1?'3x−7+7 = 8+7':'3x = 15';}
     else z+=tiles(7,215,110,5,RC.gold,0,'+1');}
-   else{z+=tiles(3,42,63,3)+dots(15,217,65,5)+rt(180,155,j===0?'两边各分成 3 组':j===1?'每份是 5':'代入原式，两边都是18',RC.green,14);}
+   else{if(j<2){for(let i=0;i<3;i++){z+=rb(42+i*41,64,35,30,'x',RC.blue)+dots(5,216,48+i*35,5);if(j===1){z+=rl(36+i*41,101,76+i*41,101,RC.green,2);z+=rl(210,67+i*35,282,67+i*35,RC.green,2);}}z+=rt(180,170,j===0?'两边各分成 3 份':'每份是 5',RC.green,15);}else{z+=rb(20,64,140,53,'5×5−7',RC.blue)+rb(200,64,140,53,'2×5+8',RC.gold)+rt(90,157,'18',RC.green,22)+rt(270,157,'18',RC.green,22);}}
   }else if(k==='expand'||k==='fraction'||k==='pipeline'){
    const groups=k==='expand'?[
     ['2','x','−3','2x','−6'],['−1','x','+4','−x','−4']
@@ -904,14 +904,13 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=rl(27,62,x(a),62,RC.blue,4)+rc(x(a),62,7,RC.blue)+rt(27,45,mountain?'甲':'小橘',RC.blue,12,'start')+rt(333,45,rf(a)+u,RC.blue,12,'end');
    z+=rl(27,87,x(b),87,RC.gold,4)+rc(x(b),87,7,RC.gold)+rt(27,78,mountain?'乙':'小蓝',RC.gold,12,'start')+rt(333,78,rf(b)+u,RC.gold,12,'end');
    z+=rl(x(a),140,x(b),140,RC.green,3)+rl(x(a),135,x(a),145,RC.green,2)+rl(x(b),135,x(b),145,RC.green,2)+rt(180,161,'相距 '+rf(b-a)+' '+u,RC.green,16)+rt(180,187,'经过 '+rf(tm)+' '+timeUnit+(Math.abs(a-b)<1e-8?' · 位置相同':''),RC.ink,13);
-   if(s===0)f=mountain?'3−1 = 2 千米':'7−4 = 3 米/秒';
-   else if(s===1)f=mountain?'1+1.2x = 3+0.8x':'7x = 60+4x';
+   if(s===1&&j===1)f=mountain?'甲：1+1.2x；乙：3+0.8x':'小橘：7x；小蓝：60+4x';
   }else if(k==='work'){
    z+=note(s===2?'两人同时完成工程，而不是先后完成':'把整个工程平均分成 12 格');
    let a=0,b=0;
-   if(s===0&&j>0){a=2*p;b=1*p;}else if(s===1){a=2*p;b=p;}else if(s===2){a=8*p;b=4*p;}
-   for(let i=0;i<12;i++){const x=18+(i%6)*54,y=47+Math.floor(i/6)*52,fa=rp(a-i),fb=rp(b-(i-Math.ceil(a)));
-    z+=rr(x,y,48,43,'#203e4d',RC.edge,5);if(i<Math.ceil(a))z+=rr(x,y,48*fa,43,RC.blue,RC.blue,5);else if(i<Math.ceil(a)+Math.ceil(b))z+=rr(x,y,48*fb,43,RC.gold,RC.gold,5);}
+   if(s===0&&j>0){a=2*p;b=p;}else if(s===1){a=2;b=p;}else if(s===2){a=8*p;b=4*p;}
+   for(let i=0;i<12;i++){const x=18+(i%6)*54,y=47+Math.floor(i/6)*52,fa=rp(a-i),fb=Math.max(0,Math.min(i+1,a+b)-Math.max(i,a));
+    z+=rr(x,y,48,43,'#203e4d',RC.edge,5);if(fa>0)z+=rr(x,y,48*fa,43,RC.blue,RC.blue,3);if(fb>0)z+=rr(x+48*fa,y,48*fb,43,RC.gold,RC.gold,3);}
    z+=rt(18,166,'蓝：小橘 1/6 / 天',RC.blue,12,'start')+rt(342,166,'金：小蓝 1/12 / 天',RC.gold,12,'end');
    z+=rt(180,192,s===2?'共完成 '+rf(p*100)+'%':s===0&&j===0?'空白格表示还未完成': '每天合做 3/12 个工程',RC.green,12);
   }else if(k==='staged'){
@@ -919,7 +918,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=rt(20,50,'第一阶段 · 4小时',RC.blue,12,'start')+rt(20,109,'第二阶段 · 8小时',RC.gold,12,'start');
    z+=rr(20,59,104,25,'#244757',RC.blue,4)+rr(20,118,208,25,'#244757',RC.gold,4);
    z+=rt(72,77,s===2?'2人':'x 人',RC.blue,12)+rt(124,136,s===2?'4人':'x+2 人',RC.gold,12);
-   if(s===2){z+=scaleBar(20,165,320,15,p*.2,RC.blue)+rr(84,165,256*p,15,RC.gold,RC.gold,4)+rt(180,201,'8 + 32 = 40 人时',RC.green,13);}
+   if(s===2){const elapsed=12*p,done=2*Math.min(4,elapsed)+4*Math.max(0,elapsed-4);z+=scaleBar(20,165,320,15,Math.min(8,done)/40,RC.blue)+rr(84,165,Math.max(0,done-8)*8,15,RC.gold,RC.gold,4)+rt(180,201,'累计 '+rf(done)+' / 40 人时',RC.green,13);}
    else if(s===1){z+=rt(180,85,'4x',RC.blue,14)+rt(280,136,'8(x+2)',RC.gold,14)+rt(180,187,'新增 2 人只参加第二阶段',RC.muted,12);}
    else z+=rt(180,184,'总工作量 40 人时',RC.green,15);
   }else if(k==='factory'){
@@ -943,7 +942,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    const w1=216,w2=72,w3=24,start=24;
    z+=rr(start,64,w1,37,'#244757',RC.blue,3)+rr(start+w1,64,w2,37,'#244757',RC.gold,3)+rr(start+w1+w2,64,w3,37,'#244757',RC.red,3);
    z+=rt(132,87,'前180方 · 4.5元',RC.blue,13)+rt(276,87,'6元',RC.gold,12)+rt(324,87,'8',RC.red,10);
-   const use=s===0?(j===0?180*p:j===1?180+60*p:180):s===1?180+20*p:200;
+   const use=s===0?(j===0?180*p:180+60*p):s===1?(j<2?180:180+20*p):200;
    z+=rr(start,108,use*1.2,22,RC.green,RC.green,4)+rt(180,151,rf(use)+' 立方米'+(s===1||s===2?'（演示）':''),RC.green,13);
    z+=rt(180,180,s===0?'第一段上限810元；第二段上限1170元':s===1?'超出部分按6元/方计算':'810 + 20×6 = 930 元',RC.ink,12);
   }else if(k==='shop'){
@@ -954,13 +953,64 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }else if(k==='profit'){
    z+=note('利润率和亏损率都以进价为基数');
    if(s<2){const cost=s===0?48:80,extra=s===0?12:20,scale=3.2;z+=rt(20,47,'进价',RC.blue,12,'start')+scaleBar(20,56,320,26,cost/100,RC.blue)+rt(20,111,'售价',RC.gold,12,'start')+scaleBar(20,120,320,26,60/100,RC.gold);
-    if(j>=1)z+=rr(20+Math.min(cost,60)*scale,120,extra*scale*p,26,s===0?RC.green:RC.red,s===0?RC.green:RC.red,4);
+    if(j>=1)z+=rr(20+Math.min(cost,60)*scale,s===0?120:56,extra*scale*p,26,s===0?RC.green:RC.red,s===0?RC.green:RC.red,4);
     if(j===2)z+=rt(180,184,'进价 '+cost+' 元 · '+(s===0?'盈利':'亏损')+extra+' 元',RC.green,13);}
    else{z+=rt(20,52,'总售价 120 元',RC.blue,13,'start')+scaleBar(20,60,320,30,120/140,RC.blue)+rt(20,112,'总进价 128 元',RC.gold,13,'start')+scaleBar(20,120,320,30,128/140,RC.gold)+rr(20+120/140*320,120,(8/140*320)*p,30,RC.red,RC.red,3)+rt(180,187,'差额 8 元，不是零',RC.red,15);}
   }else if(k==='river'){
    z+=note('顺水加水速，逆水减水速');
    if(s===2&&j===2){const x=35+290*p;z+=rl(35,77,325,77,RC.blue,4)+rl(35,136,325,136,RC.gold,4)+rc(x,77,8,RC.blue)+rc(360-x,136,8,RC.gold)+rt(180,56,'顺水：18×2=36千米',RC.blue,14)+rt(180,165,'逆水：12×3=36千米',RC.gold,14)+rt(180,192,'两段路程相等',RC.green,13);}
    else{z+=rl(34,68,326,68,RC.blue,4)+rl(34,130,326,130,RC.gold,4)+rt(180,51,'顺水  x+3',RC.blue,16)+rt(180,115,'逆水  x−3',RC.gold,16)+rt(180,172,s===0?'水流速度为 3 千米/小时':'顺水 2小时，逆水 3小时，往返同一路程',RC.muted,12);}
+
+  }else if(k==='cups'){
+   z+=note('大杯比小杯贵 5 元；两组总价相等');
+   const reduced=s===2&&j>0,fade=s===2&&j===0?3:0;
+   for(let i=0;i<3;i++){
+    const x=27+i*47,o=fade?1-p:1;
+    if(!reduced){z+=rb(x,55,40,42,'x',RC.blue,o);}
+    z+=rb(x,101,40,26,'+5',RC.gold);
+   }
+   for(let i=0;i<4;i++){if(!reduced||i===3)z+=rb(198+i*38,72,34,42,'x',RC.blue,fade&&i<3?1-p:1);}
+   z+=rt(180,89,'=',RC.gold,23)+rt(91,151,'3 个大杯',RC.muted,12)+rt(268,151,'4 个小杯',RC.muted,12);
+   if(s===2&&j===2){z=note('代回题目核对总价')+rb(24,53,145,42,'3 × 20 = 60',RC.gold)+rb(191,53,145,42,'4 × 15 = 60',RC.blue)+rt(180,145,'两组总价都是 60 元',RC.green,17);}
+  }else if(k==='check'){
+   z+=note(s===0?'代入：用给定的数替换 x':'分别计算等号两边');
+   if(s===0){z+=rb(30,53,300,46,j===0?'3 × x + 7 = 1':'3 × (−2) + 7 = 1',RC.blue);
+    if(j===1){z+=rb(134,117-13*p,92,35,'−2',RC.red)+rl(180,116-13*p,180,100,RC.red,2);}
+    if(j===2){z+=rb(34,115,110,39,'−6',RC.red)+rb(151,115,70,39,'+7',RC.gold)+rt(268,139,'= 1',RC.muted,15);}}
+   else{z+=rb(20,58,142,45,'−6 + 7',RC.blue)+rb(198,58,142,45,'1',RC.gold)+rt(180,89,'=',RC.gold,22)+rt(91,145,'1',RC.green,22)+rt(269,145,'1',RC.green,22)+rt(180,183,'左右两边相等',RC.green,14);}
+  }else if(k==='coin'){
+   z+=note('长和宽的份数不同，长度比例为 8∶5');
+   const x=58,y=46,w=240,hh=150;
+   z+=rr(x,y,w,hh,'#214353',RC.blue,3);
+   for(let i=1;i<8;i++)z+=rl(x+i*w/8,y,x+i*w/8,y+hh,RC.edge,1);
+   for(let i=1;i<5;i++)z+=rl(x,y+i*hh/5,x+w,y+i*hh/5,RC.edge,1);
+   z+=rt(180,40,'长：8 份，设为 x',RC.blue,12)+rt(18,121,'5份',RC.gold,12,'start');
+   if(s===1)z+=rr(110,91,136,42,'#16323f',RC.gold,5)+rt(178,117,'面积 4000 mm²',RC.gold,14);
+  }else if(k==='repeat'){
+   z+=note('小数部分按相同数位对齐');
+   z+=rt(40,66,'x',RC.blue,18)+rt(110,66,'=',RC.gold,18)+rt(180,66,'0.333…',RC.ink,21,'start');
+   if(s>0||j>0){z+=rt(40,112,'10x',RC.blue,18)+rt(110,112,'=',RC.gold,18)+rt(180,112,'3.333…',RC.ink,21,'start');}
+   if(s===1&&j===1){z+=rr(200,43,105,78,'#244757',RC.green,4,p*.4)+rl(198,63,303,63,RC.red,2)+rl(198,108,303,108,RC.red,2)+rt(180,173,'循环部分抵消，只剩 3',RC.green,14);}
+   if(s===2)z+=rt(180,170,'9 份 x 等于 3，约分得到 1/3',RC.green,14);
+  }else if(k==='league'){
+   z+=note('每一场比赛只记一种结果：胜或负');
+   const wins=s===0?0:s===1?10:8;
+   for(let i=0;i<14;i++){const x=22+(i%7)*46,y=52+Math.floor(i/7)*49;z+=rb(x,y,40,39,i<wins?(s===1&&j<2?'胜':'胜2'):'负1',i<wins?RC.green:RC.gold);}
+   z+=rt(180,173,s===0?'14 场负赛，合计 14 分':s===1?'10 胜 + 4 负，合计 24 分':'8 胜 + 6 负，合计 22 分',RC.ink,13);
+   if(s===2&&j<2){z=note('任意胜场数 m：剩余都是负场')+rb(20,63,150,52,'胜 m 场',RC.green)+rb(190,63,150,52,'负 14−m 场',RC.gold)+rt(180,158,'两种比赛合计 14 场',RC.ink,14);}
+  }else if(k==='lever'){
+   z+=note('平衡比较的是重量 × 到支点的距离');
+   const pivot=180,rx=330,lx=s===2?130:80+50*p;
+   z+=rl(30,91,330,91,RC.gold,5)+'<path d="M164 143 L196 143 L180 92 Z" fill="'+RC.edge+'"/>'+rc(pivot,91,5,RC.gold);
+   z+=rl(pivot,65,rx,65,RC.gold,2)+rt(255,55,'30 cm',RC.gold,13);
+   if(s>0){z+=rl(lx,65,pivot,65,RC.blue,2)+rt((lx+pivot)/2,55,s===2?'10 cm':'x',RC.blue,13)+rl(lx,91,lx,122,RC.blue,2);
+    for(let i=0;i<3;i++)z+=rr(lx-10,122+i*16,20,14,RC.blue,RC.edge,2);
+    z+=rl(rx,91,rx,122,RC.gold,2)+rr(rx-10,122,20,14,RC.gold,RC.edge,2);
+    z+=rt(180,195,s===2?'3×10 = 1×30':'左：3x；右：30（位置示意）',RC.green,13);}
+  }else if(k==='model'){
+   z+=note('人数必须为整数，不能只检查算式');
+   if(s===0){z+=rb(22,57,95,49,'乙：x',RC.blue)+rb(128,57,95,49,'甲：x',RC.gold)+rb(234,57,95,49,'甲：x',RC.gold)+rb(234,114,95,32,'甲：+1',RC.gold)+rt(180,173,'两组合计 12 人',RC.green,14);}
+   else{const X=v=>44+(v-3)*272;z+=rl(44,108,316,108,RC.edge,3);[3,4].forEach(v=>{z+=rl(X(v),96,X(v),120,RC.ink,2)+rt(X(v),143,String(v),RC.ink,14);});z+=rc(X(11/3),108,7,RC.red)+rt(X(11/3),86,'11/3',RC.red,16)+rt(180,182,s===2?'介于 3 与 4 之间，不能作为人数':'方程的数学解',RC.gold,14);}
   }else{return null}
   return relWrap(title,z,f);
  }
