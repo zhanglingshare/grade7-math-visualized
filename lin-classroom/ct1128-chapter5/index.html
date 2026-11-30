@@ -553,6 +553,204 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   window.CH5_AUDIT.watchSummary=watchSummary;
   window.CH5_AUDIT.courseGroups=GROUPS;
   window.CH5_AUDIT.revision='CT1130 · 少题精讲重构';
+
+  /* CT1130 动态数学场景：动画与每个知识点的数学动作一一对应 */
+  const priorAnimate=animate;
+  function sText(x,y,str,color='#eef5f4',size=14,weight=600,anchor='middle'){
+    return '<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif">'+esc(String(str))+'</text>';
+  }
+  function sRect(x,y,w,h,fill,stroke='#527080',rx=9,opacity=1){
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4" opacity="'+opacity+'"/>';
+  }
+  function sLine(x1,y1,x2,y2,color='#8fb4c3',width=2,dash=''){
+    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+  }
+  function sCircle(x,y,r,fill,stroke='none'){
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+  }
+  function sceneWrap(body,label){
+    return '<svg viewBox="0 0 360 236" width="100%" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ct1130arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#e8c47b"/></marker></defs><rect width="360" height="236" rx="14" fill="#102633"/>'+body+'</svg>';
+  }
+  function teachingScene(kind,si,t){
+    const p=Math.max(0,Math.min(1,t)),ease=1-Math.pow(1-p,3);
+    let z='',label='数学关系动态演示';
+    const gold='#efc77c',blue='#75c5e1',green='#79c99b',red='#ff8d7a',ink='#edf4f1',muted='#a9c0c9',panel='#1c3a49';
+    if(kind==='classify'){
+      label='方程分类：逐项检查等号和未知数';
+      const rows=['3x + 1 = 7','x² = 9','x + y = 5','3 + 4 = 7','2 ÷ x = 1'];
+      rows.forEach((v,i)=>{
+        const y=18+i*34,active=Math.min(4,Math.floor(p*5))===i;
+        z+=sRect(18,y,224,27,active?'#466b5b':'#1d3c4c',active?gold:'#426171',6);
+        z+=sText(130,y+18,v,ink,14,700);
+        if(active)z+=sCircle(260,y+13,8,green)+sText(282,y+18,'检查',green,11,700,'start');
+      });
+      z+=sRect(258,18,88,163,'#193543','#496778',9);
+      z+=sText(302,39,si===0?'第一关':'筛选条件',gold,12);
+      const labels=si===0?['有等号','有未知数','逐项核对']:['一个未知数','整式','次数为一'];
+      labels.forEach((v,i)=>{const on=p>(i+1)/4;z+=sCircle(275,65+i*35,5,on?green:'#526c78')+sText(288,69+i*35,v,on?green:muted,10,600,'start')});
+      z+=sText(180,218,si===0?'先判断是不是方程，再判断是不是一元一次方程':'一元 · 一次 · 整式，三个条件缺一不可',gold,11);
+    }else if(kind==='check'){
+      label='代入检验：把未知数替换成给定数';
+      z+=sRect(20,16,320,37,panel,'#456373')+sText(180,40,'3x + 7 = 1',gold,22,800);
+      z+=sRect(20,65,95,43,'#31586b')+sText(67,92,'x = −2',ink,17,800);
+      z+=sLine(121,86,157,86,gold,2,'4 3')+sText(139,72,'代入',gold,10);
+      z+=sRect(165,65,175,43,'#294b45')+sText(252,92,'3 × (−2) = −6',green,16,700);
+      const stages=[['−6 + 7','1'],['左边','1'],['右边','1']];
+      stages.forEach((a,i)=>{const y=124+i*29,active=Math.min(2,Math.floor(p*3))===i;z+=sRect(28,y,304,23,active?'#3b6654':'#1b3745',active?gold:'#385765',5);z+=sText(104,y+16,a[0],ink,12)+sText(248,y+16,a[1],active?green:muted,13,800)});
+      if(p>.82)z+=sText(180,222,'左右两边相等 ✓',green,14,800);
+    }else if(kind==='balance'){
+      label='天平实验：两边同时做相同运算';
+      z+=sLine(180,54,180,178,gold,5)+sLine(140,178,220,178,gold,5)+sLine(42,68,318,68,gold,5)+sCircle(180,68,7,blue);
+      z+=sLine(83,68,83,111,blue,2)+sLine(45,111,121,111,blue,3)+sLine(277,68,277,111,blue,2)+sLine(239,111,315,111,blue,3);
+      if(si===0){
+        for(let i=0;i<2;i++)z+=sRect(49+i*35,78,30,24,'#315e75',blue,4)+sText(64+i*35,95,'x',ink,13,800);
+        for(let i=0;i<3;i++)z+=sCircle(45+i*18,101,6,gold);
+        for(let i=0;i<11;i++)z+=sCircle(244+(i%6)*12,82+Math.floor(i/6)*15,5,gold);
+        if(p>.28){z+=sText(83,137,'−3',red,14,800)+sText(277,137,'−3',red,14,800)}
+        if(p>.55){z+=sRect(45,145,76,23,'#315e75',blue,5)+sText(83,161,'2x',ink,14,800)+sRect(239,145,76,23,'#315e75',blue,5)+sText(277,161,'8',ink,14,800)}
+      }else{
+        for(let i=0;i<8;i++)z+=sRect(242+(i%4)*18,82+Math.floor(i/4)*24,15,19,i<Math.round(ease*8)?green:'#b68b50',gold,3);
+        z+=sText(83,100,'2x',ink,19,800);
+        if(p>.25){z+=sLine(238,124,320,124,gold,2,'3 3')+sText(277,143,'平均分成2份',gold,11)}
+        if(p>.55){z+=sRect(239,153,35,28,'#315e75',blue,5)+sText(256,172,'4',green,17,800)+sRect(280,153,35,28,'#315e75',blue,5)+sText(297,172,'4',green,17,800)}
+      }
+      z+=sText(180,218,si===0?'左右两边同时减去3，天平仍然平衡':'左右同时除以2，每个未知数等于4',gold,12);
+    }else if(kind==='combine'){
+      label='合并同类项：相同字母的积木合在一起';
+      const groups=[1,2,4],colors=[blue,'#5b9bb0',green];
+      z+=sText(180,25,'把相同的 x 积木放到一起',gold,14,700);
+      groups.forEach((n,i)=>{
+        z+=sText(34,66+i*43,(i+1)+'组',muted,11);
+        for(let j=0;j<n;j++){
+          const startX=75+j*37+(i===1?0:i===2?0:0);
+          const shift=p>.38?(i*4+j)*1.4:0;
+          z+=sRect(startX+shift,43+i*43,32,27,colors[i],colors[i],5)+sText(startX+16+shift,62+i*43,'x',ink,14,800);
+        }
+      });
+      if(p>.48){z+=sLine(75,180,314,180,gold,2,'4 3')+sText(180,202,'1x + 2x + 4x = 7x',green,19,800)}
+      else z+=sText(180,202,'每一块都代表同一个 x',muted,12);
+      z+=sText(180,225,si===0?'先数清楚有几份，再写成 7x':'把总量140平均分成7份，每份20',gold,11);
+    }else if(kind==='move'){
+      label='移项：用等式性质让同类项集中';
+      z+=sRect(12,17,336,39,panel,'#476879')+sText(180,43,'5x − 7 = 2x + 8',gold,21,800);
+      const rows=si===0?['5x − 2x − 7','2x − 2x + 8','3x − 7 = 8']:si===1?['3x − 7 + 7','8 + 7','3x = 15']:['3x ÷ 3','15 ÷ 3','x = 5'];
+      rows.forEach((v,i)=>{
+        const y=70+i*43,active=Math.min(2,Math.floor(p*3))===i;
+        z+=sRect(25,y,310,32,active?'#355e4e':'#1c3948',active?gold:'#456272',6)+sText(180,y+21,v,active?green:ink,17,800);
+      });
+      z+=sText(180,218,si===0?'两边同时减去 2x，不是只把它“搬走”':si===1?'两边同时加7，负7才会抵消':'两边同时除以3，系数化为1',gold,12);
+    }else if(kind==='expand'){
+      label='去括号：括号外的因数作用于每一项';
+      z+=sRect(12,17,336,39,panel,'#476879')+sText(180,43,'2(x − 3) − (x + 4) = 5',gold,18,800);
+      if(si===0){
+        const parts=[['2','x','2x'],['2','−3','−6'],['−1','x','−x'],['−1','+4','−4']];
+        parts.forEach((a,i)=>{
+          const x=18+i*84,active=p>(i+0.5)/4;
+          z+=sRect(x,76,76,42,active?'#3a624f':'#1d3b49',active?gold:'#4a6571',6);
+          z+=sText(x+38,93,a[0]+' × '+a[1],ink,11,700)+sText(x+38,109,a[2],active?green:gold,14,800);
+          z+=sLine(x+38,119,x+38,138,active?green:muted,2,'3 3');
+        });
+        z+=sText(180,164,'注意：第二个括号前是减号',red,13,800);
+        z+=sText(180,196,'括号里的 x 和 +4 都要改变符号',gold,12);
+      }else if(si===1){
+        z+=sText(180,88,'2x − 6 − x − 4',ink,21,800);
+        z+=sLine(68,108,292,108,gold,2);
+        z+=sRect(28,128,142,42,'#31566b',blue)+sText(99,155,'2x − x = x',green,16,800);
+        z+=sRect(190,128,142,42,'#654746',red)+sText(261,155,'−6 − 4 = −10',red,15,800);
+        if(p>.55)z+=sText(180,202,'合并后：x − 10 = 5',gold,17,800);
+      }else{
+        z+=sText(180,91,'x − 10 = 5',ink,24,800);
+        z+=sText(180,131,'两边同时 +10',gold,16,800);
+        z+=sLine(180,143,180,166,green,3,'3 3');
+        if(p>.55)z+=sText(180,195,'x = 15',green,25,800);
+      }
+      z+=sText(180,225,'逐项展开，尤其留意负号',gold,11);
+    }else if(kind==='fraction'){
+      label='去分母：等式两边每一项都乘最小公倍数';
+      z+=sRect(14,17,332,39,panel,'#476879')+sText(180,43,'(x−1)/2 + (x+2)/3 = 2',gold,18,800);
+      if(si===0){
+        const terms=[['(x−1)','2','×3'],['(x+2)','3','×2'],['2','1','×6']];
+        terms.forEach((a,i)=>{const x=16+i*112;z+=sRect(x,75,104,77,'#1d3d4b','#4a6b79',7)+sText(x+52,98,a[0],ink,14,700)+sLine(x+52,105,x+52,115,muted,2)+sText(x+52,131,a[1],gold,13,700);if(p>.22+i*.18)z+=sText(x+52,174,a[2],green,17,800);});
+        if(p>.72)z+=sText(180,211,'3(x−1) + 2(x+2) = 12',gold,16,800);
+      }else if(si===1){
+        z+=sText(180,90,'3x − 3 + 2x + 4 = 12',ink,18,800);
+        z+=sRect(24,116,145,40,'#31566b',blue)+sText(96,142,'3x + 2x = 5x',green,14,800);
+        z+=sRect(191,116,145,40,'#654746',red)+sText(263,142,'−3 + 4 = 1',gold,14,800);
+        if(p>.6)z+=sText(180,195,'5x + 1 = 12',gold,21,800);
+      }else{
+        z+=sText(180,88,'5x + 1 = 12',ink,23,800);
+        z+=sText(180,128,'两边同时减去1',gold,15,700);
+        if(p>.45)z+=sText(180,165,'5x = 11',green,21,800);
+        if(p>.78)z+=sText(180,205,'x = 11/5',gold,22,800);
+      }
+      z+=sText(180,228,'整数项也不能漏乘',gold,11);
+    }else if(kind==='pipeline'){
+      label='综合解方程：每一步有自己的依据';
+      const labels=['去分母','去括号','合并同类项','移项','系数化为1'];
+      const eqs=['5(3x+1)−20 = 3x−2−2(2x+3)','15x+5−20 = 3x−2−4x−6','15x−15 = −x−8','16x = 7','x = 7/16'];
+      const active=Math.min(4,Math.floor(p*5));
+      z+=sText(180,24,'一道方程，五个清晰步骤',gold,14,700);
+      labels.forEach((v,i)=>{
+        const x=10+i*70,on=i===active;
+        z+=sRect(x,40,64,35,on?'#4a6c50':'#1d3b49',on?gold:'#476575',6);
+        z+=sText(x+32,62,v,on?green:muted,10,700);
+      });
+      z+=sRect(18,101,324,75,'#193543','#4b6a78',9);
+      z+=sText(180,132,eqs[active],ink,active===0?12:15,800);
+      z+=sText(180,157,active===0?'每一项都乘10':active===1?'逐项展开括号':active===2?'合并同类项':active===3?'两边同时加 x，再加15':'两边同除以16',gold,12,700);
+      z+=sText(180,207,'步骤顺序不能乱，负号不能丢',gold,12);
+    }else{
+      return null;
+    }
+    return sceneWrap(z,label);
+  }
+  function runTopicMotion(l,si=0){
+    const scene=$('scene');if(!scene)return;
+    if(['classify','check','balance','combine','move','expand','fraction','pipeline'].includes(l.kind)){
+      const id=token,start=performance.now(),duration=4600;
+      function frame(now){
+        if(id!==token||!$('scene')||stage!=='lesson')return;
+        const t=Math.min(1,(now-start)/duration);
+        $('scene').innerHTML=teachingScene(l.kind,si,t);
+        if(t<1)raf=requestAnimationFrame(frame);
+      }
+      cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    }else{
+      priorAnimate(l.kind,l.v,'',false,si);
+    }
+  }
+  function runChallengeMotion(l,q){
+    if(!q||!$('scene'))return;
+    /* 挑战页只动画题目条件，不呈现任何解题步骤或答案。 */
+    priorAnimate(l.kind,q[3], '', true, 0);
+  }
+  /* 覆盖课堂与独立检验的静态首帧：每次进入新步骤就自动播放匹配动画。 */
+  const priorLesson=lesson;
+  lesson=function(first=false){
+    priorLesson(first);
+    runTopicMotion(D[idx],step);
+  };
+  const priorPractice=practice;
+  practice=function(){
+    priorPractice();
+    runChallengeMotion(D[idx],D[idx].quiz[0]);
+  };
+  const priorIntro=drawIntro;
+  drawIntro=function(){
+    priorIntro();
+    const box=$('scene');
+    if(box){
+      box.querySelectorAll('svg circle').forEach((c,i)=>{
+        c.style.transformBox='fill-box';c.style.transformOrigin='center';
+        c.style.animation='ct1130Pulse 1.2s ease-in-out infinite '+(i*65)+'ms';
+      });
+    }
+  };
+  const motionStyle=document.createElement('style');
+  motionStyle.textContent='@keyframes ct1130Pulse{0%,100%{transform:translateY(0) scale(1);opacity:.82}50%{transform:translateY(-4px) scale(1.12);opacity:1}}.scene svg{display:block;width:100%;height:auto;max-height:340px}.lin-formula{transition:all .25s ease}';
+  document.head.appendChild(motionStyle);
+  window.CH5_AUDIT.motion={teachingScene,runTopicMotion,runChallengeMotion,types:['classify','check','balance','combine','move','expand','fraction','pipeline']};
+
   $('home').onclick=home;
   home();
 })();home();
