@@ -212,7 +212,7 @@ function lectureScene(l,si,j,t){
  }else if(k==='lever'){
   if(si===0&&j===0){b+=L(32,110,328,110,C.gold,7)+CC(180,110,8,C.red)+POLY('162,151 198,151 180,111',C.gold)+q(180,174,'支点在木杆中点',C.white,14,750);}
   else if(si===0){b+=L(32,110,328,110,C.gold,7)+CC(180,110,8,C.red)+L(180,110,328,110,C.blue,4)+q(254,88,'30 cm',C.blue,13,800)+q(180,173,'右端力臂 = 60 ÷ 2 = 30 cm',C.gold,13,750);}
-  else if(si===1&&j===0){b+=L(30,113,330,113,C.gold,7)+CC(180,113,8,C.red)+L(78,113,180,113,C.blue,4)+L(180,113,330,113,C.gold,4)+CC(78,91,7,C.blue)+CC(78,75,7,C.blue)+CC(78,59,7,C.blue)+q(129,93,'x',C.blue,14,850)+q(254,93,'30 cm',C.gold,13,800)+q(180,174,'左边 3 个等重物挂在同一个位置',C.white,12,700);}
+  else if(si===1&&j===0){b+=L(30,113,330,113,C.gold,7)+CC(180,113,8,C.red)+L(130,113,180,113,C.blue,4)+L(180,113,330,113,C.gold,4)+CC(130,91,7,C.blue)+CC(130,75,7,C.blue)+CC(130,59,7,C.blue)+q(155,93,'x',C.blue,14,850)+q(254,93,'30 cm',C.gold,13,800)+q(180,174,'左边 3 个等重物挂在同一个位置',C.white,12,700);}
   else if(si===1&&j===1){b+=CARD(18,55,154,86,'左侧力矩','3 × x',C.blue)+CARD(188,55,154,86,'右侧力矩','1 × 30',C.gold)+q(180,178,'力矩 = 重量 × 力臂',C.white,13,750);}
   else if(si===1){b+=q(180,76,'3x = 1×30',C.white,22,850)+q(180,139,'平衡条件：两侧力矩相等',C.green,14,750);}
   else if(si===2&&j===0){b+=q(180,79,'x = 30 ÷ 3 = 10 cm',C.green,21,850);}
@@ -247,8 +247,7 @@ for(let i=0;i<D.length;i++){
  for(let s=0;s<l.steps.length;s++){
   if(rows[s].length!==board[s].length)throw new Error('讲解句数与动画卡点不匹配：'+l.title+' 第'+(s+1)+'步');
   for(let j=0;j<rows[s].length;j++){
-   const svg=lectureScene(l,s,j,.5);
-   if(svg.indexOf('<svg')!==0||svg.indexOf('</svg>')<0||/NaN|undefined|null/.test(svg))throw new Error('动画渲染检查失败：'+l.title+' 第'+(s+1)+'步');
+   for(const t of [0,.5,1]){const svg=lectureScene(l,s,j,t);if(svg.indexOf('<svg')!==0||svg.indexOf('</svg>')<0||/NaN|undefined|null/.test(svg))throw new Error('动画渲染检查失败：'+l.title+' 第'+(s+1)+'步第'+(j+1)+'句');}
    totalSegments++;
   }
  }
