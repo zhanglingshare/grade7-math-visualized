@@ -1041,8 +1041,8 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    const w1=216,w2=72,w3=24,start=24;
    z+=rr(start,64,w1,37,'#e2e8e2',RC.blue,3)+rr(start+w1,64,w2,37,'#e2e8e2',RC.gold,3)+rr(start+w1+w2,64,w3,37,'#e2e8e2',RC.red,3);
    z+=rt(132,87,'前180方 · 4.5元',RC.blue,13)+rt(276,87,'6元',RC.gold,12)+rt(324,87,'8',RC.red,10);
-   const use=s===0?(j===0?180*p:j===1?180+60*p:240):s===1?(j<2?180:180+20*p):200;
-   z+=rr(start,108,use*1.2,22,RC.green,RC.green,4)+rt(180,151,rf(use)+' 立方米'+(s===1||s===2?'（演示）':''),RC.green,13);
+   const use=s===0?(j===0?180*p:j===1?180+60*p:240):s===1?(j===0?180:j===1?180:180+20*p):200;
+   z+=rr(start,108,use*1.2,22,RC.green,RC.green,4)+rt(180,151,rf(use)+' 立方米'+(s===0?'（计费边界示意）':s===1?'（演示）':'（实际用量）'),RC.green,13);
    z+=rt(180,180,s===0?(j===2?'账单930元，介于810元与1170元之间':'第一段上限810元；第二段上限1170元'):s===1?'超出部分按6元/方计算':'810 + 20×6 = 930 元',RC.ink,12);
   }else if(k==='shop'){
    z+=note('八折就是原价的十分之八');
@@ -1050,11 +1050,27 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=rt(180,135,s===0&&j===0?'原价 x：共10份':'保留8份，去掉2份',RC.gold,14);
    if(s===1)z+=rt(180,179,'8份=96元，所以每份12元，10份120元',RC.green,12);
   }else if(k==='profit'){
-   z+=note('利润率和亏损率都以进价为基数');
-   if(s<2){const cost=s===0?48:80,extra=s===0?12:20,scale=3.2;z+=rt(20,47,'进价',RC.blue,12,'start')+scaleBar(20,56,320,26,cost/100,RC.blue)+rt(20,111,'售价',RC.gold,12,'start')+scaleBar(20,120,320,26,60/100,RC.gold);
-    if(j>=1)z+=rr(20+(s===0?cost:60)*scale,s===0?120:56,extra*scale*p,26,s===0?RC.green:RC.red,s===0?RC.green:RC.red,4);
-    if(j===2)z+=rt(180,184,'进价 '+cost+' 元 · '+(s===0?'盈利':'亏损')+extra+' 元',RC.green,13);}
-   else{z+=rt(20,52,'总售价 120 元',RC.blue,13,'start')+scaleBar(20,60,320,30,120/140,RC.blue)+rt(20,112,'总进价 128 元',RC.gold,13,'start')+scaleBar(20,120,320,30,128/140,RC.gold)+rr(20+120/140*320,120,(8/140*320)*p,30,RC.red,RC.red,3)+rt(180,187,'差额 8 元，不是零',RC.red,15);}
+
+   z+=note('百分比以各自的进价为基准');
+   if(s<2){
+    const gain=s===0,rate=gain?1.25:.75;
+    if(j<2){
+      const unit=48,w=4*unit,x=32;
+      z+=rt(20,50,'进价：4份（金额未知）',RC.blue,13,'start');
+      for(let i=0;i<4;i++)z+=rr(x+i*unit,60,unit-3,34,'#dbe5e8',RC.blue,4);
+      z+=rt(20,123,'售价：'+(gain?'5':'3')+'份 = 60元',RC.gold,13,'start');
+      for(let i=0;i<(gain?5:3);i++)z+=rr(x+i*unit,133,unit-3,34,i===4?'#dce9df':'#f4eee0',i===4?RC.green:RC.gold,4);
+      if(!gain)z+=rr(x+3*unit,133,unit-3,34,'#f3f2eb',RC.red,4);
+      z+=rt(180,198,gain?'盈利1份 = 进价的25%':'减少1份 = 进价的25%',RC.ink,13);
+    }else{
+      const cost=60/rate,delta=Math.abs(cost-60),scale=3.1;
+      z+=rt(20,47,'进价 '+cost+' 元',RC.blue,13,'start')+scaleBar(20,56,310,26,cost/100,RC.blue)+rt(20,111,'售价 60 元',RC.gold,13,'start')+scaleBar(20,120,310,26,.6,RC.gold);
+      z+=rr(20+Math.min(cost,60)*scale,gain?120:56,delta*scale,26,gain?RC.green:RC.red,gain?RC.green:RC.red,3)+rt(180,184,(gain?'盈利':'亏损')+delta+' 元',gain?RC.green:RC.red,15);
+    }
+   }else{
+    z+=rt(20,52,'总售价 120 元',RC.blue,13,'start')+scaleBar(20,60,320,30,120/140,RC.blue)+rt(20,112,'总进价 128 元',RC.gold,13,'start')+scaleBar(20,120,320,30,128/140,RC.gold);
+    if(j===2)z+=rr(20+120/140*320,120,8/140*320,30,RC.red,RC.red,3)+rt(180,187,'总利润 = −8 元（亏损8元）',RC.red,15);
+   }
   }else if(k==='river'){
    z+=note('顺水加水速，逆水减水速');
    if(s===2&&j===2){const x=35+290*p;z+=rl(35,77,325,77,RC.blue,4)+rl(35,136,325,136,RC.gold,4)+rc(x,77,8,RC.blue)+rc(360-x,136,8,RC.gold)+rt(180,56,'顺水：18×2=36千米',RC.blue,14)+rt(180,165,'逆水：12×3=36千米',RC.gold,14)+rt(180,192,'各自完整行程的相同比例（非同一时钟）',RC.green,11);}
@@ -1072,11 +1088,19 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=rt(180,89,'=',RC.gold,23)+rt(91,151,'3 个大杯',RC.muted,12)+rt(268,151,'4 个小杯',RC.muted,12);
    if(s===2&&j===2){z=note('代回题目核对总价')+rb(24,53,145,42,'3 × 20 = 60',RC.gold)+rb(191,53,145,42,'4 × 15 = 60',RC.blue)+rt(180,145,'两组总价都是 60 元',RC.green,17);}
   }else if(k==='check'){
-   z+=note(s===0?'代入：用给定的数替换 x':'分别计算等号两边');
-   if(s===0){z+=rb(30,53,300,46,j===0?'3 × x + 7 = 1':'3 × (−2) + 7 = 1',RC.blue);
-    if(j===1){z+=rb(134,117-13*p,92,35,'−2',RC.red)+rl(180,116-13*p,180,100,RC.red,2);}
-    if(j===2){z+=rb(34,115,110,39,'−6',RC.red)+rb(151,115,70,39,'+7',RC.gold)+rt(268,139,'= 1',RC.muted,15);}}
-   else{z+=rb(20,58,142,45,'−6 + 7',RC.blue)+rb(198,58,142,45,'1',RC.gold)+rt(180,89,'=',RC.gold,22)+rt(91,145,'1',RC.green,22)+rt(269,145,'1',RC.green,22)+rt(180,183,'左右两边相等',RC.green,14);}
+
+   z+=note(s===0?'用给定的负数替换未知数':'分别计算左右两边，最后比较');
+   if(s===0){
+    z+=rb(20,49,320,40,j===0?'3 × x + 7 = 1':'3 × (−2) + 7 = 1',RC.blue);
+    if(j===0)z+=rb(115,116,130,35,'给定 x = −2',RC.red);
+    if(j===1)z+=rb(115,116-13*p,130,35,'代入 (−2)',RC.red)+rl(180,105,180,89,RC.red,2);
+    if(j===2)z+=rb(30,113,143,40,'3 × (−2)',RC.blue)+rt(180,140,'→',RC.ink,17)+rb(194,113,146,40,'−6',RC.red)+rt(180,187,'正数乘负数，积为负',RC.muted,13);
+   }else{
+    z+=rb(20,54,142,40,'−6 + 7',RC.blue)+rb(198,54,142,40,'1',RC.gold);
+    z+=rt(91,42,'左边',RC.blue,12)+rt(269,42,'右边',RC.gold,12);
+    z+=rt(91,143,'1',RC.green,25)+rt(269,143,j>=1?'1':'待比较',j>=1?RC.green:RC.muted,j>=1?25:13);
+    if(j===2)z+=rt(180,143,'=',RC.green,25)+rt(180,185,'左右相等，−2 是方程的解',RC.green,15);
+   }
   }else if(k==='coin'){
    z+=note('长和宽的份数不同，长度比例为 8∶5');
    const x=58,y=46,w=240,hh=150;
@@ -1086,11 +1110,14 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=rt(180,40,'长：8 份，设为 x',RC.blue,12)+rt(18,121,'5份',RC.gold,12,'start');
    if(s===1)z+=rr(110,91,136,42,'#f3f2eb',RC.gold,5)+rt(178,117,'面积 4000 mm²',RC.gold,14);
   }else if(k==='repeat'){
-   z+=note('小数部分按相同数位对齐');
-   z+=rt(40,66,'x',RC.blue,18)+rt(110,66,'=',RC.gold,18)+rt(180,66,'0.333…',RC.ink,21,'start');
-   if(s>0||j>0){z+=rt(40,112,'10x',RC.blue,18)+rt(110,112,'=',RC.gold,18)+rt(180,112,'3.333…',RC.ink,21,'start');}
-   if(s===1&&j===1){z+=rr(200,43,105,78,'#e2e8e2',RC.green,4,p*.4)+rl(198,63,303,63,RC.red,2)+rl(198,108,303,108,RC.red,2)+rt(180,173,'循环部分抵消，只剩 3',RC.green,14);}
-   if(s===2)z+=rt(180,170,'9 份 x 等于 3，约分得到 1/3',RC.green,14);
+
+   z+=note('小数点对齐，相同的循环部分才能抵消');
+   const digit=(str,y,c)=>{let out='';for(let i=0;i<str.length;i++)out+=rt(174+i*19,y,str[i],c,22);return out};
+   const showSecond=s>0||j>0;
+   z+=rt(27,66,'x',RC.blue,18,'start')+rt(125,66,'=',RC.ink,18)+digit('0.333…',66,RC.ink);
+   if(showSecond)z+=rt(27,111,'10x',RC.blue,18,'start')+rt(125,111,'=',RC.ink,18)+digit('3.333…',111,RC.ink);
+   if(s>=1){z+=rl(24,130,333,130,RC.edge,1);if(j>=1||s===2){z+=rr(202,41,116,78,'#e2e8e2',RC.green,4,.35)+rl(211,58,287,58,RC.red,2)+rl(211,103,287,103,RC.red,2);z+=rt(180,158,'10x − x = 3',RC.green,20);}}
+   if(s===2)z+=rt(180,193,j===0?'9x = 3':j===1?'x = 3/9 = 1/3':'1 ÷ 3 = 0.333…',RC.green,15);
   }else if(k==='league'){
    z+=note('每一场比赛只记一种结果：胜或负');
    const wins=s===0?0:s===1?10:8;
@@ -1109,7 +1136,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }else if(k==='model'){
    z+=note('人数必须为整数，不能只检查算式');
    if(s===0){z+=rb(22,57,95,49,'乙：x',RC.blue)+rb(128,57,95,49,'甲：x',RC.gold)+rb(234,57,95,49,'甲：x',RC.gold)+rb(234,114,95,32,'甲：+1',RC.gold)+rt(180,173,'两组合计 12 人',RC.green,14);}
-   else{const X=v=>44+(v-3)*272;z+=rl(44,108,316,108,RC.edge,3);[3,4].forEach(v=>{z+=rl(X(v),96,X(v),120,RC.ink,2)+rt(X(v),143,String(v),RC.ink,14);});z+=rc(X(11/3),108,7,RC.red)+rt(X(11/3),86,'11/3',RC.red,16)+rt(180,182,s===2?'介于 3 与 4 之间，不能作为人数':'方程的数学解',RC.gold,14);}
+   else{const X=v=>44+(v-3)*272;if(s===1&&j===0){z+=rb(20,52,145,44,'3x',RC.blue)+rt(180,80,'=',RC.ink,20)+rb(195,52,145,44,'11',RC.gold)+rt(180,164,'两边同时除以3',RC.ink,16);return relWrap(title,z,f);}z+=rl(44,108,316,108,RC.edge,3);[3,4].forEach(v=>{z+=rl(X(v),96,X(v),120,RC.ink,2)+rt(X(v),143,String(v),RC.ink,14);});z+=rc(X(11/3),108,7,RC.red)+rt(X(11/3),86,'11/3',RC.red,16)+rt(180,182,s===2?'介于 3 与 4 之间，不能作为人数':'方程的数学解',RC.gold,14);}
   }else{return null}
   return relWrap(title,z,f);
  }
