@@ -63,6 +63,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .pcard .pno{font-size:12.5px;color:#ffd387;letter-spacing:.5px;margin-bottom:5px}
 .pcard p{margin:0 0 9px;font-size:13.5px;line-height:1.55;color:#e6f0f7;max-height:4.6em;overflow:hidden}
 .pcard button{font:inherit;font-size:13px;color:#1a1207;border:0;border-radius:10px;background:#ffd387;padding:8px 14px;cursor:pointer}
+.pcard .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pcard .say2{background:transparent;color:#9fc9dd;border:1px solid #7fa3b866}
 .sayans{background:#8fd6cf!important;color:#08211f!important}
 .soft{width:100%;margin-top:8px;font:inherit;font-size:12.5px;color:#9fc4d6;border:1px dashed #8fa7bc66;border-radius:12px;background:none;padding:9px;cursor:pointer}
 .wrap{border:1px solid #cbb9f566;border-radius:16px;background:linear-gradient(160deg,#1d2a3f,#14212f);padding:12px}
@@ -1060,28 +1062,39 @@ img = cv.toDataURL('image/jpeg', 0.8);
     list.forEach(function(p){
       var card = document.createElement('div');
       card.className = 'pcard';
-      card.innerHTML = '<div class="pno"></div><p></p><button type="button">先做这一题</button>';
+      card.innerHTML = '<div class="pno"></div><p></p><div class="acts">' +
+        '<button type="button" class="go1">先做这一题</button>' +
+        '<button type="button" class="say2">\ud83d\udd0a 读全题</button></div>';
       card.querySelector('.pno').textContent = '第' + (p.no || '?') + '题';
       card.querySelector('p').textContent = String(p.text || '');
-      card.querySelector('button').onclick = function(){
+      card.querySelector('.go1').onclick = function(){
         if(busy) return;
+        stopVoice();
         box.remove();
         clearChat();
         startStep('这张照片里有多道题，这次只讲第 ' + (p.no || '1') + ' 题，其它题一道都不许带进来，也不许混在一起讲。');
       };
+      card.querySelector('.say2').onclick = function(){ stopVoice(); speak(full(p.text), box); };
       pl.appendChild(card);
     });
     chat.appendChild(box);
     // 把每道题的题号先念一遍，再让孩子点
+    var hintOf = function(t){
+      var c = String(t || '').replace(/\s+/g,'').replace(/^\d{1,2}\s*[.．、]\s*/,'');
+      var q = c.match(/(?:求|问|将|用|把|请)[^。；，]{2,24}/);
+      var tail = q ? q[0].replace(/[。．.；;，,]+$/,'') : '';
+      var head = c.slice(0, 14);
+      return mathSay(head + (c.length > 14 ? '…' : '') + (tail ? '，' + tail : ''));
+    };
     var full = function(t){
       t = String(t || '').replace(/\s+/g,'').replace(/^\d{1,2}\s*[.．、]\s*/,'').replace(/[。．.；;]+$/,'');
       if(t.length > 260) t = t.slice(0, 260);
       return mathSay(t);
     };
     list.forEach(function(p, i){
-      speak('第' + (i + 1) + '道，第' + (p.no || '?') + '题，' + full(p.text), box);
+      speak('第' + (i + 1) + '道，第' + (p.no || '?') + '题，' + hintOf(p.text) + '。', box);
     });
-    speak('想先做哪道，点一下就行。', box);
+    speak('想先做哪道，点一下就行；想听整题，点题卡上的“读全题”。', box);
     box.scrollIntoView({ behavior:'smooth', block:'center' });
   }
 
@@ -1172,6 +1185,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   function submit(ans, box){
     if(busy || finished) return;
     busy = true;
+    stopVoice();
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = true; });
     var inp = box.querySelector('input'); if(inp) inp.disabled = true;
     var last = history[history.length - 1];
