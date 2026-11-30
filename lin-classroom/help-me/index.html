@@ -178,6 +178,23 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .rail button{font:inherit;font-size:13px;color:#b9cddb;border:1px solid #8fa7bc66;border-radius:99px;background:#1b3041;padding:7px 12px;cursor:pointer}
 .rail #rstop{color:#1a1207;border:0;background:#ffd387;display:none}
 .wait{margin:14px 0 0;padding:18px 16px;border:1px dashed #7fa3b866;border-radius:16px;color:#9fc4d6;font-size:14px;line-height:1.8;text-align:center}
+@media (max-width:1023px){
+  body.talking{height:100dvh;overflow:hidden}
+  body.talking .top{display:none}
+  body.talking .stage{max-width:none;height:100dvh;padding:0}
+  body.talking .col-a{display:none}
+  body.talking .col-b{height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 96px}
+  body.talking .wait{display:none}
+  body.talking .problem{top:0;margin-top:8px}
+  body.talking .chat{margin-top:10px}
+  body.talking .foot{display:none}
+  body.talking #peek{display:block}
+}
+#peek{display:none;position:fixed;left:14px;bottom:18px;font:inherit;font-size:13px;color:#b9cddb;background:#1b3041;border:1px solid #8fa7bc66;border-radius:99px;padding:10px 14px;box-shadow:0 6px 18px #0006;cursor:pointer;z-index:12}
+#shotview{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#06101aee;padding:10px}
+#shotview.on{display:flex}
+#shotview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+#shotclose{position:fixed;top:12px;right:14px;font:inherit;font-size:20px;line-height:1;color:#dfeaf2;background:#1b3041cc;border:1px solid #8fa7bc66;border-radius:99px;width:40px;height:40px;cursor:pointer}
 @media (min-width:600px){
   main{max-width:100%}
   .top{max-width:760px;padding:20px 20px 0}
@@ -297,6 +314,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   </div>
 </div>
 </main>
+<div id="shotview"><img id="shotbig" alt="题目原图"><button id="shotclose" type="button">×</button></div>
+<button id="peek" type="button">🖼 看原题</button>
 <button id="stop" type="button">⏹ 停下</button>
 <button id="skip" type="button">⏭ 跳过</button>
 <button id="rate" type="button">1×</button>
@@ -546,6 +565,14 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     ['rate','rrate'].forEach(function(id){ var b=$(id); if(b) b.onclick = function(){ cycleRate(); }; });
     setRate(voiceRate);
   })();
+  function openShot(){
+    var v = $('shotview'); if(!v || !img) return;
+    $('shotbig').src = img; v.classList.add('on');
+  }
+  $('peek').onclick = function(){ openShot(); };
+  $('shotclose').onclick = function(){ $('shotview').classList.remove('on'); };
+  $('shotview').onclick = function(e){ if(e.target === this) this.classList.remove('on'); };
+
   cam.onclick = function(){ fc.click(); };
   gal.onclick = function(){ fg.click(); };
   fc.onchange = function(){ handle(fc.files[0]); };
@@ -690,7 +717,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     setTimeout(function(){ c.remove(); }, 1900);
   }
 
-  function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; var __w2=$('wait'); if(__w2) __w2.style.display=''; profile=''; history=[]; finished=false; }
+  function clearChat(){ stopVoice(); chat.innerHTML=''; chat.style.display='none'; var __w2=$('wait'); document.body.classList.remove('talking'); if(__w2) __w2.style.display=''; profile=''; history=[]; finished=false; }
 
   function showProblem(text, no){
     QN = countSub(text);
@@ -708,6 +735,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
       this.textContent = open ? '收起' : '看全文';
     };
     pr.querySelector('.eye').onclick = function(){
+      if(document.body.classList.contains('talking') && img){ openShot(); return; }
       if(VIS) VIS.scrollIntoView({ behavior:'smooth', block:'start' });
       else window.scrollTo({ top:0, behavior:'smooth' });
     };
@@ -1115,7 +1143,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   function startStep(extra, isRetry){
     busy = true; go.disabled = true;
     say('正在读题…先在心里数一下题目给了几个条件 <span class="sec">0 秒</span>', true);
-    chat.style.display = 'flex'; var __w=$('wait'); if(__w) __w.style.display='none';
+    chat.style.display = 'flex'; var __w=$('wait'); document.body.classList.add('talking'); if(__w) __w.style.display='none';
     var noteOut = [note.value.trim(), extra].filter(Boolean).join('；');
     post('/api/step0', { image: img, note: noteOut, kid: KID })
       .then(function(d){
@@ -1513,7 +1541,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     if(busy) return;
     busy = true; askGo.disabled = true; askHint.textContent = '';
     clearChat();
-    chat.style.display = 'flex'; var __w=$('wait'); if(__w) __w.style.display='none';
+    chat.style.display = 'flex'; var __w=$('wait'); document.body.classList.add('talking'); if(__w) __w.style.display='none';
     addBubble('me', q);
     var thinking = addBubble('lin', '嗯……让我想想', false, true);
     thinking.classList.add('thinking');
