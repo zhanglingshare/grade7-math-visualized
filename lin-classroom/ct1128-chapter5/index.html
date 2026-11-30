@@ -1272,4 +1272,91 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  // Existing global voice and visibility controls retain access to the expected IDs.
  $('voice').onclick=()=>{muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(stage==='watch'){if(muted){stop();renderFrame(D[idx],currentLine,1);$('wpause').textContent='重听';$('watchstatus').textContent='语音已关闭，可以看图继续。'}else show(currentLine,false)}else{stop();if(!muted&&last)speak(last)}};
  audit.choose=choose;audit.watch=watch;audit.watchSummary=watchSummary;audit.directClassroom={version:'ct1130-v4-merged',classifyScene,exact,relationScene,v4Visual,labGraphic,labInit,labs};
+})();</script><script>/* LIFE-EQUATION-ENTRY-V1 */
+(function(){
+ const oldHome=home, oldChoose=choose, oldVoice=$('voice').onclick;
+ let n=0,answer=null,serial=0,active=false,lastP=0;
+ const slides=[
+ {title:'乒乓球：还差几分？',say:'峰玮，你打乒乓球时，假设现在七比五。你已经拿了七分，想先拿到十一分。接下来还需要赢几个球？每赢一球加一分。先别急着算，看记分牌。',q:'还不知道的数量是什么？',opts:['已经拿到的7分','还需要赢的球数'],ok:1,why:'七分已经知道，目标十一分也知道。还需要赢几球，才是未知数。',hint:'七分是已知数。还缺多少分才是我们要找的。'},
+ {title:'把不知道的数叫作 x',say:'我们给还需要赢的球数取个名字，叫 x。它不代表乘号，只代表一个暂时不知道的数。已经拿到的七分，加上以后赢的 x 分，正好是目标十一分。',q:'哪个式子表达这个关系？',opts:['7+x=11','7×x=11','11+x=7'],ok:0,why:'原有分数加上新增分数等于目标分数。这个含未知数的等式就是方程。',hint:'记分牌每赢一球加一分，不是把原来的七分乘起来。'},
+ {title:'亲眼看见 x 的值',say:'现在看动画。每赢一个球，记分牌增加一分。从七到八，到九，到十，到十一。我们一共增加了四分。因此 x 等于四。把四放回七加 x，结果确实是十一。',q:'为什么 x=4 是方程的解？',opts:['因为7+4=11','因为x只能是4'],ok:0,why:'把四代回这个方程，等号左右相等，所以四是这个方程的解。其他方程的解可能不同。',hint:'判断一个数是不是方程的解，就把它代回原来的等式。'},
+ {title:'游戏仓库：物资怎么数？',say:'再想象三角洲游戏的仓库。这里我们只数补给，不讨论游戏规则。三个相同的补给箱，每箱的物资数量一样，箱外还有两件，总数十四件。每箱几件还不知道，仍然可以用 x 表示。',q:'三个箱子里的物资合起来怎么表示？',opts:['x+3','3x','x³'],ok:1,why:'三箱，每箱都有 x 件，合计 x+x+x，也就是3x。',hint:'是三个相同的 x 相加，不是三个 x 相乘。'},
+ {title:'把场景变成方程',say:'三个箱子一共三乘以 x 件，再加箱外两件，恰好等于十四件。你看，图上的箱子、零散物资和总数，可以一项一项翻译成数学式子。',q:'应该写出哪个方程？',opts:['3x=14','3x+2=14','3+x+2=14'],ok:1,why:'三个箱子的总量3x，加箱外2件，才是总量14。',hint:'别漏掉箱外的两件物资。'},
+ {title:'把总数分回每个箱子',say:'十四件先去掉箱外的两件，剩十二件。把十二件平均放进三个箱子，每箱四件。看物资怎样移动。代回方程，三乘四加二等于十四。',q:'每个箱子装多少件？',opts:['12件','4件','6件'],ok:1,why:'(14−2)÷3=4。三个箱子共12件，加箱外2件等于14件。',hint:'先去掉箱外两件，再把剩下的十二件平均分三份。'},
+ {title:'认识方程的两个条件',say:'刚才的七加 x 等于十一，还有三乘以 x 加二等于十四，都是方程。为什么？它们有等号，还含有未知数。七加四等于十一虽然也是等式，但没有未知数，所以不是方程。接下来我们再学习什么叫一元一次方程。',q:'下面哪个是方程？',opts:['7+4=11','7+x=11','7+x'],ok:1,why:'方程必须同时满足两个条件：含有未知数，并且是等式。',hint:'先找等号，再找还不知道的数，两个条件缺一不可。'}
+ ];
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const C={bg:'#102633',green:'#91dbad',gold:'#f3ce82',blue:'#83d1ef',white:'#eef5f6',dim:'#abc1cb',line:'#3e6271',red:'#ffa592'};
+ const T=(x,y,s,c=C.white,size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" font-size="'+size+'" font-weight="650">'+esc(String(s))+'</text>';
+ const R=(x,y,w,h,fill,st=C.line,rad=7,op=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" stroke="'+st+'" opacity="'+op+'"/>';
+ const L=(x,y,X,Y,c=C.line,w=2)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ const B=(x,y,r,c,op=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+op+'"/>';
+ function scene(i,p,reveal){
+  p=clamp(p);let z='',f='',cap='';
+  if(i<3){
+   const scored=i===2?Math.min(4,Math.floor(p*4+1e-8)):0,score=7+scored;
+   z+=T(180,20,'乒乓球 · 记分练习（假设情境）',C.gold,13);
+   z+=R(16,31,328,65,'#173c43')+T(72,50,'你',C.blue,12)+T(72,82,score,C.white,30)+T(180,73,':',C.dim,26)+T(289,50,'对手',C.gold,12)+T(289,82,'5',C.white,30);
+   z+=R(27,104,306,58,'#286d65','#75b8a5',5)+L(27,133,333,133,'#d5f3df',1)+L(180,104,180,162,'#e0f4ed',3);
+   z+='<g transform="rotate(-24 47 129)">'+R(41,138,12,17,C.gold,C.gold,3)+B(47,125,14,C.red)+'</g>';
+   z+='<g transform="rotate(24 313 129)">'+R(307,138,12,17,C.gold,C.gold,3)+B(313,125,14,C.blue)+'</g>';
+   if(i===2){const q=p*4-Math.floor(p*4);if(p<1){const x=67+226*q,y=131-27*Math.sin(Math.PI*q);z+=B(x,y,6,'#fff6d7');}}
+   else z+=B(160,121,6,'#fff6d7');
+   for(let j=0;j<11;j++){const x=26+j*28;z+=R(x,177,24,23,j<7?C.blue:j<score?C.green:'#203c4a',j<7?C.blue:j<score?C.green:C.line,4);if(j>=7&&j>=score&&i!==2)z+=T(x+12,193,'?',C.dim,13);}
+   cap=i===0?'已有7分 · 目标11分 · 还差多少？':i===1?'蓝色7分 + 待得的 x 分 = 目标11分':'新增 '+scored+' 分 · 当前 '+score+' 分';
+   f=i===0?(reveal?'未知数：还需要赢的球数':'7 + ? = 11'):i===1?'7 + x = 11':p===1?'7 + 4 = 11；x = 4':'7 + '+scored+' = '+score;
+  }else if(i<6){
+   z+=T(180,20,'三角洲风格 · 仓库补给计数（假设情境）',C.gold,12);
+   const boxes=[18,132,246];
+   boxes.forEach((x,j)=>{z+=R(x,47,96,94,'#284c47','#71958a',9)+R(x+6,55,84,15,'#375e52','#587d72',3)+L(x+48,72,x+48,82,C.gold,3);
+    if(i<5)z+=T(x+48,114,'x',C.gold,30);else if(p>=.98)z+=T(x+48,128,'4 件',C.green,12);
+   });
+   if(i<5){z+=T(180,161,'箱外：2 件',C.dim,13);for(let j=0;j<2;j++)z+=R(151+j*32,170,25,20,C.gold,C.gold,4);}
+   else{
+    // Twelve units move from the total stock into three identical boxes. Two remain outside.
+    for(let j=0;j<14;j++){
+     const sx=25+(j%7)*47,sy=168+Math.floor(j/7)*22;
+     if(j<12){const b=Math.floor(j/4),a=j%4,ex=boxes[b]+21+(a%2)*35,ey=86+Math.floor(a/2)*23,t=clamp(p*1.4-j*.035);z+=R(sx+(ex-sx)*t,sy+(ey-sy)*t,20,15,C.blue,C.blue,3);}
+     else{const t=p;z+=R(sx+(152+(j-12)*32-sx)*t,sy+(180-sy)*t,20,15,C.gold,C.gold,3);}
+    }
+   }
+   cap=i===3?'3个相同的箱子 · 箱外2件 · 共14件':i===4?'箱内 3x + 箱外 2 = 总量 14':p===1?'每箱4件 · 箱外2件 · 合计14件':'14件中的12件分到箱内，2件留在外面';
+   f=i===3?(reveal?'x + x + x = 3x':'每箱 x 件，3个箱子'):i===4?'3x + 2 = 14':p===1?'3×4 + 2 = 14；x = 4':'14 − 2 = 12；12 ÷ 3';
+  }else{
+   z+=T(180,22,'从生活关系，得到数学定义',C.gold,13);
+   const es=['7 + x = 11','3x + 2 = 14','7 + 4 = 11'];
+   es.forEach((e,j)=>{const y=39+j*49,shown=p>=(j+1)/3||reveal;z+=R(18,y,324,41,'#1b3947',shown?(j<2?C.green:C.red):C.line,7);z+=T(116,y+26,e,C.white,17);if(shown)z+=T(275,y+26,j<2?'有未知数':'无未知数',j<2?C.green:C.red,12);});
+   cap='先找等号，再找未知数';
+   f='含有未知数的等式叫作方程';
+  }
+  return '<svg viewBox="0 0 360 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(slides[i].title)+'">'+R(0,0,360,276,C.bg,C.bg,14)+z+T(180,219,cap,C.dim,12)+R(10,233,340,35,'#193746','#526e73',7)+T(180,256,f,C.gold,Math.min(18,Math.floor(310/Math.max(12,[...f].length*.86))))+'</svg>';
+ }
+ const css=document.createElement('style');
+ css.textContent='.life-lesson{display:grid;gap:9px}.life-lesson .scene{border:0;margin:0}.life-lesson .scene svg{width:100%;height:auto;max-height:49dvh!important}.life-lesson h2{font-size:20px;margin:2px 0}.life-lesson .teacher{margin:0;padding:4px 0;align-items:flex-start}.life-lesson .teacher img{width:64px;height:78px}.life-lesson .teacher #narr{line-height:1.6;font-size:15px}.life-question{font-size:15px;font-weight:700;margin:2px 0}.life-options{display:grid;gap:6px}.life-options button{text-align:left;font-size:15px;min-height:42px}.life-options button[data-right=true]{background:#285b48;border-color:#91dbad}.life-options button[data-wrong=true]{border-color:#ffa592}.life-feedback{font-size:14px;line-height:1.5;color:#b4e8c9;min-height:1em}.life-actions{display:flex;justify-content:space-between;gap:5px}.life-actions button{flex:1;font-size:12px;background:transparent;border:0;color:#b4cbd4;min-height:36px;padding:5px}.life-next{width:100%;min-height:49px}.life-lesson .progress{margin:0}';
+ document.head.appendChild(css);
+ function run(){
+  stop();const id=++serial,tk=token,s=slides[n];lastP=0;
+  $('narr').textContent=s.say;$('life-scene').innerHTML=scene(n,0,answer===s.ok);
+  const start=performance.now(),duration=n===2?5200:n===5?3800:1800;
+  function frame(now){if(!active||id!==serial||tk!==token||stage!=='intro'||!$('life-scene'))return;lastP=clamp((now-start)/duration);$('life-scene').innerHTML=scene(n,lastP,answer===s.ok);if(lastP<1)raf=requestAnimationFrame(frame);}
+  raf=requestAnimationFrame(frame);speak(s.say);
+ }
+ function render(){
+  stop();stage='intro';syncPace();const s=slides[n];answer=null;
+  $('head').textContent='第五章 · 从生活认识方程';
+  root.innerHTML='<article class="life-lesson"><div class="ld-top"><h2>'+esc(s.title)+'</h2><span class="ld-count">'+(n+1)+' / '+slides.length+'</span></div><div class="progress"><i style="width:'+100*(n+1)/slides.length+'%"></i></div><div id="life-scene" class="scene"></div>'+teacher(s.say)+'<p class="life-question">'+esc(s.q)+'</p><div class="life-options">'+s.opts.map((o,j)=>'<button data-life-answer="'+j+'">'+esc(o)+'</button>').join('')+'</div><div class="life-feedback" id="life-feedback" role="status"></div><button class="primary life-next" id="life-next" disabled>'+(n===slides.length-1?'继续学一元一次方程':'我看懂了，继续')+'</button><div class="life-actions"><button id="life-prev" '+(n===0?'disabled':'')+'>上一步</button><button id="life-replay">重看重听</button><button id="life-help">没看懂</button><button id="life-stop">暂停</button></div></article>';
+  root.querySelectorAll('[data-life-answer]').forEach(b=>b.onclick=()=>{const j=Number(b.dataset.lifeAnswer);answer=j;root.querySelectorAll('[data-life-answer]').forEach(x=>{delete x.dataset.right;delete x.dataset.wrong});b.dataset[j===s.ok?'right':'wrong']='true';$('life-feedback').textContent=j===s.ok?s.why:s.hint;$('life-next').disabled=j!==s.ok;stop();serial++;lastP=1;$('life-scene').innerHTML=scene(n,1,j===s.ok);speak(j===s.ok?s.why:s.hint);});
+  $('life-next').onclick=()=>{if(answer!==s.ok)return;if(n<slides.length-1){n++;render()}else{active=false;idx=4;step=0;oldChoose()}};
+  $('life-prev').onclick=()=>{if(n>0){n--;render()}};
+  $('life-replay').onclick=run;
+  $('life-help').onclick=()=>{stop();serial++;$('life-feedback').textContent=s.hint;$('narr').textContent=s.hint;speak(s.hint)};
+  $('life-stop').onclick=()=>{stop();serial++;$('life-feedback').textContent='已暂停。可以重看，或慢慢想。'};
+  run();try{window.scrollTo(0,0)}catch{}
+ }
+ function start(){active=true;n=0;render()}
+ home=function(){active=false;serial++;oldHome();if($('lin-start')){$('lin-start').textContent='从乒乓球开始 · 认识方程';$('lin-start').onclick=start;}};
+ choose=function(){if(idx===4){start();return;}active=false;oldChoose()};
+ $('voice').onclick=()=>{if(active&&stage==='intro'){muted=!muted;$('voice').textContent=muted?'语音 关':'语音 开';if(muted){stop();serial++;}else run();}else oldVoice()};
+ window.CH5_AUDIT.lifeEntry={scene,slides,start};window.CH5_AUDIT.choose=choose;window.CH5_AUDIT.home=home;
+ home();
 })();</script></body></html>
