@@ -55,6 +55,9 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .bubble.mine{justify-content:flex-end}
 .bubble.mine .body{background:#20364a;border-color:#8fa7bc66;border-top-left-radius:14px;border-top-right-radius:4px;color:#d8e6f1}
 .asked{color:#ffe3b0;font-size:14px;margin-top:4px}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.kids button{font:inherit;font-size:13px;color:#9fc4d6;background:#16293a;border:1px solid #7fa3b866;border-radius:99px;padding:8px 12px;cursor:pointer}
+.kids .done2{color:#ffd387;border-color:#ffd38788}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .choices button{font:inherit;font-size:13.5px;color:#ffe3b0;border:1px solid #ffd38788;border-radius:99px;background:#2b3a49;padding:9px 13px;cursor:pointer}
 .answerbar{display:flex;gap:8px;margin-top:10px}
@@ -82,6 +85,9 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid #9fc4d633;border-top-color:#9fc4d6;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .foot{color:#6f8a9c;font-size:11px;line-height:1.7;margin-top:18px}
+#skip{position:fixed;right:100px;bottom:18px;font:inherit;font-size:13px;color:#b9cddb;background:#1b3041;border:1px solid #8fa7bc66;border-radius:99px;padding:10px 14px;box-shadow:0 6px 18px #0006;cursor:pointer;z-index:9}
+#rate{position:fixed;right:206px;bottom:18px;font:inherit;font-size:13px;color:#9fc4d6;background:#132535;border:1px solid #8fa7bc66;border-radius:99px;padding:10px 14px;cursor:pointer;z-index:9}
+@media (min-width:1024px){#skip,#rate{display:none}}
 #stop{position:fixed;right:14px;bottom:18px;font:inherit;font-size:13px;color:#1a1207;background:#ffd387;border:0;border-radius:99px;padding:11px 16px;box-shadow:0 6px 18px #0006;cursor:pointer;display:none;z-index:9}
 
 
@@ -264,6 +270,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   <span class="rlab" id="rlab">等你拍照</span>
   <span class="grow"></span>
   <button id="rsound" type="button" aria-pressed="true">🔊 声音</button>
+  <button id="rskip" type="button">⏭ 跳过</button>
+  <button id="rrate" type="button">1×</button>
   <button id="rstop" type="button">⏹ 停下</button>
 </div>
 <p class="wait" id="wait">拍完照，我就在这儿一句一句带你走：先看图、再张口，不猜题。</p>
@@ -285,6 +293,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 </div>
 </main>
 <button id="stop" type="button">⏹ 停下</button>
+<button id="skip" type="button">⏭ 跳过</button>
+<button id="rate" type="button">1×</button>
 
 <script>
 (function(){
@@ -312,7 +322,18 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     var r = $('rstop'); if(r) r.style.display = on ? 'inline-block' : 'none';
   }
 
-  /* ---------- 语音：分句合成，边生成边播，可打断 ---------- */
+  /* ---------- 语音：分句合成，边生成边播，可打断；能跳过、能倍速 ---------- */
+  var voiceRate = 1;
+  try { var __r = parseFloat(localStorage.getItem('lin_rate') || '1'); if(__r >= 1 && __r <= 2) voiceRate = __r; } catch(e){}
+  function rateLabel(r){ return (r === 1 ? '1×' : r + '×'); }
+  function setRate(r){
+    voiceRate = r;
+    try { localStorage.setItem('lin_rate', String(r)); } catch(e){}
+    ['rate','rrate'].forEach(function(id){ var b = $(id); if(b) b.textContent = rateLabel(r); });
+  }
+  function cycleRate(){ setRate(voiceRate >= 1.5 ? 1 : (voiceRate >= 1.25 ? 1.5 : 1.25)); }
+  function skipSay(){ if(window.__skip){ try{ window.__skip(); }catch(e){} } else stopVoice(); }
+
   var voiceToken = 0;
 
   function stopVoice(){
@@ -370,7 +391,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
         if(hl) hl.classList.add('on');
         visHot(text);
         try{
-          var u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05;
+          var u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05*voiceRate;
           u.onend = end; window.speechSynthesis.speak(u);
         }catch(e){ end(); }
       });
@@ -481,13 +502,20 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       p.then(function(a){
         if(token !== voiceToken) return;
         window.__au = a;
+        try { a.playbackRate = voiceRate; } catch(e){}
+        var once = false;
+        window.__skip = function(){
+          if(token !== voiceToken || once) return;
+          once = true; try{ a.pause(); }catch(e){}
+          brk(c);
+        };
         a.onended = function(){ if(token === voiceToken) brk(c); };
         a.onerror  = function(){ if(token === voiceToken) brk(c); };
         a.play().catch(function(){ if(token === voiceToken) brk(c); });
       }).catch(function(){
         if(token !== voiceToken) return;
         try{
-          var u = new SpeechSynthesisUtterance(c); u.lang='zh-CN'; u.rate=1.05;
+          var u = new SpeechSynthesisUtterance(c); u.lang='zh-CN'; u.rate=1.05*voiceRate;
           u.onend = function(){ if(token === voiceToken) brk(c); };
           u.onerror = function(){ if(token === voiceToken) brk(c); };
           window.speechSynthesis.speak(u);
@@ -509,6 +537,9 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   (function(){ var r=$('rsound'), t=$('rstop');
     if(r) r.onclick = function(){ setSound(!soundOn); };
     if(t) t.onclick = function(){ stopVoice(); };
+    ['skip','rskip'].forEach(function(id){ var b=$(id); if(b) b.onclick = function(){ skipSay(); }; });
+    ['rate','rrate'].forEach(function(id){ var b=$(id); if(b) b.onclick = function(){ cycleRate(); }; });
+    setRate(voiceRate);
   })();
   cam.onclick = function(){ fc.click(); };
   gal.onclick = function(){ fg.click(); };
@@ -1201,6 +1232,8 @@ img = cv.toDataURL('image/jpeg', 0.8);
       '<div class="choices"></div>' +
       (sr ? '<div class="answerbar"><button class="sayans" type="button">\ud83c\udfa4 我说答案</button></div>'
           : '<div class="answerbar"><input type="text" placeholder="这里只能打字：写答案"><button type="button">答</button></div>') +
+      '<div class="kids"><button class="tell" type="button">别问了，教我这步</button>' +
+      '<button class="done2" type="button">我算完了，核对一下</button></div>' +
       '<button class="soft" type="button">我还是没看懂，再细一点</button></div>';
     box.querySelector('.asked').textContent = ask;
     box.querySelector('.listen').onclick = function(){ speak(ask, box); };
@@ -1227,6 +1260,8 @@ img = cv.toDataURL('image/jpeg', 0.8);
     var sa = box.querySelector('.sayans');
     if(sa) sa.onclick = function(){ askByVoice(sa, box); };
     box.querySelector('.soft').onclick = function(){ submit('我还是没看懂，再细一点', box); };
+    box.querySelector('.tell').onclick = function(){ tellStep(box); };
+    box.querySelector('.done2').onclick = function(){ wrapStep(); };
   }
 
   // 选项去歧义：残缺式子、省略号、和别的选项重复的，全部丢掉
@@ -1266,6 +1301,78 @@ img = cv.toDataURL('image/jpeg', 0.8);
       r.start();
     }catch(e){ btn.disabled = false; btn.textContent = '麦克风起不来，点选项就好'; }
   }
+  function tellStep(box){
+    if(busy || finished) return;
+    busy = true; stopVoice();
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = true; });
+    var last = history[history.length - 1];
+    if(last) last.answer = last.answer || '（没答上来，请老师直接教这一步）';
+    addBubble('me', '我不会，教我这步');
+    var thinking = addBubble('lin', '嗯……让我想想', false, true);
+    thinking.classList.add('thinking');
+    post('/api/step', { profile: profile, history: history, answer: '不会，请直接教这一步', tell: true })
+      .then(function(d){
+        busy = false; thinking.remove(); stopVoice();
+        if(!d || d.error || !d.say){
+          errBubble('这一步没接通：' + ((d && d.error) || '服务超时') + '。再点一次“教我这步”。', null);
+          return;
+        }
+        addBubble('lin', d.say, true, false, function(){
+          var row = document.createElement('div');
+          row.className = 'row';
+          row.innerHTML = '<button class="ghost" type="button">我算好了，核对一下</button>';
+          row.querySelector('button').onclick = function(){ wrapStep(); };
+          chat.appendChild(row);
+          row.scrollIntoView({ behavior:'smooth', block:'center' });
+        });
+      })
+      .catch(function(){
+        busy = false; thinking.remove();
+        errBubble('网络断了一下，再点一次“教我这步”。', null);
+      });
+  }
+
+  function wrapStep(){
+    if(busy || finished) return;
+    busy = true; stopVoice();
+    addBubble('me', '我算完了，核对一下');
+    var thinking = addBubble('lin', '嗯……让我看看', false, true);
+    thinking.classList.add('thinking');
+    post('/api/step', { profile: profile, history: history, answer: '我算完了', wrap: true })
+      .then(function(d){
+        busy = false; thinking.remove(); stopVoice();
+        if(!d || d.error){
+          errBubble('核对没接通：' + ((d && d.error) || '服务超时') + '。再点一次。', null);
+          return;
+        }
+        finished = true;
+        updateSteps(stepIdx || 1, true);
+        var txt = String(d.wrap || '').replace(/^(核对与最易错处[:：]?\s*)/, '');
+        if(d.say) addBubble('lin', d.say, true, false);
+        if(txt) renderWrap(txt);
+        popConfetti();
+      })
+      .catch(function(){
+        busy = false; thinking.remove();
+        errBubble('网络断了一下，再点一次“核对”。', null);
+      });
+  }
+
+  function renderWrap(text){
+    var w = document.createElement('div');
+    w.className = 'wrap';
+    w.innerHTML = '<h3>核对与最易错处</h3><p></p><button class="listen" type="button">\ud83d\udd0a 念给我听</button>';
+    w.querySelector('p').textContent = text;
+    w.querySelector('.listen').onclick = function(){ speak(text); };
+    chat.appendChild(w);
+    var r = document.createElement('div');
+    r.className = 'row';
+    r.innerHTML = '<button class="ghost" type="button">再来一题</button>';
+    r.querySelector('button').onclick = function(){ resetAll(); cam.click(); };
+    chat.appendChild(r);
+    r.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+
   function submit(ans, box){
     if(busy || finished) return;
     busy = true;
