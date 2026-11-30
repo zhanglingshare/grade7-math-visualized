@@ -1034,8 +1034,8 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    const days=s===0?(j===0?0:p):s===1?1:s===2?(j===0?0:p*4):0;
    const d=Math.min(4,days);z+=head('12格代表整个工程 · 每天同时施工');
    for(let i=0;i<12;i++){const day=Math.floor(i/3),x=18+i%6*54,y=48+Math.floor(i/6)*51,c=i%3===2?RC.gold:RC.blue,frac=rp(d-day);
-    z+=rr(x,y,48,43,'#203e4d',RC.edge,5)+rr(x,y,48*frac,43,c,c,3);if(frac>.65)z+=rt(x+24,y+26,i%3===2?'乙':'甲',RC.bg,13);}
-   z+=rt(18,165,'甲：每天2格',RC.blue,12,'start')+rt(342,165,'乙：每天1格',RC.gold,12,'end')+bottom('已施工 '+rf(d)+' 天 · 完成 '+rf(d*3)+' / 12 格');
+    z+=rr(x,y,48,43,'#203e4d',RC.edge,5)+rr(x,y,48*frac,43,c,c,3);if(frac>.65)z+=rt(x+24,y+26,i%3===2?'小蓝':'小橘',RC.bg,13);}
+   z+=rt(18,165,'小橘：每天2格',RC.blue,12,'start')+rt(342,165,'小蓝：每天1格',RC.gold,12,'end')+bottom('已施工 '+rf(d)+' 天 · 完成 '+rf(d*3)+' / 12 格');
    f=s===0&&j===0?'工程总量 = 1':s===0?'1/6 = 2/12；1/12 = 1/12':s===1?'(2/12 + 1/12)x = 1':j===0?'x = 1 ÷ (1/4) = 4':'4/6 + 4/12 = 1';
    return relWrap(l.title,z,f);
   }
@@ -1145,16 +1145,17 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  };
  const hasLab=k=>Object.prototype.hasOwnProperty.call(labs,k);
  const labInit=k=>({v:labs[k]?labs[k][3]:0,loss:false,terms:[false,false,false,false],factor:2,history:[],a:k==='move'?5:2,b:k==='move'?-7:3,c:k==='move'?2:0,d:k==='move'?8:11});
- const labExpr=(a,b)=>{let x=a===0?'':a===1?'x':a===-1?'−x':rf(a)+'x';return (x+(b===0?'':b<0?'−'+rf(-b):x?'+'+rf(b):rf(b)))||'0'};
+ const lf=n=>String(Math.round(n*1000000)/1000000);
+ const labExpr=(a,b)=>{const fmt=n=>{for(const d of [1,2,3,4,6,8,9,12,16,18,24,27,32,36,54,64,81,128,243,256,729,2187,6561])if(Math.abs(n*d-Math.round(n*d))<1e-9)return d===1?String(Math.round(n*d)):'('+Math.round(n*d)+'/'+d+')';return lf(n)};let x=a===0?'':a===1?'x':a===-1?'−x':fmt(a)+'x';return (x+(b===0?'':b<0?'−'+fmt(-b):x?'+'+fmt(b):fmt(b)))||'0'};
  function labGraphic(k,st){
   let z='',f='',msg='';const v=st.v,head=t=>rt(180,21,t,RC.gold,13),foot=t=>rt(180,195,t,RC.green,12);
   const bar=(x,y,width,max,value,c,label)=>rr(x,y,width,26,'#203e4d',RC.edge,5)+rr(x,y,width*rp(value/max),26,c,c,4)+rt(x+width/2,y+18,label,RC.ink,13);
   const row=(y,t)=>rt(15,y,t,RC.muted,12,'start');
   if(k==='mountain'||k==='chase'){
    const m=k==='mountain',a=m?1+1.2*v:7*v,b=m?3+.8*v:60+4*v,max=m?10:180,X=n=>30+n/max*300,u=m?'千米':'米';
-   z+=head('同一时间 · 同一位置标尺')+rl(30,75,330,75,RC.edge,3)+rl(30,127,330,127,RC.edge,3)+rl(30,75,X(a),75,RC.blue,4)+rl(30,127,X(b),127,RC.gold,4)+rc(X(a),75,9,RC.blue)+rc(X(b),127,9,RC.gold)+rt(15,55,m?'甲':'小橘',RC.blue,13,'start')+rt(345,55,rf(a)+u,RC.blue,13,'end')+rt(15,111,m?'乙':'小蓝',RC.gold,13,'start')+rt(345,111,rf(b)+u,RC.gold,13,'end')+rl(X(a),153,X(b),153,RC.green,3)+rl(X(a),145,X(a),161,RC.green,2)+rl(X(b),145,X(b),161,RC.green,2)+foot('距离差 '+rf(Math.abs(b-a))+' '+u);
+   z+=head('同一时间 · 同一位置标尺')+rl(30,75,330,75,RC.edge,3)+rl(30,127,330,127,RC.edge,3)+rl(30,75,X(a),75,RC.blue,4)+rl(30,127,X(b),127,RC.gold,4)+rc(X(a),75,9,RC.blue)+rc(X(b),127,9,RC.gold)+rt(15,55,m?'甲':'小橘',RC.blue,13,'start')+rt(345,55,lf(a)+u,RC.blue,13,'end')+rt(15,111,m?'乙':'小蓝',RC.gold,13,'start')+rt(345,111,lf(b)+u,RC.gold,13,'end')+rl(X(a),153,X(b),153,RC.green,3)+rl(X(a),145,X(a),161,RC.green,2)+rl(X(b),145,X(b),161,RC.green,2)+foot('距离差 '+lf(Math.abs(b-a))+' '+u);
    f=m?'甲=1+1.2t；乙=3+0.8t':'小橘=7t；小蓝=60+4t';
-   msg=Math.abs(a-b)<1e-7?'两者到达同一位置。':b>a?'前者仍领先 '+rf(b-a)+' '+u+'。':'后者已经反超 '+rf(a-b)+' '+u+'。';
+   msg=Math.abs(a-b)<1e-7?'两者到达同一位置。':b>a?(m?'乙':'小蓝')+'仍领先 '+lf(b-a)+' '+u+'。':(m?'甲':'小橘')+'已经反超 '+lf(a-b)+' '+u+'。';
   }else if(k==='combine'){
    z+=head('第一年是一份，每一份大小相同');
    [1,2,4].forEach((n,i)=>{const y=44+i*48;z+=row(y+18,'第'+(i+1)+'年');for(let j=0;j<n;j++)z+=rr(75+j*(v*2.35+3),y,v*2.35,29,[RC.blue,RC.gold,RC.green][i],RC.edge,3);z+=rt(345,y+19,n*v+'台',RC.ink,12,'end');});
@@ -1170,14 +1171,14 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=row(91,'屋顶工 '+v+' 人 / 墙板工 '+(21-v)+' 人')+bar(20,104,320,168,need,RC.blue,'需要墙板 '+need+' 块')+bar(20,140,320,168,walls,RC.gold,'实际墙板 '+walls+' 块')+foot('可组装 '+sets+' 套猫屋');
    f='2×4×'+v+' = '+need+'；6×'+(21-v)+' = '+walls;msg=need===walls?'两种零件恰好配套。':walls>need?'配完屋顶后，剩 '+(walls-need)+' 块墙板。':'墙板缺少 '+(need-walls)+' 块。';
   }else if(k==='work'){
-   z+=head('甲每天2格，乙每天1格 · 同时施工');
-   for(let i=0;i<12;i++){const x=18+i%6*54,y=42+Math.floor(i/6)*53,d=rp(v-Math.floor(i/3)),c=i%3===2?RC.gold:RC.blue;z+=rr(x,y,48,44,'#203e4d',RC.edge,5)+rr(x,y,d*48,44,c,c,3);if(d>.7)z+=rt(x+24,y+26,i%3===2?'乙':'甲',RC.bg,12);}
-   z+=foot('已完成 '+rf(v*3)+' / 12 格');
-   f=rf(v)+' × (1/6 + 1/12) = '+rf(v/4);msg=v===4?'刚好修完全部道路。':'甲乙同步工作，合计完成 '+rf(v*25)+'%。';
+   z+=head('小橘每天2格，小蓝每天1格 · 同时施工');
+   for(let i=0;i<12;i++){const x=18+i%6*54,y=42+Math.floor(i/6)*53,d=rp(v-Math.floor(i/3)),c=i%3===2?RC.gold:RC.blue;z+=rr(x,y,48,44,'#203e4d',RC.edge,5)+rr(x,y,d*48,44,c,c,3);if(d>.7)z+=rt(x+24,y+26,i%3===2?'小蓝':'小橘',RC.bg,12);}
+   z+=foot('已完成 '+lf(v*3)+' / 12 格');
+   f=lf(v)+' × (1/6 + 1/12) = '+lf(v/4);msg=v===4?'刚好修完全部道路。':'两只猫同步工作，合计完成 '+lf(v*25)+'%。';
   }else if(k==='profit'||k==='shop'){
    const rate=k==='shop'?.8:st.loss?.75:1.25,sale=v*rate,max=k==='shop'?150:125;
-   z+=head(k==='shop'?'原价的80%就是八折':st.loss?'亏损25% · 基数是进价':'盈利25% · 基数是进价')+row(52,k==='shop'?'原价':'进价')+bar(20,60,320,max,v,RC.blue,rf(v)+'元')+row(112,'售价')+bar(20,120,320,max,sale,RC.gold,rf(sale)+'元')+foot('基数 '+v+' 元 · 差额 '+rf(Math.abs(sale-v))+' 元');
-   f=rf(rate)+' × '+v+' = '+rf(sale);msg='这是假设值。'+(k==='shop'?'原题售价96元。':'原题每件售价60元。');
+   z+=head(k==='shop'?'原价的80%就是八折':st.loss?'亏损25% · 基数是进价':'盈利25% · 基数是进价')+row(52,k==='shop'?'原价':'进价')+bar(20,60,320,max,v,RC.blue,lf(v)+'元')+row(112,'售价')+bar(20,120,320,max,sale,RC.gold,lf(sale)+'元')+foot('基数 '+v+' 元 · 差额 '+lf(Math.abs(sale-v))+' 元');
+   f=lf(rate)+' × '+v+' = '+lf(sale);msg='这是假设值。'+(k==='shop'?'原题售价96元。':'原题每件售价60元。');
   }else if(k==='league'){
    z+=head('14场比赛 · 改变胜场，负场同步变化');
    for(let i=0;i<14;i++){let x=20+i%7*46,y=46+Math.floor(i/7)*51;z+=rb(x,y,40,40,i<v?'胜2':'负1',i<v?RC.green:RC.gold);}
@@ -1190,16 +1191,16 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   }else if(k==='balance'||k==='move'){
    const {a,b,c,d}=st,x=k==='move'?5:4,L=a*x+b,R=c*x+d,ang=Math.max(-14,Math.min(14,(L-R)*2));
    z+=head('固定试值 x='+x+' · 观察左右数值');
-   if(Math.min(a,b,c,d)<0){z+=rb(16,56,145,52,labExpr(a,b),RC.blue)+rb(199,56,145,52,labExpr(c,d),RC.gold)+rt(180,86,L===R?'=':'≠',RC.ink,20)+rt(88,149,'左值 '+rf(L),RC.blue,18)+rt(272,149,'右值 '+rf(R),RC.gold,18)+foot('含负项时，用数值比较代替负重量');}
-   else{z+=rl(180,70,180,173,RC.gold,4)+rl(140,173,220,173,RC.gold,4)+'<g transform="rotate('+(-ang)+' 180 70)">'+rl(42,70,318,70,RC.gold,4)+rl(83,70,83,122,RC.blue)+rl(277,70,277,122,RC.gold)+rb(20,122,126,34,labExpr(a,b),RC.blue)+rb(214,122,126,34,labExpr(c,d),RC.gold)+'</g>'+foot('左值 '+rf(L)+'；右值 '+rf(R));}
-   f=labExpr(a,b)+(Math.abs(L-R)<1e-7?' = ':' ≠ ')+labExpr(c,d);msg=Math.abs(L-R)<1e-7?'当前试值下左右相等。合法的同加、同减、同除非零数保持等价。':'只改变一边可能破坏相等。试着给另一边做同样运算。';
+   if(Math.min(a,b,c,d)<0||[a,b,c,d].some(n=>!Number.isInteger(n))){z+=rb(16,56,145,52,labExpr(a,b),RC.blue)+rb(199,56,145,52,labExpr(c,d),RC.gold)+rt(180,86,L===R?'=':'≠',RC.ink,20)+rt(88,149,'左值 '+lf(L),RC.blue,18)+rt(272,149,'右值 '+lf(R),RC.gold,18)+foot('含负项时，用数值比较代替负重量');}
+   else{z+=rl(180,70,180,173,RC.gold,4)+rl(140,173,220,173,RC.gold,4)+'<g transform="rotate('+(-ang)+' 180 70)">'+rl(42,70,318,70,RC.gold,4)+rl(83,70,83,122,RC.blue)+rl(277,70,277,122,RC.gold)+rb(20,122,126,34,labExpr(a,b),RC.blue)+rb(214,122,126,34,labExpr(c,d),RC.gold)+'</g>'+foot('左值 '+lf(L)+'；右值 '+lf(R));}
+   f=labExpr(a,b)+(Math.abs(L-R)<1e-7?' = ':' ≠ ')+labExpr(c,d)+' （试值）';msg=Math.abs(L-R)<1e-7?'当前试值下左右相等。合法的同加、同减、同除非零数保持等价。':'只改变一边可能破坏相等。试着给另一边做同样运算。';
   }else if(k==='expand'){
    const a=[['2×x','2x'],['2×(−3)','−6'],['(−1)×x','−x'],['(−1)×4','−4']];
    z+=head('点按四次乘法，逐项展开两个括号');
    a.forEach((q,i)=>{let x=12+i*85;z+=rb(x,54,76,43,q[0],RC.blue)+rl(x+38,99,x+38,129,RC.gold,2)+rb(x,131,76,42,st.terms[i]?q[1]:'待展开',st.terms[i]?RC.green:RC.muted);});
    f=st.terms.every(Boolean)?'2x−6−x−4 = 5':'2(x−3)−(x+4) = 5';msg='已完成 '+st.terms.filter(Boolean).length+' / 4 项。每一个乘法都要带上原来的符号。';
   }else if(k==='fraction'){
-   const a=st.factor,parts=['(x−1)/2','(x+2)/3','2'],result=[a%2===0?(a/2)+'(x−1)':a+'(x−1)/2',a%3===0?(a/3)+'(x+2)':a+'(x+2)/3',String(2*a)];
+   const a=st.factor,parts=['(x−1)/2','(x+2)/3','2'],result=[a%2===0?(a/2===1?'':a/2)+'(x−1)':a+'(x−1)/2',a%3===0?(a/3===1?'':a/3)+'(x+2)':a+'(x+2)/3',String(2*a)];
    z+=head('左右每一项都乘相同的非零数');
    parts.forEach((q,i)=>{let x=10+i*115;z+=rb(x,48,108,39,q,RC.blue)+rt(x+54,111,'× '+a,RC.gold,18)+rl(x+54,118,x+54,135,RC.gold,2)+rb(x,137,108,40,st.terms[i]?result[i]:'待展开',st.terms[i]?RC.green:RC.muted);});
    f='原方程两边同乘 '+a;msg='已展开 '+st.terms.slice(0,3).filter(Boolean).length+' / 3 项。'+(a%6===0?'这个乘数可以同时消去分母2和3。':'仍有分母无法消去。');
@@ -1212,7 +1213,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   const st=labInit(k),param=labs[k];
   root.innerHTML='<article class="ld-class"><div class="ld-top"><h2>亲手改变数学关系</h2><span class="ld-count">自由实验</span></div><p class="ld-prompt">这里的数值可以改变。回课堂仍使用原题，不影响作答。</p><div class="scene ld-scene" id="lab-canvas"></div><div id="lab-ctl"></div><p id="lab-msg" class="ld-prompt" aria-live="polite"></p><button class="primary ld-main" id="lab-return">回到刚才的讲解</button><div class="ld-minor"><button id="lab-reset">恢复初始值</button></div></article>';
   const canvas=$('lab-canvas'),ctl=$('lab-ctl');canvas.style.touchAction='pan-y';
-  function paint(){const a=labGraphic(k,st);canvas.innerHTML=a.svg;$('lab-msg').textContent=a.msg;if($('lab-value'))$('lab-value').textContent=rf(st.v);}
+  function paint(){const a=labGraphic(k,st);canvas.innerHTML=a.svg;$('lab-msg').textContent=a.msg;if($('lab-value'))$('lab-value').textContent=lf(st.v);}
   function reset(){Object.assign(st,labInit(k));if($('lab-slider'))$('lab-slider').value=st.v;paint();}
   function btn(label,fn){const b=document.createElement('button');b.textContent=label;b.style.margin='4px 4px 4px 0';b.onclick=()=>{fn();paint()};ctl.appendChild(b);}
   if(param){
@@ -1226,7 +1227,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    function op(da,db,dc,dd){if(st.history.length>=8)return;st.history.push([st.a,st.b,st.c,st.d]);st.a+=da;st.b+=db;st.c+=dc;st.d+=dd;}
    if(k==='balance'){btn('只从左边减3',()=>op(0,-3,0,0));btn('只从右边减3',()=>op(0,0,0,-3));btn('两边同时减3',()=>op(0,-3,0,-3));}
    else{btn('两边同时减2x',()=>op(-2,0,-2,0));btn('两边同时加7',()=>op(0,7,0,7));}
-   btn('两边同时除以2',()=>{if(st.history.length<8){st.history.push([st.a,st.b,st.c,st.d]);st.a/=2;st.b/=2;st.c/=2;st.d/=2;}});
+   const divisor=k==='move'?3:2;btn('两边同时除以'+divisor,()=>{if(st.history.length<8){st.history.push([st.a,st.b,st.c,st.d]);st.a/=divisor;st.b/=divisor;st.c/=divisor;st.d/=divisor;}});
    btn('撤销',()=>{const a=st.history.pop();if(a)[st.a,st.b,st.c,st.d]=a});
   }else if(k==='expand'){['2乘x','2乘负3','负1乘x','负1乘4'].forEach((t,i)=>btn(t,()=>st.terms[i]=!st.terms[i]));}
   else if(k==='fraction'){[2,3,6].forEach(n=>btn('两边乘'+n,()=>{st.factor=n;st.terms=[false,false,false,false]}));['第一项','第二项','右边'].forEach((t,i)=>btn('展开'+t,()=>st.terms[i]=!st.terms[i]));}
