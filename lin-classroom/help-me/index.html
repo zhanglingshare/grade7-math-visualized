@@ -370,55 +370,50 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
       speakNode = null;
       speechCur = null;
       var cb = item.cb;
+      var lastQ = /[？?]\s*$/.test(chunks[chunks.length-1] || '');
       setTimeout(function(){
         nextSpeech();
-        if(cb) setTimeout(cb, 700);   // 讲完留一拍，别抢着问
+        if(cb) setTimeout(cb, lastQ ? 1000 : 700);   // 问完多留一拍，给孩子开口的时间
       }, 90);
     }
 
-    // 兜底：音频放不出来或卡住，也不能把课堂卡死
-    setTimeout(function(){ if(token === voiceToken) finish(); }, 1400 + Math.min(item.t.length, 300) * 260);
+    // 兜底：整条语音卡死也不能把课堂卡住
+    setTimeout(function(){ if(token === voiceToken) finish(); }, 2600 + Math.min(item.t.length, 260) * 300);
 
-    function localVoice(){
-      try{
-        var u = new SpeechSynthesisUtterance(item.t);
-        u.lang = 'zh-CN'; u.rate = 1.05;
-        u.onend = function(){ if(token === voiceToken) finish(); };
-        u.onerror = function(){ if(token === voiceToken) finish(); };
-        window.speechSynthesis.speak(u);
-      }catch(e){ finish(); }
-    }
-
-    ttsFetch(item.t).then(function(a){
+    var cache = [];
+    function oneChunk(k){
       if(token !== voiceToken) return;
-      window.__au = a;
-      var sched = function(){
+      if(k >= chunks.length){ finish(); return; }
+      var c = chunks[k];
+      spans.forEach(function(x){ x.classList.remove('on'); });
+      if(spans[k]) spans[k].classList.add('on');
+      visHot(c);
+      var p = cache[k] || ttsFetch(c);
+      cache[k] = p;
+      if(k + 1 < chunks.length && !cache[k+1]) cache[k+1] = ttsFetch(chunks[k+1]);
+      var brk = (function(txt, next){
+        var wait = 300;
+        if(/[？?]\s*$/.test(txt)) wait = 620;
+        else if(/[。！!]\s*$/.test(txt)) wait = 380;
+        setTimeout(function(){ oneChunk(k+1); }, wait);
+      });
+      p.then(function(a){
         if(token !== voiceToken) return;
-        var scale = a.duration && isFinite(a.duration) ? a.duration : 0;
-        if(scale <= 0.2) return;
-        // 按每句字数占比，把句子高亮对到音频时间轴上
-        if(spans.length < chunks.length) return;
-        var total = 0; chunks.forEach(function(c){ total += c.length; });
-        var acc = 0;
-        chunks.forEach(function(c, i){
-          var st = scale * (acc / total); acc += c.length;
-          hlTimers.push(setTimeout(function(){
-            if(token !== voiceToken) return;
-            spans.forEach(function(x){ x.classList.remove('on'); });
-            spans[i].classList.add('on');
-            visHot(c);
-          }, st * 1000));
-        });
-      };
-      if(a.readyState >= 1) sched();
-      else{
-        a.addEventListener('loadedmetadata', sched);
-        setTimeout(sched, 400);
-      }
-      a.onended = function(){ if(token === voiceToken) finish(); };
-      a.onerror = function(){ if(token === voiceToken){ clearHL(); localVoice(); } };
-      a.play().catch(function(){ if(token === voiceToken){ clearHL(); localVoice(); } });
-    }).catch(function(){ if(token === voiceToken) localVoice(); });
+        window.__au = a;
+        a.onended = function(){ if(token === voiceToken) brk(c); };
+        a.onerror  = function(){ if(token === voiceToken) brk(c); };
+        a.play().catch(function(){ if(token === voiceToken) brk(c); });
+      }).catch(function(){
+        if(token !== voiceToken) return;
+        try{
+          var u = new SpeechSynthesisUtterance(c); u.lang='zh-CN'; u.rate=1.05;
+          u.onend = function(){ if(token === voiceToken) brk(c); };
+          u.onerror = function(){ if(token === voiceToken) brk(c); };
+          window.speechSynthesis.speak(u);
+        }catch(e){ brk(c); }
+      });
+    }
+    oneChunk(0);
   }
 
   function localVoice(t){
