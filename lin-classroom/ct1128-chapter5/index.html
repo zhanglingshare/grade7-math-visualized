@@ -1118,11 +1118,12 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   if(j<0){$('scene').innerHTML=l.kind==='classify'?classifyScene(0,-1,0):art(l.kind,l.v,0,'',true,0);return;}
   $('scene').innerHTML=exact(l,step,j,p);
  }
+ const deepReason={"mountain":["这两千米是原来就存在的距离差。图上的横坐标是距大本营的位置，不是各自走过的路程。","两个队伍同时出发，所以时间必须用同一个字母。追上时两人位置相同，走过的路程却不相同。","甲每小时比乙多走零点四千米，五小时恰好补足原来的两千米。把时间代入两个位置式，都得到七千米。"],"cups":["大杯的单价是小杯单价加五，而不是小杯的五倍。先确定单价，再乘杯数得到总价。","把三个大杯看成三组，每组都含一个小杯价格和五元差价，所以要把五也乘三。","两边同时减去三个 x，剩十五元等于一个 x。小杯十五元，大杯二十元。三只大杯与四只小杯都是六十元。"],"check":["负二必须带着负号一起替换字母 x。先做乘法，三乘负二等于负六，再处理加七。","不要只算左边就结束。分别计算左右两边，只有结果相等，给定的数才是这个方程的解。"],"coin":["长有八份，宽有五份。把长设为 x，宽就是五份除以八份再乘以 x，而不是 x 减三。","长乘宽时，两个 x 相乘得到 x 的平方。它是方程，但不是一元一次方程。这里不要求你解二次方程。"],"classify":["有等号还不够。三加四等于七是一道已经确定的等式。含未知数但没有等号，也不是方程。两个条件要同时满足。","一元表示只有一个未知数，不是字母只能写一次。一次表示化成整式方程后最高次数是一。分母含未知数的式子不直接属于一元一次整式方程。"],"balance":["观察两边减少的三个单位。它们是相同的重量，所以两边总重量同时减少三，平衡仍然保持。只拿走一边就不同了。","两边各分成两个相同的组，不是只把右边八除以二，左边还留下两个盒子。等式两边同除必须是非零数。"],"combine":["每块都表示同一个 x，所以可以把一份、两份、四份合在一起。相加的是系数，字母的次数没有变化。","七是份数，不是电脑台数。一百四十台平均分给七份，才得到每份二十台。再检查三年的倍数关系和总量。"],"move":["右边两个 x 被同时减去的两个 x 抵消。左边也减两个 x，所以剩三个 x。没有参与运算的负七和正八都保持原样。","负七加正七等于零，右边八加七等于十五。移项变号不是随意搬运符号，而是等式两边执行相同运算后的化简。","三份相同的 x 与十五一起平均分为三份。得到五以后，回原方程检查。没有移项的项不能随意变号。"],"expand":["第一个括号外是二，第二个括号外相当于乘负一。它们分别乘括号里的每一项，一共四次乘法。负号不能漏掉。","字母项和常数项要分开。二 x 减 x 剩一个 x，负六减四得到负十。不同类型的项不能合并。","左边的负十用加十抵消，右边也必须加十。得到十五后回到原来带括号的方程检验。"],"river":["顺水时船与水流方向相同，逆水时相反。因此两个速度分别加三和减三，差六，而不是三。","时间不同，但往返路程相同。用速度乘时间得到两边的路程，再列等式。展开三乘括号时不能漏掉负三。","静水速度十五，顺水十八，逆水十二。顺水两小时和逆水三小时都走三十六千米，速度也符合实际条件。"],"fraction":["把六乘到等式的每一项。右边整数二也变成十二。约分时，整个分子保留在括号内，不能只乘分子的第一项。","先用分配律展开括号，再分别合并字母和数字。最后两边同时减一，不要只在右边改一个符号。","答案可以是分数。把五分之十一代回两个分式，先算括号再除，得到五分之三加五分之七，恰好等于二。"],"pipeline":["从左到右数清四项，每项都乘十。整数负二不能漏乘，右边最后一项的负号必须保留。","原来不带括号的项照抄，两个括号分别展开。等号左右各自合并，不可以隔着等号直接把同类项相加。","要消掉右边的负 x，两边同时加 x。要消掉左边的负十五，两边同时加十五。这样每次都保持原来的解。","不用强行把十六分之七化为小数。回到最初分式方程逐项代入，检查左右相等。"],"repeat":["乘十让小数点右移一位，循环节仍然是三。无限循环的小数不能擅自截断成有限小数。","把两个无限循环小数的相同数位对齐，相减时循环部分完全抵消，所以只剩整数三。","三除以九得到三分之一，最简分数还要约分。反过来用一除以三，确实得到无限循环的小数。"],"factory":["工人总数固定为二十一，两个工种人数互相制约。一个工种多一人，另一个工种就少一人。","图中一个屋顶配两块墙板。不要把两类零件的数量直接相等，而是用屋顶的两倍与墙板总数相等。","九人生产三十六个屋顶，十二人生产七十二块墙板。两类零件恰好配成三十六套，而且人数合计二十一。"],"staged":["人时表示人数乘工作的小时数。假设每人的效率相同，一个人工作四十小时等于四十人时。","新增两个人只在第二阶段工作八小时，不能把他们算进第一阶段。两段工作量相加才等于全部工作量。","两人做四小时是八人时，四人做八小时是三十二人时。两段加起来四十人时，符合题目。"],"work":["把整个工程分成十二等份。小橘每天做两格，小蓝每天一格。这两个分数是每天的效率，不是各自已经完成的总量。","两只猫同时工作，所以把每天的效率相加，而不是把六天和十二天相加。一天做三格，也就是全工程的四分之一。","四天内每只猫都在工作。小橘完成八格，小蓝完成四格，合计十二格。四天也比任何一只猫单独做都快。"],"chase":["起始位置相差六十米。小橘每秒多跑三米，所以每过一秒，距离缩小三米。","两只猫的位置相等时才算追上。小蓝从六十米处出发，所以它的位置是六十加四 x，而不只是四 x。","二十秒后小橘跑一百四十米，小蓝跑八十米加原来的六十米，两者都在一百四十米处。"],"shop":["八折表示售价是标价的十分之八。不是减少八成，也不是减八元。先找到百分比对应的基数。","九十六元是八份的价格，每份十二元，十份就是一百二十元。用一百二十乘零点八检验。"],"profit":["盈利率以进价为基数。售价六十元是一点二五倍进价，不是从六十元减去六十的百分之二十五。","亏损的那件商品要另设未知数。售价六十是进价的四分之三，所以进价比六十元大。","一件赚十二元，一件亏二十元，最后亏八元。相同百分比不能直接抵消，因为两件商品的进价不同。"],"league":["先看全负的记录，可以单独求出负一场的积分。总积分除以比赛场数，得到每场一分。","十场胜利和四场失败的积分合计二十四。先扣除已知的四分，再把余下的二十分平均分给十场胜利。","胜场和负场总共十四场。把一场负变为胜，总积分增加一分，但比赛场数不会改变。"],"air":["购买价格只付一次，电费却是每年都要付。比较时两款空调必须使用同样的年数。","甲一开始贵四百元，但每年节省八十元。每年把差价缩小八十元，直到两种总费用相等。","五年时两款总费用都是四千六百元。在电费保持不变的前提下，五年前乙便宜，五年后甲便宜。"],"water":["阶梯收费不是把所有水都按最高单价计算。前一百八十立方米仍然按四点五元收费。","九百三十元超过第一阶梯八百一十元，但没有达到第二阶梯上限一千一百七十元。只有超出的部分按六元计算。","二十立方米是第二阶梯的增量，不能直接当作总用水。加上第一阶梯的一百八十，才是二百。"],"lever":["木杆长六十厘米，支点在中间，所以两端离支点各三十厘米。力臂不是木杆全长。","三个等重物挂在同一个位置。左边重量是右边的三倍，要平衡，左边力臂就应更短。","三乘十等于一乘三十，两侧力矩相同，所以平衡。十厘米也没有超过木杆的半长。"],"model":["设乙组 x 人，甲组就是两个 x 再加一人。两组人数合计十二，不能漏掉多出的一人。","三份 x 等于十一，数学上得到三分之十一。这是一个有效的方程解，但还需要检查实际条件。","三分之十一介于三和四之间，人数必须是整数。所以不能按这个条件恰好分组。不能把答案随意四舍五入。"]};
  function show(j,explainAgain=false){
   stop();const id=token,l=D[idx],rows=NARRATION[l.kind][step],board=BOARD[l.kind][step];
   currentLine=j;ready=false;helpOpen=explainAgain;watchPlaying=true;watchDone=false;
   const valid=()=>token===id&&stage==='watch'&&!!$('scene');
-  const spoken=j<0?(l.kind==='classify'?'先观察这五个式子。我们不急着算，今天只学会判断，什么是方程，什么是一元一次方程。':l.problem.replace(/[。！？]+$/,'')+'。先看图中的已知条件，想一想我们要求什么。'):explainAgain?COACH[l.kind][step].join('。')+'。再观察这一步。':rows[j];
+  const spoken=j<0?(l.kind==='classify'?'先观察这五个式子。我们不急着算，今天只学会判断，什么是方程，什么是一元一次方程。':l.problem.replace(/[。！？]+$/,'')+'。先看图中的已知条件，想一想我们要求什么。'):explainAgain?(rows[j]+'。'+(j===rows.length-1?(deepReason[l.kind]?.[step]||''):'请对照画面，先弄清这一句所说的数量。')):rows[j];
   $('narr').textContent=spoken;$('chalk').textContent=j<0||l.kind!=='classify'?'':board[j];$('wpause').textContent='暂停';
   $('watchstatus').textContent='听老师讲，看图形变化';$('wnext').textContent=j<0?'开始理解 →':'我看懂了 · 继续 →';
   $('wprev').disabled=step===0&&j<0;
@@ -1131,7 +1132,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
   let motionDone=j<0,audioDone=false;const start=performance.now(),duration=Math.max(1300,Math.min(5500,spoken.length*100));
   function finish(){if(!valid()||!motionDone||!audioDone)return;ready=true;watchPlaying=false;$('wpause').textContent='重听';$('watchstatus').textContent='老师在等你。想明白再继续。';}
   if(j>=0){function frame(now){if(!valid())return;const p=Math.min(1,(now-start)/duration);renderFrame(l,j,p);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame);}
-  speak(spoken,()=>{audioDone=true;finish()});
+  speak(spoken,()=>{if(!valid())return;const why=j>=0&&j===rows.length-1&&!explainAgain?deepReason[l.kind]?.[step]:null;if(why){setTimeout(()=>{if(!valid())return;renderFrame(l,j,1);$('narr').textContent=why;speak(why,()=>{audioDone=true;finish()})},900)}else{audioDone=true;finish()}});
  }
 
  /* V4-REAL-EXPERIMENTS: optional, isolated from the original question and answer state. */
@@ -1288,7 +1289,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
 
  /* LIFE-SLOW-TEACHING: a separate spoken cue for each visual action. */
  const cues=[
- [['峰玮，想象你正在打乒乓球。先不算，我们来看记分牌。左边是你的七分，右边是对手的五分。',0,.12],['今天只做一个小练习：假设对手的分数不变，你想先把自己的分数增加到十一。看下面的记分格，蓝色表示已经拿到的分。',.12,.45],['七分是知道的，十一分这个目标也是知道的。可是还要赢几个球，我们暂时不知道。这个不知道的数量，就是今天要找的未知数。',.45,.8],['现在先不急着找答案。我想问你：题目里，到底哪个数量还不知道？你看着记分牌，自己选一下。',.8,1]],
+ [['峰玮，想象你正在打乒乓球。先不算，我们来看记分牌。左边是你的七分，右边是对手的五分。',0,.12],['今天只做一个小练习：假设对手的分数不变，你想先把自己的分数增加到十一。这里只练习计分，不判断比赛是否结束。看下面的记分格，蓝色表示已经拿到的分。',.12,.45],['七分是知道的，十一分这个目标也是知道的。可是还要赢几个球，我们暂时不知道。这个不知道的数量，就是今天要找的未知数。',.45,.8],['现在先不急着找答案。我想问你：题目里，到底哪个数量还不知道？你看着记分牌，自己选一下。',.8,1]],
  [['刚才我们找到了未知数。接下来给它取个名字，叫字母 x。它不是乘号，也不是固定等于某个数。这里专门表示还要拿到的分数。',0,.2],['看下方的蓝色格子，已经有七分。再看右边没有填上的格子，它们合起来就是还没有得到的 x 分。',.2,.55],['已拿到的分数，加上以后拿到的分数，就等于目标分数。所以写成七加 x 等于十一。等号表示两边说的是同样的总量。',.55,1],['为什么不是七乘 x？因为每赢一球只是增加一分，并不是把原来的七分变成几倍。试着选出正确的式子。',1,1]],
  [['现在我们来检验刚才的方程。先看七分，还没有新增分数。每多赢一个球，只加一分。',0,0],['赢第一个球，七分加一分，变成八分。看新增的绿色格子。',0,.25],['再赢第二个球，八分变九分。注意，这时一共新增了两分。',.25,.5],['第三个球，九分变十分。',.5,.75],['第四个球，十分变十一分。达到目标了。一共新增四分，所以 x 等于四。',.75,1],['我们还要检查一下。把原式中的 x 换成四，七加四等于十一，正好成立。这叫代入检验。四是这个方程的解，不代表所有方程的解都是四。',1,1]],
  [['换一个你熟悉的情境。想象三角洲游戏里的补给仓库，不过这里是我们自己设定的数学练习，不涉及实际游戏规则。',0,0],['看左、中、右三个箱子。它们里面的物资数量相同，具体数量我们还不知道。注意，是每个箱子里面的数量相同。',0,.65],['我们仍然用 x 表示每箱物资的数量。第一个箱子是一个 x，第二个也是一个 x，第三个还是一个 x。',.65,1],['箱外还有两件物资，但我现在只问箱内三个箱子的合计。三个相同的数相加，可以怎样表示？想一想，三个 x 相加和三个 x 相乘有什么不同。',1,1]],
@@ -1312,7 +1313,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+='<g transform="rotate(-24 47 129)">'+R(41,138,12,17,C.gold,C.gold,3)+B(47,125,14,C.red)+'</g>';
    z+='<g transform="rotate(24 313 129)">'+R(307,138,12,17,C.gold,C.gold,3)+B(313,125,14,C.blue)+'</g>';
    if(i===2){const q=p*4-Math.floor(p*4);if(p<1){const x=67+226*q,y=131-27*Math.sin(Math.PI*q);z+=B(x,y,6,'#fff6d7');}}
-   else{const x=67+226*p,y=131-27*Math.sin(Math.PI*p);z+=B(x,y,6,'#fff6d7');}
+   else{z+=B(67,131,6,'#fff6d7');}
    for(let j=0;j<11;j++){const x=26+j*28;z+=R(x,177,24,23,j<7?C.blue:j<score?C.green:'#203c4a',j<7?C.blue:j<score?C.green:C.line,4);if(j>=7&&j>=score&&i!==2)z+=T(x+12,193,i===1&&p>.6?'?':'?',C.dim,13);}
    cap=i===0?'已有7分 · 目标11分 · 还差多少？':i===1?'蓝色7分 + 待得的 x 分 = 目标11分':'新增 '+scored+' 分 · 当前 '+score+' 分';
    f=i===0?(reveal?'未知数：还需要赢的球数':'7 + ? = 11'):i===1?'7 + x = 11':p===1?'7 + 4 = 11；x = 4':'7 + '+scored+' = '+score;
@@ -1320,14 +1321,14 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+=T(180,20,'三角洲风格 · 仓库补给计数（假设情境）',C.gold,12);
    const boxes=[18,132,246];
    boxes.forEach((x,j)=>{z+=R(x,47,96,94,'#284c47','#71958a',9)+R(x+6,55,84,15,'#375e52','#587d72',3)+L(x+48,72,x+48,82,C.gold,3);
-    if(i<5){const a=clamp(p*3-j);z+=T(x+48,114,'x',a>.5?C.gold:C.dim,30);if(i===4&&a>.95)z+=L(x+25,128,x+71,128,C.green,2);}else if(p>=.98)z+=T(x+48,128,'4 件',C.green,12);
+    if(i<5){const a=clamp(p*3-j);z+=T(x+48,114,'x',a>.5?C.gold:C.dim,30);if(i===4&&a>.95)z+=L(x+25,128,x+71,128,C.green,2);}else if(p>=.98)z+=T(x+48,136,'4 件',C.green,12);
    });
    if(i<5){z+=T(180,161,'箱外：2 件',C.dim,13);for(let j=0;j<2;j++)z+=R(151+j*32,170,25,20,C.gold,C.gold,4);}
    else{
     // Twelve units move from the total stock into three identical boxes. Two remain outside.
     for(let j=0;j<14;j++){
      const sx=25+(j%7)*47,sy=168+Math.floor(j/7)*22;
-     if(j<12){const b=Math.floor(j/4),a=j%4,ex=boxes[b]+21+(a%2)*35,ey=86+Math.floor(a/2)*23,t=clamp(p*1.4-j*.035);z+=R(sx+(ex-sx)*t,sy+(ey-sy)*t,20,15,C.blue,C.blue,3);}
+     if(j<12){const b=Math.floor(j/4),a=j%4,ex=boxes[b]+21+(a%2)*35,ey=86+Math.floor(a/2)*23,t=clamp((p-.15)*1.9-j*.025);z+=R(sx+(ex-sx)*t,sy+(ey-sy)*t,20,15,C.blue,C.blue,3);}
      else{const t=p;z+=R(sx+(152+(j-12)*32-sx)*t,sy+(180-sy)*t,20,15,C.gold,C.gold,3);}
     }
    }
@@ -1354,7 +1355,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    if(!valid())return;
    if(k>=script.length){$('life-feedback').textContent='老师讲完了。现在轮到你思考。';return}
    const [words,from,to]=script[k++];$('narr').textContent=words;
-   let speechDone=false,motionDone=from===to;const started=performance.now(),duration=n===2?1300:n===5?2600:1400;
+   let speechDone=false,motionDone=from===to;const started=performance.now(),duration=n===2?Math.max(2400,Math.min(6500,words.length*125)):n===5?Math.max(2600,Math.min(6500,words.length*100)):Math.max(1400,Math.min(4200,words.length*80));
    const finish=()=>{if(valid()&&speechDone&&motionDone)setTimeout(cue,900)};
    lastP=from;$('life-scene').innerHTML=scene(n,from,answer===s.ok);
    if(!motionDone){function frame(now){if(!valid())return;const p=clamp((now-started)/duration);lastP=from+(to-from)*p;$('life-scene').innerHTML=scene(n,lastP,answer===s.ok);if(p<1)raf=requestAnimationFrame(frame);else{motionDone=true;finish()}}raf=requestAnimationFrame(frame);}
