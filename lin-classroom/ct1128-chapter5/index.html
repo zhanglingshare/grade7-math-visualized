@@ -1301,15 +1301,15 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
    z+='<g transform="rotate(-24 47 129)">'+R(41,138,12,17,C.gold,C.gold,3)+B(47,125,14,C.red)+'</g>';
    z+='<g transform="rotate(24 313 129)">'+R(307,138,12,17,C.gold,C.gold,3)+B(313,125,14,C.blue)+'</g>';
    if(i===2){const q=p*4-Math.floor(p*4);if(p<1){const x=67+226*q,y=131-27*Math.sin(Math.PI*q);z+=B(x,y,6,'#fff6d7');}}
-   else z+=B(160,121,6,'#fff6d7');
-   for(let j=0;j<11;j++){const x=26+j*28;z+=R(x,177,24,23,j<7?C.blue:j<score?C.green:'#203c4a',j<7?C.blue:j<score?C.green:C.line,4);if(j>=7&&j>=score&&i!==2)z+=T(x+12,193,'?',C.dim,13);}
+   else{const x=67+226*p,y=131-27*Math.sin(Math.PI*p);z+=B(x,y,6,'#fff6d7');}
+   for(let j=0;j<11;j++){const x=26+j*28;z+=R(x,177,24,23,j<7?C.blue:j<score?C.green:'#203c4a',j<7?C.blue:j<score?C.green:C.line,4);if(j>=7&&j>=score&&i!==2)z+=T(x+12,193,i===1&&p>.6?'?':'?',C.dim,13);}
    cap=i===0?'已有7分 · 目标11分 · 还差多少？':i===1?'蓝色7分 + 待得的 x 分 = 目标11分':'新增 '+scored+' 分 · 当前 '+score+' 分';
    f=i===0?(reveal?'未知数：还需要赢的球数':'7 + ? = 11'):i===1?'7 + x = 11':p===1?'7 + 4 = 11；x = 4':'7 + '+scored+' = '+score;
   }else if(i<6){
    z+=T(180,20,'三角洲风格 · 仓库补给计数（假设情境）',C.gold,12);
    const boxes=[18,132,246];
    boxes.forEach((x,j)=>{z+=R(x,47,96,94,'#284c47','#71958a',9)+R(x+6,55,84,15,'#375e52','#587d72',3)+L(x+48,72,x+48,82,C.gold,3);
-    if(i<5)z+=T(x+48,114,'x',C.gold,30);else if(p>=.98)z+=T(x+48,128,'4 件',C.green,12);
+    if(i<5){const a=clamp(p*3-j);z+=T(x+48,114,'x',a>.5?C.gold:C.dim,30);if(i===4&&a>.95)z+=L(x+25,128,x+71,128,C.green,2);}else if(p>=.98)z+=T(x+48,128,'4 件',C.green,12);
    });
    if(i<5){z+=T(180,161,'箱外：2 件',C.dim,13);for(let j=0;j<2;j++)z+=R(151+j*32,170,25,20,C.gold,C.gold,4);}
    else{
@@ -1337,7 +1337,7 @@ $('pace-stop').addEventListener('click',interruptOnly);$('pace-next').addEventLi
  function run(){
   stop();const id=++serial,tk=token,s=slides[n];lastP=0;
   $('narr').textContent=s.say;$('life-scene').innerHTML=scene(n,0,answer===s.ok);
-  const start=performance.now(),duration=n===2?5200:n===5?3800:1800;
+  const start=performance.now(),duration=n===2?5200:n===5?3800:2200;
   function frame(now){if(!active||id!==serial||tk!==token||stage!=='intro'||!$('life-scene'))return;lastP=clamp((now-start)/duration);$('life-scene').innerHTML=scene(n,lastP,answer===s.ok);if(lastP<1)raf=requestAnimationFrame(frame);}
   raf=requestAnimationFrame(frame);speak(s.say);
  }
