@@ -267,7 +267,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   var speakNode = null;
   function playChunk(text, token, doneCb, hl){
     var end = function(){ if(hl) hl.classList.remove('on'); if(doneCb) doneCb(); };
-    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,300) }) })
+    return fetch(API + '/api/tts', { method:'POST', headers:{'Content-Type':'application/json','x-pass':PASS}, body: JSON.stringify({ text: text.slice(0,600) }) })
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .then(function(j){
         if(token !== voiceToken) return;
@@ -308,6 +308,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
          .replace(/\u2260/g, '不等于').replace(/\u00b1/g, '正负')
          .replace(/\u2248/g, '约等于');
     s = s.replace(/[（(]/g, '，括号，').replace(/[）)]/g, '，括号');
+    s = s.replace(/\|([^|]{1,12})\|/g, '绝对值$1');
+    s = s.replace(/\^\s*\{?([0-9]+)\}?/g, function(_, n){ return n==='2' ? '的平方' : (n==='3' ? '的立方' : '的' + n + '次方'); });
     s = s.replace(/(\d)\s*cm/gi, '$1厘米').replace(/(\d)\s*mm/gi, '$1毫米')
          .replace(/cm/gi, '厘米').replace(/mm/gi, '毫米').replace(/km/gi, '千米');
     s = s.replace(/×|\*/g, '乘').replace(/÷/g, '除以')
@@ -989,7 +991,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
     if(ti.length >= 2) return ti.length;
     return 0;
   }
-  function startStep(extra){
+  function startStep(extra, isRetry){
     busy = true; go.disabled = true;
     say('正在读题…先在心里数一下题目给了几个条件 <span class="sec">0 秒</span>', true);
     chat.style.display = 'flex';
@@ -997,6 +999,11 @@ img = cv.toDataURL('image/jpeg', 0.8);
     post('/api/step0', { image: img, note: noteOut, kid: KID })
       .then(function(d){
         busy = false; go.disabled = false; say('');
+        if(!isRetry && (!d || (!d.error && (!d.say || !((d.problems && d.problems.length) || d.problem))))){ 
+          // 模型偶尔抖一下返回空，孩子端不该看到空屏：静默重跑一次
+          startStep(extra, true);
+          return;
+        }
         if(!d || d.error || !d.say){
           say('');
           if(d && d.limit) errBubble(d.error, null);
@@ -1065,10 +1072,15 @@ img = cv.toDataURL('image/jpeg', 0.8);
     });
     chat.appendChild(box);
     // 把每道题的题号先念一遍，再让孩子点
-    var short = function(t){ t = String(t || '').replace(/\s+/g,''); return t.length > 34 ? t.slice(0, 34) + '…' : t; };
-    var seq = list.map(function(p, i){ return '第' + (i + 1) + '道，第' + (p.no || '?') + '题，' + short(p.text); }).join('。');
-    var sayAll = seq + '。想先做哪道，点一下就行。';
-    speak(sayAll, box);
+    var full = function(t){
+      t = String(t || '').replace(/\s+/g,'').replace(/^\d{1,2}\s*[.．、]\s*/,'').replace(/[。．.；;]+$/,'');
+      if(t.length > 260) t = t.slice(0, 260);
+      return mathSay(t);
+    };
+    list.forEach(function(p, i){
+      speak('第' + (i + 1) + '道，第' + (p.no || '?') + '题，' + full(p.text), box);
+    });
+    speak('想先做哪道，点一下就行。', box);
     box.scrollIntoView({ behavior:'smooth', block:'center' });
   }
   function askQuestion(ask, choices){
