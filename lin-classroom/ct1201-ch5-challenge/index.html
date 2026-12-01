@@ -26,15 +26,21 @@ function draw(q,k='read',p=0,f=''){
   if(read){z+=T(180,23,'一项完整工程 · 三个阶段',C.ink,17)+card(18,40,156,43,'甲 · 12天')+card(186,40,156,43,'乙 · 8天',C.gold);
  const tiles=[['甲独做','4天',C.blue],['甲乙合作','？天',C.green],['乙独做','？天',C.gold]];
  tiles.forEach(([n,t,c],i)=>{let x=12+i*116;z+=R(x,111,104,67,'#e4ebe3',c)+T(x+52,134,n,c,14)+T(x+52,161,t,c,18)});z+=L(180,184,296,184,C.green,2)+L(180,180,180,190,C.green)+L(296,180,296,190,C.green)+T(238,207,'后两个阶段天数相同',C.green,13);cap='三个阶段工作量之和 = 整项工程';f='合作天数？总天数？'
+ }else if(k==='joint'||k==='lastWork'){
+ z+=T(180,24,'两段未知时间都用 x 表示',C.ink,17);
+ z+=R(12,42,336,43,'#dce7e3',C.blue)+T(180,68,'甲先做4天，已完成8份',C.blue,16);
+ const h=k==='joint'?0:1;z+=R(12,98,336,52,'#e8ece4',C.green)+T(180,114,'甲乙合作 · x 天',C.green,13);
+ z+=R(24,121,150,23,'#dce7e3',C.blue)+T(99,137,'甲 2x 份',C.blue,13)+R(184,121,150,23,'#efe5d1',C.gold)+T(259,137,'乙 3x 份',C.gold,13);
+ z+=L(24,155,mix(24,334,p),155,C.green,3)+T(180,170,'合作共 5x 份',C.green,14);
+ if(h){z+=R(12,178,336,37,'#efe5d1',C.gold)+T(180,201,p>.45?'乙独做 x 天 · 3x 份':'乙独做时间也是 x 天',C.gold,15)}
+ else z+=T(180,199,'下一段还有乙独做，暂未知',C.dim,13);
+ cap='示意块不按未知工作量比例绘制'
  }else{
  z+=T(180,24,'整项工程 = 24份',C.ink,17);
- const n=k==='rates'?0:k==='solo'?Math.floor(8*p+1e-6):k==='joint'?8+Math.floor(10*p+1e-6):k==='lastWork'?18+Math.floor(6*p+1e-6):Math.floor(24*p+1e-6);
+ const n=k==='rates'?0:k==='solo'?Math.floor(8*p+1e-6):Math.floor(24*p+1e-6);
  for(let i=0;i<24;i++){let x=23+i%8*39,y=39+Math.floor(i/8)*36,c=i<n?(i<8||(i>=8&&i<18&&(i-8)%5<2)?C.blue:C.gold):'#e0e5dc';z+=R(x,y,33,29,c,c,3)+(i<n?T(x+16.5,y+19,'✓','#fff',12):'')}
  if(k==='rates'){z+=T(78,172,'甲每天',C.blue,14)+T(262,172,'乙每天',C.gold,14);for(let i=0;i<2;i++){let c=p*2>=i+1?C.blue:'#dce7e3';z+=R(51+i*31,181,25,25,c,C.blue,3)}for(let i=0;i<3;i++){let c=p*3>=i+1?C.gold:'#efe5d1';z+=R(217+i*31,181,25,25,c,C.gold,3)}cap='每一格代表相同工作量'}
- else if(k==='joint'||k==='lastWork'){
-  z+=T(180,172,k==='joint'?'合作 x 天，每天5份':'乙独做 x 天，每天3份',C.ink,16);
-  z+=T(180,200,k==='joint'?'工作量 5x 份':'工作量 3x 份',C.green,18);cap='格子动画为推导后实际填充示意'
- }else{z+=T(180,174,k==='solo'?'甲先独做4天':p>=.99?'核验：甲12份，乙12份':'逐份核验两人的工作量',C.ink,16)+T(180,201,'已完成 '+n+' / 24 份',C.green,17);cap='蓝：甲完成；棕：乙完成'}
+ else{z+=T(180,174,k==='solo'?'甲先独做4天':p>=.99?'核验：甲12份，乙12份':'逐份核验两人的工作量',C.ink,16)+T(180,201,'已完成 '+n+' / 24 份',C.green,17);cap='蓝：甲完成；棕：乙完成'}
  }
  }else if(id==='league'){
   let colors=[C.green,C.gold,C.blue],names=['胜','平','负'];z+=T(180,25,'18场比赛 · 总积分29',C.ink,17);
