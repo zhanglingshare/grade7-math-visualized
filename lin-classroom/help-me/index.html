@@ -235,14 +235,18 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   .foot{max-width:1240px;margin:0 auto;padding:0 30px 30px}
 }
 
-#gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420)}
+#gate{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 70% 0,#243e52,#0b1725 52%,#0a1420)}
 #gate .box{width:100%;max-width:360px;border:1px solid #64809366;border-radius:20px;background:#132535;padding:22px 18px;text-align:center}
 #gate .lk{font-size:28px}
 #gate h2{font-size:18px;margin:10px 0 6px}
 #gate p{color:#b9cddb;font-size:13px;line-height:1.7;margin:0 0 14px}
 #gate input{width:100%;padding:13px;border-radius:12px;border:1px solid #8fa7bc66;background:#0e1e2b;color:#f2f5f8;font:inherit;font-size:16px;text-align:center}
 #gate button{width:100%;margin-top:10px;font:inherit;font-weight:600;color:#1a1207;border:0;border-radius:12px;padding:13px;background:linear-gradient(120deg,#ffd387,#f1b25f);cursor:pointer}
+#gate.show{display:flex}
 #gate .m{margin-top:10px;font-size:13px;color:#ffb0a3;min-height:18px}
+#gate .alt{margin-top:14px;padding-top:12px;border-top:1px solid #64809355;display:flex;flex-direction:column;gap:8px}
+#gate .alt a{color:#8fd0e6;font-size:13px;text-decoration:none;padding:9px;border:1px solid #64809355;border-radius:10px}
+#gate .alt button{background:transparent;border:1px solid #64809355;color:#a9c0d1;font-weight:500;margin:0;padding:9px;font-size:13px}
 </style>
 </head>
 <body>
@@ -306,11 +310,15 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 <div id="gate">
   <div class="box">
     <div class="lk">🔒</div>
-    <h2>林老师 · 私人辅导室</h2>
-    <p>只给两个孩子用。<br>输入口令，30 天内不用再输。</p>
+    <h2>这道题要林老师动一次脑筋</h2>
+    <p>讲一道题要花一次 AI 算力，这个名额只开给家里人。<br>照片不保存；你可以先拍、先选题。</p>
     <input id="gp" type="password" autocomplete="off" placeholder="输入口令">
-    <button id="gb" type="button">进入</button>
+    <button id="gb" type="button">让林老师讲</button>
     <div class="m" id="gm"></div>
+    <div class="alt">
+      <a id="gpFree" href="../cat-director/">先看已录好的讲解 ›</a>
+      <button id="gpLater" type="button">我再自己想想</button>
+    </div>
   </div>
 </div>
 </main>
@@ -325,6 +333,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
   var API = 'https://svk8k6n6van8032vrga16.apigateway-cn-beijing.volceapi.com';
   var PASS = '';
   try { PASS = localStorage.getItem('lin_pass') || ''; } catch(e) {}
+  var AUTH = false, pendingStart = null, pendingTopic = '';
   var TOKEN = '';
   var KID = '峰玮';
   var $ = function(id){ return document.getElementById(id); };
@@ -565,6 +574,11 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
     ['rate','rrate'].forEach(function(id){ var b=$(id); if(b) b.onclick = function(){ cycleRate(); }; });
     setRate(voiceRate);
   })();
+  function idleUIVis(on){
+    ['skip','rate','peek'].forEach(function(id){ var b=$(id); if(b) b.style.display = on ? 'inline-block' : 'none'; });
+    visibleStop(on);
+  }
+  idleUIVis(false);
   function openShot(){
     var v = $('shotview'); if(!v || !img) return;
     $('shotbig').src = img; v.classList.add('on');
@@ -598,8 +612,8 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 img = cv.toDataURL('image/jpeg', 0.8);
       shot.src = img; preview.style.display='block'; say('');
       URL.revokeObjectURL(url);
-      localVoice('让我看看你遇到了什么难题。');
-      startNow();
+      localVoice('拍好了。先看看清不清楚，没问题再点发给林老师。');
+      say('拍好了。看清题目和字，没问题就点下面的“发给林老师”。');
     };
     im.onerror = function(){ say('这张图片打不开，重新拍一张。'); };
     im.src = url;
@@ -1142,6 +1156,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
   }
   function startStep(extra, isRetry){
     busy = true; go.disabled = true;
+    idleUIVis(true);
     say('正在读题…先在心里数一下题目给了几个条件 <span class="sec">0 秒</span>', true);
     chat.style.display = 'flex'; var __w=$('wait'); document.body.classList.add('talking'); if(__w) __w.style.display='none';
     var noteOut = [note.value.trim(), extra].filter(Boolean).join('；');
@@ -1539,6 +1554,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   function startTopic(q){
     if(busy) return;
+    if(!AUTH){ pendingStart = 'topic'; pendingTopic = q; showLock(); return; }
     busy = true; askGo.disabled = true; askHint.textContent = '';
     clearChat();
     chat.style.display = 'flex'; var __w=$('wait'); document.body.classList.add('talking'); if(__w) __w.style.display='none';
@@ -1574,6 +1590,7 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   function startNow(){
     if(!img || busy) return;
+    if(!AUTH){ pendingStart = 'photo'; showLock(); return; }
     secondDone = false;
     clearChat();
     startedAt = Date.now(); clearInterval(ticker);
@@ -1591,10 +1608,11 @@ img = cv.toDataURL('image/jpeg', 0.8);
     d.className = 'bubble';
     d.innerHTML = '<div class="ava" style="background:#e05b4a">!</div><div class="body"><div class="tx"></div>' +
       '<div class="answerbar" style="margin-top:8px"><button type="button" style="padding:9px 14px">重试</button>' +
-      '<a href="https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/help-me/" style="align-self:center;color:#8fb3c6;font-size:12px">重新登录</a></div></div>';
+      '<a href="#" style="align-self:center;color:#8fb3c6;font-size:12px">重新登录</a></div></div>';
     d.querySelector('.tx').textContent = t;
     speak(t);
     d.querySelector('button').onclick = function(){ d.remove(); retry && retry(); };
+    var ra = d.querySelector('a'); if(ra){ ra.onclick = function(ev){ ev.preventDefault(); showLock(); }; }
     chat.appendChild(d);
     d.scrollIntoView({ behavior:'smooth', block:'center' });
     return d;
@@ -1604,34 +1622,54 @@ img = cv.toDataURL('image/jpeg', 0.8);
 
   function resetAll(){
     clearChat();
+    idleUIVis(false);
     preview.style.display = 'none';
     img = ''; note.value = '';
     say('');
     window.scrollTo({ top:0, behavior:'smooth' });
   }
 
-  // ---- 口令门 ----
+  // ---- 讲解锁：没口令也能拍照、能选题，点"发给林老师"才拦 ----
+  var gateEl = document.getElementById('gate');
+  function showLock(){
+    if(!gateEl) return;
+    gateEl.classList.add('show');
+    var gm = document.getElementById('gm'); if(gm) gm.textContent = '';
+    var gp = document.getElementById('gp');
+    if(gp){ gp.value = PASS || ''; setTimeout(function(){ try{ gp.focus(); }catch(e){} }, 120); }
+  }
+  function hideLock(){ if(gateEl) gateEl.classList.remove('show'); }
+  function resumePending(){
+    var p = pendingStart; pendingStart = null;
+    if(p === 'photo'){ startNow(); return; }
+    if(p === 'topic' && pendingTopic){ var q = pendingTopic; pendingTopic = ''; startTopic(q); }
+  }
   (function(){
-    var gate = document.getElementById('gate');
     var gp = document.getElementById('gp'), gb = document.getElementById('gb'), gm = document.getElementById('gm');
-    function hide(){ if(gate) gate.style.display = 'none'; }
-    function check(code){
-      if(!code){ gm.textContent = '先输入口令'; return; }
-      gm.textContent = '正在核对…';
+    var later = document.getElementById('gpLater');
+    if(later) later.onclick = function(){ pendingStart = null; pendingTopic = ''; hideLock(); };
+    function check(code, silent){
+      if(!code){ if(!silent && gm) gm.textContent = '先输入口令'; return; }
+      if(!silent && gm) gm.textContent = '正在核对…';
       fetch(API + '/api/pass', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ k: code }) })
         .then(function(r){ return r.json(); })
         .then(function(d){
           if(d && d.ok){
-            PASS = code;
+            PASS = code; AUTH = true;
             try{ localStorage.setItem('lin_pass', code); }catch(e){}
-            hide();
-          } else { gm.textContent = '口令不对'; gp.select(); }
+            hideLock(); resumePending();
+          } else {
+            AUTH = false;
+            try{ localStorage.removeItem('lin_pass'); }catch(e){}
+            if(!silent && gm) gm.textContent = '口令不对';
+            if(!silent && gp) gp.select();
+          }
         })
-        .catch(function(){ gm.textContent = '网络没接通，再点一次'; });
+        .catch(function(){ if(!silent && gm) gm.textContent = '网络没接通，再点一次'; });
     }
-    if(gb) gb.onclick = function(){ check(gp.value.trim()); };
-    if(gp) gp.onkeydown = function(e){ if(e.key === 'Enter') check(gp.value.trim()); };
-    if(PASS){ check(PASS); } else { setTimeout(function(){ if(gp) gp.focus(); }, 200); }
+    if(gb) gb.onclick = function(){ check(gp.value.trim(), false); };
+    if(gp) gp.onkeydown = function(e){ if(e.key === 'Enter') check(gp.value.trim(), false); };
+    if(PASS) check(PASS, true);
   })();
 })();
 </script>
