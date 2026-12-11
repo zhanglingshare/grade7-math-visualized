@@ -336,11 +336,11 @@ function show(v){
   ['home','topics','lesson','done'].forEach(function(k){$('view-'+k).classList.remove('on');});
   $('view-'+v).classList.add('on'); window.scrollTo(0,0);
 }
-function goHome(){stopSpeak();show('home');renderModules();}
+function goHome(){stopSpeak();G3D.destroyCurrent();show('home');renderModules();}
 function openModule(m){curM=m;curT=0;
   $('module-title').innerHTML='<b>'+MODULES[m].title+'</b><br><small>'+MODULES[m].sub+'</small>';
   renderTopics();show('topics');}
-function backToTopics(){stopSpeak();show('topics');}
+function backToTopics(){stopSpeak();G3D.destroyCurrent();show('topics');}
 function openLesson(m,t){curM=m;curT=t;curS=0;
   $('lesson-crumb').textContent=MODULES[m].title+' · '+MODULES[m].topics[t].title;
   show('lesson');renderStep();}
@@ -359,7 +359,9 @@ function renderTopics(){
 function topic(){return MODULES[curM].topics[curT];}
 function renderStep(){
   var tp=topic(), n=tp.says.length;
+  G3D.destroyCurrent();
   $('artbox').innerHTML=tp.art(curS);
+  if(tp.mount3d)tp.mount3d(curS);
   $('saytext').textContent=tp.says[curS];
   $('stepno').textContent=(curS+1)+' / '+n;
   $('crumbs').innerHTML='<b>'+tp.title+'</b>';
@@ -374,7 +376,7 @@ function nextStep(){
 function prevStep(){stopSpeak();if(curS>0){curS--;renderStep();}}
 function replay(){stopSpeak();renderStep();}
 function toggleAuto(){auto=!auto;$('autobtn').textContent='自动：'+(auto?'开':'关');if(!auto)stopSpeak();}
-function finishTopic(){stopSpeak();
+function finishTopic(){stopSpeak();G3D.destroyCurrent();
   $('done-title').textContent='「'+topic().title+'」学完了';
   $('done-sub').textContent='你已经看完这个主题的全部 '+topic().says.length+' 步讲解';
   show('done');}
@@ -461,7 +463,129 @@ function pyramid(cx,top,baseY,half,d){
  s+='<polygon points="'+(cx-half)+','+baseY+' '+(cx-half+d)+','+(baseY-d)+' '+(cx+half+d)+','+(baseY-d)+' '+(cx+half)+','+baseY+'" class="edge"/>';
  return s;
 }
-/* ========== 模块占位（后续追加） ========== */
+/* ================= 真 3D 引擎（canvas · 可旋转/拖动/连续动画） ================= */
+var G3D=(function(){
+ function rot(p,yaw,pitch){
+  var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  var x=p[0]*cy-p[2]*sy, z=p[0]*sy+p[2]*cy, y=p[1];
+  return [x,y*cp-z*sp,y*sp+z*cp];
+ }
+ function norm(face){
+  var a=face.v[0],b=face.v[1],c=face.v[2];
+  var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+  var vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  return [uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];
+ }
+ // 长方体（含正方体）6 面；col 为基础色 [r,g,b]
+ function box(x0,x1,y0,y1,z0,z1,col){
+  var V=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  var idx=[[0,1,5,4],[3,2,6,7],[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5]];
+  return idx.map(function(ix){return {v:ix.map(function(i){return V[i].slice();}),col:col};});
+ }
+ // L 型：底层左右 + 上层左
+ function lshape(col){
+  return [].concat(
+   box(0,1,0,1,0,1,col),box(1,2,0,1,0,1,col),box(0,1,1,2,0,1,col));
+ }
+ // 圆柱（n 段），r 半径 h 高，底面在 y0
+ function cyl3(r,y0,h,n,col){
+  var F=[],top=[],bot=[];
+  for(var i=0;i<=n;i++){
+   var a=i/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+   top.push([r*ca,y0+h,r*sa]);bot.push([r*ca,y0,r*sa]);
+  }
+  for(var k=0;k<n;k++){F.push({v:[bot[k],bot[k+1],top[k+1],top[k]],col:col});}
+  F.push({v:top.slice().reverse(),col:col});F.push({v:bot.slice(),col:col});
+  return F;
+ }
+ // 圆锥（n 段）
+ function cone3(r,y0,h,n,col){
+  var F=[],base=[],apex=[0,y0+h,0];
+  for(var i=0;i<=n;i++){var a=i/n*Math.PI*2;base.push([r*Math.cos(a),y0,r*Math.sin(a)]);}
+  for(var k=0;k<n;k++){F.push({v:[base[k],base[k+1],apex],col:col});}
+  F.push({v:base.slice(),col:col});
+  return F;
+ }
+ // 球（经纬 n 段）
+ function sphere3(r,n,col){
+  var F=[],rings=[];
+  for(var j=0;j<=n;j++){
+   var phi=j/n*Math.PI,y=r*Math.cos(phi),rr=r*Math.sin(phi),ring=[];
+   for(var i=0;i<=n;i++){var a=i/n*Math.PI*2;ring.push([rr*Math.cos(a),y,rr*Math.sin(a)]);}
+   rings.push(ring);
+  }
+  for(var j2=0;j2<n;j2++)for(var i2=0;i2<n;i2++)
+   F.push({v:[rings[j2][i2],rings[j2][i2+1],rings[j2+1][i2+1],rings[j2+1][i2]],col:col});
+  return F;
+ }
+ // 三棱柱（底面三角形沿 z 拉伸）
+ function prism3(pts,y0,y1,col){
+  var b=pts.map(function(p){return [p[0],y0,p[1]];}),t=pts.map(function(p){return [p[0],y1,p[1]];}),F=[];
+  for(var i=0;i<pts.length;i++){var j=(i+1)%pts.length;F.push({v:[b[i],b[j],t[j],t[i]],col:col});}
+  F.push({v:b.slice(),col:col});F.push({v:t.slice().reverse(),col:col});
+  return F;
+ }
+ // 四棱锥
+ function pyram3(base,apex,col){
+  var F=[],ap=apex.slice();
+  for(var i=0;i<base.length;i++){var j=(i+1)%base.length;F.push({v:[base[i],base[j],ap],col:col});}
+  F.push({v:base.slice(),col:col});
+  return F;
+ }
+ var cur=null;
+ function mount(canvas,getFaces,opt){
+  if(cur)cur.destroy();
+  var ctx=canvas.getContext('2d'),Wd=canvas.width,Ht=canvas.height;
+  var st={yaw:(opt&&opt.yaw)!=null?opt.yaw:0.6,pitch:(opt&&opt.pitch)!=null?opt.pitch:-0.35,
+    auto:(opt&&opt.auto)!=null?opt.auto:true,run:true,scale:(opt&&opt.scale)||90,
+    cx:(opt&&opt.cx)||Wd/2,cy:(opt&&opt.cy)||Ht/2+10};
+  function frame(){
+   if(!st.run)return;
+   if(st.auto)st.yaw+=0.006;
+   var faces=getFaces(),items=[];
+   faces.forEach(function(f){
+    var rv=f.v.map(function(p){return rot(p,st.yaw,st.pitch);});
+    var z=rv.reduce(function(s,p){return s+p[2];},0)/rv.length;
+    var nz=norm({v:rv});var nl=Math.sqrt(nz[0]*nz[0]+nz[1]*nz[1]+nz[2]*nz[2])||1;
+    items.push({rv:rv,z:z,light:Math.max(0.25,nz[2]/nl),col:f.col,op:f.op!=null?f.op:0.9});
+   });
+   items.sort(function(a,b){return a.z-b.z;});
+   ctx.clearRect(0,0,Wd,Ht);
+   items.forEach(function(it){
+    var br=0.55+0.55*it.light;
+    ctx.beginPath();
+    it.rv.forEach(function(p,i){
+     var x=st.cx+p[0]*st.scale,y=st.cy-p[1]*st.scale;
+     if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+    });
+    ctx.closePath();
+    ctx.fillStyle='rgba('+Math.min(255,it.col[0]*br|0)+','+Math.min(255,it.col[1]*br|0)+','+Math.min(255,it.col[2]*br|0)+','+it.op+')';
+    ctx.fill();
+    ctx.strokeStyle='rgba(223,238,245,0.55)';ctx.lineWidth=1.4;ctx.stroke();
+   });
+   raf=requestAnimationFrame(frame);
+  }
+  var raf=requestAnimationFrame(frame);
+  var drag=false,lx=0,ly=0;
+  function down(e){drag=true;lx=e.clientX;ly=e.clientY;st.auto=false;}
+  function move(e){if(!drag)return;st.yaw+=(e.clientX-lx)*0.012;st.pitch-=(e.clientY-ly)*0.012;st.pitch=Math.max(-1.4,Math.min(1.4,st.pitch));lx=e.clientX;ly=e.clientY;}
+  function up(){drag=false;}
+  canvas.addEventListener('pointerdown',down);
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',up);
+  st.destroy=function(){st.run=false;cancelAnimationFrame(raf);
+   canvas.removeEventListener('pointerdown',down);
+   window.removeEventListener('pointermove',move);
+   window.removeEventListener('pointerup',up);
+   if(cur===st)cur=null;};
+  st.setAuto=function(v){st.auto=v;};
+  cur=st;return st;
+ }
+ return {mount:mount,box:box,lshape:lshape,cyl3:cyl3,cone3:cone3,sphere3:sphere3,prism3:prism3,pyram3:pyram3,
+  destroyCurrent:function(){if(cur)cur.destroy();}};
+})();
+// 3D 画布 HTML（art 返回，renderStep 后挂载）
+function g3dCanvas(id){return '<canvas id="'+(id||'g3d')+'" class="g3d" width="420" height="330" style="width:100%;touch-action:none"></canvas>';}
 /* ================= 模块一 6.1 几何图形 ================= */
 M1={
  title:'6.1 几何图形', sub:'立体图形 · 平面图形 · 展开图 · 点线面体',
@@ -475,23 +599,36 @@ M1={
    '包装盒常常是棱柱，金字塔的样子，是棱锥。',
    '记住这个判断标准：各部分不都在同一平面内的图形，叫作立体图形。'],
   art:function(s){
-   var a='';
-   // 第一排：长方体、正方体、圆柱
-   if(s>=1){
-    a+=cube(40,150,58,68,24)+T(95,178,'长方体');
-    a+=cube(180,150,54,68,24)+T(232,178,'正方体');
+   var a='<div style="position:relative">'+g3dCanvas('g3d');
+   a+='<svg viewBox="0 0 420 330" style="position:absolute;inset:0;pointer-events:none">'+SST;
+   if(s>=1){a+=T(88,182,'长方体')+T(170,182,'正方体');}
+   if(s>=2){a+=T(256,182,'圆柱');}
+   if(s>=3){a+=T(81,298,'圆锥')+T(144,298,'球');}
+   if(s>=4){a+=T(210,298,'棱柱')+T(286,298,'棱锥');}
+   a+='</svg></div>';
+   return a;
+  },
+  mount3d:function(s){
+   var BLUE=[86,150,190],CYAN=[90,170,170],GOLD=[200,160,90],SKY=[110,160,200],STEEL=[90,150,180],OCH=[190,150,95];
+   function shift(faces,dx,dy){return faces.map(function(f){return {v:f.v.map(function(p){return [p[0]+dx,p[1]+dy,p[2]];}),col:f.col};});}
+   function all(){
+    var F=[];
+    if(s>=1){
+     F=F.concat(shift(G3D.box(-0.55,0.55,-0.5,0.5,-0.5,0.5,BLUE),-3.2,1.5));
+     F=F.concat(shift(G3D.box(-0.48,0.48,-0.48,0.48,-0.48,0.48,BLUE),-1.05,1.5));
+    }
+    if(s>=2){F=F.concat(shift(G3D.cyl3(0.46,-0.46,0.92,16,CYAN),1.2,1.5));}
+    if(s>=3){
+     F=F.concat(shift(G3D.cone3(0.46,-0.46,0.92,16,GOLD),-3.4,-1.6));
+     F=F.concat(shift(G3D.sphere3(0.46,10,SKY),-1.75,-1.6));
+    }
+    if(s>=4){
+     F=F.concat(shift(G3D.prism3([[-0.46,-0.38],[0.46,-0.38],[0,0.46]],-0.46,0.46,STEEL),0,-1.6));
+     F=F.concat(shift(G3D.pyram3([[-0.46,-0.46,-0.46],[0.46,-0.46,-0.46],[0.46,-0.46,0.46],[-0.46,-0.46,0.46]],[0,0.46,0],OCH),2.0,-1.6));
+    }
+    return F;
    }
-   if(s>=2){a+=cyl(340,80,27,10,68)+T(340,178,'圆柱');}
-   // 第二排：圆锥、球、棱柱、棱锥
-   if(s>=3){
-    a+=cone(70,205,280,28)+T(70,305,'圆锥');
-    a+=sphere(165,245,30)+T(165,305,'球');
-   }
-   if(s>=4){
-    a+=prism(225,215,52,62,20)+T(270,305,'棱柱');
-    a+=pyramid(355,205,280,30,18)+T(355,305,'棱锥');
-   }
-   return W(a);
+   G3D.mount(document.getElementById('g3d'),all,{cx:210,cy:175,scale:38,auto:true});
   }
  },
  {
@@ -525,34 +662,36 @@ M1={
    '再从左面看，又得到一个图形。',
    '所以同一个立体图形，从不同方向看，会得到不同的平面图形。'],
   art:function(s){
-   var u=26,a='';
-   if(s>=1){
-    a+=cube(140,212,52,60,22);
-    a+=cube(192,212,52,60,22);
-    a+=cube(140,152,52,60,22);
-    a+=T(185,300,'小正方体搭成的几何体');
-   }
-   // 正面看：L 型（左上、左下、右下，右上为空）
+   var u=20,a='';
+   a+='<div style="position:relative">'+g3dCanvas('g3d');
+   a+='<svg viewBox="0 0 420 330" style="position:absolute;inset:0;pointer-events:none">'+SST;
    if(s>=2){
-    a+='<rect x="280" y="105" width="'+u+'" height="'+u+'" class="faceG edge"/>';
-    a+='<rect x="280" y="131" width="'+u+'" height="'+u+'" class="faceG edge"/>';
-    a+='<rect x="306" y="131" width="'+u+'" height="'+u+'" class="faceG edge"/>';
-    a+='<rect x="306" y="105" width="'+u+'" height="'+u+'" fill="none" stroke="#5a7480" stroke-dasharray="4 4"/>';
-    a+=T(306,180,'正面看');
+    a+='<rect x="282" y="92" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+='<rect x="282" y="112" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+='<rect x="302" y="112" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+='<rect x="302" y="92" width="'+u+'" height="'+u+'" fill="none" stroke="#7a94a0" stroke-dasharray="4 4"/>';
+    a+=T(292,85,'正面看');
    }
-   // 上面看：两个横排
    if(s>=3){
-    a+='<rect x="280" y="205" width="'+u+'" height="'+u+'" class="faceB edge"/>';
-    a+='<rect x="306" y="205" width="'+u+'" height="'+u+'" class="faceB edge"/>';
-    a+=T(306,255,'上面看');
+    a+='<rect x="282" y="168" width="'+u+'" height="'+u+'" class="faceB edge"/>';
+    a+='<rect x="302" y="168" width="'+u+'" height="'+u+'" class="faceB edge"/>';
+    a+=T(292,161,'上面看');
    }
-   // 左面看：两个竖排
    if(s>=4){
-    a+='<rect x="48" y="140" width="'+u+'" height="'+u+'" class="faceT edge"/>';
-    a+='<rect x="48" y="166" width="'+u+'" height="'+u+'" class="faceT edge"/>';
-    a+=T(61,212,'左面看');
+    a+='<rect x="282" y="225" width="'+u+'" height="'+u+'" class="faceT edge"/>';
+    a+='<rect x="282" y="245" width="'+u+'" height="'+u+'" class="faceT edge"/>';
+    a+=T(292,218,'左面看');
    }
-   return W(a);
+   a+='</svg></div>';
+   return a;
+  },
+  mount3d:function(s){
+   var cv=document.getElementById('g3d');
+   G3D.mount(cv,function(){
+    return G3D.lshape([86,150,190]).map(function(f){
+     return {v:f.v.map(function(p){return [p[0]-1,p[1]-1,p[2]-0.5];}),col:f.col};
+    });
+   },{cx:158,cy:170,scale:72,auto:true});
   }
  },
  {
@@ -565,15 +704,49 @@ M1={
    '把它重新折起来，又变回正方体。',
    '正方体的展开图不止一种，以后我们会慢慢认识。'],
   art:function(s){
-   var u=34,x=120,y=120,a='';
-   if(s>=2){
-    a+='<rect x="'+x+'" y="'+(y-u)+'" width="'+u+'" height="'+u+'" class="faceG edge"/>';
-    for(var k=0;k<4;k++)a+='<rect x="'+(x+k*u)+'" y="'+y+'" width="'+u+'" height="'+u+'" class="faceT edge"/>';
-    a+='<rect x="'+(x+u)+'" y="'+(y+u)+'" width="'+u+'" height="'+u+'" class="faceG edge"/>';
-    a+=T(220,255,'一四一型展开图');
+   var a='<div style="position:relative">'+g3dCanvas('g3d');
+   a+='<svg viewBox="0 0 420 330" style="position:absolute;inset:0;pointer-events:none">'+SST;
+   a+=T(210,310,s>=4?'折成正方体':'一四一型展开图','lblg');
+   a+='</svg></div>';
+   return a;
+  },
+  mount3d:function(s){
+   // 绕竖直(y)轴 / 水平(x)轴旋转（轴分别过指定点）
+   function rY(p,ax,ang){var c=Math.cos(ang),sn=Math.sin(ang),dx=p[0]-ax,dz=p[2];
+    return [ax+dx*c-dz*sn,p[1],dx*sn+dz*c];}
+   function rX(p,ay,ang){var c=Math.cos(ang),sn=Math.sin(ang),dy=p[1]-ay,dz=p[2];
+    return [p[0],ay+dy*c-dz*sn,dy*sn+dz*c];}
+   var D9=Math.PI/2;
+   // 展开态（z=0 平面）6 个面
+   var FLAT=[
+    {q:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]],col:[86,150,190]},
+    {q:[[1,-1,0],[3,-1,0],[3,1,0],[1,1,0]],col:[90,150,180]},
+    {q:[[3,-1,0],[5,-1,0],[5,1,0],[3,1,0]],col:[86,150,190]},
+    {q:[[-3,-1,0],[-1,-1,0],[-1,1,0],[-3,1,0]],col:[90,150,180]},
+    {q:[[-1,1,0],[1,1,0],[1,3,0],[-1,3,0]],col:[200,160,90]},
+    {q:[[-1,-3,0],[1,-3,0],[1,-1,0],[-1,-1,0]],col:[200,160,90]}
+   ];
+   function build(t){
+    return FLAT.map(function(f,i){
+     var q=f.q.map(function(p){
+      if(i===1)return rY(p,1,-D9*t);
+      if(i===2)return rY(rY(p,3,-D9*t),1,-D9*t);
+      if(i===3)return rY(p,-1,D9*t);
+      if(i===4)return rX(p,1,-D9*t);
+      if(i===5)return rX(p,-1,D9*t);
+      return p.slice();
+     });
+     return {v:q,col:f.col};
+    });
    }
-   if(s>=4){a+=cube(300,150,70,80,30)+T(335,255,'折成正方体');}
-   return W(a);
+   var t=s>=4?0:0,target=s>=4?1:0;
+   var ctrl=G3D.mount(document.getElementById('g3d'),function(){return build(t);},
+    {cx:210,cy:165,scale:52,auto:false});
+   (function ease(){
+    if(!ctrl.run)return;
+    t+=(target-t)*0.08;if(Math.abs(target-t)<0.004)t=target;
+    requestAnimationFrame(ease);
+   })();
   }
  },
  {
@@ -586,12 +759,44 @@ M1={
    '它们还会运动：点动成线，线动成面，面动成体。',
    '其中，点是构成图形的基本元素。'],
   art:function(s){
-   var a='';
-   if(s>=1){a+=cyl(90,90,40,14,120)+T(90,235,'平的面和曲的面');}
-   if(s>=2){a+='<line x1="250" y1="100" x2="370" y2="100" class="lng"/>'+T(310,80,'面相交成线');}
-   if(s>=3){a+='<line x1="280" y1="150" x2="360" y2="220" class="ln"/><line x1="360" y1="150" x2="280" y2="220" class="ln"/>'+P(320,185,6)+T(320,250,'线相交成点');}
-   if(s>=4){a+='<circle cx="60" cy="270" r="4" class="pt"/><line x1="40" y1="285" x2="120" y2="285" class="dash"/>';}
-   return W(a);
+   if(s<4){
+    var a='';
+    if(s>=1){a+=cyl(90,90,40,14,120)+T(90,235,'平的面和曲的面');}
+    if(s>=2){a+='<line x1="250" y1="100" x2="370" y2="100" class="lng"/>'+T(310,80,'面相交成线');}
+    if(s>=3){a+='<line x1="280" y1="150" x2="360" y2="220" class="ln"/><line x1="360" y1="150" x2="280" y2="220" class="ln"/>'+P(320,185,6)+T(320,250,'线相交成点');}
+    return W(a);
+   }
+   var b='<div style="position:relative">'+g3dCanvas('g3d');
+   b+='<svg viewBox="0 0 420 330" style="position:absolute;inset:0;pointer-events:none">'+SST;
+   b+=T(120,148,'点动成线')+T(288,148,'线动成面')+T(210,305,'面动成体','lblg');
+   b+='</svg></div>';
+   return b;
+  },
+  mount3d:function(s){
+   if(s<4)return;
+   var GOLD=[230,190,110],BLUE=[90,150,190],SKY=[120,170,210];
+   function withOp(faces,op){return faces.map(function(f){f.op=op;return f});}
+   function build(p){
+    var F=[];
+    F=F.concat(G3D.box(-3.1,-1.5,1.16,1.24,-0.03,0.03,SKY));
+    var px=-3.1+1.6*p;
+    F=F.concat(G3D.box(px-0.09,px+0.09,1.11,1.29,-0.09,0.09,GOLD));
+    F=F.concat(withOp(G3D.box(1.1,2.5,0.5,0.5+1.4*p,-0.02,0.02,BLUE),0.45));
+    var ly=0.5+1.4*p;
+    F=F.concat(G3D.box(1.1,2.5,ly-0.03,ly+0.03,-0.05,0.05,GOLD));
+    F=F.concat(withOp(G3D.box(-0.8,0.8,-2.1,-0.9,0,1.4*p,BLUE),0.4));
+    var z=1.4*p;
+    F=F.concat(G3D.box(-0.8,0.8,-2.1,-0.9,z-0.04,z+0.04,GOLD));
+    return F;
+   }
+   var p=0,dir=1;
+   var ctrl=G3D.mount(document.getElementById('g3d'),function(){return build(p);},
+    {cx:210,cy:175,scale:38,auto:false});
+   (function loop(){
+    if(!ctrl.run)return;
+    p+=dir*0.015;if(p>=1){p=1;dir=-1;}if(p<=0){p=0;dir=1;}
+    requestAnimationFrame(loop);
+   })();
   }
  }
  ]
