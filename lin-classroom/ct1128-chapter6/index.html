@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>林老师 · 第六章几何图形初步 · 看得见的几何</title>
+<style>
+:root{
+  --bg:#0b1521; --bg2:#102333; --card:#152b3a; --card2:#193748;
+  --line:#2c4656; --gold:#efca83; --gold2:#f0c87c;
+  --txt:#edf3f5; --muted:#a8bdc9; --green:#a4e5b9; --red:#ffc39b; --blue:#8fc7e8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark;background:var(--bg)}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -10%,#16303f 0%,var(--bg) 60%);
+  color:var(--txt);font:15px/1.55 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:0 14px 26px}
+button{cursor:pointer;color:inherit;font:inherit;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;min-height:46px;padding:10px 14px;touch-action:manipulation;transition:transform .08s,background .2s}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(135deg,#f3d49b,#e6bd6f);border-color:#e6bd6f;color:#221a0c;font-weight:800}
+button.ghost{background:transparent}
+button:disabled{opacity:.35;pointer-events:none}
+h1{font-size:24px;margin:4px 0 2px}
+h2{font-size:19px;margin:6px 0}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+.gold{color:var(--gold)} .green{color:var(--green)} .red{color:var(--red)} .blue{color:var(--blue)}
+.view{display:none;animation:fade .3s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 顶部 */
+.topbar{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0}
+.topbar .back{min-height:40px;padding:8px 12px;font-size:13px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#27504c,#17324a);border:1px solid #3a6170;font-size:18px}
+.brand b{font-size:15px;display:block;line-height:1.2}
+.brand small{color:var(--muted);font-size:11px}
+
+/* 首页 hero */
+.hero{background:linear-gradient(135deg,#1a3747,#122636);border:1px solid var(--line);border-radius:20px;
+  padding:18px 16px;margin:8px 0 16px}
+.hero .kicker{display:inline-block;font-size:12px;color:#1d2a14;background:var(--gold);font-weight:800;
+  padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.hero h1{font-size:23px;line-height:1.3}
+.hero p{color:#c8d8e0;font-size:14px;margin:8px 0 0}
+.module{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px;margin-bottom:11px;min-height:78px}
+.module .num{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-weight:800;
+  background:#213f52;border:1px solid #385d6e;color:var(--gold)}
+.module b{display:block;font-size:16px;margin-bottom:3px}
+.module small{color:var(--muted);font-weight:400;display:block;line-height:1.4}
+.module .arr{margin-left:auto;color:var(--gold);font-size:20px}
+
+/* 主题列表 */
+.topic{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:10px;background:var(--card)}
+.topic .t{font-weight:700;font-size:15px}
+.topic .s{color:var(--muted);font-size:12px;margin-top:3px}
+.topic .n{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 7px;border-radius:8px;
+  background:#244a40;color:var(--green);font-size:12px;font-weight:800;margin-right:9px}
+
+/* 课堂 */
+.stage{background:linear-gradient(160deg,#122a38,#0e202e);border:1px solid var(--line);border-radius:18px;
+  padding:10px 10px 6px;margin:6px 0}
+.stage .crumbs{font-size:12px;color:var(--muted);padding:2px 6px 8px}
+.stage .crumbs b{color:var(--gold)}
+.artbox{display:grid;place-items:center}
+.artbox svg{width:100%;max-width:430px;height:auto;max-height:46vh}
+.say{background:linear-gradient(130deg,#17313e,#112633);border:1px solid #33545f;border-radius:16px;
+  padding:13px 15px;margin:12px 0;min-height:78px;position:relative}
+.say .who{font-size:12px;color:var(--gold);font-weight:800;margin-bottom:5px}
+.say .txt{font-size:clamp(16px,4.2vw,18px);line-height:1.6}
+.say .stepno{position:absolute;right:12px;top:12px;font-size:11px;color:var(--muted)}
+.progress{height:5px;background:#1c3543;border-radius:99px;overflow:hidden;margin:4px 0 12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#e6bd6f,#f3d49b);transition:width .3s}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.controls .wide{grid-column:1/-1}
+.ctrl-row{display:flex;gap:9px;margin-top:9px}
+.ctrl-row button{flex:1}
+.tagline{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+.pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:0 4px}
+.finish{text-align:center;padding:24px 10px}
+.finish .big{font-size:40px;margin-bottom:8px}
+@media (min-width:700px){
+  .artbox svg{max-height:52vh}
+  .module,.topic{border-radius:14px}
+}
+</style>
+<script>/* audio-shim-v3 */
+(function(){
+ try{
+  if(window.__linTTSv3)return;window.__linTTSv3=true;
+  var MAP={"先看我们身边。积木、罐头、皮球，这些物体都占着一块空间，是立体的。":"audio/0.mp3","像长方体、正方体，它们的各个部分，不在同一个平面内。":"audio/1.mp3","圆柱、圆锥，还有球，也都是常见的立体图形。":"audio/2.mp3","包装盒常常是棱柱，金字塔的样子，是棱锥。":"audio/3.mp3","记住这个判断标准：各部分不都在同一平面内的图形，叫作立体图形。":"audio/4.mp3","再看另一类。线段、角、三角形，它们的各部分，都在同一个平面内。":"audio/5.mp3","长方形、圆，也都是平面图形。":"audio/6.mp3","立体图形和平面图形虽然不同，但它们是有联系的。":"audio/7.mp3","看这个长方体，它的每个侧面，其实就是一个长方形。":"audio/8.mp3","所以很多立体图形，是由平面图形组成的。":"audio/9.mp3","研究立体图形，常常把它变成平面图形来看。":"audio/10.mp3","这是用小正方体搭成的一个几何体。":"audio/11.mp3","从正面看，看到的是这样几个正方形。":"audio/12.mp3","从上面看，形状不一样。":"audio/13.mp3","再从左面看，又得到一个图形。":"audio/14.mp3","所以同一个立体图形，从不同方向看，会得到不同的平面图形。":"audio/15.mp3","有些立体图形，是由平面图形围成的。":"audio/16.mp3","把它的表面沿着棱剪开、铺平，就得到展开图。":"audio/17.mp3","看，这是正方体的一种展开图，叫一四一型。":"audio/18.mp3","中间四个正方形，上下各一个。":"audio/19.mp3","把它重新折起来，又变回正方体。":"audio/20.mp3","正方体的展开图不止一种，以后我们会慢慢认识。":"audio/21.mp3","最后认识构成图形的四个基本元素：点、线、面、体。":"audio/22.mp3","包围着体的是面，面有的平、有的曲。":"audio/23.mp3","面和面相交的地方，形成线。":"audio/24.mp3","线和线相交的地方，就是点。":"audio/25.mp3","它们还会运动：点动成线，线动成面，面动成体。":"audio/26.mp3","其中，点是构成图形的基本元素。":"audio/27.mp3","先认识直线。经过一个点，能画出多少条直线呢？":"audio/28.mp3","动手画就知道，经过一个点，可以画无数条直线。":"audio/29.mp3","那经过两个点呢？":"audio/30.mp3","经过两点，有一条直线，而且只有一条。":"audio/31.mp3","简单说：两点确定一条直线。":"audio/32.mp3","直线可以用两个大写字母表示，比如直线 AB，也可以用一个小写字母表示。":"audio/33.mp3","在直线上取两个点，就得到线段。":"audio/34.mp3","线段有两个端点，不能无限延伸。":"audio/35.mp3","如果只在一端有端点，另一端无限延伸，这就是射线。":"audio/36.mp3","射线用端点和另一个点表示，比如射线 OA。":"audio/37.mp3","射线和线段，其实都是直线的一部分。":"audio/38.mp3","两条线段，哪条长、哪条短？":"audio/39.mp3","可以把它们放在一起，让一个端点对齐来比较。":"audio/40.mp3","也可以用刻度尺，量出它们的长度。":"audio/41.mp3","只用没有刻度的直尺和圆规来画图，叫尺规作图。":"audio/42.mp3","用尺规作图，可以作一条线段等于已知线段。":"audio/43.mp3","看这两个点，连接它们可以有很多条路。":"audio/44.mp3","有弯的，也有折的。":"audio/45.mp3","在所有连线中，线段最短。":"audio/46.mp3","简单说：两点之间，线段最短。":"audio/47.mp3","连接两点的线段的长度，叫作这两点之间的距离。":"audio/48.mp3","线段也可以做加减。":"audio/49.mp3","看，点 M 把线段 AB 分成相等的两段。":"audio/50.mp3","AM 等于 MB，点 M 就叫线段 AB 的中点。":"audio/51.mp3","整条线段 AB，等于 AM 加 MB。":"audio/52.mp3","类似地，还有三等分点、四等分点。":"audio/53.mp3","生活中处处有角，钟面上时针和分针，就组成一个角。":"audio/54.mp3","有公共端点的两条射线，组成的图形叫角。":"audio/55.mp3","这个公共端点，是角的顶点，两条射线是角的两条边。":"audio/56.mp3","角也可以看成一条射线，绕着端点旋转形成的。":"audio/57.mp3","旋转成一条直线时叫平角，旋转一周重合时叫周角。":"audio/58.mp3","角可以用三个字母表示，比如角 AOB，顶点 O 写在中间。":"audio/59.mp3","角的大小，用度、分、秒来表示。":"audio/60.mp3","把一个周角平均分成 360 份，每一份就是 1 度。":"audio/61.mp3","1 度再分成 60 份，每份是 1 分。":"audio/62.mp3","1 分再分成 60 份，每份是 1 秒。":"audio/63.mp3","度分秒和时间一样，都是 60 进制。":"audio/64.mp3","1 周角等于 360 度，1 平角等于 180 度。":"audio/65.mp3","和线段一样，角也能比较大小。":"audio/66.mp3","把顶点和一条边对齐，就能看出哪个角大。":"audio/67.mp3","角也能相加、相减。":"audio/68.mp3","看，从角的顶点出发，射线 OB 把这个角分成两个相等的角。":"audio/69.mp3","这条射线，就叫这个角的平分线。":"audio/70.mp3","看这副三角尺，除了直角，另外两个角加起来正好是 90 度。":"audio/71.mp3","如果两个角的和等于 90 度，就说这两个角互为余角。":"audio/72.mp3","如果两个角的和等于 180 度，就说这两个角互为补角。":"audio/73.mp3","互余是拼成直角，互补是拼成平角。":"audio/74.mp3","想一个问题：同一个角的两个余角，大小有什么关系？":"audio/75.mp3","它们都等于 90 度减去这个角，所以相等。":"audio/76.mp3","这就是：同角或等角的余角相等。":"audio/77.mp3","补角也一样：同角或等角的补角相等。":"audio/78.mp3","这个性质，以后推理会经常用到。":"audio/79.mp3"};
+  var NORM={};
+  (function(){
+   for(var k in MAP){
+    var n=k.replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
+    if(n&&!NORM[n])NORM[n]=MAP[k];
+   }
+  })();
+  function fuzzy(t){
+   var n=(t||'').replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
+   if(!n)return null;
+   if(NORM[n])return NORM[n];
+   if(n.length>=3){
+    for(var k in NORM){if(k.length>n.length&&k.indexOf(n)===0)return NORM[k]}
+   }
+   return null;
+  }
+  var NativeSS=window.speechSynthesis||null;
+  var NativeUtt=window.SpeechSynthesisUtterance||null;
+
+  /* ---------- utterance ---------- */
+  function LinUtt(text){
+   var self=this;
+   this.text=text==null?'':String(text);
+   this.lang='zh-CN';this.rate=1;this.pitch=1;this.volume=1;this.voice=null;
+   this.onstart=null;this.onend=null;this.onerror=null;this.onpause=null;this.onresume=null;this.onboundary=null;this.onmark=null;
+   this.__ev={};
+   this.addEventListener=function(t,f){if(!f)return;(self.__ev[t]=self.__ev[t]||[]).push(f)};
+   this.removeEventListener=function(t,f){var a=self.__ev[t]||[],i=a.indexOf(f);if(i>=0)a.splice(i,1)};
+   this.dispatchEvent=function(ev){var t=ev&&ev.type,h=self['on'+t];if(typeof h==='function'){try{h.call(self,ev)}catch(e){}}var a=self.__ev[t]||[];for(var i=0;i<a.length;i++){try{a[i].call(self,ev)}catch(e){}}return true};
+  }
+  try{window.SpeechSynthesisUtterance=LinUtt}catch(e){}
+
+  /* ---------- audio element (reused) ---------- */
+  var el=null,active=null,token=0;
+  function audioEl(){if(!el){el=new Audio();el.preload='auto';try{el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','')}catch(e){}}return el}
+  function stopAudio(){token++;if(active){var a=active;active=null;try{a.__linStop=1;a.onended=null;a.onerror=null;a.pause()}catch(e){}}}
+  function log(a,b,c){try{window.__linLog&&window.__linLog(a,b,c)}catch(e){}}
+  function fire(u,t){log('fire:'+t,u.text);try{u.dispatchEvent({type:t,charIndex:0,elapsedTime:0,name:''})}catch(e){}}
+
+  function playFile(file,u,onFail){
+   var a=new Audio(),finished=false,guard=0;
+   active=a;
+   function clearGuard(){if(guard){clearTimeout(guard);guard=0}}
+   function done(ok){
+    if(finished)return;finished=true;clearGuard();
+    if(active===a)active=null;
+    try{a.onended=null;a.onerror=null;a.pause()}catch(e){}
+    log(ok?'audio-end':'audio-fail',u.text);
+    if(ok){fire(u,'end')}else{onFail&&onFail()}
+   }
+   a.onended=function(){done(true)};
+   a.onerror=function(){done(false)};
+   a.preload='auto';
+   try{a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','')}catch(e){}
+   try{a.src=file}catch(e){done(false);return}
+   a.onloadedmetadata=function(){
+    clearGuard();
+    var d=0;try{d=a.duration}catch(e){}
+    guard=setTimeout(function(){done(true)},(isFinite(d)&&d>0)?d*1000+1200:9000);
+   };
+   guard=setTimeout(function(){done(true)},9000);
+   fire(u,'start');
+   var p=null;
+   try{p=a.play()}catch(e){done(false);return}
+   if(p&&p.then){p.catch(function(){if(finished||a.__linStop)return;done(false)})}
+  }
+
+  function playSeq(files,u){
+   fire(u,'start');
+   var i=0,stopped=false;
+   function next(){
+    if(i>=files.length){fire(u,'end');return}
+    var a=new Audio(),f=files[i++],settled=false;
+    active=a;
+    function clearG(){if(a.__g){clearTimeout(a.__g);a.__g=0}}
+    function ok(){if(settled)return;settled=true;clearG();if(active===a)active=null;try{a.onended=null;a.onerror=null;a.pause()}catch(e){}next()}
+    function bad(){if(settled)return;settled=true;clearG();if(active===a)active=null;fire(u,'end')}
+    a.onended=ok;a.onerror=bad;a.preload='auto';
+    try{a.setAttribute('playsinline','');a.src=f}catch(e){bad();return}
+    a.onloadedmetadata=function(){clearG();var d=0;try{d=a.duration}catch(e){}a.__g=setTimeout(ok,(isFinite(d)&&d>0)?d*1000+1200:9000)};
+    a.__g=setTimeout(ok,9000);
+    var p=null;try{p=a.play()}catch(e){bad();return}
+    if(p&&p.then)p.catch(function(){if(a.__linStop||settled)return;bad()});
+   }
+   next();
+  }
+
+  function silent(u){
+   fire(u,'start');
+   var n=(u.text||'').length||1;
+   setTimeout(function(){fire(u,'end')},Math.min(6000,Math.max(350,n*130)));
+  }
+
+  function nativeFallback(u){
+   if(!NativeSS||!NativeUtt){silent(u);return}
+   var started=false,finished=false,nu=null;
+   function fin(){if(finished)return;finished=true;fire(u,'end')}
+   try{
+    nu=new NativeUtt(u.text);
+    nu.lang=u.lang||'zh-CN';nu.rate=u.rate||1;nu.pitch=u.pitch||1;nu.volume=u.volume==null?1:u.volume;
+    if(u.voice){try{nu.voice=u.voice}catch(e){}}
+    nu.onstart=function(){if(finished)return;started=true;fire(u,'start')};
+    nu.onend=function(){fin()};
+    nu.onerror=function(){fin()};
+    NativeSS.speak(nu)
+   }catch(e){silent(u);return}
+   setTimeout(function(){
+    if(!started&&!finished){finished=true;try{NativeSS.cancel()}catch(e){}fire(u,'start');setTimeout(function(){fire(u,'end')},150)}
+   },900);
+  }
+
+  function speak(u){
+   stopAudio();
+   if(!u){return}
+   var file=MAP[u.text];
+   if(!file&&u.text){
+    var parts=(u.text.match(/[^。！？；，、]+[。！？；，、]*/g)||[]).filter(function(x){return x&&x.trim()});
+    if(parts.length>1){
+     var fs=[];
+     for(var i2=0;i2<parts.length;i2++){var f2=MAP[parts[i2]];if(!f2){fs=null;break}fs.push(f2)}
+     if(fs){log('hit-seq',u.text);playSeq(fs,u);return}
+    }
+   }
+   if(!file){file=fuzzy(u.text);if(file)log('hit-fuzzy',u.text)}
+   log(file?'hit':'miss',u.text);
+   if(file){playFile(file,u,function(){nativeFallback(u)});return}
+   nativeFallback(u);
+  }
+
+  var FAKE=[{name:'Xiaoxiao Lin Audio',lang:'zh-CN',localService:false,default:true,voiceURI:'lin-audio'}];
+  var synth={
+   speaking:false,pending:false,paused:false,onvoiceschanged:null,
+   getVoices:function(){return FAKE.slice()},
+   speak:function(u){synth.pending=true;speak(u);synth.pending=false},
+   cancel:function(){stopAudio();if(NativeSS){try{NativeSS.cancel()}catch(e){}}},
+   pause:function(){synth.paused=true;if(active){try{active.pause()}catch(e){}}},
+   resume:function(){synth.paused=false;if(active){try{active.play()}catch(e){}}},
+   addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return true}
+  };
+  var replaced=false;
+  try{Object.defineProperty(window,'speechSynthesis',{value:synth,configurable:true,writable:true})}catch(e){}
+  try{replaced=(window.speechSynthesis===synth)}catch(e){}
+  if(!replaced){try{window.speechSynthesis=synth;replaced=(window.speechSynthesis===synth)}catch(e){}}
+  if(!replaced&&NativeSS){
+   try{
+    NativeSS.speak=function(u){synth.speak(u)};
+    NativeSS.cancel=function(){synth.cancel()};
+    NativeSS.getVoices=function(){return FAKE.slice()};
+    NativeSS.pause=function(){synth.pause()};
+    NativeSS.resume=function(){synth.resume()};
+    replaced=true;
+   }catch(e){}
+  }
+
+  /* ---------- 手势内预热媒体许可（临时元素，不干扰播放元素） ---------- */
+  try{
+   var unlocked=false;
+   function unlock(){
+    if(unlocked)return;unlocked=true;
+    try{var a=new Audio("data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==");a.play&&a.play().then(function(){try{a.pause()}catch(e){}}).catch(function(){})}catch(e){}
+   }
+   document.addEventListener('pointerdown',unlock,true);
+   document.addEventListener('touchstart',unlock,true);
+   document.addEventListener('click',unlock,true);
+  }catch(e){}
+ }catch(e){}
+})();
+</script></head>
+<body>
+<main>
+  <!-- 首页 -->
+  <section class="view on" id="view-home">
+    <div class="topbar">
+      <div class="brand"><span class="dot">📐</span>
+        <div><b>林老师数学教室</b><small>七年级 · 看得见的几何</small></div>
+      </div>
+    </div>
+    <div class="hero">
+      <span class="kicker">第六章 · 几何图形初步</span>
+      <h1>把图形看明白，<br>几何其实一点都不难</h1>
+      <p>几何研究物体的<b class="gold">形状、大小和位置关系</b>。这一章我们像观察实物一样，一步步认识立体图形、线段和角。</p>
+    </div>
+    <div id="module-list"></div>
+    <p class="tagline">每一次认真观察，都是一次进步</p>
+  </section>
+
+  <!-- 主题列表 -->
+  <section class="view" id="view-topics">
+    <div class="topbar">
+      <button class="back" onclick="goHome()">‹ 返回</button>
+      <div class="brand"><div id="module-title"></div></div>
+    </div>
+    <div id="topic-list"></div>
+  </section>
+
+  <!-- 课堂 -->
+  <section class="view" id="view-lesson">
+    <div class="topbar">
+      <button class="back" onclick="backToTopics()">‹ 选主题</button>
+      <div class="brand"><small id="lesson-crumb"></small></div>
+    </div>
+    <div class="stage">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="artbox" id="artbox"></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="say">
+      <div class="stepno" id="stepno"></div>
+      <div class="who">林老师</div>
+      <div class="txt" id="saytext"></div>
+    </div>
+    <div class="controls">
+      <button class="wide primary" id="nextbtn" onclick="nextStep()">下一步</button>
+      <div class="ctrl-row">
+        <button onclick="prevStep()">上一步</button>
+        <button onclick="replay()">↻ 重播</button>
+        <button id="autobtn" onclick="toggleAuto()">自动：开</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 完成 -->
+  <section class="view" id="view-done">
+    <div class="finish">
+      <div class="big">🎯</div>
+      <h2 id="done-title">这个主题学完了</h2>
+      <p class="muted" id="done-sub"></p>
+      <div style="margin-top:18px">
+        <button class="primary" onclick="backToTopics()">再选一个主题</button>
+        <button class="ghost" onclick="goHome()">回首页</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= 引擎 ================= */
+var MODULES = [], curM=0, curT=0, curS=0, auto=true, speaking=false, token=0;
+function $(id){return document.getElementById(id);}
+function show(v){
+  ['home','topics','lesson','done'].forEach(function(k){$('view-'+k).classList.remove('on');});
+  $('view-'+v).classList.add('on'); window.scrollTo(0,0);
+}
+function goHome(){stopSpeak();show('home');renderModules();}
+function openModule(m){curM=m;curT=0;
+  $('module-title').innerHTML='<b>'+MODULES[m].title+'</b><br><small>'+MODULES[m].sub+'</small>';
+  renderTopics();show('topics');}
+function backToTopics(){stopSpeak();show('topics');}
+function openLesson(m,t){curM=m;curT=t;curS=0;
+  $('lesson-crumb').textContent=MODULES[m].title+' · '+MODULES[m].topics[t].title;
+  show('lesson');renderStep();}
+function renderModules(){
+  var h='';MODULES.forEach(function(m,i){
+    h+='<button class="module" onclick="openModule('+i+')"><span class="num">'+(i+1)+'</span>'+
+       '<div><b>'+m.title+'</b><small>'+m.sub+'</small></div><span class="arr">›</span></button>';});
+  $('module-list').innerHTML=h;
+}
+function renderTopics(){
+  var h='';MODULES[curM].topics.forEach(function(t,i){
+    h+='<button class="topic" onclick="openLesson('+curM+','+i+')"><span class="n">'+(i+1)+'</span>'+
+       '<span class="t">'+t.title+'</span><div class="s">'+t.sub+'</div></button>';});
+  $('topic-list').innerHTML=h;
+}
+function topic(){return MODULES[curM].topics[curT];}
+function renderStep(){
+  var tp=topic(), n=tp.says.length;
+  $('artbox').innerHTML=tp.art(curS);
+  $('saytext').textContent=tp.says[curS];
+  $('stepno').textContent=(curS+1)+' / '+n;
+  $('crumbs').innerHTML='<b>'+tp.title+'</b>';
+  $('bar').style.width=((curS+1)/n*100)+'%';
+  $('nextbtn').textContent=(curS===n-1)?'学完这个主题 ✓':'下一步';
+  if(auto){doSpeak(tp.says[curS],function(){ if(curS<n-1){curS++;renderStep();}else{finishTopic();} });}
+}
+function nextStep(){
+  stopSpeak();
+  if(curS<topic().says.length-1){curS++;renderStep();}else{finishTopic();}
+}
+function prevStep(){stopSpeak();if(curS>0){curS--;renderStep();}}
+function replay(){stopSpeak();renderStep();}
+function toggleAuto(){auto=!auto;$('autobtn').textContent='自动：'+(auto?'开':'关');if(!auto)stopSpeak();}
+function finishTopic(){stopSpeak();
+  $('done-title').textContent='「'+topic().title+'」学完了';
+  $('done-sub').textContent='你已经看完这个主题的全部 '+topic().says.length+' 步讲解';
+  show('done');}
+
+/* ---- 语音：封装 Web Speech（shim 注入后会走预生成 MP3） ---- */
+function doSpeak(text, onend){
+  try{
+    if(!('speechSynthesis' in window)){var d=Math.min(5000,Math.max(500,text.length*140));setTimeout(onend,d);return;}
+    var my=++token; speaking=true;
+    var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.96;
+    var done=function(){if(my===token){speaking=false;onend&&onend();}};
+    u.onend=done; u.onerror=done;
+    var guard=setTimeout(done, Math.max(4000,text.length*260));
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){setTimeout(onend,800);}
+}
+function stopSpeak(){token++;speaking=false;try{speechSynthesis.cancel();}catch(e){}}
+
+/* ================= SVG 基础库 ================= */
+var SST='<style>'+
+ '.edge{fill:none;stroke:#dfeef5;stroke-width:2;stroke-linejoin:round}'+
+ '.faceT{fill:#3f6f86}.faceL{fill:#274c60}.faceR{fill:#1d3a4c}'+
+ '.faceG{fill:#caa25a;opacity:.92}.faceB{fill:#3563a8;opacity:.85}'+
+ '.lbl{fill:#eef6fa;font:13px system-ui;font-weight:700;text-anchor:middle}'+
+ '.lblg{fill:#f0c87c;font:13px system-ui;font-weight:800;text-anchor:middle}'+
+ '.pt{fill:#f0c87c;stroke:#fff;stroke-width:1.5}'+
+ '.ln{fill:none;stroke:#eef6fa;stroke-width:3;stroke-linecap:round}'+
+ '.lng{fill:none;stroke:#f0c87c;stroke-width:3;stroke-linecap:round}'+
+ '.dash{fill:none;stroke:#8fc7e8;stroke-width:2;stroke-dasharray:6 6}'+
+ '.angfill{fill:#f0c87c;opacity:.22}'+
+ '.angarc{fill:none;stroke:#f0c87c;stroke-width:2.5}'+
+ '</style>';
+function W(inner){return '<svg viewBox="0 0 420 330" role="img">'+SST+inner+'</svg>';}
+function T(x,y,t,c){return '<text x="'+x+'" y="'+y+'" class="'+(c||'lbl')+'">'+t+'</text>';}
+function P(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+(r||5)+'" class="pt"/>';}
+// 等距立方体（前左下角 x,y；宽 w 高 h；深 d）
+function cube(x,y,w,h,d,fc){
+ var s='';
+ s+='<polygon points="'+x+','+y+' '+(x+d)+','+(y-d)+' '+(x+w+d)+','+(y-d)+' '+(x+w)+','+y+'" class="faceT"/>';
+ s+='<polygon points="'+x+','+y+' '+(x+d)+','+(y-d)+' '+(x+d)+','+(y+h-d)+' '+(x)+','+(y+h)+'" class="faceL"/>';
+ s+='<polygon points="'+(x+w)+','+y+' '+(x+w+d)+','+(y-d)+' '+(x+w+d)+','+(y+h-d)+' '+(x+w)+','+(y+h)+'" class="faceR"/>';
+ s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" class="edge" fill="none"/>';
+ if(fc)s+='<polygon points="'+x+','+y+' '+(x+d)+','+(y-d)+' '+(x+w+d)+','+(y-d)+' '+(x+w)+','+y+'" class="faceG"/>';
+ return s;
+}
+// 圆柱
+function cyl(cx,cy,rx,ry,h){
+ var s='';
+ s+='<path d="M '+(cx-rx)+' '+(cy+h)+' L '+(cx-rx)+' '+cy+' A '+rx+' '+ry+' 0 0 0 '+(cx+rx)+' '+cy+' L '+(cx+rx)+' '+(cy+h)+' A '+rx+' '+ry+' 0 0 1 '+(cx-rx)+' '+(cy+h)+' Z" class="faceL"/>';
+ s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" class="faceT edge"/>';
+ s+='<path d="M '+(cx-rx)+' '+(cy+h)+' A '+rx+' '+ry+' 0 0 0 '+(cx+rx)+' '+(cy+h)+'" class="edge"/>';
+ return s;
+}
+// 圆锥
+function cone(cx,apex,baseY,rx){
+ var s='';
+ s+='<path d="M '+cx+' '+apex+' L '+(cx-rx)+' '+baseY+' A '+rx+' '+(rx*0.32)+' 0 0 0 '+(cx+rx)+' '+baseY+' Z" class="faceL"/>';
+ s+='<path d="M '+(cx-rx)+' '+baseY+' A '+rx+' '+(rx*0.32)+' 0 0 0 '+(cx+rx)+' '+baseY+'" class="edge"/>';
+ s+='<line x1="'+cx+'" y1="'+apex+'" x2="'+(cx-rx)+'" y2="'+baseY+'" class="edge"/>';
+ s+='<line x1="'+cx+'" y1="'+apex+'" x2="'+(cx+rx)+'" y2="'+baseY+'" class="edge"/>';
+ return s;
+}
+// 球
+function sphere(cx,cy,r){
+ return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="faceT"/>'+
+ '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="edge"/>'+
+ '<ellipse cx="'+(cx-r*0.32)+'" cy="'+(cy-r*0.35)+'" rx="'+(r*0.28)+'" ry="'+(r*0.16)+'" fill="#dfeef5" opacity=".55"/>';
+}
+// 三棱柱
+function prism(x,y,w,h,d){
+ var s='';
+ s+='<polygon points="'+x+','+(y+h)+' '+(x+d)+','+(y+h-d)+' '+(x+d)+','+(y-d)+' '+(x)+','+y+'" class="faceL"/>';
+ s+='<polygon points="'+x+','+y+' '+(x+d)+','+(y-d)+' '+(x+w+d)+','+(y-d)+' '+(x+w)+','+y+'" class="faceT"/>';
+ s+='<polygon points="'+x+','+(y+h)+' '+(x+d)+','+(y+h-d)+' '+(x+w+d)+','+(y+h-d)+' '+(x+w)+','+(y+h)+'" class="faceR edge"/>';
+ s+='<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y+h)+'" class="edge"/>';
+ return s;
+}
+// 四棱锥
+function pyramid(cx,top,baseY,half,d){
+ var s='';
+ s+='<polygon points="'+cx+','+top+' '+(cx-half)+','+baseY+' '+(cx-half+d)+','+(baseY-d)+'" class="faceL"/>';
+ s+='<polygon points="'+cx+','+top+' '+(cx-half+d)+','+(baseY-d)+' '+(cx+half+d)+','+(baseY-d)+'" class="faceT"/>';
+ s+='<polygon points="'+cx+','+top+' '+(cx+half+d)+','+(baseY-d)+' '+(cx+half)+','+baseY+'" class="faceR"/>';
+ s+='<polygon points="'+(cx-half)+','+baseY+' '+(cx-half+d)+','+(baseY-d)+' '+(cx+half+d)+','+(baseY-d)+' '+(cx+half)+','+baseY+'" class="edge"/>';
+ return s;
+}
+/* ========== 模块占位（后续追加） ========== */
+/* ================= 模块一 6.1 几何图形 ================= */
+M1={
+ title:'6.1 几何图形', sub:'立体图形 · 平面图形 · 展开图 · 点线面体',
+ topics:[
+ {
+  title:'认识立体图形', sub:'长方体、圆柱、球、棱柱、棱锥',
+  says:[
+   '先看我们身边。积木、罐头、皮球，这些物体都占着一块空间，是立体的。',
+   '像长方体、正方体，它们的各个部分，不在同一个平面内。',
+   '圆柱、圆锥，还有球，也都是常见的立体图形。',
+   '包装盒常常是棱柱，金字塔的样子，是棱锥。',
+   '记住这个判断标准：各部分不都在同一平面内的图形，叫作立体图形。'],
+  art:function(s){
+   var a='';
+   // 第一排：长方体、正方体、圆柱
+   if(s>=1){
+    a+=cube(40,150,58,68,24)+T(95,178,'长方体');
+    a+=cube(180,150,54,68,24)+T(232,178,'正方体');
+   }
+   if(s>=2){a+=cyl(340,80,27,10,68)+T(340,178,'圆柱');}
+   // 第二排：圆锥、球、棱柱、棱锥
+   if(s>=3){
+    a+=cone(70,205,280,28)+T(70,305,'圆锥');
+    a+=sphere(165,245,30)+T(165,305,'球');
+   }
+   if(s>=4){
+    a+=prism(225,215,52,62,20)+T(270,305,'棱柱');
+    a+=pyramid(355,205,280,30,18)+T(355,305,'棱锥');
+   }
+   return W(a);
+  }
+ },
+ {
+  title:'平面图形与它的联系', sub:'三角形、长方形、圆都在同一平面',
+  says:[
+   '再看另一类。线段、角、三角形，它们的各部分，都在同一个平面内。',
+   '长方形、圆，也都是平面图形。',
+   '立体图形和平面图形虽然不同，但它们是有联系的。',
+   '看这个长方体，它的每个侧面，其实就是一个长方形。',
+   '所以很多立体图形，是由平面图形组成的。'],
+  art:function(s){
+   var a='';
+   if(s>=0){
+    a+='<line x1="40" y1="90" x2="120" y2="90" class="ln"/>'+P(40,90)+P(120,90)+T(80,70,'线段');
+    a+='<polygon points="200,110 240,60 280,110" class="faceT edge"/>'+T(240,130,'三角形');
+    a+='<path d="M 330 70 L 352 70 A 26 26 0 0 1 352 122 L 330 122 Z" class="angarc"/>'+T(355,100,'角');
+   }
+   if(s>=1){a+='<rect x="60" y="180" width="90" height="60" class="faceT edge"/>'+T(105,262,'长方形');
+    a+='<circle cx="250" cy="210" r="34" class="faceT edge"/>'+T(250,262,'圆');}
+   if(s>=3){a+=cube(290,170,70,90,30,true);}
+   return W(a);
+  }
+ },
+ {
+  title:'从三个方向看', sub:'正面、上面、左面，看到的不一样',
+  says:[
+   '研究立体图形，常常把它变成平面图形来看。',
+   '这是用小正方体搭成的一个几何体。',
+   '从正面看，看到的是这样几个正方形。',
+   '从上面看，形状不一样。',
+   '再从左面看，又得到一个图形。',
+   '所以同一个立体图形，从不同方向看，会得到不同的平面图形。'],
+  art:function(s){
+   var u=26,a='';
+   if(s>=1){
+    a+=cube(140,212,52,60,22);
+    a+=cube(192,212,52,60,22);
+    a+=cube(140,152,52,60,22);
+    a+=T(185,300,'小正方体搭成的几何体');
+   }
+   // 正面看：L 型（左上、左下、右下，右上为空）
+   if(s>=2){
+    a+='<rect x="280" y="105" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+='<rect x="280" y="131" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+='<rect x="306" y="131" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+='<rect x="306" y="105" width="'+u+'" height="'+u+'" fill="none" stroke="#5a7480" stroke-dasharray="4 4"/>';
+    a+=T(306,180,'正面看');
+   }
+   // 上面看：两个横排
+   if(s>=3){
+    a+='<rect x="280" y="205" width="'+u+'" height="'+u+'" class="faceB edge"/>';
+    a+='<rect x="306" y="205" width="'+u+'" height="'+u+'" class="faceB edge"/>';
+    a+=T(306,255,'上面看');
+   }
+   // 左面看：两个竖排
+   if(s>=4){
+    a+='<rect x="48" y="140" width="'+u+'" height="'+u+'" class="faceT edge"/>';
+    a+='<rect x="48" y="166" width="'+u+'" height="'+u+'" class="faceT edge"/>';
+    a+=T(61,212,'左面看');
+   }
+   return W(a);
+  }
+ },
+ {
+  title:'立体图形的展开图', sub:'把表面剪开铺平，认识正方体展开图',
+  says:[
+   '有些立体图形，是由平面图形围成的。',
+   '把它的表面沿着棱剪开、铺平，就得到展开图。',
+   '看，这是正方体的一种展开图，叫一四一型。',
+   '中间四个正方形，上下各一个。',
+   '把它重新折起来，又变回正方体。',
+   '正方体的展开图不止一种，以后我们会慢慢认识。'],
+  art:function(s){
+   var u=34,x=120,y=120,a='';
+   if(s>=2){
+    a+='<rect x="'+x+'" y="'+(y-u)+'" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    for(var k=0;k<4;k++)a+='<rect x="'+(x+k*u)+'" y="'+y+'" width="'+u+'" height="'+u+'" class="faceT edge"/>';
+    a+='<rect x="'+(x+u)+'" y="'+(y+u)+'" width="'+u+'" height="'+u+'" class="faceG edge"/>';
+    a+=T(220,255,'一四一型展开图');
+   }
+   if(s>=4){a+=cube(300,150,70,80,30)+T(335,255,'折成正方体');}
+   return W(a);
+  }
+ },
+ {
+  title:'点、线、面、体', sub:'四个基本元素，以及它们的运动',
+  says:[
+   '最后认识构成图形的四个基本元素：点、线、面、体。',
+   '包围着体的是面，面有的平、有的曲。',
+   '面和面相交的地方，形成线。',
+   '线和线相交的地方，就是点。',
+   '它们还会运动：点动成线，线动成面，面动成体。',
+   '其中，点是构成图形的基本元素。'],
+  art:function(s){
+   var a='';
+   if(s>=1){a+=cyl(90,90,40,14,120)+T(90,235,'平的面和曲的面');}
+   if(s>=2){a+='<line x1="250" y1="100" x2="370" y2="100" class="lng"/>'+T(310,80,'面相交成线');}
+   if(s>=3){a+='<line x1="280" y1="150" x2="360" y2="220" class="ln"/><line x1="360" y1="150" x2="280" y2="220" class="ln"/>'+P(320,185,6)+T(320,250,'线相交成点');}
+   if(s>=4){a+='<circle cx="60" cy="270" r="4" class="pt"/><line x1="40" y1="285" x2="120" y2="285" class="dash"/>';}
+   return W(a);
+  }
+ }
+ ]
+};
+/* ================= 模块二 6.2 直线、射线、线段 ================= */
+function head(x,y,ang){ // 箭头三角
+ var s='<polygon points="'+x+','+y+' '+(x-11)+','+(y-6)+' '+(x-11)+','+(y+6)+'" fill="#eef6fa"/>';
+ return s;
+}
+M2={
+ title:'6.2 直线、射线、线段', sub:'两点确定一条直线 · 线段最短 · 中点',
+ topics:[
+ {
+  title:'两点确定一条直线', sub:'直线的表示与基本事实',
+  says:[
+   '先认识直线。经过一个点，能画出多少条直线呢？',
+   '动手画就知道，经过一个点，可以画无数条直线。',
+   '那经过两个点呢？',
+   '经过两点，有一条直线，而且只有一条。',
+   '简单说：两点确定一条直线。',
+   '直线可以用两个大写字母表示，比如直线 AB，也可以用一个小写字母表示。'],
+  art:function(s){
+   var a='';
+   if(s>=0){a+=P(110,160,6);
+    a+='<line x1="40" y1="100" x2="180" y2="220" class="ln"/><line x1="50" y1="220" x2="170" y2="100" class="ln"/><line x1="60" y1="160" x2="160" y2="160" class="ln"/>';
+    a+=T(110,260,'过一点：无数条');}
+   if(s>=3){a+=P(280,130,6)+P(360,210,6);
+    a+='<line x1="250" y1="100" x2="390" y2="240" class="lng"/>';
+    a+=T(285,120,'A', 'lblg')+T(365,235,'B','lblg')+T(320,275,'过两点：只有一条');}
+   return W(a);
+  }
+ },
+ {
+  title:'射线和线段', sub:'端点不同，延伸方式不同',
+  says:[
+   '在直线上取两个点，就得到线段。',
+   '线段有两个端点，不能无限延伸。',
+   '如果只在一端有端点，另一端无限延伸，这就是射线。',
+   '射线用端点和另一个点表示，比如射线 OA。',
+   '射线和线段，其实都是直线的一部分。'],
+  art:function(s){
+   var a='';
+   if(s>=0){a+='<line x1="60" y1="90" x2="360" y2="90" class="ln"/>'+head(360,90)+head(60,90)+T(210,65,'直线：没有端点');}
+   if(s>=1){a+='<line x1="60" y1="170" x2="360" y2="170" class="ln"/>'+P(60,170)+P(360,170)+T(210,145,'线段：两个端点');}
+   if(s>=3){a+='<line x1="60" y1="250" x2="360" y2="250" class="ln"/>'+P(60,250)+head(360,250)+T(60,230,'O','lblg')+T(330,230,'A','lblg')+T(210,285,'射线：一个端点');}
+   return W(a);
+  }
+ },
+ {
+  title:'线段的比较与尺规作图', sub:'对齐端点比较，尺规作等长线段',
+  says:[
+   '两条线段，哪条长、哪条短？',
+   '可以把它们放在一起，让一个端点对齐来比较。',
+   '也可以用刻度尺，量出它们的长度。',
+   '只用没有刻度的直尺和圆规来画图，叫尺规作图。',
+   '用尺规作图，可以作一条线段等于已知线段。'],
+  art:function(s){
+   var a='';
+   if(s>=0){a+='<line x1="60" y1="100" x2="200" y2="100" class="ln"/>'+P(60,100)+P(200,100);
+    a+='<line x1="60" y1="150" x2="250" y2="150" class="lng"/>'+P(60,150)+P(250,150)+T(300,135,'下面更长','lblg');}
+   if(s>=4){a+='<line x1="80" y1="230" x2="220" y2="230" class="ln"/>'+P(80,230)+P(220,230);
+    a+='<path d="M 250 215 A 28 28 0 0 1 250 245" class="dash"/>'+T(210,280,'圆规截取等长');}
+   return W(a);
+  }
+ },
+ {
+  title:'两点之间，线段最短', sub:'距离的定义',
+  says:[
+   '看这两个点，连接它们可以有很多条路。',
+   '有弯的，也有折的。',
+   '在所有连线中，线段最短。',
+   '简单说：两点之间，线段最短。',
+   '连接两点的线段的长度，叫作这两点之间的距离。'],
+  art:function(s){
+   var a=P(90,160,6)+P(330,160,6)+T(90,140,'A','lblg')+T(330,140,'B','lblg');
+   if(s>=1){a+='<path d="M 90 160 Q 210 70 330 160" class="ln"/><path d="M 90 160 L 150 220 L 270 100 L 330 160" class="ln"/>';}
+   if(s>=2){a+='<line x1="90" y1="160" x2="330" y2="160" class="lng"/>'+T(210,195,'线段最短','lblg');}
+   return W(a);
+  }
+ },
+ {
+  title:'线段的中点与和差', sub:'AM 等于 MB，中点',
+  says:[
+   '线段也可以做加减。',
+   '看，点 M 把线段 AB 分成相等的两段。',
+   'AM 等于 MB，点 M 就叫线段 AB 的中点。',
+   '整条线段 AB，等于 AM 加 MB。',
+   '类似地，还有三等分点、四等分点。'],
+  art:function(s){
+   var a='';
+   if(s>=1){a+='<line x1="70" y1="170" x2="350" y2="170" class="ln"/>'+P(70,170)+P(350,170)+P(210,170,6);
+    a+=T(70,145,'A','lblg')+T(350,145,'B','lblg')+T(210,140,'M','lblg');}
+   if(s>=2){a+='<line x1="70" y1="210" x2="210" y2="210" class="lng"/><line x1="210" y1="210" x2="350" y2="210" class="lng"/>'+T(140,240,'AM')+T(280,240,'MB')+T(210,275,'AM = MB','lblg');}
+   return W(a);
+  }
+ }
+ ]
+};
+/* ================= 模块三 6.3 角 ================= */
+M3={
+ title:'6.3 角', sub:'角的概念 · 度量 · 角平分线 · 余角补角',
+ topics:[
+ {
+  title:'角的概念', sub:'顶点、两条边，平角与周角',
+  says:[
+   '生活中处处有角，钟面上时针和分针，就组成一个角。',
+   '有公共端点的两条射线，组成的图形叫角。',
+   '这个公共端点，是角的顶点，两条射线是角的两条边。',
+   '角也可以看成一条射线，绕着端点旋转形成的。',
+   '旋转成一条直线时叫平角，旋转一周重合时叫周角。',
+   '角可以用三个字母表示，比如角 AOB，顶点 O 写在中间。'],
+  art:function(s){
+   var ox=140,oy=210,a='';
+   if(s>=1){a+='<line x1="'+ox+'" y1="'+oy+'" x2="80" y2="110" class="ln"/><line x1="'+ox+'" y1="'+oy+'" x2="250" y2="140" class="ln"/>'+P(ox,oy,6);
+    a+='<path d="M 110 165 A 55 55 0 0 1 185 158" class="angarc"/>';
+    a+=T(ox,235,'O','lblg')+T(70,105,'A','lblg')+T(260,140,'B','lblg')+T(170,120,'角 AOB');}
+   if(s>=4){a+='<line x1="290" y1="180" x2="380" y2="180" class="ln"/>'+P(335,180,5)+T(335,215,'平角');
+    a+='<circle cx="335" cy="250" r="26" class="angarc"/>'+T(335,290,'周角');}
+   return W(a);
+  }
+ },
+ {
+  title:'角的度量：度、分、秒', sub:'60 进制，周角 360 度',
+  says:[
+   '角的大小，用度、分、秒来表示。',
+   '把一个周角平均分成 360 份，每一份就是 1 度。',
+   '1 度再分成 60 份，每份是 1 分。',
+   '1 分再分成 60 份，每份是 1 秒。',
+   '度分秒和时间一样，都是 60 进制。',
+   '1 周角等于 360 度，1 平角等于 180 度。'],
+  art:function(s){
+   var a='';
+   if(s>=1){a+='<circle cx="150" cy="160" r="70" class="angarc"/>';
+    a+='<line x1="150" y1="160" x2="150" y2="90" class="dash"/><line x1="150" y1="160" x2="220" y2="160" class="dash"/>';
+    a+=T(150,255,'周角 = 360 度','lblg');}
+   if(s>=3){a+='<line x1="280" y1="120" x2="380" y2="120" class="ln"/><text x="330" y="150" class="lblg">1° = 60′</text>';
+    a+='<line x1="280" y1="190" x2="380" y2="190" class="ln"/><text x="330" y="220" class="lblg">1′ = 60″</text>';}
+   return W(a);
+  }
+ },
+ {
+  title:'角的比较与角平分线', sub:'角的和差，平分线',
+  says:[
+   '和线段一样，角也能比较大小。',
+   '把顶点和一条边对齐，就能看出哪个角大。',
+   '角也能相加、相减。',
+   '看，从角的顶点出发，射线 OB 把这个角分成两个相等的角。',
+   '这条射线，就叫这个角的平分线。'],
+  art:function(s){
+   var ox=160,oy=225,a='';
+   if(s>=0){
+    a+='<line x1="'+ox+'" y1="'+oy+'" x2="95" y2="120" class="ln"/>';
+    a+='<line x1="'+ox+'" y1="'+oy+'" x2="255" y2="120" class="ln"/>';
+    a+=P(ox,oy,6)+T(85,110,'A','lblg')+T(265,110,'C','lblg');
+   }
+   if(s>=3){
+    a+='<line x1="'+ox+'" y1="'+oy+'" x2="175" y2="110" class="lng"/>';
+    a+='<path d="M 118 168 A 56 56 0 0 1 168 150" class="angarc"/>';
+    a+='<path d="M 172 150 A 56 56 0 0 1 222 168" class="angarc"/>';
+    a+=T(185,100,'平分线 OB','lblg')+T(140,195,'∠1')+T(205,195,'∠2')+T(170,300,'∠1 = ∠2','lblg');
+   }
+   return W(a);
+  }
+ },
+ {
+  title:'余角和补角', sub:'和为 90 度互余，和为 180 度互补',
+  says:[
+   '看这副三角尺，除了直角，另外两个角加起来正好是 90 度。',
+   '如果两个角的和等于 90 度，就说这两个角互为余角。',
+   '如果两个角的和等于 180 度，就说这两个角互为补角。',
+   '互余是拼成直角，互补是拼成平角。'],
+  art:function(s){
+   var a='';
+   if(s>=0){a+='<polygon points="80,210 80,110 160,210" class="faceT edge"/>'+T(120,240,'30° + 60° = 90°');}
+   if(s>=1){a+='<path d="M 250 180 L 250 110 A 70 70 0 0 1 320 180 Z" class="angfill"/><path d="M 250 110 A 70 70 0 0 1 320 180" class="angarc"/>'+T(285,220,'互余：和为 90°','lblg');}
+   if(s>=2){a+='<line x1="250" y1="270" x2="380" y2="270" class="ln"/>'+P(315,270,5)+T(315,300,'互补：和为 180°','lblg');}
+   return W(a);
+  }
+ },
+ {
+  title:'余角、补角的性质', sub:'同角或等角的余角相等，补角相等',
+  says:[
+   '想一个问题：同一个角的两个余角，大小有什么关系？',
+   '它们都等于 90 度减去这个角，所以相等。',
+   '这就是：同角或等角的余角相等。',
+   '补角也一样：同角或等角的补角相等。',
+   '这个性质，以后推理会经常用到。'],
+  art:function(s){
+   var a='';
+   // 左侧：原角 α
+   if(s>=0){
+    a+='<line x1="90" y1="210" x2="55" y2="135" class="ln"/><line x1="90" y1="210" x2="170" y2="210" class="ln"/>';
+    a+='<path d="M 100 165 A 52 52 0 0 1 142 185" class="angarc"/>'+P(90,210,5)+T(110,240,'原角 α');
+   }
+   // 右侧：两个相同的余角，上下排列
+   if(s>=1){
+    a+='<line x1="300" y1="160" x2="262" y2="110" class="lng"/><line x1="300" y1="160" x2="355" y2="125" class="lng"/>';
+    a+='<path d="M 305 128 A 40 40 0 0 1 338 135" class="angarc"/>'+P(300,160,4)+T(270,105,'∠2');
+    a+='<text x="300" y="205" class="lblg">=</text>';
+    a+='<line x1="300" y1="265" x2="262" y2="215" class="lng"/><line x1="300" y1="265" x2="355" y2="230" class="lng"/>';
+    a+='<path d="M 305 233 A 40 40 0 0 1 338 240" class="angarc"/>'+P(300,265,4)+T(270,210,'∠3');
+    a+=T(330,300,'∠2 = ∠3','lblg');
+   }
+   return W(a);
+  }
+ }
+ ]
+};
+MODULES=[M1,M2,M3];
+renderModules();
+</script>
+</body>
+</html>
