@@ -135,14 +135,13 @@ body::before{
 .mission.current{border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.07);box-shadow:0 0 22px rgba(94,234,212,.15)}
 .mission.current .micon{background:var(--teal);color:#06231f;animation:pulse 1.8s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(94,234,212,.15)}}
-.mission.locked{opacity:.62}
-.mission.locked .micon{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+.mission.open .micon{background:rgba(94,234,212,.08);color:var(--teal);border:1px solid rgba(94,234,212,.25)}
 .mbody{flex:1;min-width:0}
 .mtitle{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .mtag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:1px}
 .mtag.done{color:var(--green);background:rgba(74,222,128,.12)}
 .mtag.current{color:var(--teal);background:rgba(94,234,212,.12)}
-.mtag.locked{color:var(--muted);background:rgba(255,255,255,.06)}
+.mtag.open{color:var(--muted);background:rgba(255,255,255,.06)}
 .msub{font-size:12px;color:var(--muted);margin-top:3px}
 .mgo{color:var(--muted);font-size:18px}
 .caplink{font-size:11px;font-weight:800;color:var(--gold);text-decoration:none}
@@ -302,20 +301,20 @@ body.motion-off .avatar::after{display:none}
 const CHAPTERS=[
   {num:1,title:'有理数',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/#ch1',status:'done',sub:'已通关 · 这一章拿下了'},
   {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/#ch2',status:'current',sub:'第 12 关 · 继续往前走'},
-  {num:3,title:'代数式',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/#ch3',status:'locked',sub:'未开启 · 到了就知道'},
-  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/#ch4',status:'locked',sub:'未开启 · 到了就知道'},
-  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/#ch5',status:'locked',sub:'未开启 · 到了就知道'},
-  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:null,status:'locked',sub:'未开启 · 到了就知道'}
+  {num:3,title:'代数式',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/#ch3',status:'open',sub:'待命 · 随时可进入挑战'},
+  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/#ch4',status:'open',sub:'待命 · 随时可进入挑战'},
+  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/#ch5',status:'open',sub:'待命 · 随时可进入挑战'},
+  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:null,status:'open',sub:'待命 · 随时可进入挑战'}
 ];
 
-const TAG={done:['目标清除','done'],current:['任务进行中','current'],locked:['加密锁定','locked']};
-const ICON={done:'✓',current:'▶',locked:'🔒'};
+const TAG={done:['目标清除','done'],current:['任务进行中','current'],open:['待命','open']};
+const ICON={done:'✓',current:'▶',open:'▸'};
 
 const list=document.getElementById('missionList');
 list.innerHTML=CHAPTERS.map((c,i)=>{
   const [tlabel,tc]=TAG[c.status];
   const cap=c.cap?`<a class="caplink" href="${c.cap}">精英挑战</a>`:'';
-  const arrow=c.status==='locked'?'':'<span class="mgo">›</span>';
+  const arrow='<span class="mgo">›</span>';
   return `<div class="mission ${c.status}" data-i="${i}" style="animation-delay:${i*70}ms">
     <div class="micon">${ICON[c.status]}</div>
     <div class="mbody">
@@ -332,7 +331,6 @@ list.addEventListener('click',e=>{
   const m=e.target.closest('.mission');
   if(!m)return;
   const c=CHAPTERS[m.dataset.i];
-  if(c.status==='locked'){toast('🔒 先完成前面的任务，才能解锁这一关');return}
   location.href=c.url;
 });
 
