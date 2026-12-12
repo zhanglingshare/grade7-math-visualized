@@ -76,10 +76,18 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
 /* 结算 */
 .resbox{max-width:340px;width:100%}
 .resbox .math{text-align:left;margin-top:14px;padding:12px 14px;border-radius:8px;background:rgba(8,20,32,.85);
-  border:1px solid #1e3a4d;font-family:ui-monospace,monospace;font-size:13px;line-height:1.9;color:#bde8ff}
+  border:1px solid #1e3a4d;font-family:ui-monospace,monospace;font-size:12px;line-height:1.8;color:#bde8ff;
+  max-height:36vh;overflow-y:auto}
+.resbox .math .pg{color:#ffca57;font-size:12px;font-weight:800;letter-spacing:1px;margin:8px 0 3px}
+.resbox .math .ln{color:#bde8ff;font-size:12px;line-height:1.65}
 .resbox .math b{color:#ffca57}
 .resbox .praise{font-size:13px;color:#a8c4d8;line-height:1.7;margin-top:12px}
 .meta{font-size:10px;color:#5d7d90;letter-spacing:2px;margin-top:14px;font-family:ui-monospace,monospace}
+#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:9;padding:8px 16px;
+  border:1px solid #ffca57;border-radius:8px;background:rgba(26,16,4,.92);color:#ffd271;
+  font:700 12px/1.5 ui-monospace,monospace;letter-spacing:2px;white-space:nowrap;opacity:0;
+  transition:opacity .3s;pointer-events:none;box-shadow:0 0 18px rgba(255,190,60,.25)}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -99,8 +107,8 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
     <div class="ov on" id="ovTitle">
       <div class="tt">苍 穹 破 阵</div>
       <div class="tt2">SKY BREAKER</div>
-      <div class="tt3">第五章 · 一元一次方程</div>
-      <div class="vtag">V2 · 飞行作战版</div>
+      <div class="tt3">第五章 · 一元一次方程 · 12 道核心题</div>
+      <div class="vtag">V3 · 全章精选 · 三波作战</div>
       <div class="btn" id="btnStart">出 发</div>
     </div>
 
@@ -115,7 +123,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
     <div class="ov" id="ovClear">
       <div class="resbox">
         <div class="tt" style="font-size:26px">任务完成</div>
-        <div class="tt3">三关全破 · 满分返航</div>
+        <div class="tt3">12 关全破 · 全章核心 · 满分返航</div>
         <div class="math" id="mathBox"></div>
         <div class="praise" id="praise"></div>
         <div class="btn" id="btnAgain">再 来 一 次</div>
@@ -125,11 +133,14 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
 
     <!-- 题目 -->
     <div id="quiz">
-      <span class="qtag">◤ 敌机编队分析 · 锁定目标</span>
+      <span class="qtag" id="qtag">◤ 敌机编队分析 · 锁定目标</span>
       <div class="qtitle" id="qtitle"></div>
       <div class="qopts" id="qopts"></div>
       <div class="qhint" id="qhint"></div>
     </div>
+
+    <!-- 补给提示 -->
+    <div id="toast"></div>
   </div>
 </div>
 
@@ -143,23 +154,51 @@ loadImg('bg','assets/sky_bg.jpg');
 loadImg('hero','assets/sky_hero.png');
 loadImg('foe','assets/sky_foe.png');
 
-/* ================= 关卡（教材压轴题） ================= */
+/* ================= 关卡（全章精选 12 题 · 三部分各 4 题） ================= */
+var WAVES=[4,4,4];
 var LEVELS=[
- {q:'敌机编队分<b>左右两翼</b>：左翼是右翼的 <b>2 倍还多 1 架</b>，共 <b>13 架</b>。<br>问：<b>右翼几架</b>？',
-  opts:[{t:'3 架',sub:'右翼3'},{t:'4 架',sub:'右翼4'},{t:'5 架',sub:'右翼5'}],ans:1,
-  hint:'右翼 x 架 → 左翼 2x+1 架 → 共 3x+1=13', math:'x+(2x+1)=13 → 3x=12 → x=4', key:'设右翼为 x，左翼就是 2x+1。'},
- {q:'这回来真的：左翼是右翼的 <b>3 倍还多 2 架</b>，共 <b>22 架</b>。<br>问：<b>右翼几架</b>？',
-  opts:[{t:'5 架',sub:'右翼5'},{t:'6 架',sub:'右翼6'},{t:'7 架',sub:'右翼7'}],ans:0,
-  hint:'右翼 x → 3x+2 → 共 4x+2=22', math:'x+(3x+2)=22 → 4x=20 → x=5', key:'先设未知数，再找等量关系。'},
- {q:'情报：敌机 <b>12 架</b>，左翼是右翼的 <b>2 倍还多 1 架</b>。<br>问：<b>右翼几架</b>？',
-  opts:[{t:'3 架',sub:'右翼3'},{t:'4 架',sub:'右翼4'},{t:'情报有诈',sub:'分不了'}],ans:2,
-  hint:'算一算：3x+1=12 → 3x=11 → 除不尽！', math:'x+(2x+1)=12 → 3x=11 → x=11/3（不是整数）→ 这情报是假的！', key:'方程解出来不合法，说明条件本身有问题。'}
+ {q:'能量核心失衡，方程 <b>2x+3=11</b>。<br>两边先 <b>−3</b>，再 <b>÷2</b>。<br>问 <b>x = ?</b>',
+  opts:[{t:'4',sub:'解'},{t:'7',sub:'解'},{t:'8',sub:'解'}],ans:0,
+  hint:'两边同时 −3，得到 2x=8', math:'2x+3=11 → 2x=8 → x=4', key:'先减 3，再除以 2，两边要同时做。'},
+ {q:'破解敌方频道：<b>5x−7=2x+8</b>。<br>把含 x 的移到一边、数移到另一边。<br>问 <b>x = ?</b>',
+  opts:[{t:'5',sub:'解'},{t:'3',sub:'解'},{t:'−5',sub:'解'}],ans:0,
+  hint:'5x−2x=8+7', math:'5x−7=2x+8 → 3x=15 → x=5', key:'移项要变号：+8 移过去变 −8，−7 移过去变 +7。'},
+ {q:'拆解编码：<b>2(x−3)−(x+4)=5</b>。<br>第二个括号前是减号，里面每一项都要变号。<br>问 <b>x = ?</b>',
+  opts:[{t:'15',sub:'解'},{t:'9',sub:'解'},{t:'−15',sub:'解'}],ans:0,
+  hint:'2x−6−x−4=5', math:'2(x−3)−(x+4)=5 → 2x−6−x−4=5 → x=15', key:'−(x+4)=−x−4，别只变第一项。'},
+ {q:'破译加密坐标：<b>(x−1)/2 + (x+2)/3 = 2</b>。<br>两边每项都乘最小公倍数 <b>6</b>。<br>问 <b>x = ?</b>',
+  opts:[{t:'11/5',sub:'解'},{t:'5/11',sub:'解'},{t:'2',sub:'解'}],ans:0,
+  hint:'3(x−1)+2(x+2)=12', math:'(x−1)/2+(x+2)/3=2 → 3(x−1)+2(x+2)=12 → x=11/5', key:'右边的整数 2 也要乘 6，别漏乘。'},
+ {q:'敌机领先 <b>60 米</b>、每秒 <b>4 米</b>逃窜；我机每秒 <b>7 米</b>追击。<br>设 <b>x 秒追上</b>，则 <b>7x=60+4x</b>。<br>问：<b>几秒追上</b>？',
+  opts:[{t:'20 秒',sub:'追及'},{t:'15 秒',sub:'追及'},{t:'12 秒',sub:'追及'}],ans:0,
+  hint:'每秒追近 7−4=3 米', math:'7x=60+4x → 3x=60 → x=20', key:'用距离差除以速度差，别各算路程。'},
+ {q:'战机往返同一航程：<b>顺风 2 小时</b>，<b>逆风 3 小时</b>，风速 <b>3 km/h</b>。<br>设静风速度 <b>x</b>，则顺风 x+3、逆风 x−3，<b>2(x+3)=3(x−3)</b>。<br>问：<b>静风速度</b>？',
+  opts:[{t:'15',sub:'km/h'},{t:'12',sub:'km/h'},{t:'9',sub:'km/h'}],ans:0,
+  hint:'顺风加 3、逆风减 3', math:'2(x+3)=3(x−3) → 2x+6=3x−9 → x=15', key:'往返路程相同，用速度×时间列等量关系。'},
+ {q:'<b>21 人</b>造战机部件：每人每天做 <b>4 个机头</b>或 <b>6 块机翼</b>；<b>1 个机头配 2 块机翼</b>。<br>设做机头的 <b>x 人</b>，则 <b>2·4x=6(21−x)</b>。<br>问：<b>几人做机头</b>？',
+  opts:[{t:'9 人',sub:'机头'},{t:'12 人',sub:'机头'},{t:'7 人',sub:'机头'}],ans:0,
+  hint:'机翼数 = 机头数的 2 倍', math:'8x=6(21−x) → 14x=126 → x=9', key:'关键配套：1 个机头要配 2 块机翼。'},
+ {q:'敌机部件打 <b>8 折</b>（×0.8）后售价 <b>96 元</b>。<br>设标价 <b>x 元</b>，则 <b>0.8x=96</b>。<br>问：<b>标价几元</b>？',
+  opts:[{t:'120 元',sub:'标价'},{t:'108 元',sub:'标价'},{t:'115 元',sub:'标价'}],ans:0,
+  hint:'0.8x=96 → x=96÷0.8', math:'0.8x=96 → x=120', key:'八折是乘 0.8，倒回去要除以 0.8。'},
+ {q:'勋章面积 <b>4000 平方毫米</b>，长宽比 <b>8:5</b>。<br>设长 <b>x 毫米</b>。<br>问：<b>宽是长的几分之几</b>？',
+  opts:[{t:'5/8',sub:'宽÷长'},{t:'8/5',sub:'长÷宽'},{t:'5/13',sub:'宽÷总'}],ans:0,
+  hint:'长 8 份、宽 5 份', math:'宽=(5/8)x；面积含 x²，是方程但不是一元一次', key:'长宽比 8:5，宽 = 长的 5/8。'},
+ {q:'敌台循环发送 <b>0.333…</b> 的坐标。<br>设 x=0.333…，则 10x=3.333…，两式相减。<br>问：<b>化成最简分数</b>？',
+  opts:[{t:'1/3',sub:'最简'},{t:'3/10',sub:'有限'},{t:'1/9',sub:'?'}],ans:0,
+  hint:'10x−x=3，循环部分抵消', math:'10x−x=3 → 9x=3 → x=1/3', key:'两式相减，让循环部分正好抵消。'},
+ {q:'横梁长 <b>60 cm</b>、支点在<b>中间</b>，右端挂 <b>1 个</b>重物（力臂 30cm）。<br>左端挂 <b>3 个</b>等重物，设左力臂 <b>x</b>，则 <b>3x=1×30</b>。<br>问：<b>左挂点离支点几厘米</b>？',
+  opts:[{t:'10 cm',sub:'左力臂'},{t:'15 cm',sub:'左力臂'},{t:'20 cm',sub:'左力臂'}],ans:0,
+  hint:'右端力臂 60÷2=30', math:'3x=30 → x=10', key:'平衡条件：重量 × 距离 两边相等。'},
+ {q:'最终情报：敌机 <b>12 架</b>，左翼是右翼的 <b>2 倍还多 1 架</b>。<br>设右翼 <b>x</b>，则 <b>x+(2x+1)=12</b> → 3x=11。<br>问：<b>右翼几架</b>？',
+  opts:[{t:'4 架',sub:'右翼'},{t:'11/3 架',sub:'除不尽'},{t:'情报有诈',sub:'分不了'}],ans:2,
+  hint:'3x=11 → x=11/3，不是整数', math:'x+(2x+1)=12 → 3x=11 → x=11/3（不是整数）→ 情报有诈！', key:'人数必须是整数，11/3 不合实际，说明条件本身有问题。'},
 ];
-
+function waveOf(mi){return mi<4?1:(mi<8?2:3);}
 /* ================= 状态 ================= */
 var S={
  st:'title', mi:0, hp:3, score:0, missile:0,
- dist:0, gateAt:[2600,6200,9800], gateHit:false,
+ dist:0, gateAt:[1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,11000,12000], gateHit:false,
  t:0,
  hero:{x:W/2,y:800,cd:0},
  foes:[], bullets:[], parts:[], stars:[], shake:0, mflash:0,
@@ -234,7 +273,7 @@ function paintHud(){
   document.getElementById('msl').textContent='导弹 '+S.missile;
   document.getElementById('msl2').textContent=S.missile;
   document.getElementById('missile').className=S.missile>0?'':'off';
-  document.getElementById('wave').textContent='WAVE '+(S.mi+1)+'/3';
+  document.getElementById('wave').textContent='WAVE '+waveOf(S.mi)+'/3';
   document.getElementById('dist').textContent='ALT '+String(Math.floor(S.dist/10)).padStart(4,'0');
 }
 
@@ -326,7 +365,7 @@ function update(dt){
     S.spawnT-=dt;
     if(S.spawnT<=0){spawnFoe();S.spawnT=.7+Math.random()*.7;}
     updFoes(dt);updBullets(dt);
-    if(S.mi<3&&!S.gateHit&&S.dist>=S.gateAt[S.mi]){enterGate();}
+    if(S.mi<12&&!S.gateHit&&S.dist>=S.gateAt[S.mi]){enterGate();}
   }
   for(var i=S.parts.length-1;i>=0;i--){var p=S.parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>=p.life)S.parts.splice(i,1);}
   for(var i=S.stars.length-1;i>=0;i--){var s=S.stars[i];s.y+=s.v*dt;if(s.y>H)S.stars.splice(i,1);}
@@ -342,6 +381,8 @@ function showQuiz(){
   var L=LEVELS[S.mi];
   document.getElementById('quiz').classList.add('on');
   document.getElementById('qtitle').innerHTML=L.q;
+  var WN=['第一部分 · 解方程','第二部分 · 应用题','第三部分 · 压轴题'];
+  document.getElementById('qtag').textContent='◤ '+WN[waveOf(S.mi)-1]+' · 第'+(S.mi+1)+'/12 关';
   document.getElementById('qhint').textContent='';
   var op=document.getElementById('qopts');op.innerHTML='';
   L.opts.forEach(function(o,i){
@@ -361,8 +402,11 @@ function answer(i){
     S.mflash=1;S.st='fight';paintHud();
     S.mi++;S.gateHit=false;S.spawnT=1;
     document.getElementById('qhint').innerHTML='✅ <b>锁定正确</b>：'+L.math;
-    if(S.mi>=3){setTimeout(clearGame,1300);}
-    else{document.getElementById('wave').textContent='WAVE '+(S.mi+1)+'/3';}
+    if(S.mi>=12){setTimeout(clearGame,1300);}
+    else{
+      if(S.mi===4||S.mi===8){S.hp=Math.min(3,S.hp+1);S.missile++;paintHud();toast('✓ 波'+(S.mi===4?1:2)+'突破 · 补给 +1 机体 +1 导弹');}
+      document.getElementById('wave').textContent='WAVE '+waveOf(S.mi)+'/3';
+    }
     setTimeout(function(){closeQuiz();},1300);
   }else{
     op[i].classList.add('bad');sfxBad();S.hp--;paintHud();
@@ -377,13 +421,21 @@ function closeQuiz(){
 function die(){S.st='dead';show('ovDead');sfxBoom();}
 function clearGame(){
   S.st='clear';
+  var parts=[[0,4,'第一部分 · 解方程'],[4,8,'第二部分 · 应用题'],[8,12,'第三部分 · 压轴题']];
   var box='';
-  LEVELS.forEach(function(L,i){
-    box+='<div><b>第'+(i+1)+'关</b> · '+L.math+'</div>';
+  parts.forEach(function(p){
+    box+='<div class="pg">'+p[2]+'</div>';
+    for(var i=p[0];i<p[1];i++){var L=LEVELS[i];box+='<div class="ln"><b>第'+(i+1)+'关</b> '+L.math+'</div>';}
   });
   document.getElementById('mathBox').innerHTML=box;
-  document.getElementById('praise').innerHTML='这三道就是第五章的<b>压轴题</b>——设未知数、列方程、解方程、再检验。最后一关解出 x=11/3，<b>不是整数</b>，所以情报根本不成立。你刚才用三枚导弹把这条思路打通了。';
+  document.getElementById('praise').innerHTML='这 12 道就是第五章的<b>核心题</b>：<b>设未知数 → 列方程 → 解方程 → 检验</b>。最后一关解出 x=11/3 不是整数，说明<b>情报有诈</b>——数学解不等于现实答案。';
   show('ovClear');
+}
+
+function toast(t){
+  var el=document.getElementById('toast');if(!el)return;
+  el.textContent=t;el.classList.add('on');
+  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on');},1800);
 }
 
 /* ================= 覆盖层 ================= */
