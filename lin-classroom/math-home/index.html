@@ -1,164 +1,415 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-<head><link rel="icon" type="image/svg+xml" href="/grade7-math-visualized/favicon.svg">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>林老师数学教室 · 我的成长基地</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>峰玮的战术指挥中心</title>
+<link rel="icon" href="/grade7-math-visualized/lin-classroom/favicon.svg">
 <style>
- :root{--bg:#0a1420;--card:#132535;--card2:#0f202e;--line:#2c4657;--teal:#5eead4;--teal-d:#2dd4bf;
-  --gold:#f0c87c;--txt:#eef4f7;--mut:#8aa3b2;}
- *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
- html{color-scheme:dark}
- body{margin:0;min-height:100dvh;color:var(--txt);
-  background:radial-gradient(ellipse at 75% -5%,#1d3a4d,#0a1420 55%,#08111c);
-  font:15px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
- main{max-width:560px;margin:auto;padding:14px 14px 26px}
- a{text-decoration:none;color:inherit}
- .top{display:flex;align-items:center;gap:11px;margin-bottom:16px}
- .avatar{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:22px;
-  background:linear-gradient(145deg,#1f4254,#122838);border:1px solid var(--line)}
- .who{flex:1;min-width:0}
- .who b{font-size:16px;display:block}
- .who .lv{font-size:11.5px;color:var(--teal);margin-top:3px;display:inline-flex;
-  background:#10303a;border:1px solid #2b6b66;border-radius:99px;padding:2px 9px;font-weight:700}
- .tool{width:44px;height:44px;border-radius:13px;flex:none;border:1px solid var(--line);
-  background:var(--card);display:grid;place-items:center;font-size:19px;position:relative;transition:transform .12s}
- .tool:active{transform:scale(.94)}
- .tool .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
- .continue{border:1px solid var(--line);border-radius:20px;padding:16px;
-  background:linear-gradient(150deg,#15303f,#112333);box-shadow:0 14px 36px #0005;margin-bottom:18px}
- .streak{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);margin-bottom:11px}
- .streak b{color:var(--gold);font-size:15px}
- .go-btn{display:flex;align-items:center;gap:12px;width:100%;
-  border:none;border-radius:15px;padding:14px 15px;color:#0c1a26;
-  background:linear-gradient(140deg,var(--teal),var(--teal-d));font-weight:800;
-  box-shadow:0 8px 22px #2dd4bf33;transition:transform .12s}
- .go-btn:active{transform:scale(.975)}
- .go-btn .gi{flex:1;min-width:0;text-align:left}
- .go-btn .gi small{display:block;font-size:11px;font-weight:700;opacity:.7;margin-bottom:3px}
- .go-btn .gi span{font-size:15.5px}
- .go-btn .ar{font-size:20px}
- .pbar{height:6px;border-radius:99px;background:#1c3543;margin-top:13px;overflow:hidden}
- .pbar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px}
- .pmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:7px}
- .sec-h{display:flex;align-items:baseline;gap:8px;margin:4px 2px 12px}
- .sec-h h2{font-size:16px;margin:0}
- .sec-h small{font-size:11.5px;color:var(--mut)}
- .map{position:relative;padding-left:6px}
- .node{position:relative;display:flex;gap:12px;align-items:center;padding-bottom:13px;transition:transform .12s}
- .node:active{transform:scale(.98)}
- .node:last-child{padding-bottom:0}
- .rail{position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
- .node:last-child .rail{display:none}
- .mark{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;z-index:1;
-  background:var(--card2);border:1.5px solid var(--line);font-size:16px;color:var(--mut)}
- .node.done .mark{background:linear-gradient(145deg,#caa25b,#a87f3c);border-color:var(--gold);color:#1a242c}
- .node.current .mark{background:linear-gradient(145deg,var(--teal),var(--teal-d));border-color:var(--teal);
-  color:#0c1a26;animation:pulse 1.8s infinite}
- @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2dd4bf55}50%{box-shadow:0 0 0 9px #2dd4bf00}}
- .node.locked{opacity:.55}
- .ninfo{flex:1;min-width:0}
- .ninfo .nt{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:7px}
- .ninfo .gem{font-size:11px;color:var(--teal)}
- .ninfo .np{font-size:11.5px;color:var(--mut);margin-top:3px}
- .node.done .ninfo .np{color:var(--gold)}
- .narrow{color:var(--mut);font-size:17px}
- .node.current .narrow{color:var(--teal)}
- .practice{display:flex;flex-direction:column;gap:10px;margin-top:4px}
- .pcard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:15px;
-  background:var(--card);padding:13px 14px;transition:transform .12s}
- .pcard:active{transform:scale(.98)}
- .pcard .pic{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;
-  font-size:20px;background:#1a3446;border:1px solid var(--line)}
- .pcard .pinfo{flex:1;min-width:0}
- .pcard .pinfo b{font-size:14px;display:block}
- .pcard .pinfo small{display:block;font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.5}
- .mine{display:flex;gap:10px;margin-top:18px}
- .mine a{flex:1;border:1px solid var(--line);border-radius:15px;padding:13px 11px;
-  background:var(--card);display:flex;gap:10px;align-items:center;transition:transform .12s}
- .mine a:active{transform:scale(.97)}
- .mine .ic{font-size:19px}
- .mine .mc b{font-size:13.5px;display:block}
- .mine .mc small{font-size:11px;color:var(--mut);display:block;margin-top:2px}
- .footnote{text-align:center;color:#66808f;font-size:11.5px;margin-top:20px;line-height:1.7}
+:root{
+  --bg:#070d16;
+  --panel:rgba(19,37,53,.72);
+  --line:rgba(94,234,212,.18);
+  --teal:#5eead4; --teal-dim:#2dd4bf;
+  --gold:#f0c87c; --orange:#ff9d4d;
+  --green:#4ade80; --red:#fb7185;
+  --text:#e8f4f2; --muted:#8aa5b0;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,#143048 0%,var(--bg) 55%),var(--bg);
+  color:var(--text);min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(94,234,212,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.05) 1px,transparent 1px);
+  background-size:38px 38px;
+  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 85%);
+  mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 85%);
+}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.scanline{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 16px 30px}
+
+/* ===== 顶部 HUD ===== */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.identity{display:flex;align-items:center;gap:11px}
+.avatar{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;
+  background:linear-gradient(145deg,#16324a,#0d1e2e);border:1px solid var(--line);position:relative;
+  box-shadow:0 0 0 1px rgba(94,234,212,.08),0 8px 20px rgba(0,0,0,.4)}
+.avatar::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:1px dashed rgba(94,234,212,.35);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.id-name{font-size:19px;font-weight:800;letter-spacing:.5px}
+.rank{display:inline-flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;font-weight:700;color:var(--teal);
+  background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.25);padding:3px 9px;border-radius:999px}
+.rank::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.hud-btns{display:flex;gap:8px}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font-size:17px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.on{color:var(--gold);border-color:rgba(240,200,124,.4);box-shadow:0 0 14px rgba(240,200,124,.25)}
+
+/* ===== 空中支援主按钮 ===== */
+.air{display:flex;align-items:center;gap:12px;width:100%;border-radius:15px;padding:14px 16px;cursor:pointer;
+  border:1px solid rgba(255,157,77,.45);color:#2a1503;text-decoration:none;
+  background:linear-gradient(135deg,#ffd9a8,#ff9d4d);font-weight:900;font-size:16px;
+  box-shadow:0 12px 30px rgba(255,157,77,.35);margin-bottom:14px;position:relative;overflow:hidden;
+  animation:airpulse 2.2s infinite}
+@keyframes airpulse{50%{box-shadow:0 12px 36px rgba(255,157,77,.55)}}
+.air .ai{font-size:24px}
+.air .as{display:block;font-size:11px;font-weight:700;opacity:.82;margin-top:2px}
+.air .aa{margin-left:auto;font-size:20px}
+
+/* ===== 布局 ===== */
+.layout{display:flex;flex-direction:column;gap:14px}
+.col{display:flex;flex-direction:column;gap:14px}
+
+/* ===== 面板 ===== */
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;
+  backdrop-filter:blur(10px);box-shadow:var(--shadow);animation:rise .6s both}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;opacity:.6}
+.panel::before{top:-1px;left:-1px;border-top:2px solid var(--teal);border-left:2px solid var(--teal);border-top-left-radius:16px}
+.panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--teal);border-right:2px solid var(--teal);border-bottom-right-radius:16px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.panel-title{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.panel-title::before{content:"";width:4px;height:13px;border-radius:2px;background:linear-gradient(var(--teal),var(--orange))}
+
+/* ===== 雷达 ===== */
+.radar-wrap{display:flex;align-items:center;gap:14px}
+.radar{width:148px;height:148px;border-radius:50%;flex:none;position:relative;overflow:hidden;
+  background:radial-gradient(circle,rgba(94,234,212,.1),rgba(94,234,212,.02));border:1px solid rgba(94,234,212,.35)}
+.radar .ring{position:absolute;border:1px solid rgba(94,234,212,.22);border-radius:50%}
+.radar .cross-h,.radar .cross-v{position:absolute;background:rgba(94,234,212,.18)}
+.radar .cross-h{left:0;right:0;top:50%;height:1px}
+.radar .cross-v{top:0;bottom:0;left:50%;width:1px}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(94,234,212,.55),rgba(94,234,212,0) 60deg);
+  animation:rotate 3.2s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange);animation:blip 2s infinite}
+@keyframes blip{0%,100%{opacity:.2}50%{opacity:1}}
+.mascot{flex:1;text-align:center}
+.mascot .emoji{font-size:46px;display:inline-block;filter:drop-shadow(0 6px 14px rgba(255,157,77,.4));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-6deg)}}
+.mascot .mtext{font-size:12px;color:var(--gold);font-weight:800;margin-top:6px}
+
+/* ===== 状态 / combo / 能量 ===== */
+.combo{display:flex;align-items:baseline;gap:7px;margin-bottom:13px}
+.combo .lab{font-size:13px;color:var(--muted);font-weight:700}
+.combo .x{font-size:30px;font-weight:900;color:var(--orange);line-height:1;text-shadow:0 0 18px rgba(255,157,77,.55)}
+.combo .day{font-size:12px;color:var(--muted)}
+.combo .flame{margin-left:auto;font-size:18px}
+.continue{width:100%;border:none;cursor:pointer;border-radius:14px;padding:15px 16px;text-align:left;color:#06231f;
+  background:linear-gradient(135deg,#7ff0dc,#34d3be);font-weight:800;font-size:16px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 26px rgba(45,212,191,.35);transition:.2s}
+.continue:active{transform:scale(.98)}
+.continue .sub{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:3px}
+.continue .arrow{font-size:22px}
+.continue::after{content:"";position:absolute;top:0;bottom:0;width:40px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:translateX(-60px);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(-60px)}100%{transform:translateX(240px)}}
+.energy{margin-top:14px}
+.energy-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+.energy-head .pct{color:var(--gold);font-weight:900;font-size:14px}
+.energy-track{height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.energy-fill{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold),var(--orange));box-shadow:0 0 14px rgba(255,157,77,.6);
+  transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.energy-fill::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 6px,transparent 6px 12px)}
+
+/* ===== 任务卡 ===== */
+.mission{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;color:var(--text);
+  transition:.22s;position:relative;overflow:hidden;animation:rise .5s both}
+.mission:last-child{margin-bottom:0}
+.mission:active{transform:scale(.985)}
+.mission .micon{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:900}
+.mission.done .micon{background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.35)}
+.mission.current{border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.07);box-shadow:0 0 22px rgba(94,234,212,.15)}
+.mission.current .micon{background:var(--teal);color:#06231f;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(94,234,212,.15)}}
+.mission.locked{opacity:.62}
+.mission.locked .micon{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+.mbody{flex:1;min-width:0}
+.mtitle{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mtag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:1px}
+.mtag.done{color:var(--green);background:rgba(74,222,128,.12)}
+.mtag.current{color:var(--teal);background:rgba(94,234,212,.12)}
+.mtag.locked{color:var(--muted);background:rgba(255,255,255,.06)}
+.msub{font-size:12px;color:var(--muted);margin-top:3px}
+.mgo{color:var(--muted);font-size:18px}
+.caplink{font-size:11px;font-weight:800;color:var(--gold);text-decoration:none}
+.caplink::before{content:"🏅 "}
+
+/* ===== 快速支援 / 实践 ===== */
+.qbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:12px;color:var(--text);cursor:pointer;
+  text-decoration:none;transition:.2s;margin-bottom:10px}
+.qbtn:last-child{margin-bottom:0}
+.qbtn:active{transform:scale(.98)}
+.qbtn .qi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;
+  background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.25)}
+.qbtn.gold .qi{background:rgba(240,200,124,.14);border-color:rgba(240,200,124,.35)}
+.qbtn .qt{font-size:14px;font-weight:800}
+.qbtn .qs{font-size:11px;color:var(--muted);margin-top:2px}
+.qbtn .qa{margin-left:auto;color:var(--muted)}
+
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px;letter-spacing:1px}
+
+/* ===== toast ===== */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#0f2233;
+  border:1px solid rgba(94,234,212,.4);color:var(--teal);padding:11px 18px;border-radius:12px;
+  font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.28s;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 关闭动效 ===== */
+body.motion-off *{animation:none!important;transition:none!important}
+body.motion-off .avatar::after{display:none}
+
+/* ===== 电脑版 ===== */
+@media(min-width:980px){
+  .app{max-width:1280px;padding:26px 28px 42px}
+  .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 280px;gap:18px;align-items:start}
+  .id-name{font-size:21px}
+  .radar{width:158px;height:158px}
+  .mission:hover{transform:translateY(-2px);border-color:rgba(94,234,212,.35);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+  .qbtn:hover{transform:translateY(-2px);border-color:rgba(94,234,212,.3)}
+  .icon-btn:hover{border-color:rgba(94,234,212,.5);color:var(--teal)}
+}
 </style>
 </head>
 <body>
-<main>
- <div class="top">
-  <div class="avatar">🧭</div>
-  <div class="who">
-   <b>峰玮</b>
-   <span class="lv">数学探索者 · Lv.3</span>
-  </div>
-  <a class="tool" href="../help-me/" title="拍照求助">📷<span class="dot"></span></a>
-  <a class="tool" id="voice" title="林老师语音">🔊</a>
- </div>
+<canvas id="particles"></canvas>
+<div class="scanline"></div>
 
- <div class="continue">
-  <div class="streak">🔥 本周已连续 <b>5</b> 天 · 慢慢来，每天进步一点</div>
-  <a class="go-btn" href="../ct1128-chapter2/">
-   <span class="gi"><small>接着上次继续</small><span>第二章 · 有理数的运算</span></span>
-   <span class="ar">→</span>
+<div class="app">
+  <!-- 顶部 HUD -->
+  <header class="hud">
+    <div class="identity">
+      <div class="avatar">🧭</div>
+      <div>
+        <div class="id-name">峰玮</div>
+        <span class="rank">战术特工 · Lv.3</span>
+      </div>
+    </div>
+    <div class="hud-btns">
+      <button class="icon-btn on" id="motionToggle" title="动效开关">⚡</button>
+      <button class="icon-btn" id="voiceBtn" title="指挥官语音">🔊</button>
+    </div>
+  </header>
+
+  <!-- 空中支援（拍照求助，保留） -->
+  <a class="air" href="../help-me/">
+    <span class="ai">📷</span>
+    <span>空中支援<span class="as">拍照上传 · 老师带你读题纠错</span></span>
+    <span class="aa">›</span>
   </a>
-  <div class="pbar"><i></i></div>
-  <div class="pmeta"><span>探索进度</span><span>38%</span></div>
- </div>
 
- <div class="sec-h"><h2>我的学习地图</h2><small>按顺序走，也能点任意一章</small></div>
- <div class="map" id="map"></div>
+  <main class="layout">
+    <!-- 左列：雷达 + 状态 -->
+    <section class="col col-left">
+      <div class="panel">
+        <div class="panel-title">战场雷达</div>
+        <div class="radar-wrap">
+          <div class="radar">
+            <div class="ring" style="inset:18%"></div>
+            <div class="ring" style="inset:36%"></div>
+            <div class="cross-h"></div>
+            <div class="cross-v"></div>
+            <div class="sweep"></div>
+            <div class="blip" style="top:26%;left:62%"></div>
+            <div class="blip" style="top:64%;left:30%;animation-delay:.8s"></div>
+            <div class="blip" style="top:44%;left:70%;animation-delay:1.4s"></div>
+          </div>
+          <div class="mascot">
+            <span class="emoji">🏓</span>
+            <div class="mtext">乒乓小兵待命</div>
+          </div>
+        </div>
+      </div>
 
- <div class="sec-h" style="margin-top:20px"><h2>实践探索</h2><small>动手做项目</small></div>
- <div class="practice">
-  <a class="pcard" href="../ct1128-number-bases/">
-   <span class="pic">💻</span>
-   <span class="pinfo"><b>进位制实验室</b><small>综合实践 · 二进制、八进制与信息编码</small></span>
-   <span class="narrow">›</span>
-  </a>
-  <a class="pcard" href="../ct1128-sports-field/">
-   <span class="pic">🏟️</span>
-   <span class="pinfo"><b>设计田径运动会场地</b><small>综合实践 · 圆周长、起跑线与比例尺</small></span>
-   <span class="narrow">›</span>
-  </a>
- </div>
+      <div class="panel">
+        <div class="combo">
+          <span class="lab">连续扣杀</span>
+          <span class="x" id="comboNum">0</span>
+          <span class="day">天</span>
+          <span class="flame">🔥</span>
+        </div>
+        <button class="continue" onclick="location.href='../ct1128-chapter2/'">
+          <span>接着上次继续<span class="sub">第二章 · 有理数的运算</span></span>
+          <span class="arrow">→</span>
+        </button>
+        <div class="energy">
+          <div class="energy-head"><span>乒乓能量</span><span class="pct" id="pctNum">0%</span></div>
+          <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
+        </div>
+      </div>
+    </section>
 
- <div class="mine">
-  <a href="../cat-director/"><span class="ic">📒</span><span class="mc"><b>错题本</b><small>期中重点</small></span></a>
-  <a href="../ct1128-capstone-hub/"><span class="ic">🏅</span><span class="mc"><b>压轴高手区</b><small>全部难题</small></span></a>
- </div>
+    <!-- 中列：任务地图 -->
+    <section class="col col-main">
+      <div class="panel">
+        <div class="panel-title">战术任务地图 · 按顺序推进</div>
+        <div id="missionList"></div>
+      </div>
+    </section>
 
- <div class="footnote">每一次认真思考，都是一次进步。</div>
-</main>
+    <!-- 右列：快速支援 + 实践 -->
+    <section class="col col-right">
+      <div class="panel">
+        <div class="panel-title">快速支援</div>
+        <a class="qbtn" href="../cat-director/">
+          <span class="qi">📘</span>
+          <span><span class="qt">战术复盘</span><div class="qs">错题本 · 期中重点</div></span>
+          <span class="qa">›</span>
+        </a>
+        <a class="qbtn gold" href="../ct1128-capstone-hub/">
+          <span class="qi">🏅</span>
+          <span><span class="qt">精英任务</span><div class="qs">压轴高手区 · 全部难题</div></span>
+          <span class="qa">›</span>
+        </a>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">实践探索</div>
+        <a class="qbtn" href="../ct1128-number-bases/">
+          <span class="qi">🔢</span>
+          <span><span class="qt">进位制实验室</span><div class="qs">二进制、八进制与信息编码</div></span>
+          <span class="qa">›</span>
+        </a>
+        <a class="qbtn" href="../ct1128-sports-field/">
+          <span class="qi">🏟️</span>
+          <span><span class="qt">田径运动会场地</span><div class="qs">圆周长、起跑线与比例尺</div></span>
+          <span class="qa">›</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="foot">每一次认真思考，都是一次精准打击。</div>
+</div>
 
 <script>
+/* ===== 章节数据（链接与原首页完全一致） ===== */
 const CHAPTERS=[
- {n:1,name:'有理数',url:'../ct1128-chapter1/',state:'done',icon:'✓',label:'已通关 · 这一章拿下了'},
- {n:2,name:'有理数的运算',url:'../ct1128-chapter2/',state:'current',icon:'▶',label:'第 12 关 · 继续往前走'},
- {n:3,name:'代数式',url:'../ct1128-chapter3/',state:'locked',icon:'🔒',label:'未开启 · 到了就知道'},
- {n:4,name:'整式的加减',url:'../ct1128-chapter4/?v=ct1201-ch4-focus-01',state:'locked',icon:'🔒',label:'未开启 · 到了就知道'},
- {n:5,name:'一元一次方程',url:'../ct1128-chapter5/',state:'locked',icon:'🔒',label:'未开启 · 到了就知道'},
- {n:6,name:'几何图形初步',url:'../ct1212-chapter6/',state:'locked',icon:'🔒',label:'未开启 · 到了就知道'},
+  {num:1,title:'有理数',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/#ch1',status:'done',sub:'已通关 · 这一章拿下了'},
+  {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/#ch2',status:'current',sub:'第 12 关 · 继续往前走'},
+  {num:3,title:'代数式',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/#ch3',status:'locked',sub:'未开启 · 到了就知道'},
+  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/#ch4',status:'locked',sub:'未开启 · 到了就知道'},
+  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/#ch5',status:'locked',sub:'未开启 · 到了就知道'},
+  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:null,status:'locked',sub:'未开启 · 到了就知道'}
 ];
-document.getElementById('map').innerHTML=CHAPTERS.map(c=>
- `<a class="node ${c.state}" href="${c.url}">
-   <span class="rail"></span><span class="mark">${c.icon}</span>
-   <span class="ninfo">
-    <span class="nt">第${c.n}章 · ${c.name} <span class="gem">◆ 含高手题</span></span>
-    <span class="np">${c.label}</span>
-   </span><span class="narrow">›</span>
-  </a>`).join('');
-document.getElementById('voice').addEventListener('click',e=>{
- e.preventDefault();
- try{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance('峰玮，欢迎回来。慢慢来，每天进步一点。');
-  u.lang='zh-CN';u.rate=.9;
-  const vs=speechSynthesis.getVoices();
-  u.voice=vs.find(v=>/^zh/i.test(v.lang))||null;
-  speechSynthesis.speak(u);
- }catch{}
+
+const TAG={done:['目标清除','done'],current:['任务进行中','current'],locked:['加密锁定','locked']};
+const ICON={done:'✓',current:'▶',locked:'🔒'};
+
+const list=document.getElementById('missionList');
+list.innerHTML=CHAPTERS.map((c,i)=>{
+  const [tlabel,tc]=TAG[c.status];
+  const cap=c.cap?`<a class="caplink" href="${c.cap}">精英挑战</a>`:'';
+  const arrow=c.status==='locked'?'':'<span class="mgo">›</span>';
+  return `<div class="mission ${c.status}" data-i="${i}" style="animation-delay:${i*70}ms">
+    <div class="micon">${ICON[c.status]}</div>
+    <div class="mbody">
+      <div class="mtitle">第${c.num}章 · ${c.title}
+        <span class="mtag ${tc}">${tlabel}</span>${cap}
+      </div>
+      <div class="msub">${c.sub}</div>
+    </div>${arrow}
+  </div>`;
+}).join('');
+
+list.addEventListener('click',e=>{
+  if(e.target.closest('.caplink')){e.stopPropagation();return}
+  const m=e.target.closest('.mission');
+  if(!m)return;
+  const c=CHAPTERS[m.dataset.i];
+  if(c.status==='locked'){toast('🔒 先完成前面的任务，才能解锁这一关');return}
+  location.href=c.url;
 });
-window.addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch{}});
+
+/* ===== toast ===== */
+function toast(t){
+  const el=document.createElement('div');
+  el.className='toast';el.textContent=t;document.body.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},1800);
+}
+
+/* ===== 数字滚动 ===== */
+function countUp(el,to,suffix,dur){
+  let start=null;dur=dur||1100;
+  function step(ts){if(!start)start=ts;
+    const k=Math.min((ts-start)/dur,1);
+    el.textContent=Math.round(to*k)+(suffix||'');
+    if(k<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+
+/* ===== 指挥官语音 ===== */
+const voiceBtn=document.getElementById('voiceBtn');
+function speak(t){
+  if(!('speechSynthesis' in window)){toast('当前浏览器不支持语音');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='zh-CN';u.rate=1;u.pitch=1;
+  speechSynthesis.speak(u);
+}
+voiceBtn.addEventListener('click',()=>speak(
+  '峰玮特工，欢迎回到战术指挥中心。今天的目标：先自己读题，再精准出手，稳稳拿下第二章。需要帮助，随时呼叫空中支援。'
+));
+
+/* ===== 粒子背景 ===== */
+const cv=document.getElementById('particles'),ctx=cv.getContext('2d');
+let W,H,pts=[],raf;
+function resize(){
+  W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+  const n=Math.min(46,Math.floor(W*H/26000));
+  pts=Array.from({length:n},()=>({
+    x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,
+    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+    o:Math.random()*.5+.2,g:Math.random()<.15
+  }));
+}
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  for(const p of pts){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+    ctx.fillStyle=p.g?`rgba(255,157,77,${p.o})`:`rgba(94,234,212,${p.o})`;
+    ctx.fill();
+  }
+  raf=requestAnimationFrame(loop);
+}
+window.addEventListener('resize',resize);
+
+/* ===== 动效开关（记忆） ===== */
+const mt=document.getElementById('motionToggle');
+function applyMotion(on){
+  document.body.classList.toggle('motion-off',!on);
+  mt.classList.toggle('on',on);
+  mt.textContent=on?'⚡':'⏸';
+  localStorage.setItem('lin_motion',on?'on':'off');
+  if(on){resize();cancelAnimationFrame(raf);loop()}
+  else{cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H)}
+}
+mt.addEventListener('click',()=>applyMotion(document.body.classList.contains('motion-off')));
+
+/* ===== 初始化 ===== */
+applyMotion(localStorage.getItem('lin_motion')!=='off');
+setTimeout(()=>{document.getElementById('energyFill').style.width='38%';},200);
+countUp(document.getElementById('comboNum'),5,'');
+countUp(document.getElementById('pctNum'),38,'%');
 </script>
 </body>
 </html>
