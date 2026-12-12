@@ -124,7 +124,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
       <div class="tt">苍 穹 破 阵</div>
       <div class="tt2">SKY BREAKER</div>
       <div class="tt3">第五章 · 一元一次方程 · 12 道核心题</div>
-      <div class="vtag">V4 · 火力升级 · 歼20大招 · 围观弹幕</div>
+      <div class="vtag">V5 · 封面歼20 · 解体坠毁 · 暖心弹幕</div>
       <div class="btn" id="btnStart">出 发</div>
     </div>
 
@@ -219,7 +219,8 @@ var S={
  t:0,
  hero:{x:W/2,y:800,cd:0,weapon:0},
  j20energy:0, j20plane:null, bgmOn:true,
- foes:[], bullets:[], parts:[], stars:[], danmu:[], danmuT:1.2, shake:0, mflash:0,
+ foes:[], bullets:[], parts:[], stars:[], danmu:[], danmuT:1.2, debris:[], crashT:0, boomT:0,
+ shake:0, mflash:0,
  spawnT:0, gateGlow:0
 };
 
@@ -383,6 +384,30 @@ function drawDanmu(){
   ctx.restore();ctx.globalAlpha=1;
 }
 
+/* ================= 标题页：歼20掠过 + 弹幕 ================= */
+var DM_TITLE=['歼20来了！','准备起飞！','等你通关！','王牌飞行员就位！','好期待！','前排围观！','加油！','12关等你来破！','数学小英雄！','弹幕已就位！','出发吧！','稳赢！','听说有歼20！','太酷了！','看好你！'];
+var DM_FAIL=['没关系，再来！','失败是成功之母！','我们相信你！','下次一定行！','别怕，重新起飞！','勇敢的飞行员！','每次失败都在变强！','加油，你可以的！','站起来继续！','总结经验再来！','不怪你！','我们等你回来！','慢慢来，别灰心！','你已经很棒了！'];
+var titleJ20={y:720};
+function updTitleJ20(dt){
+  titleJ20.y-=85*dt;
+  if(titleJ20.y<-380)titleJ20.y=H+360;
+}
+function drawTitleJ20(){
+  var im=IMG.j20;if(!im||!im.width)return;
+  var w=250,h=w*(im.height/im.width);
+  ctx.save();
+  ctx.globalAlpha=.92;
+  ctx.translate(W/2,titleJ20.y);
+  // 引擎尾焰（拖在机身后方/下方）
+  var grd=ctx.createLinearGradient(0,h/2,0,h/2+95);
+  grd.addColorStop(0,'rgba(150,228,255,.95)');grd.addColorStop(1,'rgba(150,228,255,0)');
+  ctx.fillStyle=grd;
+  ctx.beginPath();ctx.moveTo(-22,h/2);ctx.lineTo(22,h/2);ctx.lineTo(9,h/2+90);ctx.lineTo(-9,h/2+90);ctx.closePath();ctx.fill();
+  ctx.shadowColor='rgba(120,200,255,.95)';ctx.shadowBlur=42;
+  ctx.drawImage(im,-w/2,-h/2,w,h);
+  ctx.restore();ctx.globalAlpha=1;
+}
+
 /* ================= 子弹 ================= */
 function shot(x,vx){S.bullets.push({x:x,y:S.hero.y-40,v:560,vx:vx||0});}
 function fire(){
@@ -426,6 +451,8 @@ function render(){
   ctx.save();
   if(S.shake>0){ctx.translate((Math.random()-.5)*S.shake*8,(Math.random()-.5)*S.shake*8);}
   drawBG();
+  if(S.st==='title'){drawTitleJ20();drawDanmu();}
+  if(S.st==='crash'){drawCrash();}
   if(S.st==='fight'||S.st==='quiz'||S.st==='gate'){
     S.foes.forEach(function(f){drawPlane('foe',f.x,f.y,false,0);});
     drawJ20();
@@ -507,6 +534,11 @@ function loop(ts){if(!last)last=ts;var dt=Math.min(.05,(ts-last)/1000);last=ts;
 function update(dt){
   S.t+=dt;S.shake=Math.max(0,S.shake-dt*2);S.mflash=Math.max(0,S.mflash-dt*3);
   S.hero.cd=Math.max(0,S.hero.cd-dt);
+  if(S.st==='title'){
+    updTitleJ20(dt);updDanmu(dt);
+    S.danmuT-=dt;
+    if(S.danmuT<=0){addDanmu(pick(DM_TITLE));S.danmuT=.9+Math.random()*1.0;}
+  }
   if(S.st==='fight'){
     scrollBG(dt);
     if(S.hero.cd<=0){fire();S.hero.cd=.13;}
@@ -517,6 +549,7 @@ function update(dt){
     updFoes(dt);updBullets(dt);updJ20(dt);updDanmu(dt);
     if(S.mi<12&&!S.gateHit&&S.dist>=S.gateAt[S.mi]){enterGate();}
   }
+  if(S.st==='crash'){updCrash(dt);}
   for(var i=S.parts.length-1;i>=0;i--){var p=S.parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>=p.life)S.parts.splice(i,1);}
   for(var i=S.stars.length-1;i>=0;i--){var s=S.stars[i];s.y+=s.v*dt;if(s.y>H)S.stars.splice(i,1);}
 }
@@ -576,7 +609,58 @@ function answer(i){
 function closeQuiz(){
   document.getElementById('quiz').classList.remove('on');
 }
-function die(){S.st='dead';show('ovDead');sfxBoom();stopBGM();}
+function die(){
+  S.st='crash';S.crashT=0;S.boomT=0;S.shake=1.6;S.mflash=1;
+  startCrash();
+  stopBGM();sfxBoom();
+  burstDanmu(DM_FAIL,8);
+}
+/* 飞机解体：把战机切成多块碎片飞散 */
+function startCrash(){
+  var im=IMG.hero,h=S.hero;if(!im||!im.width)return;
+  var scale=112/im.width;
+  S.debris=[];
+  for(var i=0;i<10;i++){
+    var sw=im.width*(.22+Math.random()*.32),sh=im.height*(.22+Math.random()*.32);
+    var sx=Math.random()*(im.width-sw),sy=Math.random()*(im.height-sh);
+    var a=Math.random()*6.283,sp=70+Math.random()*280;
+    S.debris.push({x:h.x,y:h.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-80,
+      rot:Math.random()*6.28,vr:(Math.random()-.5)*9,
+      sx:sx,sy:sy,sw:sw,sh:sh,dw:sw*scale,dh:sh*scale});
+  }
+}
+function updCrash(dt){
+  S.crashT+=dt;
+  S.shake=Math.max(.5,1.4-S.crashT*.5);
+  // 连续爆炸
+  S.boomT-=dt;
+  if(S.boomT<=0&&S.crashT<1.2){
+    var d=S.debris[Math.floor(Math.random()*S.debris.length)];
+    if(d){boom(d.x,d.y,14,pick(['#ff4652','#ffb03a','#ffd271','#fff']));sfxBoom();}
+    S.boomT=.12;
+  }
+  // 碎片飞散 + 重力下坠
+  for(var i=S.debris.length-1;i>=0;i--){var d=S.debris[i];
+    d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=260*dt;d.rot+=d.vr*dt;
+    if(d.y>H+120)S.debris.splice(i,1);
+  }
+  updDanmu(dt);
+  if(S.crashT>=2.0){S.st='dead';show('ovDead');}
+}
+function drawCrash(){
+  var im=IMG.hero;
+  S.debris.forEach(function(d){
+    ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.rot);
+    ctx.drawImage(im,d.sx,d.sy,d.sw,d.sh,-d.dw/2,-d.dh/2,d.dw,d.dh);
+    ctx.restore();
+  });
+  S.parts.forEach(function(p){
+    ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;
+    ctx.fillRect(p.x|0,p.y|0,p.s,p.s);ctx.globalAlpha=1;
+  });
+  if(S.mflash>0){ctx.fillStyle='rgba(255,255,255,'+(S.mflash*.55)+')';ctx.fillRect(0,0,W,H);}
+  drawDanmu();
+}
 function clearGame(){
   S.st='clear';
   var parts=[[0,4,'第一部分 · 解方程'],[4,8,'第二部分 · 应用题'],[8,12,'第三部分 · 压轴题']];
@@ -639,7 +723,7 @@ function startGame(){
   ac();hide('ovTitle');hide('ovDead');hide('ovClear');
   S.mi=0;S.hp=3;S.score=0;S.missile=0;S.dist=0;
   S.hero.weapon=0;S.j20energy=0;S.j20plane=null;
-  S.foes=[];S.bullets=[];S.parts=[];S.danmu=[];S.danmuT=1.2;S.spawnT=.6;S.st='fight';paintHud();
+  S.foes=[];S.bullets=[];S.parts=[];S.danmu=[];S.debris=[];S.crashT=0;S.danmuT=1.2;S.spawnT=.6;S.st='fight';paintHud();
   if(S.bgmOn)startBGM();
 }
 document.getElementById('btnStart').onclick=startGame;
@@ -647,6 +731,10 @@ document.getElementById('btnRetry').onclick=startGame;
 document.getElementById('btnAgain').onclick=startGame;
 
 paintHud();
+// 标题页一加载就预填几条弹幕
+for(var si=0;si<4;si++){
+  S.danmu.push({x:W-60-si*130,y:DM_TRACKS[si%DM_TRACKS.length],text:pick(DM_TITLE),color:pick(DM_COLOR),speed:135+Math.random()*70});
+}
 requestAnimationFrame(loop);
 </script>
 </body>
