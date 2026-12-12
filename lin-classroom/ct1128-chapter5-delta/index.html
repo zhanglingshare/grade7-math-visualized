@@ -3,837 +3,431 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#04060a">
-<title>走廊突围 · 第五章 一元一次方程</title>
+<meta name="theme-color" content="#030512">
+<title>苍穹破阵 · 第五章 一元一次方程</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;margin:0;padding:0;background:#04060a;color:#d6e6df;
+html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(120% 70% at 50% 0%,rgba(32,64,74,.34),rgba(4,6,10,0) 60%),
-             radial-gradient(100% 60% at 50% 110%,rgba(110,36,24,.20),rgba(4,6,10,0) 70%)}
-.wrap{position:relative;z-index:1;height:100dvh;max-width:800px;margin:0 auto;
-  padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;gap:8px;align-items:stretch;justify-content:center}
-
-/* ===== 屏幕 ===== */
-.cab{position:relative;flex:0 0 auto;width:100%;height:0;border:2px solid #22333c;border-radius:9px;
-  overflow:hidden;background:#000;
-  box-shadow:0 0 0 1px #0a1014,0 14px 44px rgba(0,0,0,.8),inset 0 0 50px rgba(0,0,0,.9)}
-.stage{position:relative;width:100%;height:100%;background:#000}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#030512}
+#stage{position:relative;height:100%;aspect-ratio:9/16;max-width:100vw;max-height:100dvh;background:#000;overflow:hidden}
 #cv{display:block;width:100%;height:100%;image-rendering:auto}
-.scan{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.10;display:none;
-  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.42) 0 1px,rgba(0,0,0,0) 1px 3px)}
-.scan2{position:absolute;inset:0;pointer-events:none;z-index:3;
-  background:radial-gradient(130% 105% at 50% 50%,rgba(0,0,0,0) 54%,rgba(0,0,0,.6) 100%)}
-.cab::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:7px;z-index:6;
-  box-shadow:inset 0 0 70px rgba(0,0,0,.85),inset 0 0 9px rgba(90,240,180,.10)}
 
-/* ===== HUD ===== */
-.hud{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;
-  justify-content:space-between;padding:8px 11px;pointer-events:none;
-  font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:10.5px;letter-spacing:1.5px;
-  text-shadow:0 2px 0 rgba(0,0,0,.95)}
-.hud .hp{display:flex;gap:3px}
-.heart{width:11px;height:9px;background:#241216;transform:skewX(-7deg);
-  border:1px solid rgba(120,40,46,.6)}
-.heart.on{background:#ff4b52;border-color:#ff9a9e;box-shadow:0 0 9px rgba(255,75,82,.95)}
-.hud .md{color:#7bf3bb;font-weight:800;text-shadow:0 0 10px rgba(90,240,170,.75),0 2px 0 #000}
-.hud .sc{color:#ffca57;font-weight:800;text-shadow:0 0 10px rgba(255,190,60,.6),0 2px 0 #000}
+/* HUD */
+.hud{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;
+  justify-content:space-between;padding:10px 14px;pointer-events:none;
+  font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:12px;letter-spacing:1.5px;
+  text-shadow:0 2px 0 rgba(0,0,0,.9)}
+.hud .hp{display:flex;gap:3px;align-items:center}
+.heart{width:14px;height:12px;background:#2a1a22;transform:skewX(-8deg);border:1px solid rgba(255,90,100,.5)}
+.heart.on{background:#ff4652;border-color:#ffb3b8;box-shadow:0 0 10px rgba(255,70,82,.95)}
+.hud .mid{text-align:center}
+.hud .mid b{display:block;color:#8be6ff;font-size:12px;letter-spacing:3px;text-shadow:0 0 10px rgba(80,200,255,.8)}
+.hud .mid span{color:#7c94ad;font-size:9px;letter-spacing:2px}
+.hud .msl{color:#ffd271;font-weight:800;text-shadow:0 0 10px rgba(255,190,60,.7)}
+.hud .scr{color:#c7f5e2;font-weight:800}
 
-/* ===== 对白 ===== */
-.dlg{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;display:none;
-  background:rgba(3,8,10,.93);border:1px solid #2f6a58;border-left:3px solid #59f0b6;
-  border-radius:3px;padding:8px 10px;font-size:12px;line-height:1.55;color:#c8f5e2;
-  box-shadow:0 0 0 1px #08110d,0 0 20px rgba(20,120,90,.35),0 8px 24px rgba(0,0,0,.7)}
-.dlg.on{display:block;animation:dlgIn .16s steps(3)}
-@keyframes dlgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.dlg b{display:inline-block;color:#59f0b6;font-family:ui-monospace,monospace;font-size:10px;
-  letter-spacing:1.5px;margin-right:7px;border-right:1px solid #2f6a58;padding-right:7px}
-.dlg .cur{display:inline-block;width:6px;height:11px;background:#59f0b6;vertical-align:-1px;
-  animation:bl .6s steps(2) infinite}
-@keyframes bl{50%{opacity:0}}
+/* 导弹按钮 */
+#missile{position:absolute;right:12px;bottom:14px;z-index:6;width:62px;height:62px;border-radius:50%;
+  border:2px solid #ffca57;background:radial-gradient(circle at 50% 38%,rgba(255,120,50,.35),rgba(40,10,5,.9));
+  color:#ffd271;font-size:10px;font-weight:800;letter-spacing:1px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;cursor:pointer;
+  box-shadow:0 6px 0 #1a0a05,0 8px 20px rgba(0,0,0,.7),0 0 24px rgba(255,150,50,.25)}
+#missile .ic{font-size:22px;line-height:1}
+#missile:active{transform:translateY(4px);box-shadow:0 2px 0 #1a0a05}
+#missile.off{opacity:.4;filter:grayscale(.6);pointer-events:none}
 
-/* ===== 覆盖层 ===== */
-.ov{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
-  background:rgba(2,4,6,.74)}
+/* 覆盖层 */
+.ov{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:22px;text-align:center;background:rgba(2,5,14,.78);backdrop-filter:blur(3px)}
 .ov.on{display:flex}
-.ov .box{width:min(92%,440px);text-align:center;padding:14px}
-.tt{font-size:29px;font-weight:900;letter-spacing:10px;color:#eafff6;
-  text-shadow:0 0 26px rgba(70,240,170,.65),0 4px 0 #0b3a2c,0 0 3px #fff}
-.tt2{margin-top:8px;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:6px;color:#4fd8a4}
-.vtag{display:inline-block;margin:6px auto 4px;padding:3px 12px;border:1px solid #ffca57;
-  border-radius:999px;color:#ffca57;font:700 11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:2px;
-  background:rgba(255,180,60,.08);box-shadow:0 0 14px rgba(255,190,60,.25)}
-.tt3{margin-top:16px;font-family:ui-monospace,monospace;font-size:12px;letter-spacing:4px;color:#ffca57;
-  animation:bl 1s steps(2) infinite}
-.startbtn{margin-top:11px;display:inline-block;padding:13px 32px;border:2px solid #59f0b6;
-  border-radius:2px;background:rgba(10,40,30,.75);color:#b9ffe4;font-weight:800;letter-spacing:4px;
-  font-size:14px;cursor:pointer;box-shadow:0 0 26px rgba(60,230,170,.38),inset 0 0 22px rgba(60,230,170,.15)}
-.startbtn:active{transform:translateY(1px);background:rgba(30,90,70,.85)}
-.intelbox{text-align:left;border-left:3px solid #59f0b6;padding:3px 0 3px 13px;
-  background:linear-gradient(90deg,rgba(20,80,60,.20),transparent)}
-.intelbox .k{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:2.5px;color:#4fd8a4;margin-bottom:9px}
-.intelbox .v{font-size:14.5px;line-height:1.85;color:#dcf7ec}
-.intelbox .v b{color:#ffd166;font-weight:800;font-size:16.5px}
+.tt{font-size:34px;font-weight:900;letter-spacing:6px;color:#fff;text-shadow:0 0 22px rgba(80,200,255,.7),0 3px 0 #06141c}
+.tt2{font-size:11px;letter-spacing:4px;color:#7fb4cf;margin-top:8px;font-family:ui-monospace,monospace}
+.tt3{font-size:10px;letter-spacing:3px;color:#4d6b82;margin-top:6px;font-family:ui-monospace,monospace}
+.vtag{display:inline-block;margin:12px auto 4px;padding:3px 12px;border:1px solid #ffca57;border-radius:999px;
+  color:#ffca57;font:700 10px/1.6 ui-monospace,monospace;letter-spacing:2px;background:rgba(255,180,60,.08);
+  box-shadow:0 0 14px rgba(255,190,60,.22)}
+.btn{display:inline-block;margin-top:16px;padding:13px 42px;border-radius:8px;cursor:pointer;
+  background:linear-gradient(180deg,#16384a,#0c2230);border:2px solid #3c7d99;color:#aef0ff;
+  font-size:15px;font-weight:800;letter-spacing:4px;box-shadow:0 6px 0 #07141c,0 0 22px rgba(50,160,210,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #07141c}
+.btn.warn{border-color:#c08a2e;color:#ffe0a0;background:linear-gradient(180deg,#4a3010,#2a1a08)}
+.btn.ghost{border-color:#3a4f5e;color:#8fb4c8;background:rgba(10,20,30,.5);box-shadow:0 6px 0 #050d14}
 
-/* ===== 下方操作台 ===== */
-.deck{flex:1;min-height:0;flex-direction:column;justify-content:center;
-  position:relative;border:1px solid #1b2831;border-radius:10px;padding:10px;
-  background:
-    radial-gradient(120% 90% at 50% 0%,rgba(40,70,84,.30),rgba(6,10,13,0) 70%),
-    linear-gradient(180deg,#101820,#080c10 65%,#05080b);
-  box-shadow:inset 0 1px 0 rgba(120,190,210,.13),inset 0 -18px 40px rgba(0,0,0,.7),
-    0 10px 30px rgba(0,0,0,.65)}
-.deck::before,.deck::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;
-  background:#2b3a44;box-shadow:inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(0,0,0,.8)}
-.deck::before{left:7px;top:7px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px #000;
-  border-left:0}
-.deck::after{right:7px;top:7px}
-.deck .plate{position:absolute;left:0;right:0;bottom:7px;text-align:center;font:600 8.5px/1 ui-monospace,Menlo,monospace;
-  letter-spacing:2.4px;color:#2f4653;pointer-events:none}
-.deck .plate i{display:inline-block;width:22px;height:1px;background:#22343f;vertical-align:middle;margin:0 6px}
-.dpanel{display:none;width:100%}
-.dpanel.on{display:block}
-.prow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lane{border:1px solid #26363f;border-radius:6px;padding:8px 10px;background:rgba(6,12,16,.8)}
-.lane.a{border-color:#1f4a56;box-shadow:inset 0 0 26px rgba(40,170,210,.13)}
-.lane.b{border-color:#5a4a20;box-shadow:inset 0 0 26px rgba(230,180,60,.11)}
-.lane .hd{display:flex;justify-content:space-between;align-items:center;
-  font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:2px}
-.lane.a .hd{color:#57c8e8}.lane.b .hd{color:#e8b34e}
-.lane .hd i{font-style:normal;opacity:.5;font-size:8.5px}
-.lane .row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
-.lane .n{font-family:ui-monospace,monospace;font-size:30px;font-weight:800;line-height:1;
-  color:#eaf7ff;text-shadow:0 0 18px rgba(90,200,240,.5)}
-.lane.b .n{text-shadow:0 0 18px rgba(240,190,80,.5)}
-.pm{display:flex;gap:7px}
-.pm button{width:38px;height:38px;border-radius:5px;border:1px solid #2f4650;background:#111c22;
-  color:#bfe9f5;font-size:20px;font-weight:800;cursor:pointer;line-height:1}
-.pm button:active{background:#1d3340;transform:translateY(1px)}
-.pm button:disabled{opacity:.22}
-.pips{display:flex;gap:2px;margin-top:7px;height:6px;overflow:hidden}
-.pips i{flex:0 0 4px;height:6px;background:#22313a;border-radius:1px}
-.pips i.on{background:#57c8e8;box-shadow:0 0 6px rgba(87,200,232,.9)}
-.lane.b .pips i.on{background:#e8b34e;box-shadow:0 0 6px rgba(232,179,78,.9)}
-.resv{display:flex;align-items:center;justify-content:space-between;margin-top:9px;
-  padding:7px 11px;border:1px dashed #2c4450;border-radius:5px;
-  font-family:ui-monospace,monospace;font-size:10px;letter-spacing:1.5px;color:#8fb6c4}
-.resv b{color:#eaf7ff;font-size:19px}
-.acts{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-top:8px}
-.go{height:56px;border:2px solid #59f0b6;border-radius:5px;background:
-  linear-gradient(180deg,rgba(32,158,116,.62),rgba(10,60,44,.72));color:#e6fff5;font-size:18px;
-  font-weight:900;letter-spacing:9px;cursor:pointer;
-  box-shadow:0 0 24px rgba(60,230,170,.32),inset 0 0 26px rgba(60,230,170,.16)}
-.go:active{transform:translateY(1px)}
-.go.off{opacity:.3;pointer-events:none;filter:grayscale(.6)}
-.ghost{height:56px;border:1px solid #3a4a52;border-radius:5px;background:#0d151a;color:#9fb8c4;
-  font-size:12px;letter-spacing:2px;cursor:pointer}
-.ghost.warn{border-color:#c2542a;color:#ffb08a;background:#1c0f0a;
-  box-shadow:0 0 22px rgba(230,90,40,.4);animation:pulseW .9s infinite}
-@keyframes pulseW{50%{box-shadow:0 0 32px rgba(230,90,40,.65)}}
+/* 题目面板 */
+#quiz{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(3,8,16,0),rgba(3,8,16,.92) 30%);display:none}
+#quiz.on{display:block}
+.qtag{display:inline-block;padding:3px 10px;border-radius:5px;background:rgba(255,180,60,.12);border:1px solid rgba(255,180,60,.4);
+  color:#ffca57;font:700 10px/1.6 ui-monospace,monospace;letter-spacing:2px}
+.qtitle{font-size:15px;font-weight:800;color:#fff;line-height:1.5;margin-top:10px;letter-spacing:.5px}
+.qtitle b{color:#8be6ff}
+.qopts{display:flex;gap:10px;margin-top:14px}
+.qopt{flex:1;padding:14px 6px;border-radius:9px;border:2px solid #2c4b5e;background:rgba(6,16,26,.88);
+  color:#cfeaff;font-size:17px;font-weight:800;cursor:pointer;text-align:center;letter-spacing:1px;
+  box-shadow:0 5px 0 #050d15,inset 0 0 20px rgba(40,120,160,.15)}
+.qopt:active{transform:translateY(3px);box-shadow:0 2px 0 #050d15}
+.qopt .sub{display:block;font-size:9px;color:#6b8ba2;font-weight:500;letter-spacing:1px;margin-top:3px}
+.qopt.good{border-color:#43d58a;color:#b8ffd9;box-shadow:0 0 22px rgba(60,220,140,.45)}
+.qopt.bad{border-color:#ff4652;color:#ffc2c6;box-shadow:0 0 22px rgba(255,70,82,.5)}
+.qopt.lock{opacity:.5;pointer-events:none}
+.qhint{margin-top:10px;font-size:11px;color:#7c94ad;line-height:1.5}
 
-/* 开火台 */
-.fpanel{display:none;width:100%;grid-template-columns:1fr 1fr;gap:10px;justify-items:center;
-  align-items:center;padding:4px 0 0}
-.fpanel.on{display:grid}
-.fbtn{width:132px;height:132px;border-radius:50%;border:3px solid;cursor:pointer;position:relative;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.13),rgba(0,0,0,0) 55%),
-    linear-gradient(180deg,#15222b,#0a1116);
-  box-shadow:0 7px 0 #05080b,0 10px 22px rgba(0,0,0,.7),inset 0 2px 6px rgba(255,255,255,.10)}
-.fbtn .ic{font-size:34px;line-height:1}
-.fbtn .lb{font-size:11px;letter-spacing:5px;font-weight:800;opacity:.9}
-.fbtn.l{border-color:#3a91aa;color:#8ce8ff;
-  box-shadow:0 7px 0 #05080b,0 10px 22px rgba(0,0,0,.7),0 0 26px rgba(60,190,230,.32),
-    inset 0 0 26px rgba(60,190,230,.20)}
-.fbtn.r{border-color:#a17d24;color:#ffd780;
-  box-shadow:0 7px 0 #05080b,0 10px 22px rgba(0,0,0,.7),0 0 26px rgba(240,190,70,.30),
-    inset 0 0 26px rgba(240,190,70,.20)}
-.fbtn.hit,.fbtn:active{transform:translateY(5px);box-shadow:0 2px 0 #05080b,0 0 34px currentColor}
-.fbtn.l.hit{background:radial-gradient(circle at 50% 40%,rgba(120,240,255,.45),rgba(10,40,55,.9))}
-.fbtn.r.hit{background:radial-gradient(circle at 50% 40%,rgba(255,220,120,.45),rgba(50,36,8,.9))}
-.tip{grid-column:1/3;text-align:center;font-size:10.5px;color:#5d7d8a;letter-spacing:2px;margin-top:6px}
-
-/* ===== 结算 ===== */
-.debrief{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;
-  background:linear-gradient(180deg,#050a0c,#03070a);padding:22px 16px 40px}
-.debrief.on{display:block}
-.db{max-width:560px;margin:0 auto}
-.rank{display:flex;align-items:center;gap:14px;border-bottom:1px solid #1d2f38;padding-bottom:14px}
-.rank .g{font-family:ui-monospace,monospace;font-size:54px;font-weight:900;color:#59f0b6;
-  text-shadow:0 0 28px rgba(60,230,170,.6);line-height:.9}
-.rank .k{flex:1}
-.rank .k .t{font-size:12px;color:#8fb6c4;letter-spacing:2px}
-.rank .k .s{font-size:20px;font-weight:800;color:#eaf7ff;margin-top:3px}
-.rank .tm{font-family:ui-monospace,monospace;font-size:11px;color:#6f97a6;text-align:right}
-.rank .tm b{display:block;font-size:20px;color:#ffca57;margin-top:2px}
-.cap{margin:18px 0 10px;font-size:10px;letter-spacing:3px;color:#4fd8a4;
-  font-family:ui-monospace,monospace}
-.lesson{border:1px solid #1d2f38;border-radius:6px;padding:12px 13px;margin-bottom:10px;
-  background:rgba(10,18,22,.72)}
-.lesson .h{font-size:14px;font-weight:800;color:#eaf7ff;margin-bottom:7px}
-.lesson .d{font-size:12.5px;line-height:1.78;color:#a9c4ce}
-.lesson .d b{color:#ffd166}
-.eq{margin-top:9px;padding:10px 8px;border-radius:4px;background:#050f10;
-  border:1px solid #173a33;font-family:ui-monospace,monospace;font-size:14px;
-  color:#8ff5cd;text-align:center;letter-spacing:1.5px;line-height:1.95}
-.eq .hl{color:#ffca57;font-weight:800}
-.punch{margin:18px 0;text-align:center;font-size:15px;line-height:1.8;font-weight:800;color:#eaf7ff}
-.dbbtn{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
-.dbbtn a{display:block;text-align:center;padding:14px;border-radius:5px;text-decoration:none;
-  font-size:13px;letter-spacing:2px;font-weight:700}
-.dbbtn .p{background:#59f0b6;color:#04231a}
-.dbbtn .s{background:#101a20;color:#9fb8c4;border:1px solid #26363f}
-
-@media (min-width:761px){
-  .fbtn{width:104px;height:104px}
-  .fbtn .ic{font-size:26px}
-  .dpanel{max-width:560px}
-}
-@media(min-width:701px){
-  .wrap{max-width:760px;padding:14px}
-  .fbtn{height:96px}
-  .dlg{font-size:13px}
-}
-@media(min-width:900px){
-  .wrap{max-width:860px}
-}
+/* 结算 */
+.resbox{max-width:340px;width:100%}
+.resbox .math{text-align:left;margin-top:14px;padding:12px 14px;border-radius:8px;background:rgba(8,20,32,.85);
+  border:1px solid #1e3a4d;font-family:ui-monospace,monospace;font-size:13px;line-height:1.9;color:#bde8ff}
+.resbox .math b{color:#ffca57}
+.resbox .praise{font-size:13px;color:#a8c4d8;line-height:1.7;margin-top:12px}
+.meta{font-size:10px;color:#5d7d90;letter-spacing:2px;margin-top:14px;font-family:ui-monospace,monospace}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="cab">
-    <div class="stage" id="stage">
-      <canvas id="cv" width="320" height="240"></canvas>
-      <div class="scan"></div><div class="scan2"></div>
-      <div class="hud">
-        <div class="hp" id="hpw"></div>
-        <div class="md" id="mdw">WAVE 1/3</div>
-        <div class="sc" id="scw">0000</div>
-      </div>
-      <div class="dlg" id="dlg"><b id="who">指挥部</b><span id="msg"></span><span class="cur"></span></div>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" width="540" height="960"></canvas>
 
-      <div class="ov on" id="ovTitle">
-        <div class="box">
-          <div class="tt">走 廊 突 围</div>
-          <div class="tt2">CORRIDOR · BREACH</div>
-          <div class="tt3">PRESS  START</div>
-          <div class="vtag">V3D · 写实重制版</div>
-          <div class="startbtn" id="btnStart">开 始 作 战</div>
-        </div>
-      </div>
-
-      <div class="ov" id="ovIntel">
-        <div class="box">
-          <div class="intelbox">
-            <div class="k">◤ 侦 察 通 报 · 第 <span id="inN">1</span> 波</div>
-            <div class="v" id="inV"></div>
-          </div>
-          <div class="startbtn" id="btnIntel" style="margin-top:14px">接 令 · 分 兵</div>
-        </div>
-      </div>
-
-      <div class="ov" id="ovDead">
-        <div class="box">
-          <div class="tt" style="color:#ff6b6b;text-shadow:0 0 26px rgba(255,70,70,.7),0 4px 0 #3a0c0c;font-size:23px">防 线 被 撕 开</div>
-          <div class="tt2" style="color:#c2542a">LINE  BROKEN</div>
-          <div style="margin-top:14px;font-size:12.5px;color:#c6a79a;line-height:1.8" id="deadWhy"></div>
-          <div class="startbtn" id="btnRetry" style="margin-top:14px;border-color:#ff8a5c;color:#ffd9c6">再 来 一 次</div>
-        </div>
-      </div>
-
-      <div class="ov" id="ovClear">
-        <div class="box">
-          <div class="tt" style="font-size:23px">走 廊 清 空</div>
-          <div class="tt2">AREA  SECURED</div>
-          <div style="margin-top:12px;font-family:ui-monospace,monospace;font-size:11px;color:#8fb6c4" id="clrTxt"></div>
-        </div>
-      </div>
+    <div class="hud">
+      <div class="hp"><span id="hp"></span></div>
+      <div class="mid"><b id="wave">WAVE 1/3</b><span id="dist">ALT 0000</span></div>
+      <div class="msl" id="msl">导弹 0</div>
     </div>
-  </div>
 
-  <div class="deck"><div class="plate"><i></i>CON · FIRE CONTROL · CH-05<i></i></div>
-    <div class="dpanel" id="dpanel">
-      <div class="prow">
-        <div class="lane a">
-          <div class="hd"><span>A 门 · 左翼</span><i>LEFT</i></div>
-          <div class="row"><div class="n" id="nA">0</div>
-            <div class="pm"><button id="mA">−</button><button id="pA">+</button></div></div>
-          <div class="pips" id="pipsA"></div>
-        </div>
-        <div class="lane b">
-          <div class="hd"><span>B 门 · 右翼</span><i>RIGHT</i></div>
-          <div class="row"><div class="n" id="nB">0</div>
-            <div class="pm"><button id="mB">−</button><button id="pB">+</button></div></div>
-          <div class="pips" id="pipsB"></div>
-        </div>
-      </div>
-      <div class="resv"><span>待 命 预 备 队</span><b id="resv">15</b></div>
-      <div class="acts">
-        <button class="go off" id="btnGo">出 发</button>
-        <button class="ghost" id="btnStaff">参 谋</button>
+    <div id="missile" class="off"><span class="ic">🚀</span><span id="msl2">0</span></div>
+
+    <!-- 标题 -->
+    <div class="ov on" id="ovTitle">
+      <div class="tt">苍 穹 破 阵</div>
+      <div class="tt2">SKY BREAKER</div>
+      <div class="tt3">第五章 · 一元一次方程</div>
+      <div class="vtag">V2 · 飞行作战版</div>
+      <div class="btn" id="btnStart">出 发</div>
+    </div>
+
+    <!-- 失败 -->
+    <div class="ov" id="ovDead">
+      <div class="tt" style="font-size:28px;color:#ff6b74">战机坠毁</div>
+      <div class="tt3">MISSION FAILED</div>
+      <div class="btn" id="btnRetry">重新起飞</div>
+    </div>
+
+    <!-- 通关 -->
+    <div class="ov" id="ovClear">
+      <div class="resbox">
+        <div class="tt" style="font-size:26px">任务完成</div>
+        <div class="tt3">三关全破 · 满分返航</div>
+        <div class="math" id="mathBox"></div>
+        <div class="praise" id="praise"></div>
+        <div class="btn" id="btnAgain">再 来 一 次</div>
+        <div class="meta">CH-05 · 一元一次方程 · 设未知数 → 列方程 → 检验</div>
       </div>
     </div>
 
-    <div class="fpanel" id="fpanel">
-      <div class="fbtn l" id="fireL"><div class="ic">◀</div><div class="lb">左 门</div></div>
-      <div class="fbtn r" id="fireR"><div class="ic">▶</div><div class="lb">右 门</div></div>
-      <div class="tip" style="grid-column:1/3">按住不放 = 连续开火　·　哪一翼人够，哪一翼才打得动</div>
+    <!-- 题目 -->
+    <div id="quiz">
+      <span class="qtag">◤ 敌机编队分析 · 锁定目标</span>
+      <div class="qtitle" id="qtitle"></div>
+      <div class="qopts" id="qopts"></div>
+      <div class="qhint" id="qhint"></div>
     </div>
   </div>
 </div>
 
-<div class="debrief" id="debrief"><div class="db" id="dbInner"></div></div>
-
 <script>
-/* ================= 基础 ================= */
-var W=320, H=240, GY=196, GUNY=178;
-var cv=document.getElementById('cv'), ctx=cv.getContext('2d',{alpha:false});
-ctx.imageSmoothingEnabled=false;
-var bg=document.createElement('canvas'), bgx=bg.getContext('2d');
-var API='https://svk8k6n6van8032vrga16.apigateway-cn-beijing.volceapi.com';
+/* ================= 资源 ================= */
+var W=540,H=960;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false});
+var IMG={},READY={};
+function loadImg(k,src){var im=new Image();im.onload=function(){READY[k]=1;};im.src=src;IMG[k]=im;}
+loadImg('bg','assets/sky_bg.jpg');
+loadImg('hero','assets/sky_hero.png');
+loadImg('foe','assets/sky_foe.png');
 
-/* ================= 关卡 ================= */
-var MISSIONS=[
-  {n:13,you:15,needA:9,needB:4,mul:2,add:1,
-   intel:'对面走廊 <b>13</b> 号人，分左右两路。<br>左路人数是右路的 <b>2 倍还多 1 个</b>。<br>我们 <b>15</b> 个人，你自己分。'},
-  {n:22,you:24,needA:17,needB:5,mul:3,add:2,
-   intel:'这回来真的：<b>22</b> 号人，分左右两路。<br>左路是右路的 <b>3 倍还多 2 个</b>。<br>我们 <b>24</b> 个人。'},
-  {n:12,you:12,needA:9,needB:4,mul:2,add:1,
-   intel:'情报：<b>12</b> 号人，分左右两路。<br>左路是右路的 <b>2 倍还多 1 个</b>。<br>我们 <b>12</b> 个人。上。'}
+/* ================= 关卡（教材压轴题） ================= */
+var LEVELS=[
+ {q:'敌机编队分<b>左右两翼</b>：左翼是右翼的 <b>2 倍还多 1 架</b>，共 <b>13 架</b>。<br>问：<b>右翼几架</b>？',
+  opts:[{t:'3 架',sub:'右翼3'},{t:'4 架',sub:'右翼4'},{t:'5 架',sub:'右翼5'}],ans:1,
+  hint:'右翼 x 架 → 左翼 2x+1 架 → 共 3x+1=13', math:'x+(2x+1)=13 → 3x=12 → x=4', key:'设右翼为 x，左翼就是 2x+1。'},
+ {q:'这回来真的：左翼是右翼的 <b>3 倍还多 2 架</b>，共 <b>22 架</b>。<br>问：<b>右翼几架</b>？',
+  opts:[{t:'5 架',sub:'右翼5'},{t:'6 架',sub:'右翼6'},{t:'7 架',sub:'右翼7'}],ans:0,
+  hint:'右翼 x → 3x+2 → 共 4x+2=22', math:'x+(3x+2)=22 → 4x=20 → x=5', key:'先设未知数，再找等量关系。'},
+ {q:'情报：敌机 <b>12 架</b>，左翼是右翼的 <b>2 倍还多 1 架</b>。<br>问：<b>右翼几架</b>？',
+  opts:[{t:'3 架',sub:'右翼3'},{t:'4 架',sub:'右翼4'},{t:'情报有诈',sub:'分不了'}],ans:2,
+  hint:'算一算：3x+1=12 → 3x=11 → 除不尽！', math:'x+(2x+1)=12 → 3x=11 → x=11/3（不是整数）→ 这情报是假的！', key:'方程解出来不合法，说明条件本身有问题。'}
 ];
 
-var S={ st:'title', mi:0, a:0, b:0, hp:3, score:0, tries:0, t:0,
-  hero:{x:64,face:1,cool:0,hurt:0,bob:0,muz:0},
-  enemies:[], bullets:[], parts:[], queue:[], qi:0,
-  shake:0, waveT:0, brokenA:false, brokenB:false, collapse:false, dead:false, hold:0 };
+/* ================= 状态 ================= */
+var S={
+ st:'title', mi:0, hp:3, score:0, missile:0,
+ dist:0, gateAt:[2600,6200,9800], gateHit:false,
+ t:0,
+ hero:{x:W/2,y:800,cd:0},
+ foes:[], bullets:[], parts:[], stars:[], shake:0, mflash:0,
+ spawnT:0, gateGlow:0
+};
 
 /* ================= 音效 ================= */
 var AC=null;
-function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
-function tone(f1,f2,dur,type,vol){
-  var a=ac(); if(!a) return;
-  try{
-    var o=a.createOscillator(), g=a.createGain();
-    o.type=type||'square'; o.frequency.setValueAtTime(f1,a.currentTime);
-    if(f2) o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),a.currentTime+dur);
-    g.gain.setValueAtTime(vol||.08,a.currentTime);
-    g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+dur);
-    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+dur+.02);
-  }catch(e){}
-}
-function noise(dur,vol,f){
-  var a=ac(); if(!a) return;
-  try{
-    var n=Math.floor(a.sampleRate*dur), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
-    var src=a.createBufferSource(); src.buffer=b;
-    var bp=a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f||1200; bp.Q.value=.8;
-    var g=a.createGain(); g.gain.value=vol||.16;
-    src.connect(bp); bp.connect(g); g.connect(a.destination); src.start();
-  }catch(e){}
-}
-function sfxShot(){ noise(.05,.10,1900); tone(470,150,.045,'square',.035); }
-function sfxHit(){ noise(.10,.20,700); tone(180,60,.12,'sawtooth',.07); }
-function sfxDie(){ noise(.12,.10,420); }
-function sfxAlarm(){ tone(300,150,.35,'sawtooth',.09); }
-function sfxGo(){ tone(520,900,.10,'square',.07); }
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
+function tone(f1,f2,dur,type,vol){var c=ac();if(!c)return;var o=c.createOscillator(),g=c.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f1,c.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(1,f2),c.currentTime+dur);
+  g.gain.setValueAtTime(vol||.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}
+function noise(dur,vol,f){var c=ac();if(!c)return;var n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate);
+  var d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  n.buffer=b;var g=c.createGain();g.gain.value=vol||.08;var fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f||1200;
+  n.connect(fl);fl.connect(g);g.connect(c.destination);n.start();}
+function sfxShot(){noise(.05,.06,2200);tone(520,180,.06,'square',.03);}
+function sfxHit(){noise(.16,.20,900);tone(200,60,.12,'sawtooth',.07);}
+function sfxBoom(){noise(.4,.28,500);tone(120,40,.4,'sawtooth',.1);}
+function sfxGood(){tone(520,880,.16,'square',.07);tone(660,990,.2,'square',.05);}
+function sfxBad(){tone(220,90,.25,'sawtooth',.09);}
 
-/* ================= 角色贴图 ================= */
-var IMG={}, LOADED={};
-function loadImg(k,src){
-  var im=new Image();
-  im.onload=function(){ LOADED[k]=1; buildBG(); };
-  im.src=src; IMG[k]=im;
+/* ================= 背景滚动 ================= */
+var bgY=0,bgY2=-H;
+function scrollBG(dt){
+  var sp=260;
+  if(S.st!=='fight')return;
+  bgY=(bgY+sp*dt)%H; bgY2=bgY-H;
+  S.dist+=sp*dt;
+  if(S.stars.length<70&&Math.random()<.3)S.stars.push({x:Math.random()*W,y:-4,s:Math.random()*2+1,v:120+Math.random()*180});
 }
-loadImg('bg','assets/bg.jpg');
-loadImg('hero','assets/hero.png');
-loadImg('foe','assets/foe.png');
-
-var CH=64, CW=48;      /* 角色高/宽，fit() 里按屏幕算 */
-
-function drawSoldier(x,feet,face,kind,walk,hurt){
-  var im=IMG[kind], base=(kind==='foe')?-1:1;
-  if(!im||!im.width) return;
-  var hh=CH, ww=CW;
-  ctx.save();
-  /* 影子 */
-  ctx.globalAlpha=.42; ctx.fillStyle='#000';
-  ctx.beginPath(); ctx.ellipse(x,feet+1,ww*.32,ww*.095,0,0,6.283); ctx.fill();
-  ctx.globalAlpha=1;
-  ctx.translate(x,feet);
-  if(face!==base) ctx.scale(-1,1);
-  var bob=walk? Math.sin(walk)*1.1 : 0;
-  if(hurt){ ctx.globalAlpha=.55; }
-  ctx.drawImage(im,-ww/2,-hh+bob,ww,hh);
-  ctx.restore();
-  if(hurt){
-    ctx.save(); ctx.globalAlpha=.30; ctx.fillStyle='#ff3b3b';
-    ctx.fillRect(x-ww/2,feet-hh,ww,hh); ctx.restore();
-  }
-}
-/* ================= 背景 ================= */
-function buildBG(){
-  bg.width=W; bg.height=H;
-  var g=bgx; g.imageSmoothingEnabled=true;
-  var im=IMG.bg;
-  if(im&&im.width){
-    var sc=Math.max(W/im.width, H/im.height);
-    var dw=im.width*sc, dh=im.height*sc;
-    g.drawImage(im,(W-dw)/2,H-dh,dw,dh);
-  }else{
-    var d0=g.createLinearGradient(0,0,0,GY);
-    d0.addColorStop(0,'#0a1219'); d0.addColorStop(1,'#16242e');
-    g.fillStyle=d0; g.fillRect(0,0,W,GY);
-  }
-  /* 顶部压暗 + 暗角 */
-  var vg=g.createLinearGradient(0,0,0,GY);
-  vg.addColorStop(0,'rgba(3,7,11,.78)'); vg.addColorStop(.28,'rgba(3,7,11,.18)');
-  vg.addColorStop(.72,'rgba(3,7,11,.10)'); vg.addColorStop(1,'rgba(3,7,11,.42)');
-  g.fillStyle=vg; g.fillRect(0,0,W,GY);
-  var side=g.createLinearGradient(0,0,W,0);
-  side.addColorStop(0,'rgba(10,40,60,.42)'); side.addColorStop(.35,'rgba(0,0,0,0)');
-  side.addColorStop(.65,'rgba(0,0,0,0)'); side.addColorStop(1,'rgba(60,30,6,.42)');
-  g.fillStyle=side; g.fillRect(0,0,W,GY);
-
-  /* 脚下压暗，让站姿落地 */
-  var ap=g.createLinearGradient(0,GY-4,0,H);
-  ap.addColorStop(0,'rgba(3,7,10,0)'); ap.addColorStop(.45,'rgba(3,7,10,.55)');
-  ap.addColorStop(1,'rgba(2,5,8,.92)');
-  g.fillStyle=ap; g.fillRect(0,GY-4,W,H-GY+4);
-}
-function fit(){
-  var wrap=document.querySelector('.wrap');
-  var cab=document.querySelector('.cab');
-  var vw=wrap.clientWidth-16, vh=window.innerHeight;
-  var dk=document.querySelector('.deck');
-  var hidden = dk && getComputedStyle(dk).display==='none';
-  var wide = vw>760;
-  var deckH= hidden? 0 : (wide? Math.round(Math.min(250,Math.max(170,vh*0.27)))
-                              : Math.min(300,Math.max(198,Math.round(vh*0.355))));
-  var avail=vh-deckH-24;
-  var sh=Math.max(170, Math.min(avail, Math.round(vw*(wide?0.74:1.34))));
-  cab.style.height=sh+'px';
-  W=320;
-  H=Math.max(190,Math.min(560,Math.round(320*sh/vw)));
-  cv.width=W; cv.height=H;
-  ctx.imageSmoothingEnabled=false;
-  GY = H - Math.max(23, Math.round(H*0.10));
-  CH = Math.round(Math.min(W*0.30, GY*0.40));
-  CW = CH*0.744;
-  GUNY = GY - Math.round(CH*0.50);
-  S.hero.x = Math.round(W*0.30);
-  buildBG();
-}
-window.addEventListener('resize',function(){ fit(); });
-window.addEventListener('orientationchange',function(){ setTimeout(fit,150); });
 
 /* ================= 粒子 ================= */
-function spark(x,y,n,col,spd){
-  for(var i=0;i<n;i++){
-    var a=Math.random()*6.283, v=(Math.random()*spd+spd*.3);
-    S.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-26,
-      life:.35+Math.random()*.4,t:0,col:col,s:Math.random()<.5?1:2});
-  }
-}
-function updParts(dt){
-  for(var i=S.parts.length-1;i>=0;i--){
-    var p=S.parts[i]; p.t+=dt;
-    if(p.t>=p.life){ S.parts.splice(i,1); continue; }
-    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.vx*=.985;
-  }
+function boom(x,y,n,col){
+  for(var i=0;i<n;i++){var a=Math.random()*6.283,s=Math.random()*140+40;
+    S.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:.4+Math.random()*.4,col:col,s:Math.random()*3+1});}
 }
 
-/* ================= 敌兵 ================= */
-function spawnFoe(side,spd){
-  S.enemies.push({x:(side>0?W+14:-14), side:side, spd:spd, walk:Math.random()*6.283, dead:false});
+/* ================= 敌机 ================= */
+function spawnFoe(){
+  var x=30+Math.random()*(W-60),spd=150+Math.random()*110;
+  S.foes.push({x:x,y:-60,spd:spd,w:64,h:57,hp:1,t:0});
 }
 function updFoes(dt){
-  for(var i=S.enemies.length-1;i>=0;i--){
-    var e=S.enemies[i];
-    if(e.dead){ S.enemies.splice(i,1); continue; }
-    e.walk+=dt*e.spd*.42;
-    e.x += (e.side>0?-1:1)*e.spd*dt;
-    if(Math.abs(e.x-S.hero.x)<12){ e.dead=true; hitHero(); continue; }
-    if(e.x<-34||e.x>W+34) S.enemies.splice(i,1);
+  for(var i=S.foes.length-1;i>=0;i--){var f=S.foes[i];f.y+=f.spd*dt;f.t+=dt;
+    if(f.y>H+80){S.foes.splice(i,1);continue;}
+    var h=S.hero;
+    if(Math.abs(f.x-h.x)<40&&Math.abs(f.y-h.y)<48){S.foes.splice(i,1);hitHero();}
   }
 }
-function hitHero(){
-  if(S.hero.hurt>0) return;
-  S.hp--; S.hero.hurt=.78; S.shake=1;
-  spark(S.hero.x,GY-CH*.62,18,'#ff5b5b',95);
-  sfxHit(); paintHud();
-  if(S.hp<=0) setTimeout(die,140);
-}
 
-/* ================= 射击 ================= */
-function fire(face){
-  if(S.st!=='fight') return;
-  var h=S.hero;
-  if(h.cool>0) return;
-  h.cool=.115; h.face=face; h.muz=.08;
-  S.bullets.push({x:h.x+face*CW*.10, y:GUNY, vx:face*360, side:face});
-  sfxShot();
-  S.shake=Math.max(S.shake,.18);
-}
+/* ================= 子弹 ================= */
+function fire(){var h=S.hero;S.bullets.push({x:h.x,y:h.y-40,v:520});sfxShot();}
 function updBullets(dt){
-  for(var i=S.bullets.length-1;i>=0;i--){
-    var b=S.bullets[i]; b.x+=b.vx*dt;
-    if(b.x<-10||b.x>W+10){ S.bullets.splice(i,1); continue; }
-    var hit=false;
-    for(var j=0;j<S.enemies.length;j++){
-      var e=S.enemies[j];
-      if(e.dead) continue;
-      if(Math.abs(e.x-b.x)<10){
-        e.dead=true; hit=true;
-        S.score+=10; paintHud();
-        spark(e.x,GY-CH*.62,16,'#ff9a4a',120);
-        spark(e.x,GY-CH*.62,7,'#ffe08a',80);
-        sfxDie(); S.shake=Math.max(S.shake,.34);
-        break;
-      }
-    }
-    if(hit) S.bullets.splice(i,1);
+  for(var i=S.bullets.length-1;i>=0;i--){var b=S.bullets[i];b.y-=b.v*dt;
+    if(b.y<-20){S.bullets.splice(i,1);continue;}
+    for(var j=S.foes.length-1;j>=0;j--){var f=S.foes[j];
+      if(Math.abs(b.x-f.x)<30&&Math.abs(b.y-f.y)<30){S.foes.splice(j,1);S.bullets.splice(i,1);
+        S.score+=10;boom(b.x,b.y,16,'#ffb03a');sfxHit();break;}}
   }
 }
 
-/* ================= UI ================= */
+/* ================= 受伤 ================= */
+function hitHero(){S.hp--;paintHud();S.shake=1;boom(S.hero.x,S.hero.y,20,'#ff4652');sfxBoom();
+  if(S.hp<=0)die();}
+
+/* ================= HUD ================= */
 function paintHud(){
-  var w=document.getElementById('hpw'), h='';
-  for(var i=0;i<3;i++) h+='<i class="heart'+(i<S.hp?' on':'')+'"></i>';
-  w.innerHTML=h;
-  document.getElementById('mdw').textContent='WAVE '+(S.mi+1)+'/3';
-  document.getElementById('scw').textContent=('0000'+S.score).slice(-4);
-}
-var _dlgT=null,_dlgH=null;
-function dlg(who,txt,ms){
-  var d=document.getElementById('dlg');
-  document.getElementById('who').textContent=who;
-  var el=document.getElementById('msg'); el.innerHTML=''; d.classList.add('on');
-  var i=0; clearInterval(_dlgT);
-  _dlgT=setInterval(function(){
-    i+=2; el.innerHTML=txt.slice(0,i);
-    if(i>=txt.length) clearInterval(_dlgT);
-  },14);
-  clearTimeout(_dlgH);
-  if(ms) _dlgH=setTimeout(function(){ d.classList.remove('on'); },ms);
-}
-function show(id){ document.getElementById(id).classList.add('on'); }
-function hide(id){ document.getElementById(id).classList.remove('on'); }
-function deck(mode){
-  var d=document.getElementById('dpanel'), f=document.getElementById('fpanel');
-  var dp=document.querySelector('.deck');
-  if(mode==='deploy'){ d.classList.add('on'); f.classList.remove('on'); }
-  else if(mode==='fight'){ d.classList.remove('on'); f.classList.add('on'); }
-  else { d.classList.remove('on'); f.classList.remove('on'); }
-  var need = (mode==='deploy'||mode==='fight');
-  if(dp && dp.style.display !== (need?'flex':'none')){
-    dp.style.display = need? 'flex':'none';
-    setTimeout(fit,16);
-  }
+  var hp='';for(var i=0;i<3;i++)hp+='<span class="heart'+(i<S.hp?' on':'')+'"></span>';
+  document.getElementById('hp').innerHTML=hp;
+  document.getElementById('msl').textContent='导弹 '+S.missile;
+  document.getElementById('msl2').textContent=S.missile;
+  document.getElementById('missile').className=S.missile>0?'':'off';
+  document.getElementById('wave').textContent='WAVE '+(S.mi+1)+'/3';
+  document.getElementById('dist').textContent='ALT '+String(Math.floor(S.dist/10)).padStart(4,'0');
 }
 
-/* ================= 流程 ================= */
-function toIntel(){
-  S.st='intel'; deck('none');
-  var M=MISSIONS[S.mi];
-  document.getElementById('inN').textContent=(S.mi+1);
-  document.getElementById('inV').innerHTML=M.intel;
-  show('ovIntel'); paintHud();
-  speak('侦察通报。'+M.intel.replace(/<br>/g,'。').replace(/<[^>]+>/g,''));
-}
-function toDeploy(){
-  S.st='deploy';
-  hide('ovIntel'); hide('ovDead'); hide('ovClear'); hide('ovTitle');
-  deck('deploy');
-  S.a=0; S.b=0; paintDeploy(); paintHud();
-  dlg('队长','先分兵。左边几路、右边几路，你自己拿主意。',4600);
-}
-function paintDeploy(){
-  var M=MISSIONS[S.mi];
-  document.getElementById('nA').textContent=S.a;
-  document.getElementById('nB').textContent=S.b;
-  document.getElementById('resv').textContent=(M.you-S.a-S.b);
-  document.getElementById('pA').disabled=(S.a+S.b>=M.you);
-  document.getElementById('pB').disabled=(S.a+S.b>=M.you);
-  document.getElementById('mA').disabled=(S.a<=0);
-  document.getElementById('mB').disabled=(S.b<=0);
-  var ha='',hb='';
-  for(var i=0;i<M.you;i++){ ha+='<i class="'+(i<S.a?'on':'')+'"></i>'; hb+='<i class="'+(i<S.b?'on':'')+'"></i>'; }
-  document.getElementById('pipsA').innerHTML=ha;
-  document.getElementById('pipsB').innerHTML=hb;
-  var go=document.getElementById('btnGo');
-  if(S.a+S.b>0) go.classList.remove('off'); else go.classList.add('off');
-  var st=document.getElementById('btnStaff');
-  if(S.tries>=2 && S.mi===2){ st.textContent='中 止 行 动'; st.classList.add('warn'); }
-  else { st.textContent='参 谋'; st.classList.remove('warn'); }
-}
-function toFight(){
-  var M=MISSIONS[S.mi];
-  S.st='fight'; S.hp=3; S.waveT=0;
-  S.enemies=[]; S.bullets=[]; S.parts=[]; S.queue=[]; S.qi=0; S.hold=0;
-  S.hero.face=1; S.hero.cool=0; S.hero.hurt=0;
-  S.brokenA = S.a < M.needA;
-  S.brokenB = S.b < M.needB;
-  S.collapse=false; S.dead=false;
-  deck('fight');
-  hide('ovIntel'); hide('ovDead'); hide('ovClear'); hide('ovTitle');
-  paintHud();
-  if(S.brokenA||S.brokenB){
-    S.collapse=true;
-    var side = S.brokenA? -1 : 1;
-    for(var i=0;i<7;i++) S.queue.push({at:.5+i*.10, side:side, spd:78});
-    dlg('队长', S.brokenA? '左门人不够——他们压过来了！':'右门人不够——顶不住！', 2600);
-    sfxAlarm();
-  }else{
-    for(var k=0;k<5;k++) S.queue.push({at:1.0+k*2.3, side:1, spd:46});
-    for(var m=0;m<3;m++) S.queue.push({at:4.0+m*3.3, side:-1, spd:52});
-    dlg('队长','守住走廊。按住左右两个按钮开火。',2600);
-    speak('守住走廊。');
-  }
-  sfxGo();
-}
-function die(){
-  if(S.st!=='fight') return;
-  S.st='dead'; S.dead=true; S.shake=1.4; deck('none');
-  var why='';
-  if(S.brokenA&&S.brokenB) why='两门都缺人，前后一起被冲穿。';
-  else if(S.brokenA) why='左门人不够，他们从你背后灌进来。<br>再算一次：左路到底该放几个？';
-  else if(S.brokenB) why='右门人不够，正面被压穿。<br>再算一次：右路到底该放几个？';
-  else why='人分对了，枪没打好。';
-  if(S.mi===2 && S.tries>=1) why+='<br><br>又一次怎么摆都对不上。<b style="color:#ffd166">有没有可能，这份情报本身就是错的？</b>';
-  document.getElementById('deadWhy').innerHTML=why;
-  show('ovDead'); sfxAlarm();
-}
-function waveClear(){
-  S.st='clear'; deck('none'); S.hold=0;
-  document.getElementById('clrTxt').textContent='+ '+S.score+' PTS   ·   零失误';
-  show('ovClear'); sfxGo();
-  setTimeout(function(){
-    hide('ovClear');
-    if(S.mi>=2){ debrief(); } else { S.mi++; S.tries=0; S.score+=50; toIntel(); }
-  },1500);
-}
-function abortMission(){
-  deck('none');
-  S.st='clear';
-  document.getElementById('clrTxt').textContent='行动中止 · 这份命令本身有问题';
-  show('ovClear'); sfxGo();
-  setTimeout(function(){ hide('ovClear'); debrief(); },1400);
-}
-function debrief(){
-  S.st='debrief'; deck('none');
-  var g = S.tries===0?'S':(S.tries<=1?'A':'B');
-  var inner =
-   '<div class="rank"><div class="g">'+g+'</div><div class="k">'+
-     '<div class="t">LEGEND · 走廊突围</div><div class="s">三波全清</div></div>'+
-     '<div class="tm">SCORE<b>'+S.score+'</b></div></div>'+
-   '<div class="cap">◤ 复 盘 · 你刚才到底在干什么</div>'+
-   '<div class="lesson"><div class="h">第一波：你把 13 个人算出来了</div>'+
-     '<div class="d">右路几个你不知道，就先把它当成一个数。左路是它的 2 倍还多 1，两边加起来 13。你摆对了：<b>右 4、左 9</b>。</div>'+
-     '<div class="eq">x + (2x + 1) = 13<br>3x = 12<br><span class="hl">x = 4</span>　→ 左 9、右 4</div>'+
-     '<div class="d" style="margin-top:9px">这叫<b>解一元一次方程</b>。你不是在算数，你是在决定谁上哪一边——算错，那一路就崩。</div></div>'+
-   '<div class="lesson"><div class="h">第二波：数字换了，办法没换</div>'+
-     '<div class="d">22 个人，左路是右路的 3 倍多 2。同一套办法，<b>右 5、左 17</b>。</div>'+
-     '<div class="eq">x + (3x + 2) = 22<br>4x = 20<br><span class="hl">x = 5</span></div></div>'+
-   '<div class="lesson"><div class="h">第三波：这次是情报在骗你</div>'+
-     '<div class="d">情报写 12 个人，左路是右路的 2 倍多 1。你怎么摆都对不上，不是手笨——<b>它真的分不出来</b>。</div>'+
-     '<div class="eq">x + (2x + 1) = 12<br>3x = 11<br><span class="hl">x = 11/3</span></div>'+
-     '<div class="d" style="margin-top:9px">11/3 个人。人不能劈成三块。他们实际来了 <b>右 4、左 9，一共 13 个</b>——比情报多一个。写情报的人把 11/3 四舍五入抹平了，账就差 1。</div>'+
-     '<div class="d" style="margin-top:9px">所以这不是你分错了，是<b>这题本身无解</b>。方程解不出来，就是在告诉你：别硬冲。</div></div>'+
-   '<div class="punch">三道压轴题，你刚用命打完了。<br>下次在卷子上看见它们，你会认得。</div>'+
-   '<div class="dbbtn"><a class="p" href="javascript:location.reload()">再 打 一 遍</a>'+
-   '<a class="s" href="../ct1128-chapter5/">回 课 堂</a></div>';
-  document.getElementById('dbInner').innerHTML=inner;
-  document.getElementById('debrief').classList.add('on');
-  speak('复盘。第一波十三个，右路四个左路九个，x加二x加一等于十三，x等于四。第二波二十二个，x加三x加二等于二十二，x等于五。第三波十二个，x加二x加一等于十二，三x等于十一，x等于三分之十一，人不能劈开，所以是情报错了。这三道，就是第五章的压轴题。');
-}
-
-/* ================= 语音 ================= */
-var _au=null;
-function speak(t){
-  try{
-    var pass=localStorage.getItem('lin_pass');
-    if(!pass) return;
-    fetch(API+'/api/tts',{method:'POST',headers:{'Content-Type':'application/json','x-pass':pass},
-      body:JSON.stringify({text:t})})
-      .then(function(r){return r.json()})
-      .then(function(d){
-        if(!d||!d.audio) return;
-        if(!_au) _au=new Audio();
-        _au.src='data:audio/mp3;base64,'+d.audio;
-        _au.play().catch(function(){});
-      }).catch(function(){});
-  }catch(e){}
-}
-
-/* ================= 循环 ================= */
-var last=0;
-function loop(ts){
-  if(!last) last=ts;
-  var dt=Math.min(.05,(ts-last)/1000); last=ts;
-  update(dt); render();
-  requestAnimationFrame(loop);
-}
-function update(dt){
-  S.t+=dt;
-  var h=S.hero;
-  h.cool=Math.max(0,h.cool-dt);
-  h.muz=Math.max(0,h.muz-dt);
-  h.hurt=Math.max(0,h.hurt-dt);
-  S.shake=Math.max(0,S.shake-dt*2.4);
-  h.bob+=dt*2;
-  if(S.st==='fight'){
-    if(S.hold && h.cool<=0) fire(S.hold);
-    S.waveT+=dt;
-    while(S.qi<S.queue.length && S.queue[S.qi].at<=S.waveT){
-      var q=S.queue[S.qi++]; spawnFoe(q.side,q.spd);
-    }
-    updFoes(dt); updBullets(dt);
-    if(S.collapse && S.waveT>3.2 && !S.dead){ S.hp=0; paintHud(); die(); }
-    if(!S.collapse && S.qi>=S.queue.length && S.enemies.length===0 && S.waveT>1.2) waveClear();
-  }
-  updParts(dt);
-}
-
+/* ================= 渲染 ================= */
 function render(){
-  var h=S.hero, M=MISSIONS[S.mi];
   ctx.save();
-  if(S.shake>0){ var m=S.shake*3.4; ctx.translate((Math.random()-.5)*m,(Math.random()-.5)*m); }
-  ctx.drawImage(bg,0,0);
-
-  if(S.st==='fight'&&!S.collapse){
-    if(S.a>=M.needA) drawAlly(15,-1);
-    if(S.b>=M.needB) drawAlly(W-15,1);
+  if(S.shake>0){ctx.translate((Math.random()-.5)*S.shake*8,(Math.random()-.5)*S.shake*8);}
+  drawBG();
+  if(S.st==='fight'||S.st==='quiz'||S.st==='gate'){
+    S.foes.forEach(function(f){drawPlane('foe',f.x,f.y,false,0);});
+    drawPlane('hero',S.hero.x,S.hero.y,true,S.mflash);
+    S.bullets.forEach(function(b){
+      ctx.fillStyle='rgba(120,220,255,.25)';ctx.fillRect(b.x-3,b.y-14,6,16);
+      ctx.fillStyle='#bff0ff';ctx.fillRect(b.x-1.5,b.y-12,3,12);
+      ctx.fillStyle='#fff';ctx.fillRect(b.x-1,b.y-12,2,6);
+    });
+    S.parts.forEach(function(p){
+      ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;
+      ctx.fillRect(p.x|0,p.y|0,p.s,p.s);ctx.globalAlpha=1;
+    });
+    if(S.st==='gate'||S.st==='quiz')drawGate();
   }
-
-  S.enemies.forEach(function(e){ drawSoldier(e.x,GY,-e.side,'foe',e.walk,false); });
-
-  var hurt=h.hurt>0&&(Math.floor(h.hurt*16)%2===0);
-  var bob=(S.st==='fight')? Math.sin(h.bob)*0.8 : 0;
-  drawSoldier(h.x,GY+bob,h.face,'hero',0,hurt);
-
-  if(h.muz>0){
-    var fx=h.x+h.face*CW*.12, fy=GUNY;
-    var k=h.muz/0.09;
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    var mg=ctx.createRadialGradient(fx,fy,1,fx,fy,26);
-    mg.addColorStop(0,'rgba(255,250,220,.95)'); mg.addColorStop(.28,'rgba(255,205,110,.55)');
-    mg.addColorStop(1,'rgba(255,150,40,0)');
-    ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(fx,fy,26,0,6.283); ctx.fill();
-    ctx.fillStyle='rgba(255,246,214,'+(.9*k)+')';
-    ctx.beginPath();
-    ctx.moveTo(fx+h.face*20,fy); ctx.lineTo(fx,fy-6*k); ctx.lineTo(fx+h.face*4,fy); ctx.lineTo(fx,fy+6*k);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
-
-  ctx.save(); ctx.globalCompositeOperation='lighter';
-  S.bullets.forEach(function(b){
-    var d=b.side;
-    ctx.fillStyle='rgba(255,170,60,.16)';
-    ctx.fillRect(b.x-d*20,b.y-5,26,10);
-    ctx.fillStyle='rgba(255,214,120,.55)';
-    ctx.fillRect(b.x-d*15,b.y-2.5,18,5);
-    ctx.fillStyle='rgba(255,248,205,.98)';
-    ctx.fillRect(b.x-3,b.y-1.5,8,3);
-  });
   ctx.restore();
-
-  S.parts.forEach(function(p){
-    ctx.globalAlpha=1-p.t/p.life;
-    ctx.fillStyle=p.col; ctx.fillRect(p.x|0,p.y|0,p.s,p.s);
-  });
+}
+function drawBG(){
+  var im=IMG.bg;
+  if(im&&im.width){ctx.drawImage(im,0,bgY,W,H);ctx.drawImage(im,0,bgY2,W,H);}
+  else{var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06102a');g.addColorStop(1,'#0a1830');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  var vg=ctx.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(2,6,18,.55)');vg.addColorStop(.5,'rgba(2,6,18,.1)');vg.addColorStop(1,'rgba(2,6,18,.5)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#dfefff';
+  S.stars.forEach(function(s){s.y+=s.v*0.016;if(s.y>H)s.y=-4;ctx.globalAlpha=.5+Math.random()*.5;ctx.fillRect(s.x,s.y,s.s,s.s);});
   ctx.globalAlpha=1;
-
-  if(h.hurt>0){ ctx.fillStyle='rgba(180,20,20,'+(h.hurt*.32)+')'; ctx.fillRect(0,0,W,H); }
-  if(S.shake>.5){ ctx.fillStyle='rgba(255,220,150,'+((S.shake-.5)*.05)+')'; ctx.fillRect(0,0,W,H); }
+}
+function drawPlane(k,x,y,up,flash){
+  var im=IMG[k];if(!im||!im.width)return;
+  var w=up?84:70,h=w*(im.height/im.width);
+  ctx.save();ctx.translate(x,y);
+  if(!up)ctx.rotate(Math.PI);
+  if(up&&flash>0){ctx.globalAlpha=.85;ctx.fillStyle='rgba(255,220,120,'+(flash*.5)+')';ctx.beginPath();ctx.arc(0,-h/2,26,0,6.283);ctx.fill();ctx.globalAlpha=1;}
+  ctx.drawImage(im,-w/2,-h/2,w,h);
   ctx.restore();
 }
+function drawGate(){
+  var gy=280;S.gateGlow+=0.08;
+  var a=.62+Math.sin(S.gateGlow)*.2;
+  // 顶部警示光
+  var grd=ctx.createLinearGradient(0,gy-160,0,gy);
+  grd.addColorStop(0,'rgba(80,200,255,0)');grd.addColorStop(1,'rgba(80,200,255,'+(a*.55)+')');
+  ctx.fillStyle=grd;ctx.fillRect(0,gy-160,W,160);
+  // 能量墙主体（多层发光）
+  ctx.fillStyle='rgba(110,220,255,'+(a*.28)+')';ctx.fillRect(0,gy-16,W,16);
+  ctx.fillStyle='rgba(160,235,255,'+(a*.85)+')';ctx.fillRect(0,gy-5,W,5);
+  ctx.fillStyle='rgba(255,255,255,'+(a*.9)+')';ctx.fillRect(0,gy-2,W,2);
+  ctx.fillStyle='rgba(140,230,255,'+(a*.5)+')';ctx.fillRect(0,gy+3,W,3);
+  // 六边形网格纹理
+  ctx.strokeStyle='rgba(150,230,255,'+(a*.45)+')';ctx.lineWidth=1;
+  for(var x=-20;x<W;x+=42){
+    for(var y=gy-150;y<gy;y+=36){
+      ctx.beginPath();
+      ctx.moveTo(x,y);ctx.lineTo(x+21,y);ctx.lineTo(x+31,y+18);ctx.lineTo(x+21,y+36);ctx.lineTo(x,y+36);ctx.lineTo(x-10,y+18);
+      ctx.closePath();ctx.stroke();
+    }
+  }
+  // 中心脉冲光球（锁定点）
+  var cx=W/2, cy=gy-46, r=18+Math.sin(S.gateGlow*1.5)*6;
+  var rg=ctx.createRadialGradient(cx,cy,2,cx,cy,r*2.4);
+  rg.addColorStop(0,'rgba(255,255,255,.95)');rg.addColorStop(.3,'rgba(140,230,255,.7)');rg.addColorStop(1,'rgba(80,180,255,0)');
+  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(cx,cy,r*2.4,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(cx,cy,5,0,6.283);ctx.fill();
+  // 左右警告三角
+  ctx.fillStyle='rgba(255,210,110,'+(a*.9)+')';
+  [[40,'<'],['r','>']].forEach(function(t){
+    var tx=t[0]==='<'?40:W-40;
+    ctx.beginPath();ctx.moveTo(tx-12,gy-50);ctx.lineTo(tx+12,gy-50);ctx.lineTo(tx,gy-28);ctx.closePath();ctx.fill();
+  });
+}
 
-function drawAlly(x,dir){
-  ctx.save(); ctx.globalAlpha=.62;
-  drawSoldier(x,GY+1,dir,'hero',0,false);
-  ctx.restore();
-  if(S.st==='fight' && Math.random()<.14){
-    S.parts.push({x:x+dir*CW*.3,y:GUNY,vx:dir*180,vy:0,t:0,life:.20,col:'#ffe08a',s:2});
+/* ================= 主循环 ================= */
+var last=0;
+function loop(ts){if(!last)last=ts;var dt=Math.min(.05,(ts-last)/1000);last=ts;
+  update(dt);render();requestAnimationFrame(loop);}
+function update(dt){
+  S.t+=dt;S.shake=Math.max(0,S.shake-dt*2);S.mflash=Math.max(0,S.mflash-dt*3);
+  S.hero.cd=Math.max(0,S.hero.cd-dt);
+  if(S.st==='fight'){
+    scrollBG(dt);
+    if(S.hero.cd<=0){fire();S.hero.cd=.13;}
+    S.spawnT-=dt;
+    if(S.spawnT<=0){spawnFoe();S.spawnT=.7+Math.random()*.7;}
+    updFoes(dt);updBullets(dt);
+    if(S.mi<3&&!S.gateHit&&S.dist>=S.gateAt[S.mi]){enterGate();}
+  }
+  for(var i=S.parts.length-1;i>=0;i--){var p=S.parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>=p.life)S.parts.splice(i,1);}
+  for(var i=S.stars.length-1;i>=0;i--){var s=S.stars[i];s.y+=s.v*dt;if(s.y>H)S.stars.splice(i,1);}
+}
+
+/* ================= 关卡门 / 答题 ================= */
+function enterGate(){
+  S.st='gate';S.gateHit=true;
+  S.foes.length=0;S.bullets.length=0;
+  setTimeout(function(){S.st='quiz';showQuiz();},400);
+}
+function showQuiz(){
+  var L=LEVELS[S.mi];
+  document.getElementById('quiz').classList.add('on');
+  document.getElementById('qtitle').innerHTML=L.q;
+  document.getElementById('qhint').textContent='';
+  var op=document.getElementById('qopts');op.innerHTML='';
+  L.opts.forEach(function(o,i){
+    var d=document.createElement('div');d.className='qopt';
+    d.innerHTML=o.t+'<span class="sub">'+o.sub+'</span>';
+    d.onclick=function(){answer(i);};
+    op.appendChild(d);
+  });
+}
+function answer(i){
+  var L=LEVELS[S.mi];
+  var op=document.querySelectorAll('.qopt');
+  ac();
+  if(i===L.ans){
+    op[i].classList.add('good');sfxGood();
+    S.missile++;S.score+=50;boom(W/2,300,30,'#8be6ff');boom(W/2,300,20,'#fff');
+    S.mflash=1;S.st='fight';paintHud();
+    S.mi++;S.gateHit=false;S.spawnT=1;
+    document.getElementById('qhint').innerHTML='✅ <b>锁定正确</b>：'+L.math;
+    if(S.mi>=3){setTimeout(clearGame,1300);}
+    else{document.getElementById('wave').textContent='WAVE '+(S.mi+1)+'/3';}
+    setTimeout(function(){closeQuiz();},1300);
+  }else{
+    op[i].classList.add('bad');sfxBad();S.hp--;paintHud();
+    if(S.hp<=0){closeQuiz();die();return;}
+    document.getElementById('qhint').innerHTML='❌ 没打中。再想想：'+L.key+'（剩余 '+S.hp+' 条命）';
+    op[i].classList.add('lock');
   }
 }
+function closeQuiz(){
+  document.getElementById('quiz').classList.remove('on');
+}
+function die(){S.st='dead';show('ovDead');sfxBoom();}
+function clearGame(){
+  S.st='clear';
+  var box='';
+  LEVELS.forEach(function(L,i){
+    box+='<div><b>第'+(i+1)+'关</b> · '+L.math+'</div>';
+  });
+  document.getElementById('mathBox').innerHTML=box;
+  document.getElementById('praise').innerHTML='这三道就是第五章的<b>压轴题</b>——设未知数、列方程、解方程、再检验。最后一关解出 x=11/3，<b>不是整数</b>，所以情报根本不成立。你刚才用三枚导弹把这条思路打通了。';
+  show('ovClear');
+}
+
+/* ================= 覆盖层 ================= */
+function show(id){document.getElementById(id).classList.add('on');}
+function hide(id){document.getElementById(id).classList.remove('on');}
 
 /* ================= 交互 ================= */
 var stage=document.getElementById('stage');
-stage.addEventListener('pointerdown',function(e){
-  if(S.st!=='fight') return;
-  ac();
+var dragging=false;
+stage.addEventListener('pointerdown',function(e){dragging=true;moveHero(e);});
+stage.addEventListener('pointermove',function(e){if(dragging)moveHero(e);});
+stage.addEventListener('pointerup',function(){dragging=false;});
+stage.addEventListener('pointercancel',function(){dragging=false;});
+function moveHero(e){
+  if(S.st!=='fight')return;
   var r=stage.getBoundingClientRect();
-  var d=((e.clientX-r.left)/r.width)>0.5?1:-1;
-  S.hold=d; fire(d);
-},{passive:true});
-stage.addEventListener('pointerup',function(){ if(S.st==='fight') S.hold=0; });
-stage.addEventListener('pointercancel',function(){ S.hold=0; });
-
-function bindFire(id,dir){
-  var el=document.getElementById(id);
-  el.addEventListener('pointerdown',function(e){
-    e.preventDefault(); ac();
-    try{ el.setPointerCapture(e.pointerId); }catch(_){}
-    S.hold=dir; el.classList.add('hit'); fire(dir);
-  });
-  var up=function(){ S.hold=0; el.classList.remove('hit'); };
-  el.addEventListener('pointerup',up);
-  el.addEventListener('pointercancel',up);
-  el.addEventListener('lostpointercapture',up);
+  var x=(e.clientX-r.left)/r.width*W;
+  S.hero.x=Math.max(40,Math.min(W-40,x));
 }
-bindFire('fireL',-1); bindFire('fireR',1);
-
 window.addEventListener('keydown',function(e){
-  if(S.st!=='fight') return;
-  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){ S.hold=-1; fire(-1); e.preventDefault(); }
-  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){ S.hold=1; fire(1); e.preventDefault(); }
-});
-window.addEventListener('keyup',function(e){
-  if(['ArrowLeft','ArrowRight','a','A','d','D'].indexOf(e.key)>=0) S.hold=0;
+  if(S.st!=='fight')return;
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){S.hero.x=Math.max(40,S.hero.x-24);}
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){S.hero.x=Math.min(W-40,S.hero.x+24);}
 });
 
-document.getElementById('btnStart').onclick=function(){ ac(); hide('ovTitle'); S.mi=0; S.score=0; S.tries=0; toIntel(); };
-document.getElementById('btnIntel').onclick=function(){ ac(); toDeploy(); };
-document.getElementById('btnRetry').onclick=function(){
-  ac(); hide('ovDead');
-  if(S.mi===2) S.tries++;
-  toDeploy();
-};
-document.getElementById('pA').onclick=function(){
-  if(S.st!=='deploy') return;
-  var M=MISSIONS[S.mi]; if(S.a+S.b>=M.you) return;
-  S.a++; paintDeploy(); ac(); tone(700,900,.04,'square',.04);
-};
-document.getElementById('pB').onclick=function(){
-  if(S.st!=='deploy') return;
-  var M=MISSIONS[S.mi]; if(S.a+S.b>=M.you) return;
-  S.b++; paintDeploy(); ac(); tone(760,980,.04,'square',.04);
-};
-document.getElementById('mA').onclick=function(){
-  if(S.st!=='deploy'||S.a<=0) return; S.a--; paintDeploy(); ac(); tone(500,340,.04,'square',.04);
-};
-document.getElementById('mB').onclick=function(){
-  if(S.st!=='deploy'||S.b<=0) return; S.b--; paintDeploy(); ac(); tone(520,360,.04,'square',.04);
-};
-document.getElementById('btnGo').onclick=function(){
-  if(S.st!=='deploy') return;
-  if(S.a+S.b<=0) return;
-  ac(); toFight();
-};
-document.getElementById('btnStaff').onclick=function(){
-  if(S.st!=='deploy') return;
-  if(S.tries>=2 && S.mi===2){ abortMission(); return; }
-  var M=MISSIONS[S.mi];
-  var t='设右路 x 人，左路就是 '+(M.mul===2?'2x+1':M.mul+'x+'+M.add)+'。两边加起来等于 '+M.n+'，你先算 x。';
-  dlg('参谋',t,5200);
-  speak(t);
+/* 导弹 */
+document.getElementById('missile').onclick=function(){
+  if(S.st!=='fight'||S.missile<=0)return;
+  ac();S.missile--;paintHud();
+  S.foes.forEach(function(f){boom(f.x,f.y,20,'#ffb03a');});
+  S.foes.length=0;S.score+=100;S.mflash=1;S.shake=1;sfxBoom();
+  boom(W/2,H/2,60,'#ffca57');boom(W/2,H/2,40,'#fff');
 };
 
-fit(); paintHud(); paintDeploy(); deck('none');
+function startGame(){
+  ac();hide('ovTitle');hide('ovDead');hide('ovClear');
+  S.mi=0;S.hp=3;S.score=0;S.missile=0;S.dist=0;
+  S.foes=[];S.bullets=[];S.parts=[];S.spawnT=.6;S.st='fight';paintHud();
+}
+document.getElementById('btnStart').onclick=startGame;
+document.getElementById('btnRetry').onclick=startGame;
+document.getElementById('btnAgain').onclick=startGame;
+
+paintHud();
 requestAnimationFrame(loop);
 </script>
 </body>
