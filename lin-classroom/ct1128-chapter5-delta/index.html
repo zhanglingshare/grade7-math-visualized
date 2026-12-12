@@ -2,954 +2,892 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>三角洲行动 · 方程突击</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>三角洲行动 · 破门</title>
 <link rel="icon" type="image/svg+xml" href="/grade7-math-visualized/favicon.svg">
 <style>
 :root{
-  --bg:#05090e; --deep:#08131c;
-  --hud:#5ef2c0; --hud2:#2bd9a4;
-  --orange:#ff9d3d; --amber:#ffc75e;
-  --red:#ff4d5e; --line:rgba(94,242,192,.18);
-  --txt:#dff3ec; --dim:#7d9aa3;
+  --bg:#04070b; --hud:#5ef2c0; --hud2:#25c99a;
+  --or:#ff9d3d; --amb:#ffc75e; --red:#ff3f52;
+  --txt:#e2f4ef; --dim:#7a969e; --line:rgba(94,242,192,.16);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  background:#05090e;color:var(--txt);overflow-x:hidden;
-  -webkit-user-select:none;user-select:none;
-}
-/* 背景层 */
-.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(900px 500px at 78% -8%,rgba(45,217,164,.13),transparent 60%),
-    radial-gradient(700px 420px at 10% 105%,rgba(255,157,61,.10),transparent 60%),
-    linear-gradient(#05090e,#071019 60%,#05090e);}
-.gridfx{position:fixed;inset:-20%;z-index:0;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(94,242,192,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(94,242,192,.055) 1px,transparent 1px);
-  background-size:44px 44px;
-  transform:perspective(600px) rotateX(58deg) scale(1.6);
-  -webkit-mask-image:radial-gradient(circle at 50% 65%,#000 10%,transparent 72%);
-  mask-image:radial-gradient(circle at 50% 65%,#000 10%,transparent 72%);}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#04070b;color:var(--txt);overflow-x:hidden;-webkit-user-select:none;user-select:none;
+  touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;font-family:inherit}
+
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(820px 480px at 76% -6%,rgba(37,201,154,.12),transparent 62%),
+  radial-gradient(680px 400px at 8% 104%,rgba(255,157,61,.09),transparent 62%),#04070b}
+.grid{position:fixed;inset:-30% -10%;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(94,242,192,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,242,192,.05) 1px,transparent 1px);
+  background-size:40px 40px;transform:perspective(700px) rotateX(62deg) translateY(22%) scale(1.8);
+  -webkit-mask-image:radial-gradient(circle at 50% 60%,#000 8%,transparent 70%);
+  mask-image:radial-gradient(circle at 50% 60%,#000 8%,transparent 70%)}
 .scan{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
-.noise{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.045;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
-.sweep{position:fixed;left:0;right:0;height:120px;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,transparent,rgba(94,242,192,.055),transparent);
-  animation:scanDown 7s linear infinite}
-@keyframes scanDown{0%{top:-140px}100%{top:105%}}
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+#fx{position:fixed;inset:0;z-index:70;pointer-events:none}
+.flash{position:fixed;inset:0;z-index:65;pointer-events:none;opacity:0}
+.flash.hit{background:radial-gradient(circle at 50% 46%,rgba(94,242,192,.5),transparent 60%);animation:fl .22s}
+.flash.hurt{background:radial-gradient(circle at 50% 50%,rgba(255,63,82,.1),rgba(255,63,82,.55));animation:fl .34s}
+.flash.blast{background:radial-gradient(circle at 50% 30%,#fff,rgba(255,157,61,.8) 40%,rgba(255,63,82,.5));animation:fl .5s}
+@keyframes fl{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.shake{animation:shk .34s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shk{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
 
-/* HUD 受击/命中 */
-.flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .09s}
-.flash.hit{background:radial-gradient(circle at 50% 45%,rgba(94,242,192,.55),transparent 62%);opacity:1}
-.flash.hurt{background:radial-gradient(circle at 50% 55%,rgba(255,77,94,.14),rgba(255,77,94,.62) 90%);opacity:1}
-.shake{animation:shk .32s cubic-bezier(.36,.07,.19,.97)}
-@keyframes shk{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-6px,2px)}40%,60%{transform:translate(6px,-1px)}}
+.app{position:relative;z-index:2;max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:12px}
 
-.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:0 0 26px;min-height:100vh;display:flex;flex-direction:column}
+.hud{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(6,14,20,.96),rgba(6,14,20,.35));position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:900;letter-spacing:2px;color:var(--hud)}
+.logo i{width:7px;height:7px;border-radius:50%;background:var(--hud);box-shadow:0 0 9px var(--hud);animation:bk 1.6s infinite}
+@keyframes bk{50%{opacity:.2}}
+.code{margin-left:auto;font-size:9.5px;letter-spacing:1.6px;color:var(--dim);font-weight:800}
+.ib{width:33px;height:33px;border-radius:9px;border:1px solid var(--line);background:rgba(8,20,28,.85);
+  color:var(--hud);font-size:14px;display:grid;place-items:center;cursor:pointer}
+.ib.off{color:#4e6a72;border-color:rgba(122,150,158,.22)}
+.ib:active{transform:scale(.92)}
 
-/* ---------- 顶栏 ---------- */
-.hudtop{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(8,19,28,.95),rgba(8,19,28,.4));backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;color:var(--hud);font-weight:800}
-.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--hud);box-shadow:0 0 10px var(--hud);animation:blink 1.5s infinite}
-@keyframes blink{50%{opacity:.25}}
-.opcode{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:1.5px;font-weight:700}
-.iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:rgba(10,25,34,.8);
-  color:var(--hud);font-size:15px;display:grid;place-items:center;cursor:pointer}
-.iconbtn.off{color:#5d7880;border-color:rgba(125,154,163,.25)}
-.iconbtn:active{transform:scale(.92)}
+.bars{display:grid;grid-template-columns:1fr 1fr 52px;gap:8px;padding:8px 14px 0}
+.bar{display:flex;flex-direction:column;gap:4px}
+.bar .t{display:flex;justify-content:space-between;font-size:9px;letter-spacing:1.3px;color:var(--dim);font-weight:800}
+.bar .t b{color:var(--txt);font-size:10px}
+.track{height:6px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.track i{display:block;height:100%;width:100%;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.track.hp i{background:linear-gradient(90deg,#3fd0ff,#5ef2c0);box-shadow:0 0 10px rgba(94,242,192,.5)}
+.track.hp.low i{background:linear-gradient(90deg,#ff8a3d,#ff3f52);box-shadow:0 0 12px rgba(255,63,82,.6)}
+.track.obj i{background:linear-gradient(90deg,var(--amb),var(--or));box-shadow:0 0 10px rgba(255,157,61,.5)}
+.combo{text-align:center;border:1px solid rgba(255,199,94,.3);border-radius:7px;padding:1px 0 2px;background:rgba(255,157,61,.07)}
+.combo .n{font-size:16px;font-weight:900;color:var(--amb);line-height:1.1}
+.combo .k{font-size:7.5px;letter-spacing:1px;color:var(--dim);font-weight:800}
 
-/* 状态条 */
-.statbar{display:grid;grid-template-columns:1fr 1fr 56px;gap:9px;padding:9px 14px 0}
-.stat{display:flex;flex-direction:column;gap:5px}
-.stat .lb{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:1.4px;color:var(--dim);font-weight:800}
-.stat .lb b{color:var(--txt);font-size:10.5px}
-.bar{height:7px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
-.bar i{display:block;height:100%;width:100%;transition:width .45s cubic-bezier(.2,.8,.2,1);
-  background:linear-gradient(90deg,var(--hud2),var(--hud));box-shadow:0 0 12px rgba(94,242,192,.6)}
-.bar.armor i{background:linear-gradient(90deg,#3fd0ff,#5ef2c0)}
-.bar.low i{background:linear-gradient(90deg,#ff8a3d,#ff4d5e);box-shadow:0 0 12px rgba(255,77,94,.6)}
-.combobox{text-align:center;border:1px solid rgba(255,199,94,.35);border-radius:8px;padding:2px 0 3px;
-  background:rgba(255,157,61,.08)}
-.combobox .n{font-size:17px;font-weight:900;color:var(--amber);line-height:1.1}
-.combobox .t{font-size:8px;letter-spacing:1px;color:var(--dim);font-weight:800}
+.screen{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 14px 0}
+.pan{position:relative;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(165deg,rgba(11,26,35,.94),rgba(5,14,20,.94));
+  box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(94,242,192,.06)}
+.pan::before,.pan::after{content:"";position:absolute;width:13px;height:13px;pointer-events:none;opacity:.65}
+.pan::before{top:-1px;left:-1px;border-top:2px solid var(--hud);border-left:2px solid var(--hud)}
+.pan::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--hud);border-right:2px solid var(--hud)}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(94,242,192,.1);
+  font-size:9.5px;letter-spacing:2px;color:var(--hud);font-weight:900}
+.ph .sq{width:6px;height:6px;background:var(--hud);box-shadow:0 0 7px var(--hud)}
+.ph .s{margin-left:auto;color:var(--dim);letter-spacing:.6px;font-weight:700;font-size:9px}
 
-/* ---------- 主区 ---------- */
-.stage{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px}
+.brief{padding:16px 15px}
+.brief h1{font-size:29px;font-weight:900;letter-spacing:.5px;line-height:1.15}
+.brief h1 em{font-style:normal;color:var(--or)}
+.brief .sub{font-size:10px;letter-spacing:2.4px;color:var(--dim);margin-top:5px;font-weight:800}
+.brief p{font-size:13.5px;line-height:1.85;color:#b6cfca;margin-top:13px}
+.brief p b{color:var(--amb)}
+.intel{margin-top:14px;border-left:2px solid var(--or);background:rgba(255,157,61,.06);padding:9px 0 9px 11px;
+  font-size:13px;line-height:1.8;color:#dbeae6}
+.intel .k{display:block;font-size:9px;letter-spacing:2px;color:var(--or);font-weight:900;margin-bottom:4px}
+.howto{display:grid;gap:8px;margin-top:14px}
+.hw{display:flex;gap:9px;font-size:12.5px;line-height:1.6;color:#a3beb9}
+.hw i{flex:none;width:18px;height:18px;border-radius:5px;background:rgba(94,242,192,.12);
+  border:1px solid rgba(94,242,192,.3);display:grid;place-items:center;font-size:10px;color:var(--hud);font-style:normal;font-weight:900}
 
-/* 面板通用 */
-.panel{position:relative;border:1px solid var(--line);border-radius:12px;
-  background:linear-gradient(160deg,rgba(12,28,38,.92),rgba(7,18,26,.92));
-  box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(94,242,192,.07)}
-.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
-.panel::before{top:-1px;left:-1px;border-top:2px solid var(--hud);border-left:2px solid var(--hud);opacity:.7}
-.panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--hud);border-right:2px solid var(--hud);opacity:.7}
-.phead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(94,242,192,.12);
-  font-size:10px;letter-spacing:2px;color:var(--hud);font-weight:800}
-.phead .sq{width:6px;height:6px;background:var(--hud);box-shadow:0 0 8px var(--hud)}
-.phead .sub{margin-left:auto;color:var(--dim);letter-spacing:.5px;font-weight:600}
+.lvhead{display:flex;align-items:center;gap:10px;padding:0 2px}
+.lvhead .no{font-size:30px;font-weight:900;color:rgba(94,242,192,.22);line-height:1;letter-spacing:-1px}
+.lvhead .tt{flex:1}
+.lvhead .tt b{display:block;font-size:15px;font-weight:900;letter-spacing:.5px}
+.lvhead .tt small{font-size:10.5px;color:var(--dim);letter-spacing:.5px}
+.rounds{display:flex;gap:5px}
+.rounds i{width:16px;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
+.rounds i.on{background:var(--hud);box-shadow:0 0 8px var(--hud)}
+.rounds i.cur{background:var(--amb);box-shadow:0 0 8px var(--amb)}
 
-/* 简报 */
-.brief{padding:16px 14px}
-.mission-name{font-size:26px;font-weight:900;letter-spacing:1px;line-height:1.2}
-.mission-name em{font-style:normal;color:var(--orange)}
-.mission-sub{font-size:11px;letter-spacing:2px;color:var(--dim);margin-top:6px;font-weight:700}
-.brieftxt{font-size:13.5px;line-height:1.85;color:#b9d3ce;margin-top:14px}
-.brieftxt b{color:var(--amber)}
-.dossier{margin-top:14px;border-left:2px solid var(--orange);padding:8px 0 8px 11px;background:rgba(255,157,61,.055);
-  font-size:13px;line-height:1.8;color:#d8e8e4}
-.dossier .k{font-size:9.5px;letter-spacing:2px;color:var(--orange);font-weight:800;display:block;margin-bottom:4px}
-.rules{display:grid;gap:7px;margin-top:14px}
-.rule{display:flex;gap:9px;font-size:12.5px;color:#a9c4bf;line-height:1.6}
-.rule i{flex:none;width:17px;height:17px;border-radius:4px;background:rgba(94,242,192,.12);border:1px solid rgba(94,242,192,.28);
-  display:grid;place-items:center;font-size:10px;color:var(--hud);font-style:normal;font-weight:900;margin-top:1px}
+.gamebox{position:relative}
+.gamebox canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.gamebox canvas.drag{cursor:grabbing}
+.timer{position:absolute;top:10px;right:12px;display:flex;align-items:center;gap:6px;
+  font-size:14px;font-weight:900;color:var(--amb);letter-spacing:1px;pointer-events:none}
+.timer.warn{color:var(--red);animation:tk 1s infinite}
+@keyframes tk{50%{opacity:.4}}
+.timer .ring{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,199,94,.4);display:grid;place-items:center;font-size:13px}
+.timer.warn .ring{border-color:rgba(255,63,82,.6)}
+.mission-tip{position:absolute;left:12px;top:10px;font-size:11px;font-weight:800;color:var(--hud);letter-spacing:.5px;
+  background:rgba(4,12,17,.6);padding:5px 9px;border-radius:6px;border:1px solid rgba(94,242,192,.2);pointer-events:none}
 
-/* 任务进度点 */
-.steps{display:flex;gap:6px;padding:12px 12px 2px}
-.stepdot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.09);position:relative;overflow:hidden}
-.stepdot.on{background:var(--hud);box-shadow:0 0 10px rgba(94,242,192,.7)}
-.stepdot.cur{background:rgba(255,199,94,.85);box-shadow:0 0 10px rgba(255,199,94,.7);animation:pulseS 1.4s infinite}
-@keyframes pulseS{50%{opacity:.45}}
-.steplabels{display:flex;gap:6px;padding:6px 12px 0;font-size:8.5px;letter-spacing:.6px;color:var(--dim);font-weight:800}
-.steplabels span{flex:1;text-align:center}
-.steplabels span.cur{color:var(--amber)}
+.torque{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 12px 4px}
+.tq{border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:7px 9px;background:rgba(6,18,25,.7)}
+.tq .h{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:1px;color:var(--dim);font-weight:800;margin-bottom:4px}
+.tq .v{font-size:17px;font-weight:900;line-height:1.1;color:var(--amb)}
+.tq.r .v{color:#7ad9f5}
+.tq .b{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.tq .b i{display:block;height:100%;width:0;background:var(--amb);transition:width .12s linear}
+.tq.r .b i{background:#7ad9f5}
+.statusline{text-align:center;font-size:13.5px;font-weight:800;padding:4px 12px 10px;letter-spacing:.5px}
+.statusline b{color:var(--hud)}
+.statusline .bad{color:var(--red)}
 
-/* 题目卡 */
-.qcard{padding:15px 14px}
-.qlabel{display:inline-block;font-size:9px;letter-spacing:2px;color:#04120e;background:var(--hud);
-  padding:3px 7px;border-radius:3px;font-weight:900;margin-bottom:10px}
-.qtext{font-size:17px;line-height:1.7;font-weight:700;color:#f0faf7}
-.qtext .hl{color:var(--amber)}
-.qnote{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.6}
-.speakbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;font-weight:800;color:var(--hud);
-  background:rgba(94,242,192,.09);border:1px solid rgba(94,242,192,.3);border-radius:999px;padding:6px 12px;cursor:pointer}
+.foot{display:flex;gap:9px;padding:0 14px}
+.act{flex:1;border:none;border-radius:12px;padding:16px;font-family:inherit;font-size:16px;font-weight:900;
+  letter-spacing:1.5px;color:#04120e;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#9dffdd,#25c99a);box-shadow:0 12px 30px rgba(37,201,154,.32)}
+.act:active{transform:scale(.985)}
+.act::after{content:"";position:absolute;top:0;bottom:0;width:52px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-80px);animation:sh 3.2s infinite}
+@keyframes sh{0%,58%{transform:translateX(-80px)}100%{transform:translateX(460px)}}
+.act.gh{flex:0 0 auto;background:transparent;border:1px solid rgba(94,242,192,.28);color:var(--hud);
+  font-size:13px;letter-spacing:.5px;box-shadow:none;padding:16px 16px}
+.act.gh::after{display:none}
+.act.danger{background:linear-gradient(150deg,#ff8a63,#ff3f52);color:#fff;box-shadow:0 12px 30px rgba(255,63,82,.32)}
+.act.locked{opacity:.4;box-shadow:none;background:#1c3038;color:#7a969e}
+.act.locked::after{display:none}
 
-/* 选项 */
-.opts{display:flex;flex-direction:column;gap:9px;padding:12px 14px 14px}
-.opt{position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
-  border:1px solid rgba(94,242,192,.2);border-radius:10px;background:rgba(9,24,33,.85);
-  padding:13px 13px;color:var(--txt);font-size:14.5px;line-height:1.55;font-weight:600;
-  transition:transform .13s,border-color .18s,background .18s;overflow:hidden}
-.opt .k{flex:none;width:24px;height:24px;border-radius:5px;background:rgba(94,242,192,.13);
-  border:1px solid rgba(94,242,192,.3);display:grid;place-items:center;font-size:11.5px;font-weight:900;color:var(--hud)}
-.opt:active{transform:scale(.985)}
-.opt.right{border-color:var(--hud);background:rgba(94,242,192,.14);box-shadow:0 0 22px rgba(94,242,192,.25)}
-.opt.right .k{background:var(--hud);color:#04120e}
-.opt.wrong{border-color:var(--red);background:rgba(255,77,94,.1)}
-.opt.wrong .k{background:var(--red);color:#fff}
-.opt.dead{opacity:.42}
+.squad-panel{padding:14px}
+.squad-panel .title{font-size:13px;font-weight:900;letter-spacing:.5px}
+.squad-panel .sub{font-size:11px;color:var(--dim);margin-top:3px}
+.checker{margin-top:12px;border:1px dashed rgba(94,242,192,.28);border-radius:9px;padding:11px;background:rgba(4,12,17,.7);text-align:center}
+.checker .eq{font-size:20px;font-weight:900;letter-spacing:1px;color:#eafaf5}
+.checker .eq b{color:var(--amb)}
+.checker .verdict{font-size:11px;margin-top:5px;font-weight:800;color:var(--dim)}
+.checker .verdict.ok{color:var(--hud)}
+.checker .verdict.no{color:var(--red)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.team{border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:9px;background:rgba(255,255,255,.03)}
+.team .th{font-size:10px;font-weight:900;letter-spacing:1.5px;text-align:center;margin-bottom:7px}
+.team.a .th{color:#7ad9f5}
+.team.b .th{color:var(--amb)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:22px}
+.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1)}
+.dots i.a{background:#7ad9f5;box-shadow:0 0 6px rgba(122,217,245,.6);border-color:#7ad9f5}
+.dots i.b{background:var(--amb);box-shadow:0 0 6px rgba(255,199,94,.6);border-color:var(--amb)}
+.roster{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px}
+.person{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:17px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);transition:.15s;position:relative}
+.person:active{transform:scale(.9)}
+.person.pool{border-color:rgba(255,255,255,.14)}
+.person.a{background:rgba(122,217,245,.15);border-color:#7ad9f5;box-shadow:0 0 10px rgba(122,217,245,.25)}
+.person.b{background:rgba(255,199,94,.15);border-color:var(--amb);box-shadow:0 0 10px rgba(255,199,94,.25)}
+.person .tag{position:absolute;top:-6px;right:-5px;font-size:8px;width:14px;height:14px;border-radius:50%;
+  display:grid;place-items:center;font-weight:900;color:#04120e}
+.person.a .tag{background:#7ad9f5}
+.person.b .tag{background:var(--amb)}
+.decision{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 
-/* 输入 */
-.inputrow{display:flex;gap:9px;padding:12px 14px 14px}
-.inputrow input{flex:1;min-width:0;background:rgba(6,17,24,.95);border:1px solid rgba(94,242,192,.28);
-  border-radius:10px;padding:14px 13px;color:var(--hud);font-size:20px;font-weight:800;letter-spacing:1px;
-  font-family:inherit;outline:none;-webkit-user-select:text;user-select:text}
-.inputrow input::placeholder{color:#41595f;font-size:12.5px;font-weight:600;letter-spacing:0}
-.inputrow input:focus{border-color:var(--hud);box-shadow:0 0 18px rgba(94,242,192,.22)}
-.firebtn{flex:none;min-width:74px;border:none;border-radius:10px;cursor:pointer;font-family:inherit;
-  font-size:14px;font-weight:900;letter-spacing:1px;color:#04120e;
-  background:linear-gradient(150deg,#8ff8d6,#2bd9a4);box-shadow:0 8px 22px rgba(43,217,164,.35)}
-.firebtn:active{transform:scale(.96)}
+.rank{text-align:center;padding:16px 14px 2px}
+.rank .g{font-size:86px;font-weight:900;line-height:1;letter-spacing:-3px;
+  background:linear-gradient(160deg,#fff0b8,#ff9d3d 52%,#ff5a3d);-webkit-background-clip:text;background-clip:text;
+  color:transparent;filter:drop-shadow(0 0 26px rgba(255,157,61,.45));animation:gin .8s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes gin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.rank .t{font-size:10px;letter-spacing:4px;color:var(--or);font-weight:900;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px}
+.st{text-align:center;border:1px solid rgba(94,242,192,.15);border-radius:9px;padding:9px 3px;background:rgba(6,18,25,.7)}
+.st .v{font-size:18px;font-weight:900;color:var(--hud);line-height:1.2}
+.st .k{font-size:8.5px;letter-spacing:1.2px;color:var(--dim);font-weight:800;margin-top:2px}
+.medals{display:flex;gap:8px;justify-content:center;padding:0 14px 12px;flex-wrap:wrap}
+.md{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--amb);
+  border:1px solid rgba(255,199,94,.28);background:rgba(255,199,94,.07);border-radius:99px;padding:6px 11px}
+.lessons{padding:2px 14px 0;display:grid;gap:9px}
+.ls{border-left:2px solid var(--hud);background:rgba(94,242,192,.05);border-radius:0 8px 8px 0;padding:9px 0 9px 11px}
+.ls .h{font-size:9.5px;letter-spacing:1.6px;color:var(--hud);font-weight:900;margin-bottom:4px}
+.ls .b{font-size:12.5px;line-height:1.7;color:#c6dbd7}
+.ls .b em{font-style:normal;color:var(--amb);font-weight:800}
 
-/* 反馈条 */
-.fb{margin:0 14px 12px;border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.7;display:none}
-.fb.show{display:block;animation:fbIn .25s both}
-@keyframes fbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.fb.ok{background:rgba(94,242,192,.1);border:1px solid rgba(94,242,192,.4);color:#c9ffee}
-.fb.no{background:rgba(255,77,94,.09);border:1px solid rgba(255,77,94,.42);color:#ffd7db}
-.fb b{color:inherit;font-weight:900}
+.over{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:24px;
+  background:radial-gradient(circle at 50% 40%,rgba(60,8,14,.92),rgba(2,4,6,.97));backdrop-filter:blur(6px)}
+.over.on{display:grid;animation:ovin .3s both}
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+.over .box{max-width:380px;text-align:center;width:100%}
+.over .x{font-size:52px;font-weight:900;letter-spacing:6px;color:var(--red);text-shadow:0 0 34px rgba(255,63,82,.6)}
+.over .m{font-size:13px;line-height:1.85;color:#e6c7ca;margin:14px 0 22px}
+.over .m b{color:#fff}
 
-/* 无线电日志 */
-.radio{margin:0 14px 12px;border-radius:10px;border:1px solid rgba(94,242,192,.14);background:rgba(6,16,22,.75);
-  max-height:132px;overflow-y:auto;padding:9px 11px;display:flex;flex-direction:column;gap:6px;
-  -webkit-overflow-scrolling:touch}
-.radio .ln{font-size:11.5px;line-height:1.65;color:#93b3ae;display:flex;gap:6px}
-.radio .ln .who{flex:none;color:var(--hud);font-weight:900;font-size:10px;letter-spacing:.5px;padding-top:1px}
-.radio .ln.warn .who{color:var(--red)}
-.radio .ln.ai .who{color:var(--amber)}
+.sfoot{margin:auto 14px 0;padding-top:10px;border-top:1px dashed rgba(94,242,192,.14);
+  display:flex;justify-content:space-between;font-size:9px;letter-spacing:1.2px;color:#4d686f;font-weight:800}
+.toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,14px);z-index:80;opacity:0;
+  background:#0b1e26;border:1px solid rgba(94,242,192,.45);color:var(--hud);padding:10px 16px;border-radius:10px;
+  font-size:12.5px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.6);transition:.24s;max-width:86%;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-color:rgba(255,63,82,.55);color:#ffc2c8}
 
-/* 底部主按钮 */
-.foot{padding:0 14px;display:flex;gap:9px}
-.big{flex:1;border:none;border-radius:12px;padding:16px;font-family:inherit;font-size:16px;font-weight:900;
-  letter-spacing:1px;color:#04120e;cursor:pointer;background:linear-gradient(150deg,#8ff8d6,#2bd9a4);
-  box-shadow:0 12px 30px rgba(43,217,164,.3);position:relative;overflow:hidden}
-.big:active{transform:scale(.985)}
-.big.ghost{background:transparent;border:1px solid rgba(94,242,192,.3);color:var(--hud);box-shadow:none;
-  font-size:13.5px;font-weight:800;flex:0 0 auto;padding:16px 18px}
-.big::after{content:"";position:absolute;top:0;bottom:0;width:46px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
-  transform:translateX(-70px);animation:shine 3s ease-in-out infinite}
-@keyframes shine{0%,55%{transform:translateX(-70px)}100%{transform:translateX(420px)}}
-.big.ghost::after{display:none}
-
-/* 结算 */
-.rank{text-align:center;padding:20px 14px 6px}
-.rank .big-s{font-size:82px;font-weight:900;line-height:1;letter-spacing:-2px;
-  background:linear-gradient(160deg,#ffe9a8,#ff9d3d 55%,#ff6a3d);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 26px rgba(255,157,61,.45));animation:rankIn .8s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes rankIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-.rank .rt{font-size:11px;letter-spacing:4px;color:var(--orange);font-weight:900;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px}
-.st{text-align:center;border:1px solid rgba(94,242,192,.16);border-radius:10px;padding:10px 4px;background:rgba(9,24,33,.7)}
-.st .v{font-size:19px;font-weight:900;color:var(--hud);line-height:1.2}
-.st .k{font-size:9px;letter-spacing:1.4px;color:var(--dim);font-weight:800;margin-top:3px}
-.review{padding:4px 14px 0;display:flex;flex-direction:column;gap:9px}
-.rv{border-left:2px solid var(--red);padding:8px 0 8px 11px;background:rgba(255,77,94,.05);border-radius:0 8px 8px 0}
-.rv .h{font-size:10px;letter-spacing:1.5px;color:var(--red);font-weight:900;margin-bottom:4px}
-.rv .b{font-size:12.5px;line-height:1.7;color:#c8dcd8}
-.rv .b s{color:var(--red);text-decoration:none;font-weight:800}
-.rv .b em{font-style:normal;color:var(--hud);font-weight:800}
-.perfect{text-align:center;font-size:13.5px;color:var(--hud);font-weight:800;padding:12px 22px 16px;line-height:1.75;
-  text-wrap:pretty}
-
-/* 雷达扫描带（电脑版填充） */
-.radarstrip{display:none}
-.rs-sweep{position:absolute;top:0;bottom:0;width:100px;
-  background:linear-gradient(90deg,transparent,rgba(94,242,192,.2),transparent);animation:rsmove 4.6s linear infinite}
-@keyframes rsmove{0%{left:-110px}100%{left:100%}}
-
-/* 底部战术状态条 */
-.hudfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin:auto 14px 0;padding:12px 2px 0;border-top:1px dashed rgba(94,242,192,.16);
-  font-size:9.5px;letter-spacing:1.2px;color:#55727a;font-weight:700}
-.hudfoot span:nth-child(2){color:#3d5c63}
-body.off .hudfoot{display:none}
-
-/* 电脑版 */
-@media(min-width:900px){
-  .wrap{max-width:1120px;padding-bottom:34px}
-  .hudtop{padding:13px 22px}
-  .statbar{grid-template-columns:1fr 1fr 120px;gap:16px;padding:12px 22px 0}
-  .main2{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;padding:18px 22px 0;flex:1;align-items:start}
-  .colA{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
-  .colB{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 210px);min-height:520px}
-  .stage{flex:1;display:flex;flex-direction:column;gap:12px}
-  .stage > .panel{flex:1;display:flex;flex-direction:column;min-height:0}
-  .stage .radio{max-height:190px;flex:none}
-  .radarstrip{display:grid;place-items:center;flex:1;min-height:76px;margin:0 14px 14px;border-radius:10px;
-    position:relative;overflow:hidden;border:1px solid rgba(94,242,192,.12);
-    background-image:linear-gradient(rgba(94,242,192,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(94,242,192,.055) 1px,transparent 1px);
-    background-size:22px 22px}
-  .radarstrip span{position:relative;z-index:1;font-size:10px;letter-spacing:3px;color:#4e6f76;font-weight:800}
-  .stage{padding:0}
-  .radio{max-height:190px}
-  .big:hover{filter:brightness(1.08)}
-  .opt:hover{border-color:rgba(94,242,192,.55);background:rgba(94,242,192,.07)}
-  .qtext{font-size:19px}
-  .rank .big-s{font-size:104px}
+@media(min-width:960px){
+  .app{max-width:1180px}
+  .hud{padding:12px 24px}
+  .bars{grid-template-columns:1fr 1fr 110px;gap:18px;padding:11px 24px 0}
+  .screen{padding:18px 24px 0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .screen .main{display:flex;flex-direction:column;gap:12px}
+  .screen .side{display:flex;flex-direction:column;gap:12px;position:sticky;top:78px}
+  .screen.one{grid-template-columns:minmax(0,720px);justify-content:center}
+  .brief h1{font-size:34px}
+  .gamebox canvas{max-height:420px}
+  .act:hover{filter:brightness(1.07)}
+  .person:hover{border-color:rgba(94,242,192,.5)}
 }
-@media(max-width:899px){
-  .main2{display:flex;flex-direction:column;flex:1;gap:0}
-  .colA{display:none}
-  .colB{display:contents}
-  .mob-progress{padding:10px 14px 0}
+@media(max-width:959px){
+  .screen .main,.screen .side{display:contents}
 }
-@media(min-width:900px){.mob-progress{display:none}}
 </style>
 </head>
 <body>
-<div class="bgfx"></div><div class="gridfx"></div><div class="scan"></div><div class="noise"></div><div class="sweep"></div>
+<div class="bg"></div><div class="grid"></div><div class="scan"></div>
+<canvas id="fx"></canvas>
 <div class="flash" id="flash"></div>
 
-<div class="wrap" id="wrap">
-  <!-- 顶栏 -->
-  <div class="hudtop">
-    <div class="brand"><span class="dot"></span>三角洲行动</div>
-    <div class="opcode" id="opcode">STANDBY</div>
-    <button class="iconbtn" id="soundBtn" title="声音">🔊</button>
-    <button class="iconbtn" id="homeBtn" title="返回">✕</button>
+<div class="app" id="app">
+  <div class="hud">
+    <div class="logo"><i></i>三角洲行动</div>
+    <div class="code" id="code">STANDBY</div>
+    <button class="ib" id="sound">🔊</button>
+    <button class="ib" id="quit">✕</button>
   </div>
 
-  <div class="statbar" id="statbar" style="display:none">
-    <div class="stat">
-      <div class="lb"><span>护甲</span><b id="armorNum">100</b></div>
-      <div class="bar armor" id="armorBar"><i style="width:100%"></i></div>
+  <div class="bars" id="bars" style="display:none">
+    <div class="bar">
+      <div class="t"><span>护甲</span><b id="hpTxt">100</b></div>
+      <div class="track hp" id="hpTrack"><i style="width:100%"></i></div>
     </div>
-    <div class="stat">
-      <div class="lb"><span>任务</span><b id="progNum">1/2</b></div>
-      <div class="bar" id="progBar"><i style="width:0%"></i></div>
+    <div class="bar">
+      <div class="t"><span>任务</span><b id="objTxt">1/2</b></div>
+      <div class="track obj" id="objTrack"><i style="width:50%"></i></div>
     </div>
-    <div class="combobox"><div class="n" id="comboNum">0</div><div class="t">COMBO</div></div>
+    <div class="combo"><div class="n" id="comboN">0</div><div class="k">COMBO</div></div>
   </div>
 
-  <div class="mob-progress" id="mobProg"></div>
-  <div class="main2">
-    <div class="colA" id="colA"></div>
-    <div class="colB" id="colB">
-      <div class="stage" id="stage"></div>
-    </div>
-  </div>
-  <div class="hudfoot" id="hudfoot">
-    <span>◇ 目标：第五章压轴</span>
-    <span>信号 ▮▮▮</span>
-    <span>OP 05</span>
-  </div>
+  <div class="screen" id="screen"></div>
+  <div class="sfoot"><span>◇ 第五章 · 压轴</span><span>OP 05</span></div>
 </div>
 
-<script>
-/* ======================= 基础设施 ======================= */
-var API='https://svk8k6n6van8032vrga16.apigateway-cn-beijing.volceapi.com';
-var PASS='';
-try{ PASS=localStorage.getItem('lin_pass')||''; }catch(e){}
-var soundOn=true, busy=false;
+<div class="over" id="over"><div class="box">
+  <div class="x">暴露</div>
+  <div class="m" id="overMsg"></div>
+  <button class="act" id="overBtn" style="width:100%">重打这一关</button>
+</div></div>
 
-/* 数学符号→口语（沿用已验收版本） */
+<script>
+var API='https://svk8k6n6van8032vrga16.apigateway-cn-beijing.volceapi.com';
+var PASS=''; try{ PASS=localStorage.getItem('lin_pass')||''; }catch(e){}
+var soundOn=true;
+var $=function(id){return document.getElementById(id)};
+var screenEl=$('screen');
+
 function mathSay(t){
   var s=String(t||'');
   s=s.replace(/(^|[^0-9A-Za-z）)])\s*[-\u2212\u2013]\s*(?=\d)/g,'$1负');
   s=s.replace(/(\d+)\s*\/\s*(\d+)/g,'$2分之$1');
   s=s.replace(/\u00b2/g,'的平方').replace(/\u00b3/g,'的立方')
-     .replace(/\u221a\s*/g,'根号').replace(/\u2220/g,'角')
-     .replace(/\u25b3/g,'三角形').replace(/\u00b0/g,'度')
-     .replace(/\u22a5/g,'垂直').replace(/\u2225/g,'平行')
-     .replace(/\u2264/g,'小于等于').replace(/\u2265/g,'大于等于')
-     .replace(/\u2260/g,'不等于').replace(/\u00b1/g,'正负')
-     .replace(/\u2248/g,'约等于')
-     .replace(/\u03c0/g,'圆周率')
-     .replace(/\uFF1C/g,'小于').replace(/\uFF1E/g,'大于')
-     .replace(/</g,'小于').replace(/>/g,'大于');
+     .replace(/\u221a\s*/g,'根号').replace(/\u2264/g,'小于等于').replace(/\u2265/g,'大于等于')
+     .replace(/\u2260/g,'不等于').replace(/\u2248/g,'约等于').replace(/\u03c0/g,'圆周率');
   s=s.replace(/(\d+(?:\.\d+)?)\s*[%\uFF05]/g,'百分之$1');
   s=s.replace(/[（(]/g,'，括号，').replace(/[）)]/g,'，括号');
-  s=s.replace(/\^\s*\{?([0-9]+)\}?/g,function(_,n){return n==='2'?'的平方':(n==='3'?'的立方':'的'+n+'次方')});
-  s=s.replace(/(\d)\s*cm/gi,'$1厘米').replace(/(\d)\s*mm/gi,'$1毫米')
-     .replace(/cm/gi,'厘米').replace(/mm/gi,'毫米').replace(/km/gi,'千米');
-  s=s.replace(/×|\*/g,'乘').replace(/÷/g,'除以')
-     .replace(/\+/g,'加').replace(/[-\u2212]/g,'减').replace(/[=＝]/g,'等于');
+  s=s.replace(/(\d)\s*cm/gi,'$1厘米').replace(/\s*厘米/g,'厘米');
+  s=s.replace(/×|\*/g,'乘').replace(/÷/g,'除以').replace(/[+＋]/g,'加').replace(/[-\u2212]/g,'减').replace(/[=＝]/g,'等于');
+  s=s.replace(/(\d)\.(\d)/g,'$1点$2');
   s=s.replace(/，\s*，/g,'，').replace(/\s{2,}/g,' ').trim();
   return s;
 }
 
-/* ======================= 音效（WebAudio 合成，零素材） ======================= */
 var AC=null;
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
-function tone(freq,dur,type,vol,slideTo){
+function tone(f,d,type,v,to){
   var c=ac(); if(!c||!soundOn) return;
-  var o=c.createOscillator(), g=c.createGain();
-  o.type=type||'sine'; o.frequency.value=freq;
-  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,c.currentTime+dur);
-  g.gain.value=vol||.12;
-  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);
-  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+dur);
+  var o=c.createOscillator(),g=c.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,c.currentTime);
+  if(to) o.frequency.exponentialRampToValueAtTime(to,c.currentTime+d);
+  g.gain.setValueAtTime(v||.12,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+d+.02);
 }
-function noiseBurst(dur,vol,cutFrom,cutTo){
+function noise(d,v,f1,f2){
   var c=ac(); if(!c||!soundOn) return;
-  var n=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
-  for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
-  var src=c.createBufferSource(); src.buffer=buf;
-  var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cutFrom||1800;
-  if(cutTo) f.frequency.exponentialRampToValueAtTime(cutTo,c.currentTime+dur);
-  var g=c.createGain(); g.gain.value=vol||.16;
-  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);
-  src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  var n=Math.floor(c.sampleRate*d), b=c.createBuffer(1,n,c.sampleRate), dd=b.getChannelData(0);
+  for(var i=0;i<n;i++) dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5);
+  var s=c.createBufferSource(); s.buffer=b;
+  var fl=c.createBiquadFilter(); fl.type='lowpass'; fl.frequency.setValueAtTime(f1||2000,c.currentTime);
+  if(f2) fl.frequency.exponentialRampToValueAtTime(f2,c.currentTime+d);
+  var g=c.createGain(); g.gain.setValueAtTime(v||.16,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);
+  s.connect(fl); fl.connect(g); g.connect(c.destination); s.start();
 }
-function sfxShot(){ noiseBurst(.09,.2,2600,300); tone(120,.12,'square',.09,60); }
-function sfxHit(){ tone(880,.1,'sine',.1); setTimeout(function(){tone(1320,.16,'sine',.08);},70); }
-function sfxBreach(){ noiseBurst(.5,.34,900,80); tone(52,.55,'sine',.22,32); }
-function sfxAlarm(){ tone(420,.13,'square',.1); setTimeout(function(){tone(300,.18,'square',.1);},150); }
-function sfxTick(){ tone(1500,.045,'sine',.05); }
-function sfxTypeKey(){ tone(1100+Math.random()*260,.02,'sine',.035); }
-function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+function sfxBreach(){ noise(.55,.4,1400,90); tone(58,.6,'sine',.26,30); setTimeout(function(){noise(.3,.2,700,120)},120); }
+function sfxHit(){ tone(920,.08,'sine',.1); setTimeout(function(){tone(1380,.14,'sine',.075)},60); }
+function sfxClank(){ noise(.07,.1,2600,700); }
+function sfxLock(){ tone(660,.06,'sine',.09); setTimeout(function(){tone(990,.12,'sine',.08)},70); }
+function sfxAlarm(){ tone(430,.12,'square',.09); setTimeout(function(){tone(310,.16,'square',.09)},140); }
+function sfxStamp(){ noise(.09,.2,600,180); tone(180,.14,'square',.1,90); }
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 
-/* ======================= 语音（火山引擎 TTS + 分句流播） ======================= */
-var voiceToken=0, curAudio=null;
-function stopVoice(){
-  voiceToken++;
-  try{ window.speechSynthesis.cancel(); }catch(e){}
-  if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio=null; }
-}
-function splitSentences(t){
-  var parts=String(t).replace(/\s+/g,' ').split(/(?<=[。！？；])/).filter(function(s){return s.trim();});
+var vTok=0, curA=null;
+function stopVoice(){ vTok++; try{window.speechSynthesis.cancel()}catch(e){} if(curA){try{curA.pause()}catch(e){} curA=null} }
+function splitS(t){
+  var parts=String(t).replace(/\s+/g,' ').split(/(?<=[。！？；])/).filter(function(s){return s.trim()});
   var out=[];
   parts.forEach(function(s){
     if(s.length<=38) out.push(s);
-    else{
-      var buf='';
-      for(var i=0;i<s.length;i++){
-        buf+=s[i];
-        if(buf.length>=30 && /[，、,]/.test(s[i])){ out.push(buf); buf=''; }
-      }
-      if(buf) out.push(buf);
-    }
+    else{ var b=''; for(var i=0;i<s.length;i++){ b+=s[i]; if(b.length>=30&&/[，、,]/.test(s[i])){ out.push(b); b=''; } } if(b) out.push(b); }
   });
   return out.length?out:[String(t)];
 }
-function ttsChunk(text){
+function tts(text){
   var said=mathSay(text).slice(0,290);
   return fetch(API+'/api/tts',{method:'POST',headers:{'Content-Type':'application/json','x-pass':PASS},body:JSON.stringify({text:said})})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
       var raw=atob(j.audio||''); if(!raw.length) throw 0;
-      var buf=new Uint8Array(raw.length);
-      for(var k=0;k<raw.length;k++) buf[k]=raw.charCodeAt(k);
-      return URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));
+      var u=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++) u[i]=raw.charCodeAt(i);
+      return URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));
     });
 }
-function speak(text){
-  if(!soundOn||!text) return;
+function speak(t){
+  if(!soundOn||!t) return;
   stopVoice();
-  var token=voiceToken;
-  var chunks=splitSentences(text).slice(0,8);
-  var cache={}, i=0;
-  (function next(){
-    if(token!==voiceToken) return;
-    if(i>=chunks.length) return;
-    var k=i++;
-    var p=cache[k]||ttsChunk(chunks[k]);
-    cache[k]=p;
-    if(k+1<chunks.length) cache[k+1]=ttsChunk(chunks[k+1]);
+  var tok=vTok, cs=splitS(t).slice(0,7), i=0, cache={};
+  (function nx(){
+    if(tok!==vTok||i>=cs.length) return;
+    var k=i++, p=cache[k]||tts(cs[k]); cache[k]=p;
+    if(k+1<cs.length) cache[k+1]=tts(cs[k+1]);
     p.then(function(url){
-      if(token!==voiceToken){ URL.revokeObjectURL(url); return; }
-      var a=new Audio(url); curAudio=a;
-      a.onended=function(){ URL.revokeObjectURL(url); setTimeout(next,70); };
-      a.onerror=function(){ URL.revokeObjectURL(url); next(); };
+      if(tok!==vTok){ URL.revokeObjectURL(url); return; }
+      var a=new Audio(url); curA=a;
+      a.onended=function(){ URL.revokeObjectURL(url); setTimeout(nx,60); };
+      a.onerror=function(){ URL.revokeObjectURL(url); nx(); };
       a.play().catch(function(){
-        // 自动播放被拦，退回浏览器语音
-        try{
-          var u=new SpeechSynthesisUtterance(mathSay(chunks[k]));
-          u.lang='zh-CN'; u.rate=1.02; u.onend=next; window.speechSynthesis.speak(u);
-        }catch(e){ next(); }
+        try{ var u=new SpeechSynthesisUtterance(mathSay(cs[k])); u.lang='zh-CN'; u.rate=1.02; u.onend=nx; speechSynthesis.speak(u); }
+        catch(e){ nx(); }
       });
     }).catch(function(){
-      if(token!==voiceToken) return;
-      try{
-        var u=new SpeechSynthesisUtterance(mathSay(chunks[k]));
-        u.lang='zh-CN'; u.rate=1.02; u.onend=next; window.speechSynthesis.speak(u);
-      }catch(e){ next(); }
+      if(tok!==vTok) return;
+      try{ var u=new SpeechSynthesisUtterance(mathSay(cs[k])); u.lang='zh-CN'; u.rate=1.02; u.onend=nx; speechSynthesis.speak(u); }
+      catch(e){ nx(); }
     });
   })();
 }
-
-/* 静默登录：用已知口令换通行证，失败也不挡玩 */
 function autoAuth(){
   if(PASS) return Promise.resolve(true);
   return fetch(API+'/api/pass',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:'maths8888'})})
-    .then(function(r){return r.json();})
-    .then(function(d){ if(d&&d.ok){ PASS='maths8888'; try{localStorage.setItem('lin_pass',PASS);}catch(e){} return true;} return false; })
-    .catch(function(){ return false; });
+    .then(function(r){return r.json()})
+    .then(function(d){ if(d&&d.ok){ PASS='maths8888'; try{localStorage.setItem('lin_pass',PASS)}catch(e){} return true } return false })
+    .catch(function(){ return false });
 }
-
-/* AI 战术顾问：火山大模型，把孩子的真实答案发过去，苏格拉底式追问 */
-function aiAssist(profileText, historyArr, answerText){
+function aiAsk(profile,history,answer){
   return fetch(API+'/api/step',{method:'POST',headers:{'Content-Type':'application/json','x-pass':PASS},
-    body:JSON.stringify({profile:profileText,history:historyArr,answer:answerText})})
-    .then(function(r){return r.json();});
+    body:JSON.stringify({profile:profile,history:history,answer:answer})}).then(function(r){return r.json()});
 }
 
-/* ======================= 任务数据（来自第五章压轴原题） ======================= */
-var MISSIONS=[
-{
-  code:'OP-BREACH',
-  name:'破门行动',
-  sub:'杠杆平衡 · 压轴题 1',
-  brief:'目标建筑的大门被一根爆破杆顶住。杆子不平衡，门就打不开。你要用<b>方程</b>算出左边重物挂在哪里，让木杆平衡。',
-  dossier:'均匀木杆长 <b>60 厘米</b>，支点在正中间。右端挂 <b>1 个</b>重物，左边挂 <b>3 个</b>等重物。左边挂点距支点多远，木杆才平衡？',
-  read:'木杆长六十厘米，支点在正中间。右端挂一个重物，左边挂三个一样重的重物。左边挂点离支点多远，木杆才能平衡？',
-  hint:'记住一句话：平衡的时候，两边的重量乘距离，结果相等。',
-  stages:[
-    {id:'recon',label:'侦察',name:'找等量关系',
-     q:'要让木杆平衡，必须满足下面哪个条件？',
-     note:'先把题读懂，再动笔。这是最重要的一步。',
-     opts:['左边重量 = 右边重量','左边重量 × 左力臂 = 右边重量 × 右力臂','左边力臂 = 右边力臂'],
-     ans:1,
-     why:'杠杆平衡靠的是"力矩"：重量乘距离。两边力矩相等，杆才不歪。',
-     trap:'只看重量相等是常见错解。三个重物比一个重，但挂得离支点近，力矩才可能相等。'},
-    {id:'setup',label:'锁定',name:'列出方程',
-     q:'设左边距支点 <span class="hl">x</span> 厘米。右端力臂是 60 ÷ 2 = 30 厘米。方程应该怎么写？',
-     note:'把刚才的等量关系，翻译成带 x 的式子。',
-     opts:['3x = 1 × 30','3x = 30 ÷ 3','3 + x = 30'],
-     ans:0,
-     why:'左边是 3 个重物、力臂 x，力矩 3x；右边 1 个重物、力臂 30，力矩 1×30。两边相等。',
-     trap:'把"除以 3"写进方程，等于还没解就先假设答案。方程只写等量关系，不写运算过程。'},
-    {id:'solve',label:'执行',name:'求出 x',
-     q:'解方程 <span class="hl">3x = 30</span>，x 等于多少厘米？',
-     note:'输入数字就行，不用写单位。',
-     input:true, ans:['10'], unit:'厘米',
-     why:'两边同时除以 3：x = 30 ÷ 3 = 10。',
-     trap:'别把 30 ÷ 3 算成 3 或 90。除法和乘法要分清。'},
-    {id:'verify',label:'检验',name:'代回核对',
-     q:'把 x = 10 代回去：左边 3 × 10 = 30，右边 1 × 30 = 30。两边相等，这个答案成立吗？',
-     note:'高手都会回头检查一遍，这一步能挡掉大部分粗心错。',
-     opts:['成立，左边 30 等于右边 30','不成立，还要再算一遍','成立，但左边应该更重'],
-     ans:0,
-     why:'两边力矩都是 30，完全相等，木杆平衡。答案 10 厘米正确。',
-     trap:'"左边应该更重"是凭感觉。数学只看算出来的数。'}
-  ],
-  variants:[
-    {q:'变式突袭：杆长 80 厘米，支点居中，右端挂 1 个重物，左边挂 2 个。左边力臂多少厘米？',ans:['20'],why:'右力臂 80÷2=40，2x=40，x=20。'},
-    {q:'变式突袭：杆长 100 厘米，左边挂 5 个，右端挂 1 个。左边力臂多少厘米？',ans:['10'],why:'右力臂 50，5x=50，x=10。'},
-    {q:'变式突袭：杆长 72 厘米，左边挂 4 个，右端挂 1 个。左边力臂多少厘米？',ans:['9'],why:'右力臂 36，4x=36，x=9。'}
-  ]
-},
-{
-  code:'OP-VERIFY',
-  name:'可行性判定',
-  sub:'模型检验 · 压轴题 2',
-  brief:'指挥部要你把 <b>12 名</b>队员分成甲乙两组，甲组人数是乙组的 <b>2 倍还多 1 人</b>。命令要求：<b>必须整人分组</b>。先算，再判断这道命令能不能执行。',
-  dossier:'某活动 <b>12 名</b>同学，甲组人数是乙组的 <b>2 倍多 1 人</b>。能不能恰好这样分组？设乙组有 <b>x</b> 人。',
-  read:'十二名队员，甲组人数是乙组的两倍还多一人。设乙组有 x 人。问：能不能恰好这样分组？',
-  hint:'先老老实实列方程解出来，再回头问一句：这个答案在现实里说得通吗？',
-  stages:[
-    {id:'recon',label:'侦察',name:'表示甲组',
-     q:'设乙组有 <span class="hl">x</span> 人。甲组人数该怎么表示？',
-     note:'"2 倍多 1 人"，先乘 2，再加 1。',
-     opts:['2x','2x + 1','x + 2 + 1'],
-     ans:1,
-     why:'"是乙组的 2 倍多 1 人"：先 2 倍，再多 1，所以是 2x+1。',
-     trap:'2x 只做了"2 倍"，漏掉了"多 1 人"，这是最常见的丢条件错误。'},
-    {id:'setup',label:'锁定',name:'列总人数',
-     q:'甲乙两组一共 12 人。方程怎么列？',
-     note:'两组人数加起来，等于总人数。',
-     opts:['x + (2x + 1) = 12','x + 2x + 1 = 12 + 1','2x + 1 = 12'],
-     ans:0,
-     why:'乙组 x 人，甲组 2x+1 人，合起来 12 人。',
-     trap:'漏掉乙组 x，或把总数也加 1，都是没把条件用全。'},
-    {id:'solve',label:'执行',name:'解方程',
-     q:'化简得 <span class="hl">3x = 11</span>，x 等于多少？',
-     note:'可以填分数，比如 11/3。',
-     input:true, ans:['11/3','11÷3','3.67','3.67','3.666','3.6666','3.7','三分之十一','3又2/3'],
-     why:'两边除以 3，x = 11/3，也就是 3 又 2/3。',
-     trap:'这一步算出分数是正常的，先别急着否定自己。真正的坑在下一步。'},
-    {id:'verify',label:'检验',name:'回到现实',
-     q:'x = 11/3 确实是方程的解。但"人数"必须是整数。<span class="hl">能这样分组吗？</span>',
-     note:'这是本题的压轴点：数学解 ≠ 现实答案。',
-     opts:['能，因为方程有解','不能，11 ÷ 3 除不尽，人数不是整数','不能，因为方程列错了'],
-     ans:1,
-     why:'人数必须是整数，11 ÷ 3 除不尽，所以现实中分不出来——答案是"不能"。',
-     trap:'算出分数就写分数，是本题最大的坑。方程解得对，不代表现实做得到。数学要回到实际检验。'}
-  ],
-  variants:[
-    {q:'变式突袭：13 人，甲是乙的 2 倍多 1 人。乙组几人？',ans:['4'],why:'3x=12，x=4，是整数，可以分。'},
-    {q:'变式突袭：20 人，甲是乙的 3 倍多 2 人。能恰好分吗？能答"能"，不能答"不能"。',ans:['不能','不行','不可以','no'],why:'4x=18，x=4.5，不是整数，不能分。'},
-    {q:'变式突袭：22 人，甲是乙的 3 倍多 2 人。乙组几人？',ans:['5'],why:'4x=20，x=5，可以分。'}
-  ]
+var cv=$('fx'), cx=cv.getContext('2d'), P=[], raf=null;
+function fit(){ cv.width=innerWidth; cv.height=innerHeight; }
+addEventListener('resize',fit); fit();
+function spark(x,y,n,color){
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2, sp=1+Math.random()*5;
+    P.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,l:1,c:color||'#5ef2c0',s:1+Math.random()*2});
+  }
+  if(!raf) raf=requestAnimationFrame(loopFx);
 }
-];
+function burstEl(el,n,color){
+  if(!el) return;
+  var r=el.getBoundingClientRect();
+  spark(r.left+r.width/2, r.top+r.height/2, n||18, color);
+}
+function loopFx(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(var i=P.length-1;i>=0;i--){
+    var p=P[i];
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.14; p.vx*=0.985; p.l-=0.024;
+    if(p.l<=0){ P.splice(i,1); continue; }
+    cx.globalAlpha=Math.max(p.l,0);
+    cx.fillStyle=p.c;
+    cx.fillRect(p.x,p.y,p.s,p.s);
+  }
+  cx.globalAlpha=1;
+  if(P.length){ raf=requestAnimationFrame(loopFx); } else { raf=null; cx.clearRect(0,0,cv.width,cv.height); }
+}
 
-/* ======================= 状态 ======================= */
-var S={ mi:0, si:0, armor:100, score:0, combo:0, maxCombo:0, wrongLog:[], tries:0, stagePts:0, started:0, sound:true };
+var S={hp:100,combo:0,maxCombo:0,score:0,bad:0,started:0,lv:1,medals:[],perfect:true};
+function doFlash(kind){
+  var f=$('flash'); f.className='flash '+kind;
+  setTimeout(function(){ f.className='flash'; }, kind==='blast'?520:380);
+}
+function shake(){ var a=$('app'); a.classList.add('shake'); setTimeout(function(){a.classList.remove('shake')},340); }
+function toast(msg,bad){
+  var t=document.createElement('div'); t.className='toast'+(bad?' bad':''); t.textContent=msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(function(){ t.classList.add('show') });
+  setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove() },260) }, 1900);
+}
+function updHud(){
+  $('hpTxt').textContent=Math.max(0,S.hp);
+  $('hpTrack').querySelector('i').style.width=Math.max(0,S.hp)+'%';
+  $('hpTrack').classList.toggle('low',S.hp<=40);
+  $('objTxt').textContent=S.lv+'/2';
+  $('objTrack').querySelector('i').style.width=(S.lv/2*100)+'%';
+  $('comboN').textContent=S.combo;
+}
+function hurt(msg,retry){
+  S.hp=Math.max(0,S.hp-25); S.combo=0; S.bad++; S.perfect=false;
+  sfxAlarm(); buzz([60,40,60]); doFlash('hurt'); shake(); updHud();
+  if(S.hp<=0){ setTimeout(function(){ expose(msg,retry) },420); }
+}
+var overRetry=null;
+function expose(msg,retry){
+  overRetry=retry||null;
+  $('overMsg').innerHTML='护甲打光，任务暴露了。<br>'+msg+'<br><b>换打法，再来一次。</b>';
+  $('over').classList.add('on');
+  speak('护甲打光，任务暴露。别急，换打法再来一次。');
+}
+$('overBtn').onclick=function(){
+  $('over').classList.remove('on');
+  S.hp=100; updHud();
+  if(overRetry) overRetry();
+};
+$('sound').onclick=function(){
+  soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; this.classList.toggle('off',!soundOn);
+  if(!soundOn) stopVoice(); else { ac(); sfxClank(); }
+};
+$('quit').onclick=function(){ location.href='../math-home/'; };
 
-var $=function(id){return document.getElementById(id)};
-var stageEl=$('stage'), colA=$('colA'), opcodeEl=$('opcode');
-
-function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]}); }
-
-/* ======================= 渲染：简报 ======================= */
-function renderBriefing(){
-  opcodeEl.textContent='BRIEFING';
-  $('statbar').style.display='none';
-  $('mobProg').innerHTML='';
-  colA.innerHTML='';
-  var m=MISSIONS[S.mi];
-  stageEl.innerHTML=
-  '<div class="panel"><div class="phead"><span class="sq"></span>作战简报<span class="sub">'+m.code+'</span></div>'+
+function screenBrief(){
+  S.lv=1; S.hp=100; S.combo=0; S.score=0; S.bad=0; S.medals=[]; S.perfect=true;
+  $('bars').style.display='none';
+  $('code').textContent='BRIEFING';
+  screenEl.className='screen one';
+  screenEl.innerHTML=
+  '<div class="main"><div class="pan"><div class="ph"><span class="sq"></span>作战简报<span class="s">OP 05</span></div>'+
     '<div class="brief">'+
-      '<div class="mission-name">'+m.name+'</div>'+
-      '<div class="mission-sub">'+m.sub+'</div>'+
-      '<div class="brieftxt">'+m.brief+'</div>'+
-      '<div class="dossier"><span class="k">任务档案 / DOSSIER</span>'+m.dossier+'</div>'+
-      '<div class="rules">'+
-        '<div class="rule"><i>1</i><span>先<b>读题</b>，再<b>列式</b>，然后<b>求解</b>，最后<b>检验</b>。四步缺一不可。</span></div>'+
-        '<div class="rule"><i>2</i><span>答错不丢人，护甲会掉一点。掉完还能重来。</span></div>'+
-        '<div class="rule"><i>3</i><span>卡住了，点<b>呼叫战术顾问</b>，AI 会给你提示，但不会直接给答案。</span></div>'+
+      '<h1>破门<em>行动</em></h1>'+
+      '<div class="sub">第五章 · 一元一次方程 · 两处压轴</div>'+
+      '<p>目标建筑的门被一根杠杆顶着。<b>拖对重物的位置</b>，杠杆才能摆平，炸药才能引爆。<br><br>'+
+        '这不是做题，是<b>动手调</b>。手感、眼力、还有那个关键的方程，缺一不可。</p>'+
+      '<div class="intel"><span class="k">情报 / INTEL</span>'+
+        '杠杆平衡的秘诀，就藏在一句话里：<b>重量 × 距离</b>。<br>重的东西放得近，轻的东西放得远，两边才能对等。</div>'+
+      '<div class="howto">'+
+        '<div class="hw"><i>1</i><span><b>第一关 · 破门</b>：拖拽重物，让杠杆摆平。</span></div>'+
+        '<div class="hw"><i>2</i><span><b>第二关 · 分队</b>：分配队员，识破一条假命令。</span></div>'+
+      '</div>'+
+    '</div></div>'+
+    '<div class="foot"><button class="act" id="go">潜入</button><button class="act gh" id="read">🔊 听简报</button></div>'+
+  '</div>';
+  $('go').onclick=function(){ ac(); S.started=Date.now(); startBreach(); };
+  $('read').onclick=function(){
+    ac();
+    speak('破门行动。第一关，拖拽重物让杠杆摆平，关键在重量乘距离。第二关，分配队员，识破一条假命令。');
+  };
+  speak('破门行动。拖对重物，摆平杠杆，引爆炸药。');
+}
+
+var BREACH=[
+  {L:60, nLeft:3, nRight:1, rightX:30, tol:1.5, time:20, ans:10, note:'标准配置'},
+  {L:80, nLeft:2, nRight:1, rightX:40, tol:1.0, time:16, ans:20, note:'杆更长，更考验手感'},
+  {L:100,nLeft:5, nRight:1, rightX:50, tol:0.8, time:13, ans:10, note:'容差收紧，快、准、稳'}
+];
+var bi=0, cur=null;
+var bCan={cx:0, py:0, scale:0, HL:0, angle:0, x:0, drag:false, locked:false, tLeft:0, tick:0, fired:false};
+
+function startBreach(){
+  bi=0; S.lv=1; $('bars').style.display=''; $('code').textContent='LOCK 1 · BREACH';
+  updHud(); renderBreach();
+}
+function renderBreach(){
+  if(bi>=BREACH.length){ startSquad(); return; }
+  cur=BREACH[bi];
+  bCan={cx:0,py:0,scale:0,HL:0,angle:0,x:4, drag:false, locked:false, tLeft:cur.time, tick:0, fired:false};
+  screenEl.className='screen';
+  screenEl.innerHTML=
+  '<div class="main">'+
+    '<div class="lvhead"><div class="no">01</div><div class="tt"><b>破门 · 拖重物</b><small>第 '+(bi+1)+' 锁 · '+cur.note+'</small></div>'+
+      '<div class="rounds">'+BREACH.map(function(_,k){return '<i class="'+(k<bi?'on':(k===bi?'cur':''))+'"></i>'}).join('')+'</div></div>'+
+    '<div class="pan"><div class="ph"><span class="sq"></span>杠杆拆弹<span class="s">拖动左边重物</span></div>'+
+      '<div class="gamebox"><canvas id="game"></canvas>'+
+        '<div class="mission-tip" id="tip">把杠杆摆平</div>'+
+        '<div class="timer" id="timer"><span class="ring" id="tSec">'+cur.time+'</span></div>'+
+      '</div>'+
+      '<div class="torque">'+
+        '<div class="tq"><div class="h"><span>左边力矩</span><span id="tLf">'+cur.nLeft+' × '+cur.ans+'</span></div><div class="v" id="tLv">'+ (cur.nLeft*cur.ans) +'</div><div class="b"><i id="tLb" style="width:'+Math.min(100,cur.nLeft*cur.ans/(cur.nRight*cur.rightX)*100)+'%"></i></div></div>'+
+        '<div class="tq r"><div class="h"><span>右边力矩</span><span>'+cur.nRight+' × '+cur.rightX+'</span></div><div class="v">'+ (cur.nRight*cur.rightX) +'</div><div class="b"><i style="width:100%"></i></div></div>'+
+      '</div>'+
+      '<div class="statusline" id="stline"></div>'+
+    '</div>'+
+    '<div class="foot"><button class="act" id="fire">引爆破门</button><button class="act gh" id="hint">提示</button></div>'+
+  '</div>'+
+  '<div class="side" id="side"></div>';
+
+  var cvEl=$('game');
+  setupCanvas(cvEl);
+  $('fire').onclick=fire;
+  $('hint').onclick=function(){
+    ac();
+    speak('右边力矩是'+(cur.nRight*cur.rightX)+'，等于'+cur.nRight+'乘'+cur.rightX+'。左边有'+cur.nLeft+'个重物，把它拖到 x，让'+cur.nLeft+'乘 x 也等于'+(cur.nRight*cur.rightX)+'。');
+    toast(cur.nLeft+' × x = '+(cur.nRight*cur.rightX));
+  };
+  $('side').innerHTML=
+  '<div class="pan"><div class="ph"><span class="sq"></span>作战公式</div><div class="brief" style="padding:13px">'+
+    '<div style="font-size:20px;font-weight:900;text-align:center;color:#eafaf5;letter-spacing:1px">'+cur.nLeft+' × x = '+cur.nRight+' × '+cur.rightX+'</div>'+
+    '<p style="font-size:12px;color:#8eaaa4;line-height:1.75;margin-top:9px">平衡：左边重量 × 左距离 = 右边重量 × 右距离。<br>拖得越准，杠杆越平。</p>'+
+  '</div></div>'+
+  '<div class="pan"><div class="ph"><span class="sq"></span>支援</div><div class="brief" style="padding:13px">'+
+    '<button class="act gh" id="aiBtn" style="width:100%;padding:12px">🎧 叫战术顾问</button>'+
+    '<div id="aiOut" style="font-size:12px;color:#a7c2bd;line-height:1.7;margin-top:9px"></div>'+
+  '</div></div>';
+  $('aiBtn').onclick=function(){
+    var out=$('aiOut'); out.textContent='接入中…'; speak('战术顾问接入。');
+    aiAsk('七年级一元一次方程压轴题：杠杆平衡。木杆长'+cur.L+'厘米，支点居中。右端挂'+cur.nRight+'个重物、力臂'+cur.rightX+'厘米。左端挂'+cur.nLeft+'个等重物，求左边力臂x。当前学生把x拖到了'+Math.round(bCan.x*10)/10+'。',
+      [{ask:'左边力臂 x 是多少？',answer:String(bCan.x)}],
+      '学生在拖拽调参，还没平衡。请用一两句话提示方向（左边该往近还是往远拖），不要直接说x的数值。')
+    .then(function(r){ var t=(r&&r.say)?String(r.say):('右边力矩是'+(cur.nRight*cur.rightX)+'，左边是'+cur.nLeft+'倍的x。'); out.textContent=t; speak(t); })
+    .catch(function(){ var t='右边力矩是'+(cur.nRight*cur.rightX)+'，左边是'+cur.nLeft+'倍的x。'; out.textContent=t; speak(t); });
+  };
+
+  startTimer();
+  updateStatus();
+  drawGame();
+  if(bi===0) setTimeout(function(){ toast('← 按住左边重物，左右拖动'); }, 800);
+  speak('第'+(bi+1)+'锁。杆长'+cur.L+'厘米。左边'+cur.nLeft+'个重物，右边'+cur.nRight+'个。按住左边重物，左右拖，把杠杆摆平。');
+}
+
+function setupCanvas(cvEl){
+  var box=cvEl.parentElement;
+  var w=box.clientWidth||Math.min(innerWidth-28,520);
+  var h=Math.round(w*0.62);
+  var dpr=Math.max(1,window.devicePixelRatio||1);
+  cvEl.width=Math.round(w*dpr); cvEl.height=Math.round(h*dpr);
+  cvEl.style.width=w+'px'; cvEl.style.height=h+'px';
+  var c=cvEl.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  bCan.cx=w/2; bCan.py=h*0.72;
+  bCan.HL=w*0.42;
+  bCan.scale=bCan.HL/(cur.L/2);
+  cvEl.addEventListener('pointerdown',function(e){
+    var p=getPos(cvEl,e);
+    if(hitLoad(cvEl,p)){ bCan.drag=true; cvEl.classList.add('drag'); setXFromPointer(cvEl,p); e.preventDefault(); }
+  });
+  cvEl.addEventListener('pointermove',function(e){
+    if(!bCan.drag) return;
+    setXFromPointer(cvEl,getPos(cvEl,e));
+    e.preventDefault();
+  });
+  var up=function(){ bCan.drag=false; cvEl.classList.remove('drag'); };
+  cvEl.addEventListener('pointerup',up);
+  cvEl.addEventListener('pointercancel',up);
+}
+function getPos(cvEl,e){
+  var r=cvEl.getBoundingClientRect();
+  return {x:(e.clientX-r.left), y:(e.clientY-r.top)};
+}
+function hitLoad(cvEl,p){
+  var lx=bCan.cx - bCan.x*bCan.scale*Math.cos(bCan.angle);
+  var ly=bCan.py - bCan.x*bCan.scale*Math.sin(bCan.angle) + 26 + 14;
+  var dx=p.x-lx, dy=p.y-ly;
+  return dx*dx+dy*dy < 46*46;
+}
+function setXFromPointer(cvEl,p){
+  var raw=(bCan.cx-p.x)/bCan.scale;
+  if(raw<0) raw=0;
+  if(raw>cur.L/2) raw=cur.L/2;
+  bCan.x=raw;
+  updateStatus();
+}
+function leftTorque(){ return cur.nLeft*bCan.x; }
+function rightTorque(){ return cur.nRight*cur.rightX; }
+
+function updateStatus(){
+  var lt=leftTorque(), rt=rightTorque();
+  var diff=rt-lt;
+  bCan.locked=Math.abs(diff)<=cur.tol;
+  var el=$('tLv'), elb=$('tLb'), elf=$('tLf');
+  if(el){ el.textContent=Math.round(lt*100)/100; elb.style.width=Math.min(100,lt/rt*100)+'%'; elf.textContent=cur.nLeft+' × '+Math.round(bCan.x*10)/10; }
+  var st=$('stline'), tip=$('tip');
+  if(st){
+    if(bCan.locked){ st.innerHTML='<b>锁定！两边力矩相等，可以引爆</b>'; }
+    else{ st.innerHTML= diff>0 ? '右边偏重，左边<b class="bad">还要再远一点</b>' : '左边偏重，左边<b class="bad">要往回拖一点</b>'; }
+  }
+  if(tip){ tip.textContent=bCan.locked?'已锁定 · 引爆':'把杠杆摆平'; tip.style.color=bCan.locked?'#04120e':''; tip.style.background=bCan.locked?'#5ef2c0':'rgba(4,12,17,.6)'; }
+}
+function startTimer(){
+  clearInterval(bCan.tick);
+  var el=$('tSec'), ring=$('timer');
+  bCan.tick=setInterval(function(){
+    if(bCan.locked) return;
+    bCan.tLeft--;
+    if(el) el.textContent=Math.max(0,bCan.tLeft);
+    if(ring) ring.classList.toggle('warn',bCan.tLeft<=5);
+    if(bCan.tLeft<=0){
+      clearInterval(bCan.tick);
+      toast('时间到，重新调整',true);
+      hurt('超时了。看清两边的力矩，再快一点。',function(){ renderBreach(); });
+      if(S.hp>0){ bCan.tLeft=cur.time; if(el) el.textContent=cur.time; ring.classList.remove('warn'); }
+    }
+  },1000);
+}
+function fire(){
+  if(bCan.fired) return;
+  var lt=leftTorque(), rt=rightTorque(), diff=rt-lt;
+  if(Math.abs(diff)<=cur.tol){
+    bCan.fired=true; bCan.locked=true;
+    clearInterval(bCan.tick);
+    sfxBreach(); doFlash('blast'); shake(); buzz([40,60,120]);
+    burstEl($('game'),50,'#ffc75e'); burstEl($('game'),28,'#5ef2c0');
+    var pts = S.bad===0 ? 100 : 70;
+    S.score+=pts; S.combo++; if(S.combo>S.maxCombo)S.maxCombo=S.combo;
+    updHud();
+    toast('破门成功 +'+pts);
+    speak('破门。'+cur.nLeft+'乘'+Math.round(bCan.x*10)/10+'，等于'+Math.round(lt*10)/10+'，和右边一样，杠杆平了。');
+    var st=$('stline'); if(st) st.innerHTML='<b>✓ 破门成功</b>';
+    setTimeout(function(){ bi++; renderBreach(); },1100);
+  }else{
+    sfxClank(); doFlash('hurt'); shake();
+    var msg= diff>0 ? '右边压下来了。左边还太轻，往远拖。' : '左边压下来了。拖太远了，往回一点。';
+    toast(msg,true);
+    hurt(msg,function(){ renderBreach(); });
+    if(S.hp>0){ speak(msg); }
+  }
+}
+
+function drawGame(){
+  var c=$('game'); if(!c) return;
+  var ctx=c.getContext('2d');
+  var dpr=Math.max(1,window.devicePixelRatio||1);
+  var w=c.width/dpr, h=c.height/dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  var lt=leftTorque(), rt=rightTorque();
+  var diff=rt-lt;
+  var maxA=0.44;
+  var target=Math.max(-maxA,Math.min(maxA,diff*(maxA/(rt*0.9))));
+  bCan.angle+=(target-bCan.angle)*0.18;
+
+  var gy=bCan.py+38;
+  ctx.fillStyle='rgba(94,242,192,.06)';
+  ctx.fillRect(0,gy,w,h-gy);
+  ctx.strokeStyle='rgba(94,242,192,.25)';
+  ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(w,gy); ctx.stroke();
+
+  ctx.fillStyle='rgba(255,157,61,.08)';
+  ctx.fillRect(w*0.82,gy-52,26,52);
+  ctx.fillRect(w*0.14,gy-34,18,34);
+
+  var px=bCan.cx, py=bCan.py;
+  ctx.fillStyle='rgba(94,242,192,.55)';
+  ctx.beginPath();
+  ctx.moveTo(px-13,gy); ctx.lineTo(px+13,gy); ctx.lineTo(px,py-2); ctx.closePath(); ctx.fill();
+
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.rotate(bCan.angle);
+  var locked=bCan.locked;
+  ctx.strokeStyle=locked?'#7df7d2':'#3fd6ae';
+  ctx.lineWidth=9; ctx.lineCap='round';
+  ctx.shadowColor='rgba(94,242,192,.4)'; ctx.shadowBlur=locked?18:8;
+  ctx.beginPath(); ctx.moveTo(-bCan.HL,0); ctx.lineTo(bCan.HL,0); ctx.stroke();
+  ctx.shadowBlur=0;
+
+  ctx.strokeStyle='rgba(4,10,14,.5)'; ctx.lineWidth=1;
+  for(var g=-bCan.HL+6; g<=bCan.HL-6; g+=bCan.HL/6){
+    ctx.beginPath(); ctx.moveTo(g,-5); ctx.lineTo(g,5); ctx.stroke();
+  }
+  ctx.restore();
+
+  function loadWorld(dist){
+    return {x:px - dist*Math.cos(bCan.angle), y:py - dist*Math.sin(bCan.angle)};
+  }
+  var Lp=loadWorld(bCan.x*bCan.scale);
+  var Rp=loadWorld(cur.rightX*bCan.scale);
+
+  drawLoad(ctx,Lp.x,Lp.y,cur.nLeft,false);
+  drawLoad(ctx,Rp.x,Rp.y,cur.nRight,true);
+
+  if(locked){
+    ctx.strokeStyle='rgba(94,242,192,.8)'; ctx.lineWidth=2;
+    ctx.shadowColor='#5ef2c0'; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.arc(px,py-6,18,0,Math.PI*2); ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+  requestAnimationFrame(drawGame);
+}
+function drawLoad(ctx,x,y,n,isRight){
+  var len=26;
+  ctx.strokeStyle='rgba(94,242,192,.45)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+len); ctx.stroke();
+  var s=26;
+  var c=isRight?'#2b93b8':'#e07a24';
+  var c2=isRight?'#8fe8ff':'#ffb968';
+  var tx=isRight?'#04222a':'#2a1405';
+  var g=ctx.createLinearGradient(x-s/2,y+len,x+s/2,y+len);
+  g.addColorStop(0,c); g.addColorStop(1,c2);
+  ctx.fillStyle=g;
+  ctx.shadowColor=isRight?'rgba(63,208,255,.4)':'rgba(255,157,61,.4)';
+  ctx.shadowBlur=12;
+  var r=5;
+  roundRect(ctx,x-s/2,y+len,s,s+4,r);
+  ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=tx;
+  ctx.font='bold 11px sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('×'+n, x, y+len+(s+4)/2+1);
+  ctx.fillStyle='rgba(122,150,158,.8)';
+  ctx.font='9px sans-serif';
+  ctx.fillText(isRight?'右':'左', x, y-8);
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+var SQUAD={total:12, people:null};
+function cntA(){ return SQUAD.people.filter(function(x){return x===1}).length; }
+function cntB(){ return SQUAD.people.filter(function(x){return x===2}).length; }
+function startSquad(){
+  S.lv=2; $('code').textContent='LOCK 2 · VERDICT'; updHud();
+  $('objTrack').querySelector('i').style.width='100%';
+  SQUAD.people=new Array(12).fill(0);
+  screenEl.className='screen';
+  screenEl.innerHTML=
+  '<div class="main">'+
+    '<div class="lvhead"><div class="no">02</div><div class="tt"><b>分队 · 执行命令</b><small>点队员分配，验算这条命令</small></div></div>'+
+    '<div class="pan"><div class="ph"><span class="sq"></span>作战命令<span class="s">待核验</span></div>'+
+      '<div class="squad-panel">'+
+        '<div class="title">把 12 名队员分成甲乙两组</div>'+
+        '<div class="sub">命令要求：甲组人数 = 乙组的 2 倍还多 1 人</div>'+
+        '<div class="checker"><div class="eq" id="eqLine"></div><div class="verdict" id="verdict"></div></div>'+
+        '<div class="teams">'+
+          '<div class="team a"><div class="th">甲组 <span id="cntA">0</span> 人</div><div class="dots" id="dotsA"></div></div>'+
+          '<div class="team b"><div class="th">乙组 <span id="cntB">0</span> 人</div><div class="dots" id="dotsB"></div></div>'+
+        '</div>'+
+        '<div class="roster" id="roster"></div>'+
+        '<div class="decision"><button class="act danger" id="exec">批准执行</button><button class="act" id="reject">驳回命令</button></div>'+
       '</div>'+
     '</div>'+
   '</div>'+
-  '<div class="foot">'+
-    '<button class="big" id="go">进入作战</button>'+
-    '<button class="big ghost" id="readBtn">🔊 念题目</button>'+
-  '</div>';
+  '<div class="side" id="side"></div>';
 
-  var m2=MISSIONS[S.mi];
-  $('go').onclick=function(){ ac(); startMission(); };
-  $('readBtn').onclick=function(){ ac(); speak(m2.read); };
-  if(S.mi===0) speak('三角洲行动，方程突击。'+m2.read);
+  $('side').innerHTML=
+  '<div class="pan"><div class="ph"><span class="sq"></span>核验提示</div><div class="brief" style="padding:13px">'+
+    '<p style="font-size:12.5px;color:#a7c2bd;line-height:1.8">把条件写成方程试试：<br><b style="color:#7ad9f5">甲 + 乙 = 12</b><br><b style="color:#ffc75e">甲 = 2 × 乙 + 1</b><br><br>解出来的乙，是个整数吗？</p>'+
+  '</div></div>'+
+  '<div class="pan"><div class="ph"><span class="sq"></span>支援</div><div class="brief" style="padding:13px">'+
+    '<button class="act gh" id="aiBtn" style="width:100%;padding:12px">🎧 叫战术顾问</button>'+
+    '<div id="aiOut" style="font-size:12px;color:#a7c2bd;line-height:1.7;margin-top:9px"></div>'+
+  '</div></div>';
+  $('aiBtn').onclick=function(){
+    var out=$('aiOut'); out.textContent='接入中…'; speak('战术顾问接入。');
+    aiAsk('七年级一元一次方程压轴题：12名队员分甲乙两组，甲=乙的2倍多1。当前学生分配结果：甲'+cntA()+'人，乙'+cntB()+'人。',
+      [{ask:'怎么分？',answer:'甲'+cntA()+'乙'+cntB()}],
+      '学生分来分去对不上，请用一两句话引导他解方程验证，不要直接说结论。')
+    .then(function(r){ var t=(r&&r.say)?String(r.say):'把两个条件写成方程，解出乙组的人数看看。'; out.textContent=t; speak(t); })
+    .catch(function(){ out.textContent='把两个条件写成方程，解出乙组的人数看看。'; });
+  };
+
+  renderRoster();
+  renderCheck();
+  $('exec').onclick=function(){
+    var a=cntA(), b=cntB();
+    sfxAlarm(); doFlash('hurt'); shake(); buzz([80,50,140]);
+    var msg='甲'+a+'人、乙'+b+'人，对不上「甲=2×乙+1」。队伍当场乱套。';
+    toast(msg,true);
+    hurt(msg,function(){ startSquad(); });
+    if(S.hp>0){ speak('对不上。甲组'+a+'人，乙组'+b+'人，不满足两倍还多一。再分分看。'); }
+  };
+  $('reject').onclick=function(){
+    sfxStamp(); doFlash('hit'); buzz(30);
+    burstEl($('reject'),28,'#5ef2c0');
+    S.score+=200; S.combo++; if(S.combo>S.maxCombo)S.combo=S.maxCombo;
+    S.medals.push('识破假命令');
+    updHud();
+    var pan=document.querySelector('.main .pan');
+    pan.innerHTML=
+      '<div class="ph" style="color:#5ef2c0"><span class="sq"></span>命令已驳回<span class="s">REJECTED</span></div>'+
+      '<div class="squad-panel" style="text-align:center;padding:26px 16px">'+
+        '<div style="font-size:44px;font-weight:900;letter-spacing:8px;color:#5ef2c0;text-shadow:0 0 30px rgba(94,242,192,.5)">驳回</div>'+
+        '<p style="font-size:13px;color:#b9d3ce;line-height:1.85;margin-top:14px">把条件列方程：<b>3×乙 + 1 = 12</b>，乙 = 11/3，除不尽。<br>人不能是半个，所以这道命令<em style="color:#ffc75e">根本执行不了</em>。</p>'+
+        '<p style="font-size:12px;color:#7a969e;margin-top:10px">方程解得对，不代表现实做得到。</p>'+
+      '</div>';
+    speak('驳回正确。三乘乙加一等于十二，乙等于三分之十一，除不尽。人不能是半个，所以这道命令根本执行不了。你识破了最大的陷阱。');
+    setTimeout(function(){ screenDebrief(); }, 2600);
+  };
+
+  speak('第二关。十二名队员，点人分配。甲组要等于乙组的两倍还多一。分分看，这条命令到底能不能执行。');
 }
-
-/* ======================= 渲染：关卡 ======================= */
-function renderStage(){
-  var m=MISSIONS[S.mi], st=m.stages[S.si];
-  opcodeEl.textContent=m.code+' · '+(S.si+1)+'/4';
-  $('statbar').style.display='';
-  updateStats();
-
-  var dots='', labels='';
-  m.stages.forEach(function(s,i){
-    dots+='<div class="stepdot '+(i<S.si?'on':(i===S.si?'cur':''))+'"></div>';
-    labels+='<span class="'+(i===S.si?'cur':'')+'">'+s.label+'</span>';
-  });
-  $('mobProg').innerHTML='';
-
-  var body='';
-  if(st.input){
-    body='<div class="inputrow"><input id="ansInput" inputmode="text" autocomplete="off" placeholder="输入你的答案"><button class="firebtn" id="fireBtn">开火</button></div>';
+function renderRoster(){
+  var r=$('roster'); r.innerHTML='';
+  for(var i=0;i<SQUAD.total;i++){
+    (function(i){
+      var d=document.createElement('button');
+      d.type='button';
+      d.className='person pool';
+      d.innerHTML='👤<span class="tag" style="display:none"></span>';
+      d.addEventListener('click',function(){
+        var v=SQUAD.people[i];
+        v=(v+1)%3; SQUAD.people[i]=v;
+        d.className='person '+(v===0?'pool':(v===1?'a':'b'));
+        var tag=d.querySelector('.tag');
+        if(v===0){ tag.style.display='none'; }
+        else{ tag.style.display='grid'; tag.textContent=v===1?'甲':'乙'; }
+        sfxClank();
+        renderCheck();
+      });
+      r.appendChild(d);
+    })(i);
+  }
+}
+function renderCheck(){
+  var a=cntA(), b=cntB();
+  $('cntA').textContent=a; $('cntB').textContent=b;
+  $('dotsA').innerHTML=new Array(a).fill('<i class="a"></i>').join('');
+  $('dotsB').innerHTML=new Array(b).fill('<i class="b"></i>').join('');
+  var eq=$('eqLine'), vd=$('verdict');
+  eq.innerHTML='甲 <b>'+a+'</b> 人 ｜ 乙 <b>'+b+'</b> 人';
+  var need=2*b+1;
+  var remaining=12-a-b;
+  if(remaining>0){
+    vd.className='verdict'; vd.textContent='还有 '+remaining+' 人没分配';
+  }else if(a===need){
+    vd.className='verdict ok'; vd.textContent='✓ 甲 = 2×乙+1 成立！';
   }else{
-    body='<div class="opts">'+st.opts.map(function(o,i){
-      return '<button class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span>'+o+'</span></button>';
-    }).join('')+'</div>';
-  }
-
-  stageEl.innerHTML=
-  '<div class="panel"><div class="phead"><span class="sq"></span>'+st.label+' · '+st.name+'<span class="sub">'+(S.si+1)+' / 4</span></div>'+
-    '<div class="steps">'+dots+'</div><div class="steplabels">'+labels+'</div>'+
-    '<div class="qcard"><div class="qlabel">'+st.label+'</div><div class="qtext">'+st.q+'</div>'+
-      (st.note?'<div class="qnote">'+st.note+'</div>':'')+
-      '<button class="speakbtn" id="spk">🔊 念给我听</button>'+
-    '</div>'+
-    body+
-    '<div class="fb" id="fb"></div>'+
-    '<div class="radio" id="radio"></div>'+
-    '<div class="radarstrip"><div class="rs-sweep"></div><span>信道扫描 · 目标锁定区</span></div>'+
-  '</div>'+
-  '<div class="foot">'+
-    '<button class="big" id="aiBtn">🎧 呼叫战术顾问</button>'+
-    (S.si>0?'<button class="big ghost" id="backBtn">上一步</button>':'')+
-  '</div>';
-
-  // 电脑版左栏
-  colA.innerHTML=
-  '<div class="panel"><div class="phead"><span class="sq"></span>任务态势</div>'+
-    '<div class="brief" style="padding:12px">'+
-      '<div class="mission-name" style="font-size:19px">'+m.name+'</div>'+
-      '<div class="mission-sub">'+m.sub+'</div>'+
-      '<div class="dossier" style="margin-top:12px;font-size:12px;line-height:1.75"><span class="k">题目</span>'+m.dossier+'</div>'+
-    '</div>'+
-  '</div>'+
-  '<div class="panel"><div class="phead"><span class="sq"></span>四步作战法</div>'+
-    '<div class="brief" style="padding:12px">'+
-      m.stages.map(function(s,i){
-        return '<div class="rule" style="margin-bottom:8px"><i>'+(i<S.si?'✓':(i===S.si?'▶':(i+1)))+'</i><span style="font-weight:'+(i===S.si?'800':'600')+';color:'+(i===S.si?'#ffc75e':'#a9c4bf')+'">'+s.label+' · '+s.name+'</span></div>';
-      }).join('')+
-    '</div>'+
-  '</div>';
-
-  // 交互
-  $('spk').onclick=function(){ ac(); speak(st.input? st.q.replace(/<[^>]+>/g,''): st.q.replace(/<[^>]+>/g,'')); };
-  $('aiBtn').onclick=onAI;
-  if($('backBtn')) $('backBtn').onclick=function(){ prevStage(); };
-
-  var opts=stageEl.querySelectorAll('.opt');
-  opts.forEach(function(b){
-    b.onclick=function(){ pick(Number(b.dataset.i), b); };
-  });
-  if(st.input){
-    var inp=$('ansInput');
-    inp.addEventListener('input',sfxTypeKey);
-    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') submitInput(); });
-    $('fireBtn').onclick=submitInput;
-    setTimeout(function(){ try{inp.focus();}catch(e){} },260);
-  }
-
-  addRadio('comms','第 '+(S.si+1)+' 步：'+st.name+'。先自己想，想清楚再出手。');
-  speak(st.q.replace(/<[^>]+>/g,'')+ (st.note? ' '+st.note : ''));
-}
-
-/* ======================= 统计 ======================= */
-function updateStats(){
-  $('armorNum').textContent=Math.max(0,S.armor);
-  var ab=$('armorBar');
-  ab.querySelector('i').style.width=Math.max(0,S.armor)+'%';
-  ab.classList.toggle('low',S.armor<=40);
-  var total=MISSIONS.length*4;
-  var done=S.mi*4+S.si;
-  $('progNum').textContent=(S.mi+1)+'/'+MISSIONS.length;
-  $('progBar').querySelector('i').style.width=Math.round(done/total*100)+'%';
-  $('comboNum').textContent=S.combo;
-}
-
-/* ======================= 无线电 ======================= */
-function addRadio(who,txt){
-  var r=$('radio'); if(!r) return;
-  var cls= who==='warn'?'warn':(who==='ai'?'ai':'');
-  var label= who==='warn'?'指挥':(who==='ai'?'AI顾问':'队内');
-  var d=document.createElement('div');
-  d.className='ln '+cls;
-  d.innerHTML='<span class="who">'+label+'</span><span>'+esc(txt)+'</span>';
-  r.appendChild(d);
-  r.scrollTop=r.scrollHeight;
-}
-
-/* ======================= 答题逻辑 ======================= */
-function norm(s){
-  return String(s).toLowerCase()
-    .replace(/\s/g,'')
-    .replace(/[／]/g,'/')
-    .replace(/[－—–]/g,'-')
-    .replace(/厘米|公分/g,'')
-    .replace(/[。．.]$/,'');
-}
-function isRight(st,val){
-  var list=(st.ans||[]).map(function(x){return norm(x)});
-  var v=norm(val);
-  if(list.indexOf(v)>=0) return true;
-  // 数值容差（允许小数近似）
-  var n=parseFloat(v.replace(/[^0-9.\-]/g,''));
-  for(var i=0;i<list.length;i++){
-    var t=parseFloat(list[i].replace(/[^0-9.\-]/g,''));
-    if(!isNaN(n)&&!isNaN(t)&&Math.abs(n-t)<0.02) return true;
-    // 允许输入 "3又2/3"
-    if(list[i].indexOf('/')>0){
-      var p=list[i].split('/'); var tv=parseFloat(p[0])/parseFloat(p[1]);
-      if(!isNaN(n)&&!isNaN(tv)&&Math.abs(n-tv)<0.02) return true;
-    }
-  }
-  return false;
-}
-
-function pick(i,btn){
-  if(busy) return;
-  var st=MISSIONS[S.mi].stages[S.si];
-  if(btn.classList.contains('dead')) return;
-  var ok=(i===st.ans);
-  judge(ok,btn,st,'ABCD'[i]+'. '+st.opts[i]);
-}
-
-function submitInput(){
-  if(busy) return;
-  var st=MISSIONS[S.mi].stages[S.si];
-  var v=$('ansInput').value.trim();
-  if(!v){ $('ansInput').focus(); return; }
-  var ok=isRight(st,v);
-  judge(ok,null,st,v);
-}
-
-function judge(ok,btn,st,val){
-  busy=true;
-  var fb=$('fb');
-  if(ok){
-    // 命中
-    sfxShot(); setTimeout(sfxHit,90); buzz([18,40,18]);
-    var fl=$('flash'); fl.classList.add('hit'); setTimeout(function(){fl.classList.remove('hit')},160);
-    $('wrap').classList.add('shake'); setTimeout(function(){$('wrap').classList.remove('shake')},330);
-    if(btn) btn.classList.add('right');
-    S.combo++; if(S.combo>S.maxCombo) S.maxCombo=S.combo;
-    var pts= S.tries===0?100 : (S.tries===1?65:30);
-    S.score+=pts; S.coreScore=(S.coreScore||0)+pts; S.stagePts+=pts;
-    fb.className='fb ok show';
-    fb.innerHTML='<b>命中！</b> +'+pts+' 分　'+st.why;
-    addRadio('comms','命中。'+st.why);
-    speak('命中！'+st.why);
-    updateStats();
-    setTimeout(nextStage, 1500);
-  }else{
-    // 未命中
-    sfxAlarm(); buzz([60,40,60]);
-    var fl2=$('flash'); fl2.classList.add('hurt'); setTimeout(function(){fl2.classList.remove('hurt')},280);
-    S.combo=0;
-    S.armor=Math.max(0,S.armor-20);
-    S.tries++;
-    if(btn) btn.classList.add('wrong','dead');
-    fb.className='fb no show';
-    var hintTxt = S.tries>=2 ? ('<b>再想一步：</b>'+st.hint) : ('这枪打偏了，护甲 -20。'+(btn?'再选一个试试。':'再算一遍试试。'));
-    fb.innerHTML=hintTxt;
-    addRadio('warn','未命中，护甲下降。');
-    if(S.tries>=2) addRadio('comms',st.hint);
-    speak(S.tries>=2? st.hint : '打偏了，再想想。');
-    // 记录错题
-    var rec=S.wrongLog.filter(function(x){return x.mi===S.mi&&x.si===S.si;})[0];
-    if(!rec){
-      S.wrongLog.push({mi:S.mi,si:S.si,name:st.label+' · '+st.name,q:st.q.replace(/<[^>]+>/g,''),val:String(val),trap:st.trap});
-    }
-    updateStats();
-    if(btn){
-      // 让错误选项失效，可以继续选
-      setTimeout(function(){
-        busy=false;
-        // 只有剩一个正确选项时自动高亮引导
-      },260);
-    }else{
-      setTimeout(function(){ busy=false; if($('ansInput')){ $('ansInput').value=''; $('ansInput').focus(); } },260);
-    }
-    if(S.armor<=0){ setTimeout(function(){ evacuate(); },600); }
+    vd.className='verdict no';
+    vd.textContent='甲应是 '+need+' 人，现在是 '+a+' 人 → 对不上';
   }
 }
 
-function nextStage(){
-  busy=false;
-  var m=MISSIONS[S.mi];
-  if(S.si<m.stages.length-1){
-    S.si++; S.tries=0; renderStage(); window.scrollTo({top:0,behavior:'smooth'});
-  }else{
-    finishMission();
-  }
-}
-function prevStage(){
-  if(S.si>0){ S.si--; S.tries=0; busy=false; renderStage(); }
-}
-
-/* ======================= AI 战术顾问 ======================= */
-var AI_USED={};
-function onAI(){
-  var st=MISSIONS[S.mi].stages[S.si], m=MISSIONS[S.mi];
-  addRadio('ai','战术顾问接入中……');
-  speak('战术顾问接入，正在分析你的处境。');
-  var profile='这是一道七年级一元一次方程压轴题（'+m.name+'）。题目：'+m.dossier.replace(/<[^>]+>/g,'')+
-    ' 当前这一小步要解决的问题：'+st.q.replace(/<[^>]+>/g,'')+
-    ' 标准步骤：'+st.why;
-  var hist=[{ask:st.q.replace(/<[^>]+>/g,''),answer:(S.tries>0?'（学生尝试过，未答对）':'（学生正在思考）')}];
-  var answer='学生卡在这一步，请用一两句话给一个方向性提示，绝对不要直接给出最终答案。';
-  aiAssist(profile,hist,answer).then(function(d){
-    if(d&&d.say){
-      addRadio('ai',String(d.say).replace(/\n/g,' '));
-      speak(d.say);
-    }else{
-      addRadio('ai',st.hint);
-      speak(st.hint);
-    }
-  }).catch(function(){
-    addRadio('ai',st.hint);
-    speak(st.hint);
-  });
-}
-
-/* ======================= 撤离 / 结算 ======================= */
-function evacuate(){
-  opcodeEl.textContent='EXFIL';
-  stageEl.innerHTML=
-  '<div class="panel"><div class="phead" style="color:#ff4d5e"><span class="sq" style="background:#ff4d5e;box-shadow:0 0 8px #ff4d5e"></span>护甲耗尽 · 紧急撤离</div>'+
-    '<div class="brief">'+
-      '<div class="mission-name" style="font-size:22px">撤出来，<em>再来一次</em></div>'+
-      '<div class="brieftxt">护甲打光了，但任务没失败——你只是需要换个打法。<br>别急着看答案，先把题目再读一遍：条件有哪些？要求的是什么？</div>'+
-      '<div class="rule" style="margin-top:14px"><i>✓</i><span>这一局的错题已经记下来了，复盘时会告诉你坑在哪。</span></div>'+
-    '</div>'+
-  '</div>'+
-  '<div class="foot"><button class="big" id="retry">重新打这一关</button><button class="big ghost" id="home2">回大厅</button></div>';
-  $('retry').onclick=function(){ S.armor=100; S.tries=0; S.combo=0; renderStage(); };
-  $('home2').onclick=function(){ location.href='../math-home/'; };
-  speak('护甲耗尽，紧急撤离。别灰心，把题目再读一遍，换个打法再来一次。');
-  sfxAlarm();
-}
-
-function finishMission(){
-  busy=false;
-  var m=MISSIONS[S.mi];
-  // 变式突袭（一题）
-  if(!S.variantDone){
-    S.variantDone=true;
-    S.bonusShown=(S.bonusShown||0)+1;
-    var v=m.variants[0];
-    opcodeEl.textContent=m.code+' · BONUS';
-    $('mobProg').innerHTML='';
-    stageEl.innerHTML=
-    '<div class="panel"><div class="phead" style="color:#ffc75e"><span class="sq" style="background:#ffc75e;box-shadow:0 0 8px #ffc75e"></span>变式突袭<span class="sub">BONUS</span></div>'+
-      '<div class="qcard"><div class="qlabel" style="background:#ffc75e">突袭</div><div class="qtext">'+v.q+'</div>'+
-        '<div class="qnote">条件变了，方法没变。自己判断该用哪一招。</div>'+
-        '<button class="speakbtn" id="spk2">🔊 念给我听</button></div>'+
-      '<div class="inputrow"><input id="vInput" inputmode="text" autocomplete="off" placeholder="输入答案"><button class="firebtn" id="vFire">开火</button></div>'+
-      '<div class="fb" id="vfb"></div>'+
-    '</div>'+
-    '<div class="foot"><button class="big" id="skipV">跳过，直接结算</button></div>';
-    $('spk2').onclick=function(){ ac(); speak(v.q); };
-    speak(v.q);
-    var go=function(){
-      var val=$('vInput').value.trim(); if(!val) return;
-      var ok=isRight({ans:v.ans},val);
-      var fb=$('vfb');
-      if(ok){
-        sfxShot(); setTimeout(sfxHit,80); buzz(30);
-        S.score+=120; S.combo++; if(S.combo>S.maxCombo)S.maxCombo=S.combo;
-        fb.className='fb ok show'; fb.innerHTML='<b>突袭成功！</b> +120 分　'+v.why;
-        speak('突袭成功！'+v.why); updateStats();
-        setTimeout(debrief,1400);
-      }else{
-        sfxAlarm(); S.armor=Math.max(0,S.armor-15); S.combo=0;
-        fb.className='fb no show'; fb.innerHTML='还差一点。'+v.why.replace(/，.*$/,'')+' 再算一次。';
-        speak('还差一点，再算一次。'); updateStats();
-        $('vInput').value=''; $('vInput').focus();
-      }
-    };
-    $('vFire').onclick=go;
-    $('vInput').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
-    $('skipV').onclick=function(){ debrief(); };
-    return;
-  }
-  debrief();
-}
-
-function debrief(){
-  busy=false;
-  // 下一关还有任务
-  if(S.mi<MISSIONS.length-1){
-    S.mi++; S.si=0; S.tries=0; S.variantDone=false;
-    renderBriefing();
-    window.scrollTo({top:0,behavior:'smooth'});
-    return;
-  }
-  // 总结算
-  renderFinal();
-}
-
-function renderFinal(){
-  opcodeEl.textContent='DEBRIEF';
-  $('mobProg').innerHTML='';
-  colA.innerHTML='';
-  var maxScore=800;
-  var rate=Math.min(1,(S.coreScore||0)/maxScore);
-  var grade= rate>=0.98?'S': rate>=0.90?'A': rate>=0.75?'B':'C';
-  var gtxt={S:'完美执行',A:'优秀',B:'达标',C:'还需打磨'}[grade];
+function screenDebrief(){
+  $('code').textContent='DEBRIEF';
+  $('bars').style.display='none';
+  var g= S.bad===0?'S': S.bad<=3?'A': S.bad<=6?'B':'C';
+  var gt={S:'完美执行',A:'优秀',B:'达标',C:'还需打磨'}[g];
   var mins=Math.max(1,Math.round((Date.now()-(S.started||Date.now()))/60000));
-
-  var rv='';
-  if(S.wrongLog.length===0){
-    rv='<div class="perfect">一枪没打偏。这一章的两个压轴套路，你已经拿下了。</div>';
-  }else{
-    rv=S.wrongLog.slice(0,6).map(function(w){
-      var m=MISSIONS[w.mi], st=m.stages[w.si];
-      return '<div class="rv"><div class="h">'+m.name+' · '+w.name+'</div>'+
-        '<div class="b">你当时答的是 <s>'+esc(w.val).slice(0,40)+'</s>，坑在这里：<em>'+w.trap+'</em></div></div>';
-    }).join('');
-  }
-
-  stageEl.innerHTML=
-  '<div class="panel"><div class="phead"><span class="sq"></span>作战结算<span class="sub">DEBRIEF</span></div>'+
-    '<div class="rank"><div class="big-s">'+grade+'</div><div class="rt">'+gtxt+'</div></div>'+
-    '<div class="stats">'+
-      '<div class="st"><div class="v">'+S.score+'</div><div class="k">总分</div></div>'+
-      '<div class="st"><div class="v">'+S.maxCombo+'</div><div class="k">最高连击</div></div>'+
-      '<div class="st"><div class="v">'+mins+'′</div><div class="k">用时</div></div>'+
+  var medals=[...new Set(S.medals)];
+  screenEl.className='screen one';
+  screenEl.innerHTML=
+  '<div class="main">'+
+    '<div class="pan"><div class="ph"><span class="sq"></span>行动结算<span class="s">DEBRIEF</span></div>'+
+      '<div class="rank"><div class="g">'+g+'</div><div class="t">'+gt+'</div></div>'+
+      '<div class="stats">'+
+        '<div class="st"><div class="v">'+S.score+'</div><div class="k">总分</div></div>'+
+        '<div class="st"><div class="v">'+S.maxCombo+'</div><div class="k">最高连击</div></div>'+
+        '<div class="st"><div class="v">'+mins+'′</div><div class="k">用时</div></div>'+
+      '</div>'+
+      (medals.length?'<div class="medals">'+medals.map(function(m){return '<div class="md">🏅 '+m+'</div>'}).join('')+'</div>':'')+
+      '<div class="ph" style="border-top:1px solid rgba(94,242,192,.1);border-bottom:0"><span class="sq"></span>你刚才是用这两招赢的<span class="s">TAKEAWAY</span></div>'+
+      '<div class="lessons">'+
+        '<div class="ls"><div class="h">第一招 · 重量 × 距离</div><div class="b">拖重物时你其实在算力矩：<em>左边重量 × 距离 = 右边重量 × 距离</em>。三个重物要放得近，一个重物要放得远，两边才相等。这就是那道杠杆压轴题。</div></div>'+
+        '<div class="ls"><div class="h">第二招 · 数学解 ≠ 现实解</div><div class="b">分队命令解出来是 <em>11/3 个人</em>，方程没错，但人不能劈开。所以最后要<em>驳回</em>，而不是硬分。这一句能挡掉一大半错。</div></div>'+
+      '</div>'+
+      '<div style="padding:14px"><button class="act" id="again" style="width:100%">再打一遍</button></div>'+
     '</div>'+
-    (S.wrongLog.length? '<div class="phead" style="border-top:1px solid rgba(94,242,192,.12);border-bottom:0"><span class="sq" style="background:#ff4d5e;box-shadow:0 0 8px #ff4d5e"></span>错题复盘<span class="sub">REVIEW</span></div>':'')+
-    '<div class="review">'+rv+'</div>'+
-    '<div style="padding:14px 14px 16px"><button class="big" id="again" style="width:100%">再打一遍</button></div>'+
-  '</div>'+
-  '<div class="foot"><a class="big" href="../ct1128-chapter5/" style="text-decoration:none;display:block;text-align:center;line-height:1.2">回第五章课堂</a><button class="big ghost" id="hall">大厅</button></div>';
-
+    '<div class="foot"><a class="act" href="../ct1128-chapter5/" style="text-decoration:none;display:flex;align-items:center;justify-content:center;line-height:1.2">回第五章课堂</a>'+
+      '<button class="act gh" id="hall">大厅</button></div>'+
+  '</div>';
   $('again').onclick=function(){ location.reload(); };
-  $('hall').onclick=function(){ location.href='../math-home/'; };
-
-  var words= grade==='S' ? '完美执行。两个压轴套路你都打穿了。' :
-              grade==='A' ? '优秀。你已经能自己找到等量关系了。' :
-              '任务完成。错的地方，就是下次要盯住的地方。';
-  speak(words+' 得分'+S.score+'分。');
+  $('hall').onclick=function(){ location.href='../math-home/' };
   sfxBreach();
+  speak((g==='S'?'完美执行。':g==='A'?'优秀。':'任务完成。')+'这一局，你用手感摸到了重量乘距离，也识破了一条现实里执行不了的假命令。');
 }
 
-/* ======================= 启动 ======================= */
-function startMission(){
-  S.si=0; S.tries=0; S.variantDone=false; S.armor=100; S.combo=0;
-  if(S.mi===0) S.coreScore=0;
-  S.started=Date.now();
-  renderStage();
-}
-
-$('soundBtn').onclick=function(){
-  soundOn=!soundOn; S.sound=soundOn;
-  this.textContent=soundOn?'🔊':'🔇';
-  this.classList.toggle('off',!soundOn);
-  if(!soundOn) stopVoice(); else { ac(); sfxTick(); }
-};
-$('homeBtn').onclick=function(){ location.href='../math-home/'; };
-
-/* 首次点击解锁音频（移动端要求用户手势） */
 document.addEventListener('click',function once(){
   ac(); if(AC&&AC.state==='suspended') AC.resume();
   document.removeEventListener('click',once);
 },{once:true});
 
-autoAuth().then(function(){ renderBriefing(); });
+autoAuth().then(function(){ screenBrief(); });
 </script>
 </body>
 </html>
