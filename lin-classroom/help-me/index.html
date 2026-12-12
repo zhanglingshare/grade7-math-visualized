@@ -434,7 +434,11 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
          .replace(/\u22a5/g, '垂直').replace(/\u2225/g, '平行')
          .replace(/\u2264/g, '小于等于').replace(/\u2265/g, '大于等于')
          .replace(/\u2260/g, '不等于').replace(/\u00b1/g, '正负')
-         .replace(/\u2248/g, '约等于');
+         .replace(/\u2248/g, '约等于')
+         .replace(/\u03c0/g, '圆周率')
+         .replace(/\uFF1C/g, '小于').replace(/\uFF1E/g, '大于')
+         .replace(/</g, '小于').replace(/>/g, '大于');
+    s = s.replace(/(\d+(?:\.\d+)?)\s*[%\uFF05]/g, '百分之$1');
     s = s.replace(/[（(]/g, '，括号，').replace(/[）)]/g, '，括号');
     s = s.replace(/\|([^|]{1,12})\|/g, '绝对值$1');
     s = s.replace(/\^\s*\{?([0-9]+)\}?/g, function(_, n){ return n==='2' ? '的平方' : (n==='3' ? '的立方' : '的' + n + '次方'); });
@@ -469,7 +473,7 @@ h2.sec{font-size:13px;color:#ffd387;margin:16px 0 8px;font-weight:600}
 
   function speak(text, node, onDone){
     if(!soundOn || !text){ if(onDone) setTimeout(onDone, 250); return; }
-    var t = String(text);
+    var t = mathSay(String(text));
     speechQ.push({ t:t, n: node || null, cb: onDone || null });
     if(!speaking) nextSpeech();
   }
