@@ -124,7 +124,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
       <div class="tt">苍 穹 破 阵</div>
       <div class="tt2">SKY BREAKER</div>
       <div class="tt3">第五章 · 一元一次方程 · 12 道核心题</div>
-      <div class="vtag">V7 · 连击COMBO · 连杀播报 · S级评级</div>
+      <div class="vtag">V8 · 先玩后答 · 节奏放缓</div>
       <div class="btn" id="btnStart">出 发</div>
     </div>
 
@@ -215,7 +215,7 @@ function waveOf(mi){return mi<4?1:(mi<8?2:3);}
 /* ================= 状态 ================= */
 var S={
  st:'title', mi:0, hp:3, score:0, missile:0,
- dist:0, gateAt:[1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,11000,12000], gateHit:false,
+ dist:0, gateAt:[2500,4500,6500,8500,10500,12500,14500,16500,18500,20500,22500,24500], gateHit:false,
  t:0,
  hero:{x:W/2,y:800,cd:0,weapon:0},
  j20energy:0, j20plane:null, bgmOn:true,
@@ -616,7 +616,7 @@ function update(dt){
     scrollBG(dt);
     if(S.hero.cd<=0){fire();S.hero.cd=.13;}
     S.spawnT-=dt;
-    if(S.spawnT<=0){spawnFoe();S.spawnT=.7+Math.random()*.7;}
+    if(S.spawnT<=0){spawnFoe();S.spawnT=.55+Math.random()*.6;}
     S.danmuT-=dt;
     if(S.danmuT<=0){addDanmu(pick(DM_FLY));S.danmuT=1.4+Math.random()*1.5;}
     updFoes(dt);updBullets(dt);updJ20(dt);updDanmu(dt);updFloats(dt);
