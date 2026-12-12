@@ -61,6 +61,21 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
 .vtag{display:inline-block;margin:12px auto 4px;padding:3px 12px;border:1px solid #ffca57;border-radius:999px;
   color:#ffca57;font:700 10px/1.6 ui-monospace,monospace;letter-spacing:2px;background:rgba(255,180,60,.08);
   box-shadow:0 0 14px rgba(255,190,60,.22)}
+
+/* 选机库 */
+.hangar{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;margin-top:14px}
+.pcard{position:relative;padding:10px 8px 8px;border-radius:12px;border:2px solid #23384c;
+  background:linear-gradient(180deg,rgba(14,28,46,.92),rgba(7,15,28,.92));cursor:pointer;
+  box-shadow:0 4px 0 #050d15,inset 0 0 24px rgba(50,130,190,.1);transition:transform .12s,border-color .12s,box-shadow .12s}
+.pcard:active{transform:translateY(2px)}
+.pcard img{width:100%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.pcard .pc-name{font-size:15px;font-weight:900;color:#fff;margin-top:2px;letter-spacing:1px}
+.pcard .pc-tag{display:inline-block;margin-top:4px;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;
+  letter-spacing:1px;border:1px solid currentColor;background:rgba(255,255,255,.05)}
+.pcard .pc-perk{font-size:10px;color:#8fb0c8;margin-top:5px;line-height:1.4;letter-spacing:.3px;min-height:28px}
+.pcard.sel{border-color:#58c8ff;box-shadow:0 4px 0 #050d15,0 0 24px rgba(80,200,255,.45),inset 0 0 24px rgba(80,200,255,.18)}
+.pcard.sel::after{content:'✓';position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;
+  background:#58c8ff;color:#04121f;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .btn{display:inline-block;margin-top:16px;padding:13px 42px;border-radius:8px;cursor:pointer;
   background:linear-gradient(180deg,#16384a,#0c2230);border:2px solid #3c7d99;color:#aef0ff;
   font-size:15px;font-weight:800;letter-spacing:4px;box-shadow:0 6px 0 #07141c,0 0 22px rgba(50,160,210,.35)}
@@ -119,13 +134,13 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
     <div id="missile" class="off"><span class="ic">🚀</span><span id="msl2">0</span></div>
     <div id="bgmBtn">♪</div>
 
-    <!-- 标题 -->
+    <!-- 选机库 -->
     <div class="ov on" id="ovTitle">
-      <div class="tt">苍 穹 破 阵</div>
-      <div class="tt2">SKY BREAKER</div>
-      <div class="tt3">第五章 · 一元一次方程 · 12 道核心题</div>
-      <div class="vtag">V8 · 先玩后答 · 节奏放缓</div>
-      <div class="btn" id="btnStart">出 发</div>
+      <div class="tt" style="font-size:30px">苍 穹 破 阵</div>
+      <div class="tt2">选 择 你 的 座 机</div>
+      <div class="hangar" id="hangar"></div>
+      <div class="vtag" id="planeInfo">点 击 一 架 小 飞 机</div>
+      <div class="btn" id="btnStart">出 击</div>
     </div>
 
     <!-- 失败 -->
@@ -170,6 +185,18 @@ loadImg('bg','assets/sky_bg.jpg');
 loadImg('hero','assets/sky_hero.png');
 loadImg('foe','assets/sky_foe.png');
 loadImg('j20','assets/sky_j20.png');
+loadImg('p_red','assets/sky_p_red.png');
+loadImg('p_yellow','assets/sky_p_yellow.png');
+loadImg('p_blue','assets/sky_p_blue.png');
+loadImg('p_pink','assets/sky_p_pink.png');
+
+/* 可选座机：各有特长，孩子选了再开局 */
+var PLANES=[
+ {id:'p_red',   name:'烈焰号', tag:'均衡型', perk:'标准火力 · 稳扎稳打', color:'#ff5a52', maxhp:3, weapon:0, missile:0, bv:560},
+ {id:'p_yellow',name:'工程号', tag:'补给型', perk:'开局多带 1 枚导弹', color:'#ffc23a', maxhp:3, weapon:0, missile:1, bv:560},
+ {id:'p_blue',  name:'特技号', tag:'速攻型', perk:'子弹更快 · 抢先击落', color:'#4aa3ff', maxhp:3, weapon:0, missile:0, bv:690},
+ {id:'p_pink',  name:'救援号', tag:'坚韧型', perk:'4 点护甲 · 多一条命', color:'#ff8fc4', maxhp:4, weapon:0, missile:0, bv:560}
+];
 
 /* ================= 关卡（全章精选 12 题 · 三部分各 4 题） ================= */
 var WAVES=[4,4,4];
@@ -214,7 +241,7 @@ var LEVELS=[
 function waveOf(mi){return mi<4?1:(mi<8?2:3);}
 /* ================= 状态 ================= */
 var S={
- st:'title', mi:0, hp:3, score:0, missile:0,
+ st:'title', mi:0, hp:3, score:0, missile:0, plane:null,
  dist:0, gateAt:[2500,4500,6500,8500,10500,12500,14500,16500,18500,20500,22500,24500], gateHit:false,
  t:0,
  hero:{x:W/2,y:800,cd:0,weapon:0},
@@ -474,7 +501,7 @@ function drawTitleJ20(){
 }
 
 /* ================= 子弹 ================= */
-function shot(x,vx){S.bullets.push({x:x,y:S.hero.y-40,v:560,vx:vx||0});}
+function shot(x,vx){S.bullets.push({x:x,y:S.hero.y-40,v:S.plane?S.plane.bv:560,vx:vx||0});}
 function fire(){
  var h=S.hero,x=h.x,w=h.weapon;
  if(w===0){shot(x,0);}
@@ -506,7 +533,7 @@ function hitHero(){S.hp--;paintHud();S.shake=1;boom(S.hero.x,S.hero.y,20,'#ff465
 
 /* ================= HUD ================= */
 function paintHud(){
-  var hp='';for(var i=0;i<3;i++)hp+='<span class="heart'+(i<S.hp?' on':'')+'"></span>';
+  var hp='',maxhp=S.plane?S.plane.maxhp:3;for(var i=0;i<maxhp;i++)hp+='<span class="heart'+(i<S.hp?' on':'')+'"></span>';
   document.getElementById('hp').innerHTML=hp;
   document.getElementById('msl').textContent='导弹 '+S.missile;
   document.getElementById('msl2').textContent=S.missile;
@@ -528,7 +555,7 @@ function render(){
   if(S.st==='fight'||S.st==='quiz'||S.st==='gate'){
     S.foes.forEach(function(f){drawPlane('foe',f.x,f.y,false,0);});
     drawJ20();
-    drawPlane('hero',S.hero.x,S.hero.y,true,S.mflash);
+    drawPlane(S.plane.id,S.hero.x,S.hero.y,true,S.mflash);
     S.bullets.forEach(function(b){
       ctx.fillStyle='rgba(120,220,255,.25)';ctx.fillRect(b.x-3,b.y-14,6,16);
       ctx.fillStyle='#bff0ff';ctx.fillRect(b.x-1.5,b.y-12,3,12);
@@ -678,7 +705,7 @@ function answer(i){
     document.getElementById('qhint').innerHTML='✅ <b>锁定正确</b>：'+L.math+'<br>'+rw;
     if(S.mi>=12){setTimeout(clearGame,1300);}
     else{
-      if(S.mi===4||S.mi===8){S.hp=Math.min(3,S.hp+1);S.missile++;paintHud();toast('✓ 波'+(S.mi===4?1:2)+'突破 · 补给 +1 机体 +1 导弹');}
+      if(S.mi===4||S.mi===8){S.hp=Math.min(S.plane.maxhp,S.hp+1);S.missile++;paintHud();toast('✓ 波'+(S.mi===4?1:2)+'突破 · 补给 +1 机体 +1 导弹');}
       document.getElementById('wave').textContent='WAVE '+waveOf(S.mi)+'/3';
     }
     setTimeout(function(){closeQuiz();},1300);
@@ -700,7 +727,7 @@ function die(){
 }
 /* 飞机解体：把战机切成多块碎片飞散 */
 function startCrash(){
-  var im=IMG.hero,h=S.hero;if(!im||!im.width)return;
+  var im=IMG[S.plane.id],h=S.hero;if(!im||!im.width)return;
   var scale=112/im.width;
   S.debris=[];
   for(var i=0;i<10;i++){
@@ -731,7 +758,7 @@ function updCrash(dt){
   if(S.crashT>=2.0){S.st='dead';show('ovDead');}
 }
 function drawCrash(){
-  var im=IMG.hero;
+  var im=IMG[S.plane.id];
   S.debris.forEach(function(d){
     ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.rot);
     ctx.drawImage(im,d.sx,d.sy,d.sw,d.sh,-d.dw/2,-d.dh/2,d.dw,d.dh);
@@ -755,7 +782,7 @@ function clearGame(){
   document.getElementById('mathBox').innerHTML=box;
   /* 评级：S/A/B/C，按连击与存活判定，激发二刷冲 S */
   var grade,gt;
-  if(S.maxCombo>=10&&S.hp===3){grade='S';gt='王牌飞行员';}
+  if(S.maxCombo>=10&&S.hp===S.plane.maxhp){grade='S';gt='王牌飞行员';}
   else if(S.maxCombo>=6&&S.hp>=2){grade='A';gt='精英飞行员';}
   else if(S.hp>=2){grade='B';gt='优秀飞行员';}
   else{grade='C';gt='勇敢飞行员';}
@@ -809,22 +836,45 @@ document.getElementById('bgmBtn').onclick=function(){
   if(S.bgmOn){if(S.st==='fight')startBGM();}else stopBGM();
 };
 
+/* ================= 选机库 ================= */
+var hangar=document.getElementById('hangar');
+PLANES.forEach(function(p,i){
+  var d=document.createElement('div');d.className='pcard';
+  d.innerHTML='<img src="assets/sky_p_'+p.id.slice(2)+'.png"><div class="pc-name">'+p.name+'</div>'+
+    '<div class="pc-tag" style="color:'+p.color+'">'+p.tag+'</div><div class="pc-perk">'+p.perk+'</div>';
+  d.onclick=function(){selectPlane(i);};
+  hangar.appendChild(d);
+});
+function selectPlane(i){
+  S.plane=PLANES[i];
+  document.querySelectorAll('.pcard').forEach(function(c,j){c.classList.toggle('sel',j===i);});
+  var p=PLANES[i],info=document.getElementById('planeInfo');
+  info.textContent=p.name+' · '+p.perk;
+  info.style.borderColor=p.color;info.style.color=p.color;
+  ac();
+}
+
 function startGame(){
+  if(!S.plane){
+    var info=document.getElementById('planeInfo');
+    info.textContent='先选一架小飞机，再出击！';
+    return;
+  }
   ac();hide('ovTitle');hide('ovDead');hide('ovClear');
-  S.mi=0;S.hp=3;S.score=0;S.missile=0;S.dist=0;
-  S.hero.weapon=0;S.j20energy=0;S.j20plane=null;
+  var p=S.plane;
+  S.mi=0;S.hp=p.maxhp;S.score=0;S.missile=p.missile;S.dist=0;
+  S.hero.weapon=p.weapon;S.j20energy=0;S.j20plane=null;
   S.foes=[];S.bullets=[];S.parts=[];S.danmu=[];S.debris=[];S.crashT=0;S.danmuT=1.2;S.spawnT=.6;S.st='fight';paintHud();
   S.floats=[];S.combo=0;S.maxCombo=0;S.kills=0;S.killT=0;
+  setTimeout(function(){toast('敌机来袭！答题破门 · 答对加火力 · 答错扣血');},400);
   if(S.bgmOn)startBGM();
 }
 document.getElementById('btnStart').onclick=startGame;
 document.getElementById('btnRetry').onclick=startGame;
-document.getElementById('btnAgain').onclick=startGame;
+document.getElementById('btnAgain').onclick=function(){hide('ovClear');show('ovTitle');};
 
 paintHud();
-/* 不要标题页：加载即开战，首次触摸自动解锁音乐 */
-startGame();
-setTimeout(function(){toast('敌机来袭！答题破门 · 答对加火力 · 答错扣血');},400);
+/* 先选座机，选完点击出击才开战，首次触摸自动解锁音乐 */
 requestAnimationFrame(loop);
 </script>
 </body>
