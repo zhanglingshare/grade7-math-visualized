@@ -3,218 +3,344 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>峰玮的战术指挥中心</title>
-<link rel="icon" type="image/svg+xml" href="/grade7-math-visualized/favicon.svg">
+<title>苍穹作战基地</title>
 <style>
 :root{
-  --bg:#070d16;
-  --panel:rgba(19,37,53,.72);
-  --line:rgba(94,234,212,.18);
-  --teal:#5eead4; --teal-dim:#2dd4bf;
-  --gold:#f0c87c; --orange:#ff9d4d;
-  --green:#4ade80; --red:#fb7185;
-  --text:#e8f4f2; --muted:#8aa5b0;
-  --shadow:0 18px 50px rgba(0,0,0,.45);
+  --bg:#040810;
+  --cyan:#5eead4; --cyan2:#22d3ee; --blue:#38bdf8;
+  --gold:#fbbf24; --orange:#fb923c; --red:#fb7185; --green:#4ade80;
+  --text:#eaf6ff; --muted:#7d96a8;
+  --panel:rgba(13,28,44,.72);
+  --line:rgba(94,234,212,.22);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  background:radial-gradient(1200px 600px at 80% -10%,#143048 0%,var(--bg) 55%),var(--bg);
-  color:var(--text);min-height:100vh;overflow-x:hidden;
+  color:var(--text);background:var(--bg);min-height:100vh;overflow-x:hidden;
 }
-body::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(rgba(94,234,212,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.05) 1px,transparent 1px);
-  background-size:38px 38px;
-  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 85%);
-  mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 85%);
+/* ===== 背景层 ===== */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(900px 480px at 78% -8%,rgba(56,189,248,.18),transparent 60%),
+   radial-gradient(700px 420px at 12% 8%,rgba(251,146,60,.12),transparent 60%),
+   radial-gradient(1000px 700px at 50% 118%,rgba(34,211,238,.16),transparent 60%);
 }
-#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
-.scanline{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
-.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 16px 30px}
+.grid-floor{position:fixed;left:-30%;right:-30%;bottom:-6%;height:46%;z-index:0;pointer-events:none;
+  background-image:
+   linear-gradient(rgba(94,234,212,.22) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(94,234,212,.22) 1px,transparent 1px);
+  background-size:46px 46px;
+  transform:perspective(420px) rotateX(64deg);
+  transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(transparent,#000 55%,#000);
+  mask-image:linear-gradient(transparent,#000 55%,#000);
+  animation:gridmove 3.2s linear infinite;
+}
+@keyframes gridmove{to{background-position:0 46px,0 0}}
+.scanline{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 0 180px rgba(0,0,0,.75)}
+
+.app{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:18px 22px 34px}
 
 /* ===== 顶部 HUD ===== */
-.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.identity{display:flex;align-items:center;gap:11px}
-.avatar{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;
-  background:linear-gradient(145deg,#16324a,#0d1e2e);border:1px solid var(--line);position:relative;
-  box-shadow:0 0 0 1px rgba(94,234,212,.08),0 8px 20px rgba(0,0,0,.4)}
-.avatar::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:1px dashed rgba(94,234,212,.35);animation:spin 14s linear infinite}
+.hud{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.identity{display:flex;align-items:center;gap:13px}
+.avatar{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-size:26px;flex:none;
+  background:linear-gradient(145deg,#12304a,#081827);border:1px solid var(--line);position:relative;
+  box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px rgba(94,234,212,.18)}
+.avatar::after{content:"";position:absolute;inset:-5px;border-radius:18px;border:1px dashed rgba(94,234,212,.4);animation:spin 12s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.id-name{font-size:19px;font-weight:800;letter-spacing:.5px}
-.rank{display:inline-flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;font-weight:700;color:var(--teal);
-  background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.25);padding:3px 9px;border-radius:999px}
-.rank::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.6s infinite}
+.id-name{font-size:21px;font-weight:900;letter-spacing:1px}
+.rank{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--cyan);
+  background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.28);padding:3px 10px;border-radius:999px}
+.rank::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:blink 1.5s infinite}
 @keyframes blink{50%{opacity:.3}}
-.hud-btns{display:flex;gap:8px}
-.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);
-  font-size:17px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
-.icon-btn:active{transform:scale(.92)}
-.icon-btn.on{color:var(--gold);border-color:rgba(240,200,124,.4);box-shadow:0 0 14px rgba(240,200,124,.25)}
+.hud-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.clock{font-family:"SF Mono",Menlo,monospace;font-size:13px;font-weight:800;color:var(--cyan);
+  border:1px solid var(--line);background:var(--panel);padding:9px 13px;border-radius:11px;letter-spacing:1px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font-size:18px;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.on{color:var(--gold);border-color:rgba(251,191,36,.45);box-shadow:0 0 16px rgba(251,191,36,.28)}
 
-/* ===== 空中支援主按钮 ===== */
-.air{display:flex;align-items:center;gap:12px;width:100%;border-radius:15px;padding:14px 16px;cursor:pointer;
-  border:1px solid rgba(255,157,77,.45);color:#2a1503;text-decoration:none;
-  background:linear-gradient(135deg,#ffd9a8,#ff9d4d);font-weight:900;font-size:16px;
-  box-shadow:0 12px 30px rgba(255,157,77,.35);margin-bottom:14px;position:relative;overflow:hidden;
-  animation:airpulse 2.2s infinite}
-@keyframes airpulse{50%{box-shadow:0 12px 36px rgba(255,157,77,.55)}}
-.air .ai{font-size:24px}
-.air .as{display:block;font-size:11px;font-weight:700;opacity:.82;margin-top:2px}
-.air .aa{margin-left:auto;font-size:20px}
+/* ===== HERO 主视觉 ===== */
+.hero{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  background:linear-gradient(120deg,rgba(14,32,50,.92),rgba(7,16,28,.78));
+  box-shadow:0 22px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(94,234,212,.12);
+  padding:26px 30px;margin-bottom:18px;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center;
+  animation:heroIn .7s both}
+@keyframes heroIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--blue),transparent)}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:monospace;font-size:11px;font-weight:800;letter-spacing:3px;
+  color:var(--cyan);border:1px solid rgba(94,234,212,.35);padding:5px 11px;border-radius:6px;background:rgba(94,234,212,.07);margin-bottom:14px}
+.hero-tag::before{content:"";width:7px;height:7px;background:var(--red);clip-path:polygon(50% 0,100% 100%,0 100%);animation:blink 1s infinite}
+.hero-title{font-size:clamp(34px,4.6vw,58px);font-weight:900;line-height:1.08;letter-spacing:2px;
+  background:linear-gradient(180deg,#ffffff 15%,#8ff3e2 55%,#2dd4bf 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(94,234,212,.45));margin-bottom:10px}
+.hero-sub{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:18px;letter-spacing:.5px}
+.hero-sub b{color:var(--gold)}
+/* 状态芯片 */
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.chip{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;padding:7px 12px;border-radius:10px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.chip .v{font-family:monospace;font-size:14px;font-weight:900}
+.chip.c1 .v{color:var(--gold)} .chip.c2 .v{color:var(--orange)} .chip.c3 .v{color:var(--cyan)}
+/* START 按钮 */
+.start-btn{position:relative;display:flex;align-items:center;gap:14px;cursor:pointer;text-decoration:none;
+  border-radius:16px;padding:18px 24px;color:#04161a;font-weight:900;overflow:hidden;
+  background:linear-gradient(135deg,#7ff5e0,#22d3ee 55%,#0ea5b7);
+  border:2px solid rgba(127,245,224,.8);
+  box-shadow:0 14px 38px rgba(34,211,238,.5),inset 0 1px 0 rgba(255,255,255,.5);
+  animation:startpulse 2s ease-in-out infinite;max-width:420px}
+@keyframes startpulse{50%{box-shadow:0 16px 50px rgba(34,211,238,.75),inset 0 1px 0 rgba(255,255,255,.5);transform:translateY(-2px)}}
+.start-btn .play{width:46px;height:46px;flex:none;border-radius:50%;background:#04161a;display:grid;place-items:center;
+  font-size:18px;color:var(--cyan);padding-left:3px}
+.start-btn .st-main{font-size:22px;letter-spacing:3px}
+.start-btn .st-sub{display:block;font-size:11px;font-weight:800;letter-spacing:1px;opacity:.7;margin-top:2px}
+.start-btn .badge{margin-left:auto;font-family:monospace;background:var(--red);color:#fff;font-size:13px;font-weight:900;
+  padding:6px 11px;border-radius:9px;box-shadow:0 6px 16px rgba(251,113,133,.5);animation:blink 1.4s infinite}
+.start-btn::after{content:"";position:absolute;top:0;bottom:0;width:70px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(-100px);animation:stshine 2.6s ease-in-out infinite}
+@keyframes stshine{0%,55%{transform:translateX(-100px)}100%{transform:translateX(460px)}}
+/* 歼20 主视觉 */
+.hero-visual{position:relative;height:100%;min-height:280px;display:grid;place-items:center}
+.radar-ring{position:absolute;width:min(340px,80%);aspect-ratio:1;border-radius:50%;border:1px solid rgba(94,234,212,.3)}
+.radar-ring::before,.radar-ring::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(94,234,212,.2)}
+.radar-ring::before{inset:16%}.radar-ring::after{inset:32%}
+.radar-ring .sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(94,234,212,.5),transparent 70deg);animation:spin 3.4s linear infinite}
+.j20{position:relative;width:min(330px,78%);z-index:2;
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(94,234,212,.5));
+  animation:j20float 4s ease-in-out infinite}
+@keyframes j20float{50%{transform:translateY(-16px) rotate(-1.5deg)}}
+.engine-glow{position:absolute;bottom:14%;width:120px;height:26px;border-radius:50%;z-index:1;
+  background:radial-gradient(ellipse,rgba(56,189,248,.7),transparent 70%);filter:blur(6px);
+  animation:engine 1.2s ease-in-out infinite}
+@keyframes engine{50%{opacity:.5;transform:scaleX(.85)}}
+/* 敌方目标小标 */
+.target{position:absolute;z-index:3;width:52px;opacity:.9;filter:drop-shadow(0 0 10px rgba(251,113,133,.5));
+  animation:j20float 5s ease-in-out infinite}
+.target.t1{top:8%;left:6%}.target.t2{bottom:10%;right:4%;animation-delay:1.4s}
+.target-label{position:absolute;z-index:3;font-family:monospace;font-size:10px;font-weight:800;color:var(--red);
+  letter-spacing:1px}
+.target-label.l1{top:4%;left:2%}.target-label.l2{bottom:6%;right:2%}
 
-/* ===== 苍穹破阵游戏入口 ===== */
-.delta{display:flex;align-items:center;gap:14px;border-radius:17px;padding:16px 18px;margin-bottom:14px;
-  text-decoration:none;color:var(--text);position:relative;overflow:hidden;
-  border:1px solid rgba(94,234,212,.55);
-  background:linear-gradient(115deg,rgba(94,234,212,.2),rgba(8,24,34,.95) 58%);
-  box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(94,234,212,.14);
-  animation:dpulse 2.4s ease-in-out infinite}
-@keyframes dpulse{50%{box-shadow:0 14px 40px rgba(94,234,212,.4),inset 0 1px 0 rgba(94,234,212,.2);
-  border-color:rgba(94,234,212,.85)}}
-.delta::after{content:"";position:absolute;top:0;bottom:0;width:60px;
-  background:linear-gradient(90deg,transparent,rgba(94,234,212,.25),transparent);
-  transform:translateX(-80px);animation:dshine 3.4s ease-in-out infinite}
-@keyframes dshine{0%,60%{transform:translateX(-80px)}100%{transform:translateX(460px)}}
-.delta .di{width:48px;height:48px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:26px;
-  background:rgba(94,234,212,.16);border:1px solid rgba(94,234,212,.5);box-shadow:0 0 22px rgba(94,234,212,.3)}
-.delta .dtblk{flex:1;min-width:0}
-.delta .dt{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900;letter-spacing:1px}
-.delta .ds{display:block;font-size:11.5px;color:#9fc7c3;margin-top:4px;font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.delta .db{font-size:9px;font-weight:900;letter-spacing:1px;color:#2a1503;
-  background:linear-gradient(135deg,#ffd9a8,#ff9d4d);padding:2px 6px;border-radius:5px}
-.delta .gm{font-size:9px;font-weight:900;letter-spacing:1px;color:#06231f;
-  background:linear-gradient(135deg,#7ef5e0,#2dd4bf);padding:2px 6px;border-radius:5px}
-.delta .da{flex:none;font-size:14px;font-weight:900;letter-spacing:2px;color:#06231f;
-  background:linear-gradient(135deg,#7ef5e0,#2dd4bf);padding:9px 16px;border-radius:11px;
-  box-shadow:0 6px 18px rgba(45,212,191,.45),inset 0 1px 0 rgba(255,255,255,.4)}
-
-/* ===== 布局 ===== */
-.layout{display:flex;flex-direction:column;gap:14px}
-.col{display:flex;flex-direction:column;gap:14px}
-
-/* ===== 面板 ===== */
-.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;
-  backdrop-filter:blur(10px);box-shadow:var(--shadow);animation:rise .6s both}
-.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;opacity:.6}
-.panel::before{top:-1px;left:-1px;border-top:2px solid var(--teal);border-left:2px solid var(--teal);border-top-left-radius:16px}
-.panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--teal);border-right:2px solid var(--teal);border-bottom-right-radius:16px}
+/* ===== 三栏布局 ===== */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr) 280px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;
+  backdrop-filter:blur(12px);box-shadow:0 18px 44px rgba(0,0,0,.45);animation:rise .6s both}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;opacity:.7}
+.panel::before{top:-1px;left:-1px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);border-top-left-radius:17px}
+.panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);border-bottom-right-radius:17px}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.panel-title{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:7px}
-.panel-title::before{content:"";width:4px;height:13px;border-radius:2px;background:linear-gradient(var(--teal),var(--orange))}
+.panel-title{font-size:12px;font-weight:900;letter-spacing:2.5px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel-title::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(var(--cyan),var(--orange))}
 
-/* ===== 雷达 ===== */
-.radar-wrap{display:flex;align-items:center;gap:14px}
-.radar{width:148px;height:148px;border-radius:50%;flex:none;position:relative;overflow:hidden;
+/* 雷达 */
+.radar{width:150px;height:150px;border-radius:50%;margin:0 auto;position:relative;overflow:hidden;
   background:radial-gradient(circle,rgba(94,234,212,.1),rgba(94,234,212,.02));border:1px solid rgba(94,234,212,.35)}
 .radar .ring{position:absolute;border:1px solid rgba(94,234,212,.22);border-radius:50%}
 .radar .cross-h,.radar .cross-v{position:absolute;background:rgba(94,234,212,.18)}
-.radar .cross-h{left:0;right:0;top:50%;height:1px}
-.radar .cross-v{top:0;bottom:0;left:50%;width:1px}
+.radar .cross-h{left:0;right:0;top:50%;height:1px}.radar .cross-v{top:0;bottom:0;left:50%;width:1px}
 .radar .sweep{position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 0deg,rgba(94,234,212,.55),rgba(94,234,212,0) 60deg);
-  animation:rotate 3.2s linear infinite}
-@keyframes rotate{to{transform:rotate(360deg)}}
-.blip{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange);animation:blip 2s infinite}
-@keyframes blip{0%,100%{opacity:.2}50%{opacity:1}}
-.mascot{flex:1;text-align:center}
-.mascot .emoji{font-size:46px;display:inline-block;filter:drop-shadow(0 6px 14px rgba(255,157,77,.4));animation:float 3s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-8px) rotate(-6deg)}}
-.mascot .mtext{font-size:12px;color:var(--gold);font-weight:800;margin-top:6px}
+  background:conic-gradient(from 0deg,rgba(94,234,212,.55),transparent 60deg);animation:spin 3.2s linear infinite}
+.blip{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange);animation:blink 2s infinite}
+.radar-cap{text-align:center;font-size:11px;color:var(--gold);font-weight:800;margin-top:11px;letter-spacing:1px}
 
-/* ===== 状态 / combo / 能量 ===== */
-.combo{display:flex;align-items:baseline;gap:7px;margin-bottom:13px}
-.combo .lab{font-size:13px;color:var(--muted);font-weight:700}
-.combo .x{font-size:30px;font-weight:900;color:var(--orange);line-height:1;text-shadow:0 0 18px rgba(255,157,77,.55)}
-.combo .day{font-size:12px;color:var(--muted)}
-.combo .flame{margin-left:auto;font-size:18px}
-.continue{width:100%;border:none;cursor:pointer;border-radius:14px;padding:15px 16px;text-align:left;color:#06231f;
-  background:linear-gradient(135deg,#7ff0dc,#34d3be);font-weight:800;font-size:16px;position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 26px rgba(45,212,191,.35);transition:.2s}
-.continue:active{transform:scale(.98)}
-.continue .sub{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:3px}
-.continue .arrow{font-size:22px}
-.continue::after{content:"";position:absolute;top:0;bottom:0;width:40px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
-  transform:translateX(-60px);animation:shine 2.8s ease-in-out infinite}
-@keyframes shine{0%,60%{transform:translateX(-60px)}100%{transform:translateX(240px)}}
-.energy{margin-top:14px}
-.energy-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
-.energy-head .pct{color:var(--gold);font-weight:900;font-size:14px}
-.energy-track{height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
-.energy-fill{height:100%;width:0;border-radius:999px;
-  background:linear-gradient(90deg,var(--gold),var(--orange));box-shadow:0 0 14px rgba(255,157,77,.6);
-  transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+/* 数据 + 能量 */
+.stat-row{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.stat-row .lab{font-size:12px;color:var(--muted);font-weight:800}
+.stat-row .x{font-size:32px;font-weight:900;color:var(--orange);font-family:monospace;line-height:1;text-shadow:0 0 18px rgba(251,146,60,.55)}
+.stat-row .u{font-size:11px;color:var(--muted);font-weight:800}
+.stat-row .flame{margin-left:auto;font-size:18px}
+.energy-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px}
+.energy-head .pct{color:var(--gold);font-family:monospace;font-weight:900;font-size:14px}
+.energy-track{height:13px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.energy-fill{height:100%;width:0;border-radius:999px;position:relative;
+  background:linear-gradient(90deg,var(--gold),var(--orange));box-shadow:0 0 14px rgba(251,146,60,.6);transition:width 1.4s .2s cubic-bezier(.2,.8,.2,1)}
 .energy-fill::after{content:"";position:absolute;inset:0;
   background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 6px,transparent 6px 12px)}
 
-/* ===== 任务卡 ===== */
+/* 任务卡 */
 .mission{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.03);
-  border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;color:var(--text);
+  border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:13px;margin-bottom:10px;cursor:pointer;color:var(--text);
   transition:.22s;position:relative;overflow:hidden;animation:rise .5s both}
 .mission:last-child{margin-bottom:0}
-.mission:active{transform:scale(.985)}
-.mission .micon{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:900}
+.mission:active{transform:scale(.98)}
+.mission .micon{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:900}
 .mission.done .micon{background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.35)}
-.mission.current{border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.07);box-shadow:0 0 22px rgba(94,234,212,.15)}
-.mission.current .micon{background:var(--teal);color:#06231f;animation:pulse 1.8s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(94,234,212,.15)}}
-.mission.open .micon{background:rgba(94,234,212,.08);color:var(--teal);border:1px solid rgba(94,234,212,.25)}
+.mission.current{border-color:rgba(94,234,212,.5);background:rgba(94,234,212,.08);box-shadow:0 0 24px rgba(94,234,212,.18)}
+.mission.current .micon{background:var(--cyan);color:#04161a;animation:mpulse 1.8s infinite}
+@keyframes mpulse{50%{box-shadow:0 0 0 7px rgba(94,234,212,.14)}}
+.mission.open .micon{background:rgba(94,234,212,.08);color:var(--cyan);border:1px solid rgba(94,234,212,.25)}
 .mbody{flex:1;min-width:0}
-.mtitle{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.mtag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:1px}
+.mtitle{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mtag{font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;letter-spacing:1px}
 .mtag.done{color:var(--green);background:rgba(74,222,128,.12)}
-.mtag.current{color:var(--teal);background:rgba(94,234,212,.12)}
+.mtag.current{color:var(--cyan);background:rgba(94,234,212,.12)}
 .mtag.open{color:var(--muted);background:rgba(255,255,255,.06)}
-.msub{font-size:12px;color:var(--muted);margin-top:3px}
+.msub{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:700}
 .mgo{color:var(--muted);font-size:18px}
-.caplink{font-size:11px;font-weight:800;color:var(--gold);text-decoration:none}
+.caplink{font-size:11px;font-weight:900;color:var(--gold);text-decoration:none}
 .caplink::before{content:"🏅 "}
 
-/* ===== 快速支援 / 实践 ===== */
+/* 快捷入口 */
 .qbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:rgba(255,255,255,.03);
-  border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:12px;color:var(--text);cursor:pointer;
+  border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px 13px;color:var(--text);cursor:pointer;
   text-decoration:none;transition:.2s;margin-bottom:10px}
 .qbtn:last-child{margin-bottom:0}
-.qbtn:active{transform:scale(.98)}
-.qbtn .qi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;
-  background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.25)}
-.qbtn.gold .qi{background:rgba(240,200,124,.14);border-color:rgba(240,200,124,.35)}
-.qbtn .qt{font-size:14px;font-weight:800}
-.qbtn .qs{font-size:11px;color:var(--muted);margin-top:2px}
+.qbtn:active{transform:scale(.97)}
+.qbtn .qi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;
+  background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.26)}
+.qbtn.gold .qi{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.35)}
+.qbtn.red .qi{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.35)}
+.qbtn .qt{font-size:13.5px;font-weight:900}
+.qbtn .qs{font-size:10.5px;color:var(--muted);margin-top:2px;font-weight:700}
 .qbtn .qa{margin-left:auto;color:var(--muted)}
 
-.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px;letter-spacing:1px}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;letter-spacing:2px;font-weight:700}
 
-/* ===== toast ===== */
-.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#0f2233;
-  border:1px solid rgba(94,234,212,.4);color:var(--teal);padding:11px 18px;border-radius:12px;
-  font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.28s;box-shadow:0 12px 30px rgba(0,0,0,.5);
-  max-width:88%;text-align:center}
+/* toast */
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);background:#0d2030;
+  border:1px solid rgba(94,234,212,.45);color:var(--cyan);padding:12px 19px;border-radius:12px;
+  font-size:13px;font-weight:800;z-index:99;opacity:0;transition:.28s;box-shadow:0 14px 34px rgba(0,0,0,.55);max-width:88%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ===== 关闭动效 ===== */
 body.motion-off *{animation:none!important;transition:none!important}
 body.motion-off .avatar::after{display:none}
 
-/* ===== 电脑版 ===== */
+/* ============ 战利品收藏柜 ============ */
+.armory{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;
+  backdrop-filter:blur(12px);box-shadow:0 18px 44px rgba(0,0,0,.45);margin-bottom:16px;animation:rise .6s both}
+.armory::before,.armory::after{content:"";position:absolute;width:14px;height:14px;opacity:.7}
+.armory::before{top:-1px;left:-1px;border-top:2px solid var(--gold);border-left:2px solid var(--gold);border-top-left-radius:17px}
+.armory::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold);border-bottom-right-radius:17px}
+.armory-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.armory-title{font-size:12px;font-weight:900;letter-spacing:2.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.armory-title::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(var(--gold),var(--orange))}
+.armory-count{margin-left:auto;font-family:monospace;font-size:11px;font-weight:800;color:var(--gold)}
+.armory-track{display:flex;gap:11px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.armory-track::-webkit-scrollbar{height:6px}
+.armory-track::-webkit-scrollbar-thumb{background:rgba(94,234,212,.35);border-radius:999px}
+.loot{flex:none;width:112px;scroll-snap-align:start;border-radius:13px;padding:10px 8px;text-align:center;position:relative;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);transition:.2s;animation:rise .5s both}
+.loot .rar{position:absolute;top:6px;left:6px;font-size:8px;font-weight:900;letter-spacing:.5px;padding:2px 5px;border-radius:4px}
+.loot .lc-img{width:64px;height:64px;object-fit:contain;margin:6px auto 4px;display:block;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.loot .lc-name{font-size:11px;font-weight:900;line-height:1.25;min-height:27px;display:flex;align-items:center;justify-content:center}
+.loot.common{border-color:rgba(148,163,184,.4)}
+.loot.common .rar{background:rgba(148,163,184,.2);color:#cbd5e1}
+.loot.rare{border-color:rgba(56,189,248,.5);box-shadow:0 0 18px rgba(56,189,248,.15)}
+.loot.rare .rar{background:rgba(56,189,248,.2);color:#7dd3fc}
+.loot.epic{border-color:rgba(192,132,252,.55);box-shadow:0 0 18px rgba(192,132,252,.18)}
+.loot.epic .rar{background:rgba(192,132,252,.2);color:#d8b4fe}
+.loot.legend{border-color:rgba(251,191,36,.6);box-shadow:0 0 22px rgba(251,191,36,.22);
+  background:linear-gradient(160deg,rgba(251,191,36,.12),rgba(255,255,255,.03))}
+.loot.legend .rar{background:rgba(251,191,36,.22);color:#fcd34d}
+.loot.locked{opacity:.55}
+.loot.locked .lc-img{filter:grayscale(1) brightness(.4)}
+.loot.locked .lock-q{width:64px;height:64px;margin:6px auto 4px;display:grid;place-items:center;font-size:30px;
+  color:#475569;border:1px dashed rgba(148,163,184,.35);border-radius:12px}
+.loot.locked .lc-name{color:var(--muted)}
+
+/* ============ 每日补给箱 ============ */
+.supply{text-align:center;overflow:hidden}
+.supply-desc{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:12px;line-height:1.5}
+.box-stage{position:relative;height:120px;display:grid;place-items:center;cursor:pointer}
+.crate{position:relative;width:92px;height:78px;border-radius:10px;z-index:2;
+  background:linear-gradient(160deg,#1d3a52,#0c1e2e);border:2px solid var(--cyan);
+  box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 26px rgba(94,234,212,.4);transition:.2s}
+.crate::before{content:"";position:absolute;left:0;right:0;top:42%;height:8px;background:var(--gold);box-shadow:0 0 12px rgba(251,191,36,.6)}
+.crate::after{content:"✦";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;color:var(--gold);
+  text-shadow:0 0 12px var(--gold)}
+.crate-lid{position:absolute;top:-14px;left:-2px;right:-2px;height:20px;border-radius:8px 8px 4px 4px;
+  background:linear-gradient(160deg,#274a66,#12283c);border:2px solid var(--cyan);transform-origin:bottom;transition:transform .5s cubic-bezier(.5,-.4,.4,1.4);z-index:3}
+.box-stage.ready .crate{animation:crateidle 2.2s ease-in-out infinite}
+@keyframes crateidle{50%{transform:translateY(-5px)}}
+.box-stage.opening .crate{animation:crateShake .5s linear}
+@keyframes crateShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(7px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.box-stage.opening .crate-lid{transform:rotateX(-115deg) translateY(-6px)}
+.box-beam{position:absolute;bottom:50%;width:0;height:0;z-index:1;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(125,245,224,.85),transparent 70%);opacity:0;transition:.5s}
+.box-stage.opening .box-beam,.box-stage.opened .box-beam{width:150px;height:150px;opacity:1;animation:beampulse 1.2s infinite}
+@keyframes beampulse{50%{opacity:.5;transform:scale(.9)}}
+.box-hint{font-size:12px;font-weight:900;color:var(--cyan);letter-spacing:2px;margin-top:4px}
+.box-stage.opened .crate{opacity:.85}
+.box-stage.done{cursor:default}
+.supply-reward{margin-top:10px;border-radius:11px;padding:10px;background:rgba(94,234,212,.1);
+  border:1px solid rgba(94,234,212,.3);font-size:12px;font-weight:800;display:none}
+.supply-reward.show{display:block;animation:rise .4s both}
+.supply-reward .rw{color:var(--gold);font-size:15px;font-family:monospace;font-weight:900}
+.streak-dots{display:flex;justify-content:center;gap:5px;margin-top:10px}
+.streak-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
+.streak-dots i.fill{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+
+/* ============ 战绩卡 ============ */
+.bcard{position:relative;border-radius:15px;padding:15px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(20,44,66,.95),rgba(8,20,32,.95));
+  border:1px solid rgba(94,234,212,.4);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.bcard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--cyan),var(--blue),transparent)}
+.bcard-top{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.bc-avatar{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;
+  background:linear-gradient(145deg,#16324a,#0a1826);border:1px solid var(--line)}
+.bc-name{font-size:15px;font-weight:900}
+.bc-rank{font-size:10px;color:var(--cyan);font-weight:800;margin-top:2px}
+.bc-grade{margin-left:auto;text-align:center}
+.bc-grade .letter{font-size:34px;font-weight:900;line-height:1;color:var(--gold);
+  text-shadow:0 0 18px rgba(251,191,36,.6);font-family:monospace}
+.bc-grade .g-lab{font-size:8px;color:var(--muted);font-weight:900;letter-spacing:1px}
+.bc-power{display:flex;align-items:baseline;gap:6px;margin-bottom:12px}
+.bc-power .pw-lab{font-size:10px;color:var(--muted);font-weight:800}
+.bc-power .pw-num{font-size:26px;font-family:monospace;font-weight:900;color:var(--cyan);text-shadow:0 0 14px rgba(94,234,212,.5)}
+.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bc-stat{background:rgba(255,255,255,.04);border-radius:9px;padding:8px;text-align:center}
+.bc-stat .bs-n{font-size:17px;font-family:monospace;font-weight:900;color:#fff}
+.bc-stat .bs-l{font-size:9px;color:var(--muted);font-weight:800;margin-top:2px}
+.bc-share{margin-top:12px;width:100%;border:none;border-radius:10px;padding:10px;cursor:pointer;
+  background:linear-gradient(135deg,#7ff5e0,#22d3ee);color:#04161a;font-weight:900;font-size:12px;letter-spacing:2px}
+.bc-share:active{transform:scale(.97)}
+
+/* 战绩卡弹窗（放大可截图） */
+.bc-modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,12,.82);backdrop-filter:blur(8px);
+  display:none;place-items:center;padding:24px}
+.bc-modal.show{display:grid}
+.bc-modal-inner{width:min(420px,92vw);animation:rise .4s both}
+.bc-modal .close-tip{text-align:center;color:var(--muted);font-size:11px;margin-top:12px;font-weight:700}
+
+/* ===== 平板/桌面交互 ===== */
 @media(min-width:980px){
-  .app{max-width:1280px;padding:26px 28px 42px}
-  .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 280px;gap:18px;align-items:start}
-  .id-name{font-size:21px}
-  .radar{width:158px;height:158px}
-  .mission:hover{transform:translateY(-2px);border-color:rgba(94,234,212,.35);box-shadow:0 12px 28px rgba(0,0,0,.4)}
-  .qbtn:hover{transform:translateY(-2px);border-color:rgba(94,234,212,.3)}
-  .icon-btn:hover{border-color:rgba(94,234,212,.5);color:var(--teal)}
+  .mission:hover{transform:translateY(-3px);border-color:rgba(94,234,212,.4);box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 24px rgba(94,234,212,.18)}
+  .qbtn:hover{transform:translateY(-3px);border-color:rgba(94,234,212,.35);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+  .icon-btn:hover{border-color:rgba(94,234,212,.55);color:var(--cyan)}
+}
+/* ===== 竖屏/手机 ===== */
+@media(max-width:900px){
+  .app{padding:14px 13px 28px}
+  .clock{display:none}
+  .hero{grid-template-columns:1fr;padding:20px 18px;gap:8px}
+  .hero-visual{min-height:210px;order:-1}
+  .j20{width:min(230px,70%)}
+  .start-btn{max-width:100%}
+  .layout{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
-<canvas id="particles"></canvas>
+<canvas id="stars"></canvas>
+<div class="bg-glow"></div>
+<div class="grid-floor"></div>
 <div class="scanline"></div>
+<div class="vignette"></div>
 
 <div class="app">
   <!-- 顶部 HUD -->
@@ -223,84 +349,135 @@ body.motion-off .avatar::after{display:none}
       <div class="avatar">🧭</div>
       <div>
         <div class="id-name">峰玮</div>
-        <span class="rank">战术特工 · Lv.3</span>
+        <span class="rank">王牌飞行员 · Lv.3</span>
       </div>
     </div>
-    <div class="hud-btns">
+    <div class="hud-right">
+      <div class="clock" id="clock">--:--:--</div>
       <button class="icon-btn on" id="motionToggle" title="动效开关">⚡</button>
       <button class="icon-btn" id="voiceBtn" title="指挥官语音">🔊</button>
     </div>
   </header>
 
-  <!-- 空中支援（拍照求助，保留） -->
-  <a class="air" href="../help-me/">
-    <span class="ai">📷</span>
-    <span>空中支援<span class="as">拍照上传 · 老师带你读题纠错</span></span>
-    <span class="aa">›</span>
-  </a>
+  <!-- HERO 主视觉 -->
+  <section class="hero">
+    <div class="hero-left">
+      <span class="hero-tag">TACTICAL AIR COMMAND</span>
+      <h1 class="hero-title">苍穹<br>作战基地</h1>
+      <p class="hero-sub">峰玮专属 · 数学空战训练场 —— 用<b>方程</b>当导弹，精准打击！</p>
+      <div class="chips">
+        <span class="chip c1">等级 <span class="v">Lv.3</span></span>
+        <span class="chip c2">连续出击 <span class="v" id="chipCombo">5</span> 天</span>
+        <span class="chip c3">战机能量 <span class="v" id="chipPct">38%</span></span>
+      </div>
+      <a class="start-btn" href="../ct1128-chapter5-delta/">
+        <span class="play">▶</span>
+        <span>
+          <span class="st-main">进入战场</span>
+          <span class="st-sub">苍穹破阵 · 歼-20 已待命</span>
+        </span>
+        <span class="badge">30关</span>
+      </a>
+    </div>
 
-  <a class="delta" href="../ct1128-chapter5-delta/">
-    <span class="di">✈️</span>
-    <span class="dtblk">
-      <span class="dt">苍穹破阵<b class="gm">GAME</b><b class="db">NEW</b></span>
-      <span class="ds">歼-20空战 · 30题五波从易到难 · 坦克航母BOSS · 答题慢动作</span>
-    </span>
-    <span class="da">出击</span>
-  </a>
+    <div class="hero-visual">
+      <div class="radar-ring"><div class="sweep"></div></div>
+      <div class="engine-glow"></div>
+      <img class="j20" src="../ct1128-chapter5-delta/assets/sky_j20.png" alt="歼-20">
+      <img class="target t1" src="../ct1128-chapter5-delta/assets/sky_tank.png" alt="坦克">
+      <span class="target-label l1">敌方坦克 · LOCK</span>
+      <img class="target t2" src="../ct1128-chapter5-delta/assets/sky_carrier.png" alt="航母">
+      <span class="target-label l2">敌方航母 · LOCK</span>
+    </div>
+  </section>
 
+  <!-- 战利品收藏柜 -->
+  <section class="armory">
+    <div class="armory-head">
+      <span class="armory-title">战利品收藏柜</span>
+      <span class="armory-count" id="armoryCount"></span>
+    </div>
+    <div class="armory-track" id="armoryTrack"></div>
+  </section>
+
+  <!-- 三栏 -->
   <main class="layout">
-    <!-- 左列：雷达 + 状态 -->
-    <section class="col col-left">
-      <div class="panel">
-        <div class="panel-title">战场雷达</div>
-        <div class="radar-wrap">
-          <div class="radar">
-            <div class="ring" style="inset:18%"></div>
-            <div class="ring" style="inset:36%"></div>
-            <div class="cross-h"></div>
-            <div class="cross-v"></div>
-            <div class="sweep"></div>
-            <div class="blip" style="top:26%;left:62%"></div>
-            <div class="blip" style="top:64%;left:30%;animation-delay:.8s"></div>
-            <div class="blip" style="top:44%;left:70%;animation-delay:1.4s"></div>
-          </div>
-          <div class="mascot">
-            <span class="emoji">🏓</span>
-            <div class="mtext">乒乓小兵待命</div>
-          </div>
+    <!-- 左：补给箱 + 雷达 + 数据 -->
+    <section class="col">
+      <div class="panel supply">
+        <div class="panel-title">每日补给箱</div>
+        <p class="supply-desc">每天报到开启一次，<br>连续 7 天解锁专属徽章</p>
+        <div class="box-stage ready" id="boxStage">
+          <div class="box-beam"></div>
+          <div class="crate"><div class="crate-lid"></div></div>
         </div>
+        <div class="box-hint" id="boxHint">点击开启</div>
+        <div class="supply-reward" id="supplyReward"></div>
+        <div class="streak-dots" id="streakDots"></div>
       </div>
 
       <div class="panel">
-        <div class="combo">
-          <span class="lab">连续扣杀</span>
+        <div class="panel-title">战场雷达</div>
+        <div class="radar">
+          <div class="ring" style="inset:18%"></div>
+          <div class="ring" style="inset:36%"></div>
+          <div class="cross-h"></div><div class="cross-v"></div>
+          <div class="sweep"></div>
+          <div class="blip" style="top:26%;left:62%"></div>
+          <div class="blip" style="top:64%;left:30%;animation-delay:.8s"></div>
+          <div class="blip" style="top:44%;left:70%;animation-delay:1.4s"></div>
+        </div>
+        <div class="radar-cap">发现 3 个敌方目标</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">飞行员数据</div>
+        <div class="stat-row">
+          <span class="lab">连续出击</span>
           <span class="x" id="comboNum">0</span>
-          <span class="day">天</span>
-          <span class="flame">🔥</span>
+          <span class="u">天</span><span class="flame">🔥</span>
         </div>
-        <button class="continue" onclick="location.href='../ct1128-chapter2/'">
-          <span>接着上次继续<span class="sub">第二章 · 有理数的运算</span></span>
-          <span class="arrow">→</span>
-        </button>
-        <div class="energy">
-          <div class="energy-head"><span>乒乓能量</span><span class="pct" id="pctNum">0%</span></div>
-          <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
-        </div>
+        <div class="energy-head"><span>战机能量</span><span class="pct" id="pctNum">0%</span></div>
+        <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
       </div>
     </section>
 
-    <!-- 中列：任务地图 -->
-    <section class="col col-main">
+    <!-- 中：任务地图 -->
+    <section class="col">
       <div class="panel">
         <div class="panel-title">战术任务地图 · 按顺序推进</div>
         <div id="missionList"></div>
       </div>
     </section>
 
-    <!-- 右列：快速支援 + 实践 -->
-    <section class="col col-right">
+    <!-- 右：战绩卡 + 快捷入口 -->
+    <section class="col">
+      <div class="bcard" id="bcard">
+        <div class="bcard-top">
+          <div class="bc-avatar">🧭</div>
+          <div>
+            <div class="bc-name">峰玮</div>
+            <div class="bc-rank">王牌飞行员 · Lv.3</div>
+          </div>
+          <div class="bc-grade"><div class="letter" id="bcLetter">A</div><div class="g-lab">综合评级</div></div>
+        </div>
+        <div class="bc-power"><span class="pw-lab">战力</span><span class="pw-num" id="bcPower">0</span></div>
+        <div class="bc-grid">
+          <div class="bc-stat"><div class="bs-n" id="bcClear">0</div><div class="bs-l">累计通关</div></div>
+          <div class="bc-stat"><div class="bs-n" id="bcCombo">5</div><div class="bs-l">连续出击(天)</div></div>
+          <div class="bc-stat"><div class="bs-n" id="bcBadge">0</div><div class="bs-l">收藏徽章</div></div>
+          <div class="bc-stat"><div class="bs-n" id="bcWin">0%</div><div class="bs-l">答题正确率</div></div>
+        </div>
+        <button class="bc-share" id="bcShare">查看大号战绩卡</button>
+      </div>
+
       <div class="panel">
-        <div class="panel-title">快速支援</div>
+        <div class="panel-title">指挥与支援</div>
+        <a class="qbtn red" href="../help-me/">
+          <span class="qi">📷</span>
+          <span><span class="qt">空中支援</span><div class="qs">拍照上传 · 老师读题纠错</div></span>
+          <span class="qa">›</span>
+        </a>
         <a class="qbtn" href="../cat-director/">
           <span class="qi">📘</span>
           <span><span class="qt">战术复盘</span><div class="qs">错题本 · 期中重点</div></span>
@@ -315,14 +492,19 @@ body.motion-off .avatar::after{display:none}
 
       <div class="panel">
         <div class="panel-title">实践探索</div>
+        <a class="qbtn" href="../ct1128-chapter2/">
+          <span class="qi">▶</span>
+          <span><span class="qt">接着上次继续</span><div class="qs">第二章 · 有理数的运算</div></span>
+          <span class="qa">›</span>
+        </a>
         <a class="qbtn" href="../ct1128-number-bases/">
           <span class="qi">🔢</span>
-          <span><span class="qt">进位制实验室</span><div class="qs">二进制、八进制与信息编码</div></span>
+          <span><span class="qt">进位制实验室</span><div class="qs">二进制、八进制与编码</div></span>
           <span class="qa">›</span>
         </a>
         <a class="qbtn" href="../ct1128-sports-field/">
           <span class="qi">🏟️</span>
-          <span><span class="qt">田径运动会场地</span><div class="qs">圆周长、起跑线与比例尺</div></span>
+          <span><span class="qt">田径运动场</span><div class="qs">圆周长、起跑线与比例尺</div></span>
           <span class="qa">›</span>
         </a>
       </div>
@@ -332,8 +514,16 @@ body.motion-off .avatar::after{display:none}
   <div class="foot">每一次认真思考，都是一次精准打击。</div>
 </div>
 
+<!-- 战绩卡放大弹窗 -->
+<div class="bc-modal" id="bcModal">
+  <div class="bc-modal-inner">
+    <div class="bcard" id="bcardBig"></div>
+    <div class="close-tip">点空白处关闭 · 可截图保存分享给同学</div>
+  </div>
+</div>
+
 <script>
-/* ===== 章节数据（链接与原首页完全一致） ===== */
+/* ===== 章节数据（链接与原门户一致） ===== */
 const CHAPTERS=[
   {num:1,title:'有理数',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/#ch1',status:'done',sub:'已通关 · 这一章拿下了'},
   {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/#ch2',status:'current',sub:'第 12 关 · 继续往前走'},
@@ -342,108 +532,230 @@ const CHAPTERS=[
   {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/#ch5',status:'open',sub:'待命 · 随时可进入挑战'},
   {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:null,status:'open',sub:'待命 · 随时可进入挑战'}
 ];
-
 const TAG={done:['目标清除','done'],current:['任务进行中','current'],open:['待命','open']};
 const ICON={done:'✓',current:'▶',open:'▸'};
-
 const list=document.getElementById('missionList');
 list.innerHTML=CHAPTERS.map((c,i)=>{
   const [tlabel,tc]=TAG[c.status];
   const cap=c.cap?`<a class="caplink" href="${c.cap}">精英挑战</a>`:'';
-  const arrow='<span class="mgo">›</span>';
   return `<div class="mission ${c.status}" data-i="${i}" style="animation-delay:${i*70}ms">
     <div class="micon">${ICON[c.status]}</div>
     <div class="mbody">
-      <div class="mtitle">第${c.num}章 · ${c.title}
-        <span class="mtag ${tc}">${tlabel}</span>${cap}
-      </div>
+      <div class="mtitle">第${c.num}章 · ${c.title}<span class="mtag ${tc}">${tlabel}</span>${cap}</div>
       <div class="msub">${c.sub}</div>
-    </div>${arrow}
-  </div>`;
+    </div><span class="mgo">›</span></div>`;
 }).join('');
-
 list.addEventListener('click',e=>{
   if(e.target.closest('.caplink')){e.stopPropagation();return}
-  const m=e.target.closest('.mission');
-  if(!m)return;
-  const c=CHAPTERS[m.dataset.i];
-  location.href=c.url;
+  const m=e.target.closest('.mission');if(!m)return;
+  location.href=CHAPTERS[m.dataset.i].url;
 });
 
-/* ===== toast ===== */
+/* toast */
 function toast(t){
-  const el=document.createElement('div');
-  el.className='toast';el.textContent=t;document.body.appendChild(el);
+  const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);
   requestAnimationFrame(()=>el.classList.add('show'));
   setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},1800);
 }
-
-/* ===== 数字滚动 ===== */
+/* 数字滚动 */
 function countUp(el,to,suffix,dur){
-  let start=null;dur=dur||1100;
-  function step(ts){if(!start)start=ts;
-    const k=Math.min((ts-start)/dur,1);
-    el.textContent=Math.round(to*k)+(suffix||'');
-    if(k<1)requestAnimationFrame(step)}
+  let s=null;dur=dur||1200;
+  function step(ts){if(!s)s=ts;const k=Math.min((ts-s)/dur,1);
+    el.textContent=Math.round(to*k)+(suffix||'');if(k<1)requestAnimationFrame(step)}
   requestAnimationFrame(step);
 }
-
-/* ===== 指挥官语音 ===== */
-const voiceBtn=document.getElementById('voiceBtn');
-function speak(t){
+/* 语音 */
+document.getElementById('voiceBtn').addEventListener('click',()=>{
   if(!('speechSynthesis' in window)){toast('当前浏览器不支持语音');return}
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);
-  u.lang='zh-CN';u.rate=1;u.pitch=1;
-  speechSynthesis.speak(u);
+  const u=new SpeechSynthesisUtterance('峰玮飞行员，欢迎回到苍穹作战基地。歼-20已经待命，点击进入战场，用你的方程导弹精准打击！');
+  u.lang='zh-CN';speechSynthesis.speak(u);
+});
+/* 时钟 */
+function tick(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
-voiceBtn.addEventListener('click',()=>speak(
-  '峰玮特工，欢迎回到战术指挥中心。今天的目标：先自己读题，再精准出手，稳稳拿下第二章。需要帮助，随时呼叫空中支援。'
-));
+setInterval(tick,1000);tick();
 
-/* ===== 粒子背景 ===== */
-const cv=document.getElementById('particles'),ctx=cv.getContext('2d');
-let W,H,pts=[],raf;
+/* ===== 星空：流星 + 粒子 ===== */
+const cv=document.getElementById('stars'),ctx=cv.getContext('2d');
+let W,H,pts=[],shoots=[],raf,motionOn=true;
 function resize(){
-  W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
-  const n=Math.min(46,Math.floor(W*H/26000));
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  const n=Math.min(80,Math.floor(W*H/18000));
   pts=Array.from({length:n},()=>({
-    x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,
-    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
-    o:Math.random()*.5+.2,g:Math.random()<.15
+    x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.4,
+    vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,
+    o:Math.random()*.55+.2,hot:Math.random()<.12
   }));
+}
+function spawnShoot(){
+  if(shoots.length<3&&Math.random()<.012)
+    shoots.push({x:Math.random()*W,y:Math.random()*H*.5,len:Math.random()*90+60,sp:Math.random()*6+6,o:1});
 }
 function loop(){
   ctx.clearRect(0,0,W,H);
   for(const p of pts){
     p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0||p.x>W)p.vx*=-1;
-    if(p.y<0||p.y>H)p.vy*=-1;
+    if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
     ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
-    ctx.fillStyle=p.g?`rgba(255,157,77,${p.o})`:`rgba(94,234,212,${p.o})`;
-    ctx.fill();
+    ctx.fillStyle=p.hot?`rgba(251,146,60,${p.o})`:`rgba(125,211,252,${p.o})`;ctx.fill();
+  }
+  spawnShoot();
+  for(let i=shoots.length-1;i>=0;i--){
+    const s=shoots[i];
+    const g=ctx.createLinearGradient(s.x,s.y,s.x-s.len,s.y-s.len*.4);
+    g.addColorStop(0,`rgba(160,230,255,${s.o})`);g.addColorStop(1,'rgba(160,230,255,0)');
+    ctx.strokeStyle=g;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.len,s.y-s.len*.4);ctx.stroke();
+    s.x+=s.sp;s.y+=s.sp*.45;s.o-=.012;
+    if(s.o<=0)shoots.splice(i,1);
   }
   raf=requestAnimationFrame(loop);
 }
-window.addEventListener('resize',resize);
+addEventListener('resize',resize);
 
-/* ===== 动效开关（记忆） ===== */
+/* 动效开关 */
 const mt=document.getElementById('motionToggle');
 function applyMotion(on){
+  motionOn=on;
   document.body.classList.toggle('motion-off',!on);
-  mt.classList.toggle('on',on);
-  mt.textContent=on?'⚡':'⏸';
+  mt.classList.toggle('on',on);mt.textContent=on?'⚡':'⏸';
   localStorage.setItem('lin_motion',on?'on':'off');
   if(on){resize();cancelAnimationFrame(raf);loop()}
   else{cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H)}
 }
 mt.addEventListener('click',()=>applyMotion(document.body.classList.contains('motion-off')));
 
+/* ===== 玩家档案（localStorage 持久化） ===== */
+const SAVE_KEY='lin_pilot_v1';
+function dstr(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function todayStr(){return dstr(new Date())}
+function loadPilot(){
+  const base={level:3,energy:38,combo:5,clear:48,correct:0,total:0,boxStreak:0,lastBox:null,
+    owned:['j20','red','badge_first','badge_combo']};
+  try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)return Object.assign(base,s)}catch(e){}
+  return base;
+}
+function savePilot(){localStorage.setItem(SAVE_KEY,JSON.stringify(pilot))}
+let pilot=loadPilot();
+
+/* ===== 收藏定义 ===== */
+const A='../ct1128-chapter5-delta/assets/';
+const LOOTS=[
+  {id:'j20',name:'歼-20 威龙',type:'plane',rar:'legend',img:A+'sky_j20.png'},
+  {id:'red',name:'烈焰号战机',type:'plane',rar:'rare',img:A+'sky_p_red.png'},
+  {id:'yellow',name:'工程救援机',type:'plane',rar:'rare',img:A+'sky_p_yellow.png'},
+  {id:'blue',name:'蓝色特技机',type:'plane',rar:'epic',img:A+'sky_p_blue.png'},
+  {id:'pink',name:'粉色直升机',type:'plane',rar:'epic',img:A+'sky_p_pink.png'},
+  {id:'badge_first',name:'首战告捷徽章',type:'badge',rar:'rare',icon:'🎖'},
+  {id:'badge_combo',name:'连续出击徽章',type:'badge',rar:'epic',icon:'🔥'},
+  {id:'badge_week',name:'七日坚持徽章',type:'badge',rar:'legend',icon:'💎'},
+  {id:'badge_ace',name:'王牌飞行员',type:'badge',rar:'legend',icon:'👑'},
+  {id:'badge_carrier',name:'航母杀手',type:'badge',rar:'epic',icon:'🚢'}
+];
+const RAR_NAME={common:'普通',rare:'稀有',epic:'史诗',legend:'传说'};
+
+function renderArmory(){
+  const track=document.getElementById('armoryTrack');
+  let owned=0;
+  track.innerHTML=LOOTS.map((l,i)=>{
+    const has=pilot.owned.includes(l.id);if(has)owned++;
+    const visual=l.type==='plane'
+      ?`<img class="lc-img" src="${l.img}" alt="">`
+      :`<div class="lc-img" style="display:grid;place-items:center;font-size:34px">${l.icon}</div>`;
+    return `<div class="loot ${l.rar} ${has?'':'locked'}" style="animation-delay:${i*50}ms">
+      <span class="rar">${RAR_NAME[l.rar]}</span>
+      ${has?visual:'<div class="lock-q">?</div>'}
+      <div class="lc-name">${has?l.name:'未解锁'}</div></div>`;
+  }).join('');
+  document.getElementById('armoryCount').textContent=`已收藏 ${owned} / ${LOOTS.length}`;
+}
+
+/* ===== 每日补给箱（确定奖励，不做随机赌博） ===== */
+function renderStreakDots(){
+  document.getElementById('streakDots').innerHTML=
+    Array.from({length:7},(_,i)=>`<i class="${i<pilot.boxStreak?'fill':''}"></i>`).join('');
+}
+function grantBox(){
+  const stage=document.getElementById('boxStage');
+  stage.classList.remove('opening');stage.classList.add('opened','done');
+  const yestStr=dstr(new Date(Date.now()-86400000));
+  pilot.boxStreak=(pilot.lastBox===yestStr)?pilot.boxStreak+1:1;
+  if(pilot.boxStreak>7)pilot.boxStreak=7;
+  pilot.lastBox=todayStr();
+  pilot.energy=Math.min(100,pilot.energy+5);
+  let extra='';
+  if(pilot.boxStreak===7&&!pilot.owned.includes('badge_week')){
+    pilot.owned.push('badge_week');extra='七日坚持徽章';
+  }
+  savePilot();
+  document.getElementById('boxHint').textContent='今日已领取';
+  const rw=document.getElementById('supplyReward');
+  rw.innerHTML=`获得 <span class="rw">战机能量 +5</span>`+
+    (extra?`<br>解锁 <span class="rw">${extra}</span>`:'');
+  rw.classList.add('show');
+  document.getElementById('chipPct').textContent=pilot.energy+'%';
+  renderStreakDots();renderArmory();renderBcard();
+}
+function initBox(){
+  const stage=document.getElementById('boxStage');
+  if(pilot.lastBox===todayStr()){
+    stage.classList.remove('ready','opening');stage.classList.add('opened','done');
+    document.getElementById('boxHint').textContent='今日已领取';
+  }
+  stage.addEventListener('click',()=>{
+    if(stage.classList.contains('done'))return;
+    if(!motionOn){grantBox();return}
+    stage.classList.remove('ready');stage.classList.add('opening');
+    document.getElementById('boxHint').textContent='开启中…';
+    setTimeout(grantBox,900);
+  });
+}
+
+/* ===== 战绩卡 ===== */
+function badgeCount(){return pilot.owned.filter(id=>id.startsWith('badge')).length}
+function calcPower(){return pilot.level*100+pilot.clear*10+badgeCount()*80+pilot.combo*20}
+function calcGrade(p){return p>=1350?'S':p>=1000?'A':p>=800?'B':'C'}
+function winRate(){return pilot.total?Math.round(pilot.correct/pilot.total*100)+'%':'—'}
+function renderBcard(){
+  document.getElementById('bcLetter').textContent=calcGrade(calcPower());
+  document.getElementById('bcClear').textContent=pilot.clear;
+  document.getElementById('bcCombo').textContent=pilot.combo;
+  document.getElementById('bcBadge').textContent=badgeCount();
+  document.getElementById('bcWin').textContent=winRate();
+}
+function bcardInner(){
+  return `<div class="bcard-top">
+    <div class="bc-avatar">🧭</div>
+    <div><div class="bc-name">峰玮</div><div class="bc-rank">王牌飞行员 · Lv.${pilot.level}</div></div>
+    <div class="bc-grade"><div class="letter">${calcGrade(calcPower())}</div><div class="g-lab">综合评级</div></div>
+  </div>
+  <div class="bc-power"><span class="pw-lab">战力</span><span class="pw-num">${calcPower()}</span></div>
+  <div class="bc-grid">
+    <div class="bc-stat"><div class="bs-n">${pilot.clear}</div><div class="bs-l">累计通关</div></div>
+    <div class="bc-stat"><div class="bs-n">${pilot.combo}</div><div class="bs-l">连续出击(天)</div></div>
+    <div class="bc-stat"><div class="bs-n">${badgeCount()}</div><div class="bs-l">收藏徽章</div></div>
+    <div class="bc-stat"><div class="bs-n">${winRate()}</div><div class="bs-l">答题正确率</div></div>
+  </div>`;
+}
+document.getElementById('bcShare').addEventListener('click',()=>{
+  document.getElementById('bcardBig').innerHTML=bcardInner();
+  document.getElementById('bcModal').classList.add('show');
+});
+document.getElementById('bcModal').addEventListener('click',e=>{
+  if(e.target.id==='bcModal')e.target.classList.remove('show');
+});
+
 /* ===== 初始化 ===== */
+renderArmory();renderStreakDots();initBox();renderBcard();
 applyMotion(localStorage.getItem('lin_motion')!=='off');
-setTimeout(()=>{document.getElementById('energyFill').style.width='38%';},200);
-countUp(document.getElementById('comboNum'),5,'');
-countUp(document.getElementById('pctNum'),38,'%');
+setTimeout(()=>document.getElementById('energyFill').style.width=pilot.energy+'%',250);
+countUp(document.getElementById('comboNum'),pilot.combo);
+countUp(document.getElementById('pctNum'),pilot.energy,'%');
+countUp(document.getElementById('bcPower'),calcPower());
 </script>
 </body>
 </html>
