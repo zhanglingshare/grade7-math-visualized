@@ -65,25 +65,32 @@ body::before{
 .air .as{display:block;font-size:11px;font-weight:700;opacity:.82;margin-top:2px}
 .air .aa{margin-left:auto;font-size:20px}
 
-/* ===== 三角洲行动入口 ===== */
-.delta{display:flex;align-items:center;gap:12px;border-radius:15px;padding:13px 15px;margin-bottom:14px;
+/* ===== 苍穹破阵游戏入口 ===== */
+.delta{display:flex;align-items:center;gap:14px;border-radius:17px;padding:16px 18px;margin-bottom:14px;
   text-decoration:none;color:var(--text);position:relative;overflow:hidden;
-  border:1px solid rgba(94,234,212,.42);
-  background:linear-gradient(115deg,rgba(94,234,212,.16),rgba(8,24,34,.94) 58%);
-  box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(94,234,212,.14)}
+  border:1px solid rgba(94,234,212,.55);
+  background:linear-gradient(115deg,rgba(94,234,212,.2),rgba(8,24,34,.95) 58%);
+  box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(94,234,212,.14);
+  animation:dpulse 2.4s ease-in-out infinite}
+@keyframes dpulse{50%{box-shadow:0 14px 40px rgba(94,234,212,.4),inset 0 1px 0 rgba(94,234,212,.2);
+  border-color:rgba(94,234,212,.85)}}
 .delta::after{content:"";position:absolute;top:0;bottom:0;width:60px;
-  background:linear-gradient(90deg,transparent,rgba(94,234,212,.22),transparent);
+  background:linear-gradient(90deg,transparent,rgba(94,234,212,.25),transparent);
   transform:translateX(-80px);animation:dshine 3.4s ease-in-out infinite}
-@keyframes dshine{0%,60%{transform:translateX(-80px)}100%{transform:translateX(420px)}}
-.delta .di{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:20px;
-  background:rgba(94,234,212,.14);border:1px solid rgba(94,234,212,.4);box-shadow:0 0 18px rgba(94,234,212,.22)}
+@keyframes dshine{0%,60%{transform:translateX(-80px)}100%{transform:translateX(460px)}}
+.delta .di{width:48px;height:48px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:26px;
+  background:rgba(94,234,212,.16);border:1px solid rgba(94,234,212,.5);box-shadow:0 0 22px rgba(94,234,212,.3)}
 .delta .dtblk{flex:1;min-width:0}
-.delta .dt{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:900;letter-spacing:.5px}
-.delta .ds{display:block;font-size:11px;color:#8fb6b2;margin-top:3px;font-weight:600;
+.delta .dt{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900;letter-spacing:1px}
+.delta .ds{display:block;font-size:11.5px;color:#9fc7c3;margin-top:4px;font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .delta .db{font-size:9px;font-weight:900;letter-spacing:1px;color:#2a1503;
   background:linear-gradient(135deg,#ffd9a8,#ff9d4d);padding:2px 6px;border-radius:5px}
-.delta .da{font-size:18px;color:var(--teal)}
+.delta .gm{font-size:9px;font-weight:900;letter-spacing:1px;color:#06231f;
+  background:linear-gradient(135deg,#7ef5e0,#2dd4bf);padding:2px 6px;border-radius:5px}
+.delta .da{flex:none;font-size:14px;font-weight:900;letter-spacing:2px;color:#06231f;
+  background:linear-gradient(135deg,#7ef5e0,#2dd4bf);padding:9px 16px;border-radius:11px;
+  box-shadow:0 6px 18px rgba(45,212,191,.45),inset 0 1px 0 rgba(255,255,255,.4)}
 
 /* ===== 布局 ===== */
 .layout{display:flex;flex-direction:column;gap:14px}
@@ -233,12 +240,12 @@ body.motion-off .avatar::after{display:none}
   </a>
 
   <a class="delta" href="../ct1128-chapter5-delta/">
-    <span class="di">🎯</span>
+    <span class="di">✈️</span>
     <span class="dtblk">
-      <span class="dt">三角洲行动<b class="db">NEW</b></span>
-      <span class="ds">第五章压轴 · 语音指挥 · AI 顾问</span>
+      <span class="dt">苍穹破阵<b class="gm">GAME</b><b class="db">NEW</b></span>
+      <span class="ds">歼-20空战 · 30题五波从易到难 · 坦克航母BOSS · 答题慢动作</span>
     </span>
-    <span class="da">›</span>
+    <span class="da">出击</span>
   </a>
 
   <main class="layout">

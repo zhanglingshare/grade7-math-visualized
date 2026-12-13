@@ -315,7 +315,7 @@ function layout(){
   H=960;W=Math.round(H*aspect);
   if(W<400){W=400;}
   if(W>2600){W=2600;}
-  var dpr=window.devicePixelRatio||1;
+  var dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   if(typeof S!=='undefined'&&S.hero){
