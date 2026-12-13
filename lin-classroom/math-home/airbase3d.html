@@ -2789,8 +2789,8 @@ function layout(width,height,film=false){
   const gap=mobile?9:11,by=mobile?h-108:thin?h-64:h-112;
   const bx=w/2-(bw*2+bh+gap*2)/2;
   const controls={start:[bx,by,bw,bh],cam:[bx+bw+gap,by,bw,bh],reset:[bx+(bw+gap)*2,by,bh,bh]};
-  const exportW=mobile?108:130,eh=mobile?42:44;
-  controls.video=[w-pad-exportW,top,exportW,eh];controls.view=[w-pad-exportW-9-eh,top,eh,eh];
+  const eh=mobile?42:44;
+  controls.view=[w-pad-eh,top,eh,eh];
   return {w,h,pad,top,scale,thin,compact,mobile,small:w<408,by,controls}
 }
 function title(c,L,s){
@@ -2880,7 +2880,7 @@ function drawHud(s,L,pixels,filmTime=null){
 const phase={t:-1,ambient:0};
 let live,layoutLive,pixelScale=1,lastTime=null,lost=false,recording=false,abortExport=false;
 const buttons={},nav=$('buttons');
-const labels={start:'开始滑跑',cam:'切换机位',reset:'重置演示',view:'恢复镜头',video:'导出视频 · 1080p / 60 fps / 10 秒'};
+const labels={start:'开始滑跑',cam:'切换机位',reset:'重置演示',view:'恢复镜头'};
 let messageTimer,downloadURL='';
 function notify(msg,file=false){
   clearTimeout(messageTimer);$('notice').hidden=false;$('message').textContent=msg;
