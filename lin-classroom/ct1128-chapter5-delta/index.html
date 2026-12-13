@@ -745,16 +745,28 @@ function drawFoe(f){
   var w=f.wid,h=w*(im.height/im.width);
   ctx.save();ctx.translate(f.x,f.y);
   if(d.flip)ctx.rotate(Math.PI);
-  if(f.flash>0){ctx.globalAlpha=.9;ctx.shadowColor='#ffd271';ctx.shadowBlur=24;}
+  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=16;ctx.shadowOffsetY=7;   // 亮云背景上也压得住
   ctx.drawImage(im,-w/2,-h/2,w,h);
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  if(f.flash>0){                       // 受击闪白：叠加提亮，保留轮廓细节，不做糊成一团的光晕
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32*Math.min(1,f.flash);
+    ctx.drawImage(im,-w/2,-h/2,w,h);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  }
   ctx.restore();
-  // 多血目标显示血条
+  // 多血目标血条：航母加粗加标签，坦克细条
   if(f.maxhp>1){
-    var bw=Math.max(40,f.wid*.7),bx=f.x-bw/2,by=f.y-h/2-14;
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx,by,bw,6);
-    ctx.fillStyle=f.kind==='carrier'?'#ff7f9d':'#ffd271';
-    ctx.fillRect(bx,by,bw*Math.max(0,f.hp/f.maxhp),6);
-    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,6);
+    var isC=(f.kind==='carrier');
+    var bh=isC?10:6,bw=Math.max(40,f.wid*(isC?.8:.7)),bx=f.x-bw/2,by=f.y-h/2-(isC?24:14);
+    var ratio=Math.max(0,f.hp/f.maxhp);
+    ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(bx-1,by-1,bw+2,bh+2);
+    var gg=ctx.createLinearGradient(bx,0,bx+bw,0);
+    if(isC){gg.addColorStop(0,'#ff5a72');gg.addColorStop(.62,'#ff9a6a');gg.addColorStop(1,'#ffd271');}
+    else{gg.addColorStop(0,'#ffd271');gg.addColorStop(1,'#ffb03a');}
+    ctx.fillStyle=gg;ctx.fillRect(bx,by,bw*ratio,bh);
+    ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.strokeRect(bx-1.5,by-1.5,bw+3,bh+3);
+    if(isC){ctx.fillStyle='rgba(255,205,175,.95)';ctx.font='700 10px ui-monospace,monospace';ctx.textAlign='center';
+      ctx.fillText('敌 航 母',f.x,by-6);ctx.textAlign='left';}
   }
 }
 function drawGate(){
