@@ -5798,6 +5798,7 @@ fitCanvas($('viewport'), $('canvas'), draw);
   font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
   display:flex;flex-direction:column;overflow:hidden;}
 :where(#lmMask *){box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+#lmMask[hidden]{display:none!important;}
 #lmMask [hidden]{display:none!important;}
 .lm-math{font-family:"Cambria Math","STIX Two Text","Times New Roman",serif;font-style:italic;}
 
@@ -6315,7 +6316,7 @@ fitCanvas($('viewport'), $('canvas'), draw);
     var mn = document.getElementById("lmMain"); if (mn) mn.scrollTop = 0;
     mask.hidden = false;
   }
-  function close() { stopAudio(); mask.classList.remove("lm-nav-open"); mask.hidden = true; }
+  function close() { stopAudio(); mask.classList.remove("lm-nav-open"); mask.hidden = true; try { sessionStorage.setItem("lm_m_closed", "1"); } catch (e) {} }
 
   function playSegByKey(key, gi) {
     var s = curStep();
@@ -6404,7 +6405,13 @@ fitCanvas($('viewport'), $('canvas'), draw);
     if (!document.body) { setTimeout(mount, 120); return; }
     document.body.appendChild(mask);
     ensureEntry();
-    if (location.hash.indexOf("lm") >= 0) setTimeout(function () { open(0); }, 400);
+    var hasLmHash = location.hash.indexOf("lm") >= 0;
+    var isMobileView = false;
+    try { isMobileView = !!(window.matchMedia && window.matchMedia("(max-width:900px)").matches); } catch (e) {}
+    var userClosed = false;
+    try { userClosed = sessionStorage.getItem("lm_m_closed") === "1"; } catch (e) {}
+    if (hasLmHash) setTimeout(function () { open(0); }, 400);
+    else if (isMobileView && !userClosed) setTimeout(function () { open(0); }, 450);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();
