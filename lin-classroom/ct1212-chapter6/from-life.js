@@ -48,10 +48,17 @@ const narrator=(()=>{
       clearTimeout(gate);
       if(current)current.onstart=current.onend=current.onerror=null;
       current=null;try{if(ss)ss.cancel()}catch(_){}
-      $('voiceNote').textContent='提示音 · 详见字幕';
-      audio.src='audio/'+prompt+'.mp3';audio.playbackRate=.94;
-      audio.onended=close;audio.onerror=endFail;
-      try{const play=audio.play();if(play)play.catch(endFail)}catch(_){endFail()}
+      $('voiceNote').textContent='语音提示 · 讲解见字幕';
+      const clips=Array.isArray(prompt)?prompt:[prompt];
+      let i=0;
+      function nextClip(){
+        if(id!==epoch)return;
+        if(i===clips.length){close();return}
+        audio.src='audio/'+clips[i++]+'.mp3';audio.playbackRate=.94;
+        audio.onended=nextClip;audio.onerror=endFail;
+        try{const p=audio.play();if(p)p.catch(endFail)}catch(_){endFail()}
+      }
+      nextClip();
     }
     function speak(){
       if(id!==epoch)return;
@@ -153,11 +160,11 @@ function title(p,name,question){
 function first(auto=true){
   groups.clear();revealed=false;locked=false;touched=false;
   Object.assign(state,angle,{open:0,end:0,choice:'',mix:0,lid:1.46});
-  $('lesson').dataset.part='1';title(1,'选模型','哪个模型能贴合整个球筒？');
+  $('lesson').dataset.part='1';title(1,'选模型','整个球筒，像哪种图形？');
   actions.innerHTML=[['ball','球'],['cylinder','圆柱'],['box','长方体']].map(([k,n])=>
     '<button class="answer" data-model="'+k+'">'+icon(k+'Icon',50)+n+'</button>').join('');
   actions.querySelectorAll('.answer').forEach(b=>b.onclick=()=>pick(b.dataset.model));
-  narrator.line('转一转，看看球筒的两头。要选的是整个筒的外形。',7,auto);
+  narrator.line('转一转，看看球筒的两头。要选的是整个筒的外形。',[8,9],auto);
   if(!preferReduced.matches){state.turn=-.91;state.tip=.18;state.roll=-.48;pose(angle,1220)}
   size()
 }
@@ -169,19 +176,20 @@ function pick(k){
   state.choice=k;mark(k);
   if(k==='ball'){
     pose({tip:.15,turn:0,roll:-.13});
-    narrator.line('看黄圈。它只圈住了一颗乒乓球。再看整个筒。',505);
+    narrator.line('看黄圈。它只圈住了一颗乒乓球。再看整个筒。',[505,115]);
   }else if(k==='box'){
     pose({tip:Math.PI/2,turn:0,roll:0},860);
     narrator.line('看筒口，方框的四个角都空着。换一个模型试试。',115);
   }else{
-    title(2,'看外形','去掉包装，还剩什么？');pose(angle);
+    title(2,'看外形','只留外形，会看到什么？');pose(angle);
     actions.innerHTML='<div class="comparison"><button id="real"><b>实物</b></button><input id="strip" type="range" min="0" max="100" value="0" aria-label="从实物过渡到几何图形"><button id="pure" class="accent"><b>图形</b></button></div><button class="cta go" id="continue" disabled>拖到右边</button>';
-    $('strip').onpointerdown=()=>groups.delete('scan');
+    // A false return value here would suppress native range dragging.
+    $('strip').onpointerdown=()=>{groups.delete('scan')};
     $('strip').oninput=e=>{groups.delete('scan');show(+e.target.value/100)};
     $('strip').onchange=e=>{if(+e.target.value>=97)show(1)};
     $('real').onclick=()=>scan(0,true);$('pure').onclick=()=>scan(1,true);
     $('continue').onclick=transfer;
-    narrator.line('圆柱能贴合整个球筒。把滑块拖到右边，看看什么变了。',504);
+    narrator.line('圆柱能贴合整个球筒。把滑块拖到右边，看看什么变了。',[44,115]);
     scan(.32,false)
   }
   invalidate()
@@ -191,12 +199,13 @@ function show(amount){
   state.mix=amount;
   const val=Math.round(state.mix*100);
   $('strip').value=val;$('strip').style.setProperty('--pos',val+'%');
-  $('strip').setAttribute('aria-valuetext',val===100?'只看圆柱':val===0?'只看实物':'已经去掉 '+val+'% 的包装');
+  $('strip').setAttribute('aria-valuetext',val===100?'只看圆柱':val===0?'只看实物':'几何模型显示了 '+val+'%');
+  stage.setAttribute('aria-label',val===100?'圆柱模型。拖动或用方向键旋转。':'球筒和圆柱模型相互重合。拖动或用方向键旋转。');
   if(!revealed&&state.mix>=.99999){
     revealed=true;$('continue').disabled=false;
     $('continue').innerHTML='换个实物'+icon('arrow');
-    $('question').textContent='球筒的外形像圆柱。';
-    narrator.line('颜色和图案消失了，外形没变。这个圆柱，就是从球筒的外形中抽象出来的。',115);
+    $('question').textContent='外形没变，还是圆柱。';
+    narrator.line('颜色和图案消失了，外形没变。我们从球筒的外形中抽象出了圆柱。',115);
   }
   invalidate()
 }
@@ -225,7 +234,7 @@ function match(k){
   }
   lock(true);title(4,'对照外形','从实物到几何图形');
   pose(homeAngle(),660);
-  narrator.line('乒乓球和足球大小不同，都可以看成球。只取实物的外形，就能得到几何图形。',504);
+  narrator.line('乒乓球和足球大小不同，外形都像球。这就是从实物中抽象出几何图形。',504);
   tween('finish',1520,t=>{
     state.end=clip(t/.58,0,1);state.mix=clip((t-.6)/.4,0,1)
   },()=>{

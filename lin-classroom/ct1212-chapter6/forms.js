@@ -10,7 +10,9 @@ function layout(w,h,s) {
   const r=Math.min(w*.18,h*.155,w*.471/extent(span),h*.493/extent(upright)), m=Math.min(w*.17,h*.163);
   const spread=Math.min(w*.234,h*.303), pickY=h*.196, big=m*1.2;
   const p=[0,-h*.206,.842*m], q=[spread,pickY,big], box=[-spread,pickY,big];
-  const f=Math.min(w/10.45,h*.151);
+  const sideTitle=w>980&&w/(window.innerHeight||h)>1.2;
+  const f=Math.min(w/(sideTitle?13.8:10.45),h*.151);
+  const offset=sideTitle?Math.min(.1*w,1.42*f):0;
   const from=[-Math.sin(s.roll)*1.883*r*Math.cos(s.tip),-Math.cos(s.roll)*1.883*r*Math.cos(s.tip),.942*r];
   function inter(a,b,t){return a.map((v,i)=>mix(v,b[i],t))}
   const release=ease((a-.15)/.48)*2.7*r*Math.cos(s.tip);
@@ -23,11 +25,11 @@ function layout(w,h,s) {
   const appear=ease((a-.66)/.34);
   const pick=[q[0],q[1]+(1-appear)*h*.6,q[2]*appear];
   const lcap=[box[0]-z*w*.6,box[1]+(1-appear)*h*.6,box[2]*appear*(1-z)];
-  const last=[-3.05*f,0,f];
+  const last=[offset-3.05*f,0,f];
   return {
     tube: z>0?inter([-w*.68,0,.9*f],last,ease(z)):tubeX,
-    ball: inter(ball,[-.14*f,.16*f,.94*f],ease(z)),
-    soccer:inter(pick,[2.83*f,0,1.7*f],ease(z)), tin:lcap,
+    ball: inter(ball,[offset-.14*f,.16*f,.94*f],ease(z)),
+    soccer:inter(pick,[offset+2.83*f,0,1.7*f],ease(z)), tin:lcap,
     capLift: a<1 ? ease(a/.34)*6.8 : 0
   };
 }

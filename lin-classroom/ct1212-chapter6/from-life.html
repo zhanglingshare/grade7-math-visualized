@@ -55,7 +55,7 @@ h1{font-size:clamp(27px,3vw,47px);letter-spacing:.015em;line-height:1.31;margin:
 #teacher.playing #portrait{box-shadow:0 0 0 4px #7bebd93a,0 0 25px #5ceedd32}
 #talk{flex:1}#talk>div{display:flex;align-items:center;gap:8px;min-height:17px}
 #talk strong{font-size:12px;letter-spacing:.05em;color:var(--aqua);font-weight:650}
-#speech{font-size:17px;line-height:1.55;font-weight:480;margin:4px 0 0;text-shadow:0 1px 8px #0008}
+#speech{font-size:17px;line-height:1.55;font-weight:480;text-wrap:pretty;margin:4px 0 0;text-shadow:0 1px 8px #0008}
 #voiceNote{font-size:11px;color:#c2d2dd}
 #replay{align-self:center;min-width:50px;gap:4px;color:#efffff;font-size:13px}#replay svg{width:17px}
 #wave{display:none;gap:3px;align-items:center;height:14px}
@@ -113,6 +113,7 @@ button,a{font-weight:600}
  .atmosphere{background:linear-gradient(0,#041329 0%,#041329fa 9%,#041529eb 18%,#04142600 42%)}
 }
 @media(max-width:370px){
+ #voiceNote{font-size:9px}.playing #wave{display:none}
  header{gap:8px;font-size:13px}header .book{font-size:12px;padding-left:8px}#sound span{display:none}#speech{font-size:14px}
  #dock{padding-left:10px;padding-right:10px}#teacher{gap:8px}
 }
@@ -166,7 +167,7 @@ button,a{font-weight:600}
 </header>
 <div id="intro">
 <div class="eyebrow"><span id="step">01 / 03</span><span class="progress"><i class="on"></i><i></i><i></i></span><span id="phase">选模型</span></div>
-<h1 id="question">哪个模型能贴合整个球筒？</h1>
+<h1 id="question">整个球筒，像哪种图形？</h1>
 </div>
 <div id="stage" tabindex="0" role="group" aria-label="球筒三维模型。拖动或用方向键旋转，按零复位。">
   <div id="floatShadow"></div>
@@ -186,7 +187,7 @@ button,a{font-weight:600}
 </main>
 <script src="court.js"></script>
 <script src="../vendor/three-r160.min.js"></script>
-<script src="forms.js"></script>
-<script src="from-life.js"></script>
+<script src="forms.js?v=2"></script>
+<script src="from-life.js?v=2"></script>
 </body>
 </html>
