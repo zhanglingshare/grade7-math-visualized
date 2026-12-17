@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>空间折叠工厂 · 正方体的11种展开图</title>
+<style>
+:root{
+  --bg:#0A1424; --line:rgba(255,255,255,.10);
+  --moon:#EAF0F8; --dim:#9DB0C8;
+  --jade:#2DD4BF; --amber:#FBBF24; --violet:#A78BFA;
+  --coral:#FB7185; --green:#4ADE80;
+  --glass-bg:linear-gradient(140deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
+  --glass-bd:1px solid rgba(255,255,255,.13);
+  --glass-sh:inset 0 1px 0 rgba(255,255,255,.20),0 10px 34px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;
+  background:radial-gradient(1200px 800px at 75% -10%,#13283f 0%,#0b1828 45%,#080f1c 100%);
+  color:var(--moon);font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+#app{display:flex;flex-direction:column;height:100%;position:relative;z-index:1;}
+
+/* 背景光晕：柔和彩色光斑，营造空间氛围 */
+#bgfx{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;}
+.blob{position:absolute;border-radius:50%;filter:blur(95px);opacity:.32;}
+.b1{width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;
+  background:radial-gradient(circle,#2dd4bf,transparent 70%);}
+.b2{width:42vmax;height:42vmax;right:-14vmax;top:8vmax;
+  background:radial-gradient(circle,#a78bfa,transparent 70%);opacity:.26;}
+.b3{width:38vmax;height:38vmax;left:18vmax;bottom:-18vmax;
+  background:radial-gradient(circle,#fbbf24,transparent 70%);opacity:.18;}
+.b4{width:30vmax;height:30vmax;right:22vmax;bottom:6vmax;
+  background:radial-gradient(circle,#fb7185,transparent 70%);opacity:.14;}
+
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);flex:0 0 auto;}
+header h1{font-size:17px;letter-spacing:.5px;display:flex;align-items:center;gap:9px;}
+header h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--jade);
+  box-shadow:0 0 12px rgba(45,212,191,.8);}
+header .sub{font-size:12px;color:var(--dim);}
+header .spacer{flex:1;}
+.hbtn{border:var(--glass-bd);background:rgba(255,255,255,.08);color:var(--moon);
+  border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.hbtn:active{transform:scale(.96);}
+
+main{flex:1;display:flex;min-height:0;}
+#stageWrap{flex:1;position:relative;min-width:0;min-height:0;}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab;}
+#stage:active{cursor:grabbing;}
+#stage canvas{display:block;width:100%;height:100%;}
+.hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--dim);
+  background:rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  padding:8px 12px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  pointer-events:none;line-height:1.6;}
+.hint b{color:var(--jade);font-weight:600;}
+
+/* 控制面板 */
+#panel{flex:0 0 310px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border-left:1px solid rgba(255,255,255,.10);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.12);
+  display:flex;flex-direction:column;gap:13px;padding:15px;overflow-y:auto;}
+.card{background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  border:var(--glass-bd);border-radius:18px;padding:14px;box-shadow:var(--glass-sh);}
+.card h3{font-size:12.5px;color:var(--dim);font-weight:600;margin-bottom:12px;
+  display:flex;align-items:center;gap:7px;letter-spacing:.5px;}
+.card h3::before{content:"";width:5px;height:5px;border-radius:2px;background:var(--amber);
+  box-shadow:0 0 8px rgba(251,191,36,.8);}
+
+/* 缩略图网格 */
+.netgroup{margin-bottom:10px;}
+.netgroup:last-child{margin-bottom:0;}
+.netgroup .gtitle{font-size:11px;color:var(--violet);margin-bottom:6px;}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.thumb{position:relative;aspect-ratio:1;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+  border-radius:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+.thumb.active{border-color:var(--jade);
+  background:linear-gradient(150deg,rgba(45,212,191,.28),rgba(45,212,191,.08));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 18px rgba(45,212,191,.35);}
+.thumb .mini{display:grid;gap:1px;}
+.thumb .cell{background:var(--dim);border-radius:1px;}
+.thumb.active .cell{background:var(--jade);}
+.thumb .num{position:absolute;top:4px;left:6px;font-size:9px;color:var(--dim);}
+
+/* 折叠控制 */
+.sliderRow{display:flex;align-items:center;gap:10px;}
+input[type=range]{flex:1;-webkit-appearance:none;height:7px;border-radius:4px;
+  background:linear-gradient(90deg,var(--jade) var(--pct,0%),rgba(255,255,255,.12) var(--pct,0%));
+  outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.35);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe3a3,var(--amber));
+  border:2px solid rgba(255,255,255,.5);
+  box-shadow:0 2px 10px rgba(251,191,36,.6),0 0 0 4px rgba(251,191,36,.12);cursor:pointer;}
+.pval{font-size:13px;color:var(--amber);min-width:42px;text-align:right;font-variant-numeric:tabular-nums;}
+.angleRow{margin-top:10px;font-size:11.5px;color:var(--dim);line-height:1.5;}
+.angleRow b{color:var(--amber);font-variant-numeric:tabular-nums;}
+.btnRow{display:flex;gap:9px;margin-top:12px;}
+.btn{flex:1;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.07);color:var(--moon);
+  border-radius:12px;padding:10px 4px;font-size:12.5px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);}
+.btn.primary{
+  background:linear-gradient(150deg,rgba(45,212,191,.4),rgba(45,212,191,.14));
+  border-color:rgba(45,212,191,.6);color:#dffbf7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 16px rgba(45,212,191,.3);}
+.btn:active{transform:scale(.96);}
+
+/* 状态 */
+.status{display:flex;align-items:flex-start;gap:10px;}
+.badge{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;
+  align-items:center;justify-content:center;font-size:18px;}
+.badge.work{background:rgba(251,191,36,.18);color:var(--amber);
+  border:1px solid rgba(251,191,36,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);}
+.badge.ok{background:rgba(74,222,128,.18);color:var(--green);
+  border:1px solid rgba(74,222,128,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);}
+.badge.err{background:rgba(251,113,133,.18);color:var(--coral);
+  border:1px solid rgba(251,113,133,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);}
+.status .txt{font-size:13px;line-height:1.5;}
+.status .txt b{display:block;margin-bottom:2px;}
+.status .txt span{color:var(--dim);font-size:11.5px;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px;}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;padding:10px 4px;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13);}
+.stat b{display:block;font-size:17px;color:var(--moon);}
+.stat label{font-size:10px;color:var(--dim);}
+.facelist{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.frow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);}
+.frow .sw{width:9px;height:9px;border-radius:2px;flex:0 0 auto;}
+.frow .arrow{margin-left:auto;color:var(--violet);font-variant-numeric:tabular-nums;}
+
+/* 竖屏：面板移到底部 */
+@media (max-width:760px),(orientation:portrait){
+  main{flex-direction:column;}
+  #stageWrap{flex:1 1 auto;}
+  #panel{flex:0 0 auto;border-left:none;border-top:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+    max-height:47vh;overflow-y:auto;}
+  .thumbs{grid-template-columns:repeat(6,1fr);}
+}
+
+/* ===== 自由拼网 overlay ===== */
+#freeOverlay{position:fixed;inset:0;
+  background:rgba(8,15,26,.72);
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  z-index:50;display:none;flex-direction:column;overflow-y:auto;}
+#freeOverlay.show{display:flex;}
+.foHead{display:flex;align-items:center;gap:12px;padding:16px 20px;
+  border-bottom:1px solid rgba(255,255,255,.1);flex:0 0 auto;position:sticky;top:0;
+  background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);z-index:2;}
+.foHead h2{font-size:16px;}
+.foHead .sp{flex:1;}
+.foBody{padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;
+  max-width:620px;margin:0 auto;}
+#freeGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(92vw,480px);
+  touch-action:manipulation;}
+.gcell{aspect-ratio:1;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);cursor:pointer;padding:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
+.gcell.on{
+  background:linear-gradient(150deg,#5ee7d6,#2dd4bf);border-color:rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 16px rgba(45,212,191,.45);}
+.gcell:active{transform:scale(.92);}
+.foVerdict{width:min(92vw,480px);border-radius:18px;padding:16px;
+  border:1px solid rgba(255,255,255,.13);
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:var(--glass-sh);display:flex;gap:12px;align-items:flex-start;}
+.foVerdict .vb{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:20px;}
+.vb.neutral{background:rgba(255,255,255,.08);color:var(--dim);border:1px solid rgba(255,255,255,.12);}
+.vb.ok{background:rgba(74,222,128,.18);color:var(--green);border:1px solid rgba(74,222,128,.35);}
+.vb.err{background:rgba(251,113,133,.18);color:var(--coral);border:1px solid rgba(251,113,133,.35);}
+.foVerdict .vt b{display:block;font-size:14px;margin-bottom:4px;}
+.foVerdict .vt span{font-size:12px;color:var(--dim);line-height:1.5;display:block;}
+.foBtns{display:flex;gap:10px;width:min(92vw,480px);}
+.foBtns .btn{flex:1;padding:13px 6px;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.foCount{font-size:13px;color:var(--dim);}
+.foCount b{color:var(--amber);}
+</style>
+</head>
+<body>
+<div id="bgfx">
+  <span class="blob b1"></span><span class="blob b2"></span>
+  <span class="blob b3"></span><span class="blob b4"></span>
+</div>
+<div id="app">
+  <header>
+    <h1><span class="dot"></span>空间折叠工厂</h1>
+    <span class="sub">正方体 · 11 种展开图 · 确定性几何判定</span>
+    <span class="spacer"></span>
+    <button class="hbtn" id="openFree">自由拼网</button>
+    <button class="hbtn" id="resetView">复位视角</button>
+  </header>
+  <main>
+    <div id="stageWrap">
+      <div id="stage"></div>
+      <div class="hint">空白处<b>单指拖动</b>旋转视角 · <b>双指捏合</b>缩放<br>拖<b>面</b>或滑杆控制折叠 · 折到闭合由引擎判定</div>
+    </div>
+    <aside id="panel">
+      <div class="card">
+        <h3>选择展开图</h3>
+        <div id="netList"></div>
+      </div>
+      <div class="card">
+        <h3>折叠控制</h3>
+        <div class="sliderRow">
+          <input type="range" id="foldSlider" min="0" max="1000" value="0">
+          <span class="pval" id="pval">0%</span>
+        </div>
+        <div class="angleRow">每个铰链旋转 <b id="angleVal">0°</b>（共 5 条铰链，各转 90°）</div>
+        <div class="btnRow">
+          <button class="btn" id="btnOpen">展开</button>
+          <button class="btn primary" id="btnPlay">播放</button>
+          <button class="btn" id="btnClose">折叠</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>引擎判定</h3>
+        <div class="status">
+          <div class="badge work" id="badge">◔</div>
+          <div class="txt">
+            <b id="statusTitle">已展开</b>
+            <span id="statusDesc">拖动滑块，把 6 个面折成正方体</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>6</b><label>面</label></div>
+          <div class="stat"><b>5</b><label>铰链</label></div>
+          <div class="stat"><b id="ovStat">0</b><label>重叠</label></div>
+        </div>
+        <div class="facelist" id="facelist"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- 自由拼网 overlay -->
+<div id="freeOverlay">
+  <div class="foHead">
+    <h2>自由拼网</h2>
+    <span class="sp"></span>
+    <button class="hbtn" id="foClose">返回</button>
+  </div>
+  <div class="foBody">
+    <div class="foCount">已放置 <b id="foCount">0</b> / 6 个面（点格子添加，再点取消）</div>
+    <div id="freeGrid"></div>
+    <div class="foVerdict" id="foVerdict">
+      <div class="vb neutral" id="foBadge">·</div>
+      <div class="vt">
+        <b id="foTitle">开始拼网</b>
+        <span id="foDesc">在网格上放 6 个相连的面，看能不能折成正方体</span>
+      </div>
+    </div>
+    <div class="foBtns">
+      <button class="btn" id="foClear">清空</button>
+      <button class="btn primary" id="foTry" disabled>试折这个网</button>
+    </div>
+  </div>
+</div>
+
+<script src="../vendor/three-r160.min.js"></script>
+<script src="./fold-engine.js"></script>
+<script>
+(function(){
+'use strict';
+const NETS=[[[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]],[[0,0],[0,1],[1,1],[1,2],[1,3],[2,1]],[[0,0],[0,1],[1,1],[1,2],[1,3],[2,2]],[[0,0],[0,1],[1,1],[1,2],[1,3],[2,3]],[[0,0],[0,1],[0,2],[1,2],[1,3],[1,4]],[[0,0],[1,0],[1,1],[1,2],[1,3],[2,0]],[[0,0],[1,0],[1,1],[1,2],[1,3],[2,1]],[[0,0],[1,0],[1,1],[1,2],[1,3],[2,2]],[[0,0],[1,0],[1,1],[1,2],[1,3],[2,3]],[[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]],[[0,1],[1,0],[1,1],[1,2],[1,3],[2,2]]];
+const TYPES=['2-2-2','2-3-1','2-3-1','2-3-1','3-3','1-4-1','1-4-1','1-4-1','1-4-1','1-4-1','1-4-1'];
+const FACE_NAMES=['底面','顶面','前面','右面','后面','左面'];
+const ARROW={up:'↑',down:'↓',fwd:'↓z',back:'↑z',right:'+x',left:'-x'};
+
+// ---------- 缩略图 ----------
+const netList=document.getElementById('netList');
+const groups={};
+NETS.forEach((net,i)=>{(groups[TYPES[i]]=groups[TYPES[i]]||[]).push({net,i});});
+let thumbEls=[];
+Object.keys(groups).sort((a,b)=>({ '1-4-1':0,'2-3-1':1,'2-2-2':2,'3-3':3}[a])-({ '1-4-1':0,'2-3-1':1,'2-2-2':2,'3-3':3}[b])).forEach(t=>{
+  const wrap=document.createElement('div');wrap.className='netgroup';
+  wrap.innerHTML='<div class="gtitle">'+t+' 型 · '+groups[t].length+'</div>';
+  const grid=document.createElement('div');grid.className='thumbs';
+  groups[t].forEach(({net,i})=>{
+    const mr=Math.min(...net.map(a=>a[0])),mc=Math.min(...net.map(a=>a[1]));
+    const nr=Math.max(...net.map(a=>a[0]))-mr+1,nc=Math.max(...net.map(a=>a[1]))-mc+1;
+    const el=document.createElement('div');el.className='thumb';
+    const mini=document.createElement('div');mini.className='mini';
+    mini.style.gridTemplateColumns='repeat('+nc+',1fr)';
+    mini.style.gridTemplateRows='repeat('+nr+',1fr)';
+    for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){
+      const cell=document.createElement('div');cell.className='cell';
+      const on=net.some(a=>a[0]-mr===r&&a[1]-mc===c);
+      cell.style.visibility=on?'visible':'hidden';
+      cell.style.width=cell.style.height='9px';
+      mini.appendChild(cell);
+    }
+    el.appendChild(mini);
+    const num=document.createElement('span');num.className='num';num.textContent=i+1;el.appendChild(num);
+    el.addEventListener('click',()=>selectNet(i));
+    grid.appendChild(el);thumbEls[i]=el;
+  });
+  wrap.appendChild(grid);netList.appendChild(wrap);
+});
+
+// ---------- Three 场景 ----------
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(46,1,0.1,200);
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(6,10,7);scene.add(key);
+const fill=new THREE.DirectionalLight(0x88bbff,0.4);fill.position.set(-7,-4,-6);scene.add(fill);
+
+// 环境贴图：冷暖柔光，让玻璃有可反射/折射的内容
+function makeEnv(){
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;
+  const g=cv.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,256);
+  bg.addColorStop(0,'#1b3a55');bg.addColorStop(.5,'#0d1b2c');bg.addColorStop(1,'#070e18');
+  g.fillStyle=bg;g.fillRect(0,0,512,256);
+  const glow=(x,y,r,color)=>{const rad=g.createRadialGradient(x,y,0,x,y,r);
+    rad.addColorStop(0,color);rad.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=rad;g.fillRect(x-r,y-r,r*2,r*2);};
+  glow(120,70,120,'rgba(120,230,220,.55)');
+  glow(400,90,130,'rgba(167,139,250,.5)');
+  glow(256,200,140,'rgba(251,191,36,.35)');
+  const tex=new THREE.CanvasTexture(cv);
+  tex.mapping=THREE.EquirectangularReflectionMapping;
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  const env=pmrem.fromEquirectangular(tex).texture;
+  tex.dispose();pmrem.dispose();return env;
+}
+scene.environment=makeEnv();
+
+// 参考地面（很淡的紫罗兰网格，体现空间）
+const ground=new THREE.GridHelper(24,24,0x3a5a82,0x22384f);
+ground.material.transparent=true;ground.material.opacity=0.35;ground.position.y=-0.06;scene.add(ground);
+
+// 模型容器：通过反向偏移让任意折叠状态都居中
+const modelContainer=new THREE.Group();scene.add(modelContainer);
+const FOCUS=new THREE.Vector3(0,1,0);
+
+// 面
+const THICK=0.08;
+const faceGeo=new THREE.BoxGeometry(2,THICK,2);
+const edgeGeo=new THREE.EdgesGeometry(faceGeo);
+const labelGeo=new THREE.PlaneGeometry(1.5,1.5);
+function makeLabelTexture(text){
+  const cv=document.createElement('canvas');cv.width=cv.height=256;
+  const g=cv.getContext('2d');
+  g.clearRect(0,0,256,256);
+  g.fillStyle='rgba(226,232,240,0.92)';
+  g.font='bold 120px -apple-system,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(text,128,138);
+  const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;return tex;
+}
+let faces=[];
+// 引擎坐标（modelContainer 局部，仅平移不旋转）用的数组向量工具
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const vneg=a=>[-a[0],-a[1],-a[2]];
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const ARC_R=0.55,ARC_SEG=24;
+function makeArcGeometry(){
+  const pts=[];
+  for(let i=0;i<=ARC_SEG;i++){
+    const a=(i/ARC_SEG)*Math.PI/2;
+    pts.push(new THREE.Vector3(ARC_R*Math.cos(a),ARC_R*Math.sin(a),0));
+  }
+  return new THREE.BufferGeometry().setFromPoints(pts);
+}
+function makeAngleSprite(){
+  const cv=document.createElement('canvas');cv.width=128;cv.height=128;
+  const g=cv.getContext('2d');
+  const tex=new THREE.CanvasTexture(cv);
+  const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});
+  const sp=new THREE.Sprite(mat);sp.scale.set(0.5,0.5,0.5);
+  return {sp,set(txt){g.clearRect(0,0,128,128);g.fillStyle='#FBBF24';
+    g.font='bold 52px sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(txt,64,68);tex.needsUpdate=true;}};
+}
+function buildFaces(net){
+  faces.forEach(f=>{
+    modelContainer.remove(f.group);
+    f.edge.material.dispose();
+    if(f.hinge)f.hinge.material.dispose();
+    if(f.arc){modelContainer.remove(f.arc.group);f.arc.line.geometry.dispose();
+      f.arc.line.material.dispose();f.arc.sp.sp.material.map.dispose();f.arc.sp.sp.material.dispose();}
+    f.label.material.map.dispose();f.label.material.dispose();
+  });
+  faces=[];
+  const root=net.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
+  const {parent,dir}=FoldEngine.buildTree(net,root);
+  // 按 BFS 顺序给每个面编号（根=0）
+  const order=FoldEngine.buildTree(net,root).order;
+  const idxOf={};order.forEach((rc,k)=>idxOf[rc.join(',')]=k);
+  const hingeMat=new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0x7a5200,
+    roughness:0.4,metalness:0.3});
+  net.forEach(rc=>{
+    const k=rc.join(',');
+    const group=new THREE.Group();
+    const isRoot=parent[k]===null;
+    const mat=new THREE.MeshPhysicalMaterial({
+      color:isRoot?0x2dd4bf:0xeef4fb,
+      roughness:isRoot?0.28:0.22,metalness:0,
+      transmission:isRoot?0.6:0.82,thickness:1.1,ior:1.4,
+      clearcoat:1,clearcoatRoughness:0.18,
+      transparent:true,envMapIntensity:1.15,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(faceGeo,mat);group.add(mesh);
+    const edge=new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:0xe2e8f0}));
+    group.add(edge);
+    // 铰链边琥珀金高亮（该面与父面共享的那条边）
+    let hinge=null;
+    if(!isRoot){
+      const d=dir[k];
+      const alongV=d==='E'||d==='W';
+      const hg=new THREE.BoxGeometry(alongV?0.12:2.06,0.1,alongV?2.06:0.12);
+      hinge=new THREE.Mesh(hg,hingeMat);
+      const pos={E:[-1,0],W:[1,0],S:[0,-1],N:[0,1]}[d];
+      hinge.position.set(pos[0],THICK/2,pos[1]);
+      group.add(hinge);
+    }
+    const label=new THREE.Mesh(labelGeo,new THREE.MeshBasicMaterial({
+      map:makeLabelTexture(String(idxOf[k]+1)),transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+    label.rotation.x=-Math.PI/2;label.position.y=THICK/2+0.002;group.add(label);
+    modelContainer.add(group);
+    // 角度弧（非根面）
+    let arc=null;
+    if(!isRoot){
+      const ag=new THREE.Group();
+      const line=new THREE.Line(makeArcGeometry(),
+        new THREE.LineBasicMaterial({color:0xfbbf24}));
+      const sp=makeAngleSprite();
+      ag.add(line);ag.add(sp.sp);
+      modelContainer.add(ag);
+      arc={group:ag,line,sp};
+    }
+    faces.push({key:k,group,mat,edge,hinge,label,arc,dir:dir[k],idx:idxOf[k]});
+  });
+}
+
+// ---------- 状态 ----------
+let curNet=0,p=0,playing=false,playDir=1,customNet=null;
+const getNet=()=>customNet||NETS[curNet];
+const slider=document.getElementById('foldSlider'),pval=document.getElementById('pval'),
+  angleVal=document.getElementById('angleVal');
+const badge=document.getElementById('badge'),statusTitle=document.getElementById('statusTitle'),
+  statusDesc=document.getElementById('statusDesc'),ovStat=document.getElementById('ovStat'),
+  facelist=document.getElementById('facelist');
+
+function applyFaces(){
+  const net=getNet();
+  const root=net.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
+  const {T}=FoldEngine.fold(net,p,root);
+  const {parent}=FoldEngine.buildTree(net,root);
+  const m=new THREE.Matrix4();
+  let mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+  faces.forEach(f=>{
+    const t=T[f.key];if(!t)return;
+    const neg=[-t.n[0],-t.n[1],-t.n[2]];
+    m.makeBasis(new THREE.Vector3(...t.u),new THREE.Vector3(...neg),new THREE.Vector3(...t.v));
+    f.group.quaternion.setFromRotationMatrix(m);
+    f.group.position.set(...t.o);
+    f.mat.color.setHex(f.idx===0?0x2dd4bf:0xdfe8f2);
+    for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],t.o[i]);mx[i]=Math.max(mx[i],t.o[i]);}
+  });
+  // 反向偏移：把当前包围盒中心移到 FOCUS
+  const bc=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+  modelContainer.position.set(FOCUS.x-bc[0],FOCUS.y-bc[1],FOCUS.z-bc[2]);
+  // 更新角度弧
+  faces.forEach(f=>{
+    if(!f.arc)return;
+    const P=T[parent[f.key]],d=f.dir,pu=P.u,pv=P.v,po=P.o;
+    let H,s0,aeff;
+    if(d==='E'){H=vadd(po,pu);s0=pu;aeff=pv;}
+    else if(d==='W'){H=vsub(po,pu);s0=vneg(pu);aeff=vneg(pv);}
+    else if(d==='S'){H=vadd(po,pv);s0=pv;aeff=vneg(pu);}
+    else{H=vsub(po,pv);s0=vneg(pv);aeff=pu;}
+    const ag=f.arc.group;ag.position.set(...H);
+    const yAxis=vcross(aeff,s0);
+    m.makeBasis(new THREE.Vector3(...s0),new THREE.Vector3(...yAxis),new THREE.Vector3(...aeff));
+    ag.quaternion.setFromRotationMatrix(m);
+    f.arc.line.geometry.setDrawRange(0,1+Math.round(ARC_SEG*p));
+    const aa=p*Math.PI/2;
+    f.arc.sp.sp.position.set(ARC_R*Math.cos(aa),ARC_R*Math.sin(aa),0);
+    f.arc.sp.set(Math.round(p*90)+'°');
+    const vis=p>0.01;f.arc.line.visible=vis;f.arc.sp.sp.visible=vis;
+  });
+}
+
+function vecName(n){
+  if(n[1]<-0.9)return['朝下','↓'];if(n[1]>0.9)return['朝上','↑'];
+  if(n[2]>0.9)return['朝前','+z'];if(n[2]<-0.9)return['朝后','-z'];
+  if(n[0]>0.9)return['朝右','+x'];if(n[0]<-0.9)return['朝左','-x'];return['—','·'];
+}
+function updateStatus(){
+  const net=getNet();
+  const root=net.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
+  const closed=FoldEngine.isClosedAt(net,root);
+  const nearClose=p>0.995;
+  // 重叠检测
+  const {T}=FoldEngine.fold(net,p,root);
+  const cs=new Set(Object.values(T).map(t=>FoldEngine.K(t.o)));
+  const overlap=6-cs.size;ovStat.textContent=overlap;
+  if(nearClose&&closed){
+    badge.className='badge ok';badge.textContent='✓';
+    statusTitle.textContent='闭合成功';
+    statusDesc.textContent='6 个面无重叠，外法线全部朝外，围成正方体';
+  }else if(overlap>0){
+    badge.className='badge err';badge.textContent='!';
+    statusTitle.textContent='出现重叠';statusDesc.textContent='有面占据同一位置';
+  }else{
+    badge.className='badge work';badge.textContent='◔';
+    statusTitle.textContent=p<0.005?'已展开':'折叠中';
+    statusDesc.textContent='折叠进度 '+Math.round(p*100)+'%，继续向闭合推进';
+  }
+  // 面列表
+  const order=FoldEngine.buildTree(net,root).order;
+  facelist.innerHTML='';
+  order.forEach((rc,k)=>{
+    const t=T[rc.join(',')];const[nm,ar]=vecName(t.n);
+    const row=document.createElement('div');row.className='frow';
+    const color=k===0?'var(--jade)':'var(--moon)';
+    row.innerHTML='<span class="sw" style="background:'+color+'"></span>面 '+(k+1)+
+      '<span class="arrow">'+nm+' '+ar+'</span>';
+    facelist.appendChild(row);
+  });
+}
+
+function setP(v,fromSlider){
+  p=Math.max(0,Math.min(1,v));
+  if(!fromSlider)slider.value=Math.round(p*1000);
+  slider.style.setProperty('--pct',(p*100)+'%');
+  pval.textContent=Math.round(p*100)+'%';
+  angleVal.textContent=Math.round(p*90)+'°';
+  applyFaces();updateStatus();
+}
+slider.addEventListener('input',()=>{stopPlay();setP(slider.value/1000,true);});
+
+// ---------- 相机轨道 ----------
+let theta=0.7,phi=1.05,radius=10;const target=new THREE.Vector3(0,1,0);
+function updateCamera(){
+  const sp=Math.sin(phi);
+  camera.position.set(
+    target.x+radius*sp*Math.sin(theta),
+    target.y+radius*Math.cos(phi),
+    target.z+radius*sp*Math.cos(theta));
+  camera.lookAt(target);
+}
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);new ResizeObserver(resize).observe(stage);
+
+// 指针：空白旋转，命中面则垂直拖拽折叠
+const raycaster=new THREE.Raycaster();const ndc=new THREE.Vector2();
+let pointers=new Map(),mode=null,lastX=0,lastY=0,pinchDist=0;
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+renderer.domElement.addEventListener('pointerdown',e=>{
+  renderer.domElement.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1){
+    lastX=e.clientX;lastY=e.clientY;
+    const hit=pickFace(e);mode=hit?'fold':'orbit';
+  }else if(pointers.size===2){
+    const pts=[...pointers.values()];pinchDist=dist(pts[0],pts[1]);mode='pinch';
+  }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const pts=[...pointers.values()];const d=dist(pts[0],pts[1]);
+    if(pinchDist){radius=Math.max(4,Math.min(20,radius*pinchDist/d));}
+    pinchDist=d;return;
+  }
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+  if(mode==='orbit'){theta-=dx*0.008;phi=Math.max(0.15,Math.min(Math.PI-0.15,phi-dy*0.008));}
+  else if(mode==='fold'){stopPlay();setP(p-dy*0.006);}
+});
+function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;if(pointers.size===0)mode=null;}
+renderer.domElement.addEventListener('pointerup',endPointer);
+renderer.domElement.addEventListener('pointercancel',endPointer);
+renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(4,Math.min(20,radius+e.deltaY*0.01));e.preventDefault();},{passive:false});
+function pickFace(e){
+  const r=stage.getBoundingClientRect();
+  ndc.x=((e.clientX-r.left)/r.width)*2-1;ndc.y=-((e.clientY-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(ndc,camera);
+  const meshes=faces.map(f=>f.group.children[0]);
+  return raycaster.intersectObjects(meshes,false).length>0;
+}
+
+// ---------- 选择 / 按钮 ----------
+function selectNet(i){
+  curNet=i;customNet=null;stopPlay();
+  thumbEls.forEach((el,k)=>el.classList.toggle('active',k===i));
+  buildFaces(NETS[i]);setP(0);
+}
+function stopPlay(){playing=false;document.getElementById('btnPlay').textContent='播放';}
+document.getElementById('btnOpen').addEventListener('click',()=>{stopPlay();animateTo(0);});
+document.getElementById('btnClose').addEventListener('click',()=>{stopPlay();animateTo(1);});
+document.getElementById('btnPlay').addEventListener('click',e=>{
+  playing=!playing;e.target.textContent=playing?'暂停':'播放';playDir=p>=1?-1:1;
+});
+document.getElementById('resetView').addEventListener('click',()=>{theta=0.7;phi=1.05;radius=10;});
+let animTarget=null;
+function animateTo(v){animTarget=v;}
+
+// ---------- 主循环（基于时间增量，帧率无关） ----------
+let lastTime=performance.now();
+function loop(){
+  requestAnimationFrame(loop);
+  const now=performance.now();
+  let dt=(now-lastTime)/1000;lastTime=now;dt=Math.min(dt,0.1);
+  if(playing){
+    p+=playDir*dt*0.7;
+    if(p>=1){p=1;playDir=-1;}if(p<=0){p=0;playDir=1;}
+    setP(p);
+  }else if(animTarget!==null){
+    const d=animTarget-p,step=dt*0.9;
+    if(Math.abs(d)<=step){setP(animTarget);animTarget=null;}
+    else{setP(p+Math.sign(d)*step);}
+  }
+  updateCamera();renderer.render(scene,camera);
+}
+
+// ---------- 自由拼网 ----------
+const freeOverlay=document.getElementById('freeOverlay'),
+  freeGrid=document.getElementById('freeGrid'),
+  foCount=document.getElementById('foCount'),
+  foBadge=document.getElementById('foBadge'),
+  foTitle=document.getElementById('foTitle'),
+  foDesc=document.getElementById('foDesc'),
+  foTry=document.getElementById('foTry');
+const GRID_N=7;let freeSet=new Set();const cellEls={};
+for(let r=0;r<GRID_N;r++)for(let c=0;c<GRID_N;c++){
+  const b=document.createElement('button');b.className='gcell';
+  b.addEventListener('click',()=>toggleCell(r,c));
+  freeGrid.appendChild(b);cellEls[r+','+c]=b;
+}
+function toggleCell(r,c){
+  const k=r+','+c;
+  if(freeSet.has(k))freeSet.delete(k);else{if(freeSet.size>=6)return;freeSet.add(k);}
+  refreshFree();
+}
+const currentFreeCells=()=>[...freeSet].map(s=>s.split(',').map(Number));
+function hasTian(net){
+  const s=new Set(net.map(a=>a.join(',')));
+  return net.some(([r,c])=>s.has(r+','+(c+1))&&s.has((r+1)+','+c)&&s.has((r+1)+','+(c+1)));
+}
+function setVerdict(cls,sym,title,desc,canTry){
+  foBadge.className='vb '+cls;foBadge.textContent=sym;
+  foTitle.textContent=title;foDesc.textContent=desc;foTry.disabled=!canTry;
+}
+function refreshFree(){
+  const cells=currentFreeCells();foCount.textContent=cells.length;
+  Object.entries(cellEls).forEach(([k,el])=>el.classList.toggle('on',freeSet.has(k)));
+  if(cells.length<6){
+    setVerdict('neutral','·',cells.length===0?'开始拼网':'继续放置',
+      cells.length===0?'在网格上放 6 个相连的面，看能不能折成正方体'
+      :'已放 '+cells.length+' 个，还需 '+(6-cells.length)+' 个',false);return;
+  }
+  if(FoldEngine.buildTree(cells).visited<6){
+    setVerdict('err','!','不连通','6 个面必须通过边连成一个整体，不能只靠角接触',false);return;
+  }
+  if(hasTian(cells)){
+    setVerdict('err','!','含田字格','2×2 紧挨着的四个面，折叠时会互相冲突，无法围成正方体',false);return;
+  }
+  if(FoldEngine.canFold(cells)){
+    setVerdict('ok','✓','可以折成正方体','连通、无田字格，折叠后严格闭合、外法线朝外',true);return;
+  }
+  setVerdict('err','!','折叠会重叠','折到最后有面会撞在一起，围不成正方体',false);
+}
+document.getElementById('openFree').addEventListener('click',()=>{
+  freeOverlay.classList.add('show');refreshFree();
+});
+document.getElementById('foClose').addEventListener('click',()=>freeOverlay.classList.remove('show'));
+document.getElementById('foClear').addEventListener('click',()=>{freeSet.clear();refreshFree();});
+foTry.addEventListener('click',()=>{
+  const net=currentFreeCells();customNet=net;stopPlay();
+  thumbEls.forEach(el=>el.classList.remove('active'));
+  buildFaces(net);setP(0);freeOverlay.classList.remove('show');
+});
+
+// 初始化
+selectNet(0);resize();updateCamera();loop();
+})();
+</script>
+</body>
+</html>
