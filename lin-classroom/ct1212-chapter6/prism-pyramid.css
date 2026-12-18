@@ -1,0 +1,47 @@
+#lesson[data-step] #sky{filter:none}
+.dusk{background:linear-gradient(0deg,#051226 0%,#051226b8 16%,transparent 34%),linear-gradient(116deg,#01132b4a,transparent 36%)}
+#intro{max-width:27vw}
+#stage[data-near="pick"]{cursor:pointer}
+#lesson[data-step] #tools{bottom:0}
+#tools button{background:#061a31da}
+#tip{letter-spacing:.025em}
+#caption,#captions{pointer-events:none}
+#captions{position:absolute;inset:0;text-shadow:0 1px 4px #000,0 1px 12px #000;display:flex}
+#captions span{position:absolute;transform:translateX(-50%);font-size:clamp(14px,1.5vw,21px);font-weight:650;letter-spacing:.08em;color:var(--ice)}
+#captions span+span{color:var(--honey)}
+#pick{font-size:16px;min-width:130px;padding:0 13px;flex:none}
+#pick:before{content:"";width:11px;height:11px;border-radius:50%;border:1.5px solid #fff6ca;background:#ffb23c;box-shadow:0 0 9px #ffbc5fb0,0 0 0 3px #b36c2c}
+#pick{color:#fff3d6;background:linear-gradient(115deg,#463734,#302d33);border-color:#b99463}
+#lesson .cta.gold{color:#152839}
+#lesson[data-step="3"] #actions .cta:not(.gold){flex:auto}
+#lesson[data-step="3"] #actions .cta.gold{flex:1.2;min-width:85px}
+#lesson[data-step] .adjust{margin-right:5px}
+@media(max-width:980px),(max-aspect-ratio:6/5),(max-height:630px) and (orientation:landscape){
+ #intro{max-width:none}
+}
+@media(max-width:600px){
+ #tip{font-size:12px;gap:4px}
+ #pick{font-size:14px;min-width:90px;padding:0 10px;gap:8px}
+ #pick:before{width:9px;height:9px}
+ .adjust button{font-size:13px}
+ #actions .cta svg{width:17px;height:17px}
+ .dusk{background:linear-gradient(0,#041326 1%,#07162ac4 21%,transparent 46%)}
+}
+@media(orientation:landscape) and (max-height:630px){
+ .dusk{background:linear-gradient(90deg,transparent 14%,#05162a40 39%,#061629ed 55%,#06122afc)}
+ #pick{font-size:13px;min-width:78px;padding:0 8px;gap:7px}
+ #pick:before{width:8px;height:8px}
+ #tip{font-size:11px;gap:4px}
+}
+@media(max-width:365px), (max-width:751px) and (orientation:landscape){
+ #tip svg,.cta svg{display:none}
+ .cta{gap:4px;font-size:14px}
+ #tools button{padding:0 9px}
+ #tools{gap:5px}
+ #pick{min-width:78px;font-size:13px;padding:0 9px}
+}
+@media(max-width:585px) and (orientation:landscape){
+ #side svg,#reset svg,#pick:before{display:none}
+ #pick{min-width:58px;padding:0 5px}
+ .cta,#actions .cta{font-size:12px}
+}

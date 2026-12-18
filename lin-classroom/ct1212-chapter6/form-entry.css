@@ -40,3 +40,35 @@
  .book-pair .form-entry b{font-size:17px}.book-pair .form-entry small{font-size:10px}
  .book-pair .plane-entry img{width:35%}
 }
+/* 6.1.1 · p.151, figures 2–3 */
+.book-three .solid-entry{--tone:#b5ffde;border-color:#548e8a;background:radial-gradient(ellipse at 84% 60%,#3a927d,#164d4c 40%,#0c2e3c 82%)}
+.book-three .solid-entry small{color:#c5efeb}
+.book-three .solid-entry:before{background:repeating-linear-gradient(60deg,transparent 0 23px,#9dfce614 23px 24px),repeating-linear-gradient(-60deg,transparent 0 23px,#9dfce617 23px 24px)}
+.book-three .solid-entry:after{display:none}
+.book-three .form-entry.solid-entry img{width:38%;height:auto;max-width:146px;right:3%;top:51%;transform:translateY(-50%) rotate(-4deg);filter:drop-shadow(0 5px 5px #0005)}
+.book-three .form-info{position:relative;z-index:1}
+@media(min-width:767px){
+ .book-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .book-three .form-entry{padding:13px 14px;min-height:149px;align-items:stretch}
+ .book-three .form-entry .form-info{gap:7px}
+ .book-three .form-entry b{font-size:clamp(17px,2.07vw,21px)}
+ .book-three .form-entry small{font-size:11px;letter-spacing:0}
+ .book-three .form-launch{font-size:13px;margin-top:auto;margin-bottom:8px}
+ .book-three #formLesson img{height:69%;top:auto;right:18%;bottom:2%}
+ .book-three #formLesson:after{right:2%;top:48%}
+ .book-three #planeLesson img,.book-three #solidLesson img{top:auto;bottom:4%;height:auto;max-height:49%;width:37%;right:2%;transform:none;object-fit:contain}
+ .book-three #solidLesson img{right:3%;width:39%}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) and (min-width:767px){
+ .book-three #planeLesson:hover img,.book-three #solidLesson:hover img{transform:translateY(-4%) rotate(-4deg)}
+}
+@media(max-width:766px){
+ .book-three .form-entry{min-height:101px;padding-top:10px;padding-bottom:10px}
+ .book-three .form-entry small{font-size:10px}
+ .book-three .form-entry .form-launch{font-size:13px}
+}
+@media(max-width:374px){
+ .book-three .form-entry small{font-size:9.5px}
+ .book-three .form-entry b{font-size:16px}
+ .book-three .form-entry.solid-entry img{width:34%}
+}
