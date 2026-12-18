@@ -5464,7 +5464,7 @@ function drawAngles7(o){
   ctx.fillStyle=GR;
   ctx.fillText('A', C.x+Math.cos(aA)*(R_A+22), C.y+Math.sin(aA)*(R_A+22) + (waveMode==='boc'&&span===90?8:0));
   ctx.fillText('B', C.x+Math.cos(aB)*(R_B+22), C.y+Math.sin(aB)*(R_B+22) + (waveMode==='boc'&&span===90?8:0));
-  ctx.fillStyle=ICE; ctx.fillText('C', C.x+Math.cos(aI)*(246), C.y+Math.sin(aI)*246-6);
+  if(waveMode!=='cod'){ ctx.fillStyle=ICE; ctx.fillText('C', C.x+Math.cos(aI)*(246), C.y+Math.sin(aI)*246-6); }
   if(waveMode==='cod'){
     // C 标在 OC 中段旁（避开指挥机与护盾），D 标在 OD 箭头外侧
     var lc=polar(C,98,deg2rad(ocDeg));
