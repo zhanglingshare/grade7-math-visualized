@@ -182,16 +182,17 @@ function search(back=false,auto=true){
   state('search',title,text,509,auto);
   tool('reset','复位',reset);
   button('hint','给我提示',hint,false,'guide');
-  button('flip','翻到底面',flip,true,'flip');
+  button('flipView','翻到底面',flip,true,'flipIcon');
   flipLabel();
   if(back&&prev)move({lift:0},490,t=>{if(t===1)s.face=-1});
   else{s.lift=0;s.face=-1}
 }
 function flipLabel(tilt=s.tilt){
-  const a=$('flip');
+  const a=$('flipView');
   if(mode!=='search'||!a)return;
   const text=tilt<-.12?'转回上方':'翻到底面';
-  if(a.querySelector('span').textContent!==text)a.querySelector('span').textContent=text
+  const label=a.querySelector('span');
+  if(label&&label.textContent!==text)label.textContent=text
 }
 function freeze(){
   anim=null;s.enter=1;
