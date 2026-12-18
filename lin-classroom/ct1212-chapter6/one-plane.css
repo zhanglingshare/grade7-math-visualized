@@ -127,3 +127,8 @@ h1{font-size:clamp(27px,3.12vw,46px);letter-spacing:.015em;font-weight:760;line-
 @media(max-width:620px) and (orientation:landscape){#tools{gap:4px}#tools button{padding:0 7px}#tip svg,.answer svg,#actions .cta svg{display:none}#progress i{width:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #go:disabled{background:#193047;border-color:#375067;color:#b4c5d7;filter:none}
+
+@media(min-width:981px) and (min-aspect-ratio:6/5) and (min-height:631px){
+ #intro h1{white-space:pre-line;text-wrap:balance}
+ #intro{max-width:min(27vw,380px)}
+}

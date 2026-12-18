@@ -120,15 +120,22 @@ function layout(w,h,s){
   const a=s.az,b=s.el,ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
   const phone=w<=660,wide=s.wide??(!phone&&w>980&&w/(h+250)>1.2);
   const room=h-(wide?6:47),ox=w*(wide?.537:.5);
-  const r=tilt*s.fold,rg=tilt*s.grid;
+  const r=tilt*s.fold,rg=tilt*s.grid+(s.probe||0)*Math.atan(H);
   const aim=s.anchor??(1-s.fold);
   // Project all guide corners before choosing a scale. During the height experiment
   // both possible extremes of the vertex are always included. The foot stays still.
   function project(x,y,z){return [x*ca-z*sa,(x*sa+z*ca)*sb-y*cb]}
   const midX=project(...lift(0,0,r))[0];
   const all=[project(0,H*aim,0)];
+  // Orthographic X is monotone in cos(angle). For Y, also include the
+  // stationary point of ca*sb*cos(angle)+cb*sin(angle) if the plane reaches it.
+  const sweep=s.fixed?Math.atan(H):r;
+  const peak=Math.atan2(cb,ca*sb);
+  const bounds=sweep>0?[0,sweep]:[rg];
+  if(peak>0&&peak<sweep)bounds.push(peak);
   for(const [x,z] of corners){
-    all.push(project(...lift(x,z,r)),project(...lift(extent*x,extent*z,rg)))
+    all.push(project(...lift(x,z,r)));
+    for(const angle of bounds)all.push(project(...lift(extent*x,extent*z,angle)))
   }
   const bottom=max(...all.map(p=>p[1])),top=min(...all.map(p=>p[1]));
   const spanX=max(...all.map(p=>abs(p[0]-midX)));
@@ -209,6 +216,24 @@ function crystal(c,base,v,t,s){
     c.setLineDash(visible?[]:[5,5]);
     line(c,[base[i],v],visible?'#fff0ad':'#ffc575bb',visible?max(1.6,u*.009):1.4)
   }
+  c.restore()
+}
+// In the comparison the plane pivots about the front edge. At atan(H) the
+// vertex is on it. The two back corners are still 2 sin(angle) away from it.
+function missingCorners(c,t,s){
+  const {base,u,plane,rg,apex}=t;
+  c.save();
+  c.globalAlpha=clamp(s.probe*3,0,1);
+  const r=clamp(u*.029,4.3,7.5);
+  for(let i=0;i<2;i++){
+    const p=base[i],q=plane(i?1:-1,1-2*cos(rg));
+    c.save();c.setLineDash([4,5]);
+    line(c,[p,q],'#ffc4a1',2);c.restore();
+    circle(c,q,r*.64,'#0d5779','#c7ffff',1.6);
+    glow(c,p,4*r,'#ff5628cc');circle(c,p,r*1.6,null,'#ffaa6f',1.6);
+    circle(c,p,r,'#ff7649','#fff4cf',2)
+  }
+  if(s.probe===1)mark(c,apex,1.1*r);
   c.restore()
 }
 function mark(c,pt,r,hot=false){
@@ -323,7 +348,8 @@ function build(scene,back){
       line(c,[[x-5,bottom-6],[x,bottom],[x+5,bottom-6]],'#fff2b8',2);
       c.restore()
     }
-    if(s.control || (s.stone===0&&s.level>0))pointer(c,t,s);
+    if(s.probe>0)missingCorners(c,t,s);
+    else if(s.control || (s.stone===0&&s.level>0))pointer(c,t,s);
     if(s.level>0&&s.level<.14&&s.control)zoom(c,t,s);
     c.restore();return t
   }

@@ -18,8 +18,9 @@ function leave(e){
 }
 $('exit').onclick=leave;
 const origin={az:.564,el:.338},look={az:.57,el:.445},angled={az:.63,el:.272};
-const s={...origin,stone:1,level:1,grid:0,fold:0,anchor:1,gap:0,pulse:1,control:false};
-let w=0,h=0,phase=0,frameId=0,contact=null,proj=null,side=false,matched=false,summary=false,tower=false;
+const trial={az:1.24,el:.36};
+const s={...origin,probe:0,fixed:false,stone:1,level:1,grid:0,fold:0,anchor:1,gap:0,pulse:1,control:false};
+let w=0,h=0,phase=0,frameId=0,contact=null,proj=null,side=false,matched=false,summary=false,tower=false,testing=false;
 let downOnce=false,raised=false,feedback='',draggingSlider=false;
 const anim=new Map();
 function render(){
@@ -75,6 +76,7 @@ function sideText(v){
 }
 function normal(){
   if(phase===1)return origin;
+  if(testing)return trial;
   if(phase===2||tower)return look;
   return angled
 }
@@ -85,7 +87,7 @@ function resetView(){
 function ground(){
   sideText(true);
   // A small offset in step 2 keeps the base visible while the apex is draggable.
-  const alongEdge=phase===3&&!tower;
+  const alongEdge=phase===3&&(!tower||testing);
   camera({az:alongEdge?Math.PI/2:phase===1?0:.05,el:phase===2?.047:0,gap:phase===1?1:0},700);
 }
 $('side').onclick=()=>{
@@ -98,10 +100,10 @@ function options(a,b,onChoice){
   for(const [id] of [a,b])$(id).onclick=()=>onChoice(id);
 }
 function start(auto=true){
-  anim.clear();contact=null;downOnce=false;raised=false;matched=false;summary=false;tower=false;
+  anim.clear();contact=null;downOnce=false;raised=false;matched=false;summary=false;tower=false;testing=false;
   feedback='';draggingSlider=false;
-  Object.assign(s,origin,{level:1,grid:0,fold:0,stone:1,control:false,gap:0,anchor:1,pulse:1});
-  heading(1,'看金字塔','塔尖也在蓝色平面内吗？');sideText(false);
+  Object.assign(s,origin,{probe:0,fixed:false,level:1,grid:0,fold:0,stone:1,control:false,gap:0,anchor:1,pulse:1});
+  heading(1,'看金字塔','塔尖也在\n蓝色平面内吗？');sideText(false);
   stage.setAttribute('aria-label','一座底面铺在蓝色平面上的金字塔。拖动或用方向键旋转，按零复位。');
   options(['inPlane','inside','在平面内'],['offPlane','outside','在平面外'],pick);
   voice.line('蓝色网格表示底面所在的平面。转一转，看看金色的塔尖在哪里。',[505,7],auto);
@@ -155,7 +157,7 @@ function explainHeight(){
   if(now==='flat'){
     voice.line(raised?'现在，正方形的各部分都在同一平面内。它是平面图形。':'正方形的各部分都在同一平面内。它是平面图形。再抬高一点试试。',[505,115]);handlePulse()
   }else if(now==='up'){
-    voice.line('只要塔尖离开底面，整个图形就不能都在同一平面内。它是立体图形。',115)
+    voice.line('即使只抬高一点，塔尖也在底面所在的平面外。这是立体图形。',115)
   }else{
     voice.line('塔尖还在蓝色平面上方。再往下拖，直到金点和蓝点重合。',115)
   }
@@ -182,7 +184,7 @@ function tilted(){
     s.level=height*(1-ease(clip(raw/.34,0,1)));
     s.fold=ease(clip((raw-.37)/.63,0,1));s.anchor=1-s.fold
   });
-  voice.line('这次，把整个正方形斜着放。还能找到一个平面，让它的各部分都在里面吗？',[509,7]);resize()
+  voice.line('把正方形斜着放。它的各部分还能都在同一平面内吗？',[509,7]);resize()
 }
 function align(repeat){
   anim.delete('hinge');
@@ -198,36 +200,58 @@ function judge(id){
   align(id==='solidChoice');
   if(id==='solidChoice'){
     $('solidChoice').classList.add('rethink');
-    voice.line('平面也可以斜着放。看蓝色网格转过来，正方形还有哪一部分在网格外面吗？',[504,115]);
+    voice.line('平面也可以倾斜。网格转过来，能贴住整个正方形吗？',[504,115]);
     return
   }
   summary=true;
   try{localStorage.setItem(key,'1')}catch(_){}
-  heading(3,'回看','斜着放，仍是平面图形');
-  voice.line('斜着放的正方形，所有部分仍在同一个平面内。所以它是平面图形。',115);
+  heading(3,'回看','斜着放，\n仍是平面图形');
+  voice.line('正方形斜着放，各部分仍在同一平面内。它还是平面图形。',115);
   actions.innerHTML='<button class="cta" id="contrast">只抬塔尖</button><button class="cta" id="again">再来一次</button><a id="finish" class="cta gold" href="'+destination+'">完成'+svg('arrow')+'</a>';
   $('again').onclick=()=>start();$('finish').onclick=leave;$('contrast').onclick=compare;
   resize()
 }
 function compare(){
   if(!summary)return;
-  anim.clear();contact=null;tower=!tower;
+  anim.clear();contact=null;tower=!tower;testing=false;
+  s.fixed=tower||s.probe>0;
+  $('again').textContent=tower?'倾斜网格':'再来一次';
+  $('again').onclick=tower?tryPlane:()=>start();
   const before={...s},fromTower=before.level>0;
   sideText(false);
   camera(tower?look:angled,840);
   // Pivot the square back first. Never extrude a point from a tilted base.
-  animate('compare',1340,(p,raw)=>{
+  const stow=before.probe>0?.28:0;
+  animate('compare',stow?1810:1340,(p,total)=>{
+    const reset=stow?ease(clip(total/stow,0,1)):1;
+    const raw=clip((total-stow)/(1-stow),0,1);
     const a=ease(clip(raw/.47,0,1)),b=ease(clip((raw-.47)/.53,0,1));
     const part=tower?(fromTower?a:b):a;
     s.level=tower?(before.level+(1-before.level)*part):before.level*(1-part);
     s.grid=tower?before.grid*(1-a):before.grid+(1-before.grid)*b;
     s.fold=tower?before.fold*(1-a):before.fold+(1-before.fold)*b;
-    s.anchor=1-s.fold
+    s.anchor=1-s.fold;s.probe=before.probe*(1-reset);s.fixed=tower||s.probe>0
   });
-  $('question').textContent=tower?'只抬塔尖，成为立体图形':'斜着放，仍是平面图形';
+  $('question').textContent=tower?'倾斜网格，\n能碰到所有点吗？':'斜着放，\n仍是平面图形';
   $('contrast').textContent=tower?'斜放整面':'只抬塔尖';
-  stage.setAttribute('aria-label',tower?'正方形的底面和离开平面的塔尖。可旋转观察。':'正方形与蓝色平面一起倾斜。可旋转观察。');
-  voice.line(tower?'底面的四个角留在原处，塔尖升起来了。整个图形的各部分不都在同一平面内。':'整个正方形一起倾斜。能找到一个平面，让它的各部分都在里面。',115)
+  stage.setAttribute('aria-label',tower?'底面是正方形，塔尖在蓝色平面外。可旋转观察。':'正方形与蓝色平面一起倾斜。可旋转观察。');
+  voice.line(tower?'固定底面，抬起塔尖。试着倾斜网格，能让五个顶点都在平面内吗？':'整个正方形一起倾斜。能找到一个平面，让它的各部分都在里面。',115)
+}
+function tryPlane(){
+  if(!summary||!tower)return;
+  // Keep the base rigid. Only the blue plane turns about one edge.
+  anim.clear();testing=!testing;sideText(false);
+  Object.assign(s,{level:1,grid:0,fold:0,anchor:1,fixed:true,gap:0});
+  camera(testing?trial:look,760);
+  const start=s.probe,target=testing?1:0;
+  animate('probe',1530,(p,k)=>{
+    const t=testing?ease(clip((k-.25)/.75,0,1)):ease(clip(k/.75,0,1));
+    s.probe=t===1?target:start+(target-start)*t;
+  });
+  $('again').textContent=testing?'放平网格':'倾斜网格';
+  $('question').textContent=testing?'还有两个角\n在平面外':'倾斜网格，\n能碰到所有点吗？';
+  stage.setAttribute('aria-label',testing?'蓝色网格经过塔尖和底面的一条边。另外两个红色顶点在平面外。':'网格贴着底面，塔尖在这个平面外。');
+  voice.line(testing?'网格转到塔尖了。看两个红点，它们离开了蓝色平面。':'底面所在的平面只有一个。网格一贴住底面，塔尖就留在平面外。',115)
 }
 function orbit(dx,dy){
   anim.delete('camera');
