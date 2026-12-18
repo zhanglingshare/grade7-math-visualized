@@ -13,3 +13,30 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.form-entry:hover img{transform:translateX(50%) rotate(-4deg) scale(1.03)}}
 @media(max-width:520px){.form-entry{min-height:121px;padding:14px 16px}.form-entry img{right:18%}.form-entry:after{right:2%}.form-entry small{font-size:11px}.form-launch{font-size:13px}.form-entry b{font-size:20px}}
 @media(max-width:350px){.form-entry small{letter-spacing:0;font-size:10px}.form-entry b{font-size:18px}}
+/* Textbook activities stay separate from the numbered practice set. */
+.book-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#screen>.book-pair{margin-bottom:14px}
+.book-pair .form-entry{min-width:0;min-height:136px;padding:18px 20px}
+.book-pair .form-entry b{font-size:clamp(19px,2.35vw,24px);letter-spacing:.015em;white-space:nowrap}
+.book-pair .form-entry small{font-size:12px;letter-spacing:.015em}
+.book-pair .form-entry img{right:19%;height:82%}
+.book-pair .plane-entry{--tone:#ffce89;border-color:#9d805e;background:radial-gradient(ellipse at 84% 48%,#c77d4d,#603f45 31%,#282637 69%,#172334)}
+.book-pair .plane-entry small{color:#ffe0b7}
+.book-pair .plane-entry:before{background:repeating-linear-gradient(0deg,transparent 0 14px,#ffd7a515 14px 15px),linear-gradient(128deg,transparent 57%,#ffd48815 57% 64%,transparent 64%)}
+.book-pair .plane-entry:after{display:none}
+.book-pair .plane-entry img{width:38%;height:auto;right:2%;top:51%;transform:translateY(-50%);max-width:184px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.book-pair .plane-entry:hover img{transform:translateY(-56%) scale(1.034)}}
+@media(max-width:766px){
+ .book-pair{grid-template-columns:1fr;gap:8px}
+ .book-pair .form-entry{min-height:111px;padding:12px 15px}
+ .book-pair .form-entry b{font-size:clamp(18px,5.1vw,22px)}
+ .book-pair .form-entry small{font-size:11px}
+ .book-pair .form-entry .form-info{gap:4px}
+ .book-pair .form-entry:not(.plane-entry) img{right:20%}
+ .book-pair .plane-entry img{max-width:144px;right:1%}
+}
+@media(max-width:355px){
+ .book-pair .form-entry{padding:10px 12px;min-height:103px}
+ .book-pair .form-entry b{font-size:17px}.book-pair .form-entry small{font-size:10px}
+ .book-pair .plane-entry img{width:35%}
+}

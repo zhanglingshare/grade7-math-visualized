@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06162b">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>立体图形与平面图形 · 林老师数学教室</title>
+<link rel="stylesheet" href="one-plane.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+  <path id="speaker" d="M3 9h4l5-5v16l-5-5H3zM16 8Q20 12 16 16M19 5Q26 12 19 19"/>
+  <path id="speakerOff" d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6"/>
+  <path id="rewind" d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/>
+  <path id="pause" d="M8 5v14M16 5v14" stroke-width="4"/>
+  <path id="arrow" d="M4 12H20M13 5L20 12L13 19"/>
+  <path id="eye" d="M2 12Q12 -1 22 12Q12 25 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+  <path id="turn" d="M7 7a11 5 0 1 1 -4 1M3 4v5h5M10 14l3 3-3 3"/>
+  <symbol id="inside" viewBox="0 0 48 40">
+    <path fill="#3ddad730" stroke="#91f9ef" d="M3 23l12-12 30 4-12 12z"/>
+    <circle cx="24" cy="19" r="4.4" stroke="#fff7d4" fill="#ffbe59"/>
+  </symbol>
+  <symbol id="outside" viewBox="0 0 48 40">
+    <path fill="#3ddad730" stroke="#91f9ef" d="M3 29l12-12 30 4-12 12z"/>
+    <path d="M24 10V25" stroke="#ffcf7c" stroke-dasharray="2 3"/>
+    <circle cx="24" cy="8" r="4.4" stroke="#fff7d4" fill="#ffbe59"/>
+  </symbol>
+  <symbol id="sheet" viewBox="0 0 48 40"><path d="M6 31L13 7l29 2-7 24z" stroke="#c6fff4" fill="#42e0d34a"/></symbol>
+  <symbol id="solid" viewBox="0 0 48 40">
+    <path d="M4 29 23 5l21 21-15 9Z" fill="#ffbb5a40" stroke="#ffe39c"/>
+    <path d="M23 5l6 30" stroke="#ffdc8f"/><path d="m4 29 14-8 26 5M18 21l5-16" opacity=".7" stroke="#ffdc8f" stroke-dasharray="2 3"/>
+  </symbol>
+</defs>
+</svg>
+<main id="lesson">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="dusk" aria-hidden="true"></div>
+  <header>
+    <a id="exit" href="./"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>第六章</span></a>
+    <span class="book">6.1.1<span>　立体图形与平面图形</span></span><small>第 151 页</small>
+    <button id="sound" aria-label="关闭语音">语音开</button>
+  </header>
+  <div id="intro">
+    <div id="progress"><span id="step">01 / 03</span><i></i><i></i><i></i><span id="phase">看金字塔</span></div>
+    <h1 id="question">塔尖也在蓝色平面内吗？</h1>
+  </div>
+  <div id="stage" tabindex="0" role="group" aria-label="金字塔模型，可拖动或用方向键转动，按数字零复位视角。">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="tools">
+      <span id="tip"><svg viewBox="0 0 24 24"><use href="#turn"/></svg>拖动旋转</span>
+      <button id="side"><svg viewBox="0 0 24 24"><use href="#eye"/></svg>贴地看</button>
+      <button id="reset"><svg viewBox="0 0 24 24"><use href="#rewind"/></svg>复位</button>
+    </div>
+  </div>
+  <div id="dock">
+    <div id="teacher">
+      <div id="portrait"><img src="../../docs/visuals/lin-teacher.jpg" alt=""></div>
+      <div id="talk"><div><strong>林老师</strong><span id="wave"><i></i><i></i><i></i></span><span id="voiceNote" role="status"></span></div>
+      <p id="speech" aria-live="polite">蓝色网格表示底面所在的平面。转一转，看看金色的塔尖在哪里。</p></div>
+      <button id="replay" aria-label="听林老师讲解">听讲</button>
+    </div>
+    <div id="actions" role="group" aria-label="动手操作"></div>
+  </div>
+</main>
+<script src="lin6-voice.js"></script>
+<script src="giza.js"></script>
+<script src="one-plane.js"></script>
+</body>
+</html>
