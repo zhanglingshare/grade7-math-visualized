@@ -1,0 +1,66 @@
+/* Geometry 6.1.1 — the same classroom controls, with room for a full-size puzzle. */
+#lesson[data-step] #sky{filter:none}
+.dusk{background:linear-gradient(0deg,#031224 2%,#0618298a 17%,transparent 38%)}
+#intro{max-width:27vw}
+#intro h1{text-wrap:balance}
+#lesson #tools{bottom:0}
+#lesson #tools button{background-color:#071b30de}
+#lesson #tools button:focus-visible{outline-offset:1px}
+#tip{letter-spacing:.02em}
+#stage[data-near="pick"]{cursor:pointer}
+#stage[data-near="scrub"]{cursor:ew-resize}
+#stage[data-near="fixed"],#stage[data-near="fixed"]:active{cursor:default}
+.accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#hits{display:flex;align-items:center;gap:9px;padding:0 14px;min-height:50px;font-size:16px;font-weight:580;white-space:nowrap;color:#d4ebef;flex:auto}
+#hits svg{color:#b1f9e5;width:40px;height:38px}
+#hits b{font:600 28px/1.2 system-ui;color:var(--ice);font-variant-numeric:tabular-nums}
+#actions .cta{min-height:55px}
+#actions .cta svg{width:19px}
+#actions .cta.guide{border-color:#ad9565;color:#ffe2a7;background:linear-gradient(145deg,#403736,#282733)}
+#actions .cta.active{color:var(--ice);border-color:#8de7d7}
+#actions .answer{text-wrap:nowrap}
+#lesson[data-step="3"] #actions .answer{height:66px;font-size:17px}
+#lesson[data-step="3"] .answer svg{width:34px;height:31px}
+#actions .adjust button{min-width:44px}
+#finish{flex:1.3}
+#tools button svg{height:19px;width:19px}
+#lesson .cta.gold{color:#142738}
+@media(max-width:980px),(max-aspect-ratio:6/5),(max-height:630px) and (orientation:landscape){
+ #intro{max-width:none}
+}
+@media(max-width:600px){
+ #hits{padding:0 2px;gap:5px;font-size:14px;justify-content:center}
+ #hits svg{display:none}#hits b{font-size:23px}
+ #actions .cta{font-size:14px;gap:5px}
+ #actions .cta svg{width:17px}
+ #tip{font-size:12px;gap:5px}
+ #lesson[data-step="3"] #actions .answer{font-size:15px;height:63px;gap:3px}
+ #lesson[data-step="3"] .answer svg{width:25px;height:23px}
+ .dusk{background:linear-gradient(0,#041326 2%,#05172793 23%,transparent 42%)}
+}
+@media(orientation:landscape) and (max-height:630px){
+ .dusk{background:linear-gradient(90deg,transparent 22%,#02132964 44%,#061629ed 54%,#051429ff)}
+ #hits{min-height:44px;gap:4px;padding:0 3px;font-size:13px}
+ #hits b{font-size:20px}#hits svg{display:none}
+ #actions .cta{font-size:14px}
+ #lesson[data-step="3"] #actions .answer{height:55px;font-size:14px;gap:5px}
+ #lesson[data-step="3"] .answer svg{width:24px}
+ #lesson #tip{font-size:11px}
+}
+@media(max-width:367px),(orientation:landscape) and (max-width:755px){
+ #actions .cta{font-size:14px;gap:3px}
+ #lesson #actions .cta svg,#lesson #tip svg,#lesson[data-step="3"] #actions .answer svg{display:none}
+ #lesson #tools{gap:5px}#lesson #tools button{font-size:12px;padding:0 9px}
+ #lesson .adjust{gap:2px}#hits{font-size:13px}
+}
+@media(orientation:landscape) and (max-width:610px){
+ #lesson #tools button svg{display:none}
+ #actions .cta{font-size:13px}
+ #lesson[data-step="3"] #actions .answer,#lesson #hits{font-size:12px}
+ #lesson #actions .adjust button{min-width:32px;font-size:12px}
+ #lesson #go{font-size:12px;min-width:58px}
+}
+#shapeNames{position:absolute;inset:0;pointer-events:none}
+#shapeNames span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-shadow:0 1px 4px #000,0 1px 15px #000;font-size:clamp(14px,1.45vw,20px);font-weight:670;letter-spacing:.04em}
+#parallelName{color:#ffdf89}
+#squareName{color:#95fff2}
