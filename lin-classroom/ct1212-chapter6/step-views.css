@@ -1,0 +1,104 @@
+/* Keep one workpiece centered while the question and the camera change. */
+#lesson[data-step] #sky{filter:none}
+.dusk{background:linear-gradient(0deg,#061426 0%,#051327ee 10%,transparent 33%),linear-gradient(130deg,#02112770,transparent 38%)}
+#views{display:inline-flex;pointer-events:auto;padding:3px;margin-top:23px;border-radius:32px;border:1px solid #a6eaff33;background:#041526a8;backdrop-filter:blur(14px)}
+#views button{min-width:clamp(68px,6.3vw,96px);min-height:41px;font-size:15px;color:#ceecf6;border-radius:25px;gap:4px}
+#views button[aria-pressed=true]{background:#93f6e9;color:#08313f;box-shadow:0 2px 14px #57beb733}
+#views svg{width:14px;height:14px}
+#tools{bottom:0}
+#tools #wire[aria-pressed=true]{color:#ffbbcc;border-color:#d9819ca1}
+#tools #wire[aria-pressed=false] svg{opacity:.5}
+#tools #align{color:#ffdc9f}
+.answer svg{color:#b5f6eb;width:58px;height:46px}
+.answer.rethink svg{color:#ffcc82}
+#actions .adjust{gap:14px}
+#actions .adjust button{gap:4px}
+#scrub{flex:1;min-width:0;display:grid;position:relative}
+#scrub small{display:flex;justify-content:space-between;color:#bbd2df;font-size:12px;padding:0 2px;margin-top:-1px}
+#height{width:100%;height:38px;--pos:0%}
+#go{min-width:139px}
+#go.wait{color:#dffbf8;background:#144b59;border-color:#75e4d8}
+#blueprint{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(90deg,#72d3e116 1px,transparent 1px),linear-gradient(#72d3e116 1px,transparent 1px),linear-gradient(155deg,#10334af2,#041427f5);background-size:6.25% 6.25%,6.25% 6.25%,100% 100%;border:1px solid #96dfef5c;box-shadow:0 14px 40px #05132259;border-radius:6%;container-type:inline-size;cursor:default}
+#blueprint button{position:absolute;display:block;min-height:0;border-radius:8px;color:#b6dfdd}
+#blueprint svg{position:absolute;overflow:visible;left:0;top:0;width:100%;height:100%}
+#blueprint button[aria-pressed=true]{color:#ffdd8f}
+#blueprint button[aria-pressed=true] svg{filter:drop-shadow(0 0 7px #ffd78059)}
+#blueprint span{position:absolute;font-size:13px;font-size:clamp(11px,5.1cqw,18px);left:50%;white-space:nowrap;transform:translate(-50%);top:calc(100% + 1.2cqw);text-shadow:0 1px 6px #021c2c}
+#blueprint button:after{content:"";position:absolute;inset:-8% -9% -23%;min-width:44px;min-height:44px}
+#blueprint #paper0,#blueprint #paper2{left:6.8%;width:52.08%}
+#paper0,#paper1{top:4.6%;height:47.6%}
+#paper1{left:69.2%;width:22.4%}
+#paper2{top:65.2%;height:22.4%}
+#lesson[data-mode=review] #tools #wire{display:none}
+@media(hover:hover){
+ #views button:hover{color:#fff}
+ #blueprint button:hover{color:var(--ice)}
+}
+@media(max-width:980px),(max-aspect-ratio:6/5){
+ #views{margin-top:9px;padding:2px}
+ #views button{font-size:14px;min-width:80px;min-height:37px}
+}
+@media(max-width:600px){
+ #intro{padding-top:4px}
+ #views button{font-size:13px;min-width:76px}
+ #tools{left:13px;right:13px;gap:6px}
+ #tools button{padding:0 10px}
+ #tools #reset{padding:0;width:44px}
+ #reset span{display:none}
+ #actions .answer{flex-direction:column;font-size:14px;gap:1px}
+ .answer svg{height:34px;width:60px}
+ #actions .adjust{gap:9px}
+ #go{min-width:96px}
+ .adjust svg{width:16px}
+ #scrub small{font-size:11px}
+ .dusk{background:linear-gradient(0deg,#041326 0%,#07162af2 18%,transparent 39%)}
+}
+@media(max-width:370px){
+ header{gap:7px}
+ #tools{gap:5px;left:9px;right:9px}
+ #tools #wire{padding:0 7px}
+ #tools #align{padding:0 8px}
+ #tools #tip{letter-spacing:0;gap:3px}
+ #tip svg,#again svg,.adjust button svg{display:none}
+ #go{min-width:82px}
+ #actions .answer{font-size:13px}
+}
+@media(max-height:680px) and (orientation:portrait){
+ #intro{padding-top:0}
+ #views{margin-top:5px}
+ #views button{min-height:34px}
+}
+@media(max-height:539px) and (orientation:landscape), (orientation:landscape) and (min-width:800px) and (max-height:630px){
+ .dusk{background:linear-gradient(90deg,transparent 31%,#05162a29 48%,#061629e8 54%,#06122afc)}
+ #views{margin-top:3px;padding:2px}
+ #views button{font-size:13px;min-width:66px;min-height:35px}
+ #tools{bottom:1px;left:4%;right:3%;gap:5px}
+ #tools button{padding:0 10px}
+ #tools #reset{width:44px;padding:0}
+ #reset span{display:none}
+ #actions .answer{flex-direction:column;gap:0;font-size:13px}
+ #actions .answer svg{width:46px;height:30px;display:block}
+ #actions .adjust{gap:8px}
+ #go{min-width:86px}
+ #scrub small{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:539px) and (max-width:710px){
+ #tools #tip svg,#actions .adjust button svg{display:none}
+ #tools button{padding:0 7px}
+ #tools #tip{font-size:11px}
+ #actions .cta svg,#tools #wire svg{display:none}
+ #actions .cta{font-size:13px;letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:370px){
+ #views button{min-height:30px}
+ #intro h1{margin:3px auto}
+ #teacher{min-height:72px}
+}
+@media(orientation:landscape) and (max-width:539px) and (max-height:539px){
+ #tools #tip{display:none}
+ #tools{justify-content:center}
+ #portrait,#actions #go svg{display:none}
+ #intro h1{font-size:17px}
+ #go{min-width:77px}
+ .book{display:none}
+}

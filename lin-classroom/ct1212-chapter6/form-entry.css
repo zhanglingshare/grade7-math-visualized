@@ -51,7 +51,7 @@
 .textbook .pattern-entry small{color:#f4d4ea}
 .textbook .pattern-entry:before{mask-image:none;background:repeating-linear-gradient(135deg,transparent 0 23px,#ffd5cc0a 23px 24px)}
 .textbook .pattern-entry:after{display:none}
-.book-pair.textbook{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.book-pair.textbook{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .textbook a.form-entry{min-height:182px;padding:14px 3px 11px;justify-content:center;align-items:stretch;text-align:center}
 .textbook .form-entry .form-info{position:relative;z-index:1;align-items:center;pointer-events:none;gap:4px}
 .textbook .form-entry b{font-size:clamp(17px,1.86vw,19px);letter-spacing:0}
@@ -79,24 +79,23 @@
  .textbook .form-launch{font-size:11.5px}
 }
 
-/* p.152 · Exercise 2. Keep the five activities in the book's reading order. */
+/* 6.1.1 · p.152, Exercise 2 and p.153, Fig.6.1-5. */
 .textbook .surfaces-entry{--tone:#ffdc9e;border-color:#6c94bd;background:radial-gradient(ellipse at 64% 57%,#326e97,#164169 48%,#122540)}
 .textbook .surfaces-entry:before{background:linear-gradient(120deg,transparent 35%,#84cdef0b 35% 44%,transparent 44% 77%,#86e3ff0e 77% 82%,transparent 82%)}
-.textbook .surfaces-entry:after{display:none}
+.textbook .surfaces-entry:after,.textbook .views-entry:after{display:none}
 .textbook .surfaces-entry small{color:#c1e6ff;white-space:nowrap}
+.textbook .views-entry{--tone:#a4ffea;border-color:#62b6be;background:radial-gradient(ellipse at 50% 65%,#26798a,#0c495e 44%,#0f2844)}
+.textbook .views-entry small{color:#bde8f4}
+.textbook .views-entry:before{background:linear-gradient(90deg,#6ceaf618 1px,transparent 1px),linear-gradient(#6ceaf618 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(120deg,#000,transparent 51%,#000)}
 @media(min-width:828px){
- .book-pair.textbook{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;container-type:inline-size}
- .textbook .form-entry b{font-size:15px;font-size:clamp(15px,1.76cqw,19px)}
- .textbook .form-entry small{font-size:10.5px}
+ .book-pair.textbook{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .textbook a.form-entry{min-height:164px;padding:10px 4px 8px}
+ .textbook .form-entry .form-info{gap:3px}
+ .textbook .form-entry b{font-size:clamp(16px,1.58vw,19px)}
  .textbook .form-launch{font-size:12px}
+ .book-pair.textbook .form-entry img,.book-pair.textbook .form-entry.solid-entry img{height:68px;top:58%}
 }
-@container (max-width:940px){
- .textbook .form-entry small span:first-child{display:none}
-}
-@media(max-width:827px){
- .book-pair.textbook .surfaces-entry{grid-column:1/-1;text-align:left;justify-content:flex-start;min-height:108px;padding:13px 5%}
- .textbook .surfaces-entry .form-info{align-items:flex-start;gap:5px}
- .textbook .surfaces-entry .form-info b{font-size:clamp(17px,4.7vw,20px)}
- .book-pair.textbook .surfaces-entry img{top:50%;height:86%;width:32%;right:20%}
- .textbook .surfaces-entry .form-launch{font-size:13px}
+@media(max-width:356px){
+ .textbook .form-entry small{font-size:9.5px}
+ .textbook .form-entry .form-launch{font-size:10.5px}
 }
