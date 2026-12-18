@@ -2,7 +2,7 @@
 #lesson[data-step] #sky{filter:none}
 .dusk{background:linear-gradient(0deg,#061426 0%,#051327ee 10%,transparent 33%),linear-gradient(130deg,#02112770,transparent 38%)}
 #views{display:inline-flex;pointer-events:auto;padding:3px;margin-top:23px;border-radius:32px;border:1px solid #a6eaff33;background:#041526a8;backdrop-filter:blur(14px)}
-#views button{min-width:clamp(68px,6.3vw,96px);min-height:41px;font-size:15px;color:#ceecf6;border-radius:25px;gap:4px}
+#views button{transition:box-shadow .16s,transform .18s;min-width:clamp(68px,6.3vw,96px);min-height:41px;font-size:15px;color:#ceecf6;border-radius:25px;gap:4px}
 #views button[aria-pressed=true]{background:#93f6e9;color:#08313f;box-shadow:0 2px 14px #57beb733}
 #views svg{width:14px;height:14px}
 #tools{bottom:0}

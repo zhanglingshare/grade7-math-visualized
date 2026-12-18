@@ -34,7 +34,13 @@ function route(d,t){
     const a=range(0,.56,t),b=range(.49,1,t);
     return {yaw:lerp(lerp(home.yaw,.91,a),yaw,b),tilt:lerp(lerp(home.tilt,.47,a),tilt,b),skew:1-range(0,.4,t)}
   }
-  return {yaw:lerp(home.yaw,yaw,range(0,d===0?1:.66,t)),tilt:lerp(home.tilt,tilt,smooth(t)),skew:1-range(0,d===0?1:.55,t)}
+  if(d===2){
+    // Move to the low side before looking down. From the high side the
+    // vertical riser hides one of the two edges we want the child to follow.
+    const a=range(0,.54,t),b=range(.54,1,t);
+    return {yaw:lerp(lerp(home.yaw,.53,a),yaw,b),tilt:lerp(lerp(home.tilt,.87,a),tilt,b),skew:1-range(0,.38,t)}
+  }
+  return {yaw:lerp(home.yaw,yaw,smooth(t)),tilt:lerp(home.tilt,tilt,smooth(t)),skew:1-smooth(t)}
 }
 function basis({yaw,tilt,skew}){
   const c=cos(yaw),s=sin(yaw),a=cos(tilt),b=sin(tilt);

@@ -23,17 +23,17 @@ const lessons=[
  {ask:'哪边高？',think:'想象你站在工件正前方，哪一边更高？选一幅图。',
   options:['左边高','右边高','一样高'],answer:1,
   hints:['看金色的轮廓。顺着台阶往右走，是往上走，还是往下走？',null,'两块台面离底面一样远吗？沿金色的轮廓找一找。'],
-  focus:'看正面的轮廓',guide:'跟着金色的轮廓看。',
+  focus:'沿着轮廓走',guide:'跟着金色的轮廓看。',
   title:'左低右高',explain:'从前面看，左低右高。正面是一个完整的面，里面不用添线。'},
  {ask:'里面怎么画？',think:'从左边平着看，矮台阶在眼前。后面高出来的部分，还看得见吗？',
   options:['不画线','画竖线','画横线'],answer:2,
   hints:['矮台阶只挡住了下半截。它的上沿在图里会留下什么线？','看看矮台面的两条亮边。它们离底面一样高，重合后是什么方向？',null],
-  focus:'让两条棱重合',guide:'盯住矮台面两边的亮线。把滑杆慢慢拖到最右边，看它们怎样合在一起。',
-  title:'一条横线',explain:'从左面看，矮台面的两条棱重合成一条横线。横线下方离你近，上方离你远。'},
+  focus:'让两条棱重合',guide:'盯住矮台面的两条亮边。把滑杆慢慢拖到最右边，看它们怎样合在一起。',
+  title:'一条横线',explain:'这两条棱一样高。从左面看，它们重合成一条横线。横线下方近，上方远。'},
  {ask:'线在哪儿？',think:'从正上方往下看。左右两块台面，哪一块更宽？分界线会落在哪里？',
   options:['竖线偏右','竖线居中','竖线偏左'],answer:0,
   hints:[null,'如果竖线在正中间，两块台面就一样宽了。再比比左右两边。','如果竖线偏左，左边就比较窄。看看工件，左边真的更窄吗？'],
-  focus:'让两条棱重合',guide:'看台阶立面上、下的两条亮边。向右拖动滑杆，看看它们在哪里重合。',
+  focus:'让两条棱重合',guide:'看中间这个竖直的面。向右拖动滑杆，它的上边和下边会在哪里重合？',
   title:'竖线偏右',explain:'从上面看，两条棱重合成一条竖线。左边的台面较宽，所以竖线偏右。'}
 ];
 const seen=new Set();
@@ -160,14 +160,14 @@ function choose(i){
   const again=$('opt'+i).classList.contains('rethink');
   q().options.forEach((_,j)=>$('opt'+j).classList.toggle('rethink',j===i));
   s.mark=1;
-  const end=again||s.progress>.81?1:[.62,.675,.60][s.dir];
+  const end=again||s.progress>.81?1:[.62,.675,.64][s.dir];
   trace(end,again?1050:1630);
   say(q().hints[i],[505,9])
 }
 function actionLabel(){
   const el=$('go'),next=navigation();
   el.classList.toggle('wait',!reached);
-  el.innerHTML=(!reached?'转到正对':next===undefined?'三图对照':'从'+dirs[next]+'看')+svg('arrow')
+  el.innerHTML=(!reached?'对准'+dirs[s.dir]:next===undefined?'三图对照':'从'+dirs[next]+'看')+svg('arrow')
 }
 function arrived(){
   if(mode!=='proof'||reached)return;
@@ -190,7 +190,7 @@ function prove(){
   stop();mode='proof';reached=false;tabs();tools();
   setTitle(q().focus,false);
   actions.innerHTML='<div class="adjust">'+button('again','',svg('rewind')+'重看')+
-    '<div id="scrub"><input type="range" min="0" max="1000" value="0" id="height" aria-label="拖动滑杆，从立体图转到正对'+dirs[s.dir]+'"><small aria-hidden="true"><span>立体图</span><span>正对'+dirs[s.dir]+'</span></small></div></div>'+
+    '<div id="scrub"><input type="range" min="0" max="1000" value="0" id="height" aria-label="向右拖动滑杆，逐渐对准'+dirs[s.dir]+'"><small aria-hidden="true"><span>立体图</span><span>从'+dirs[s.dir]+'看</span></small></div></div>'+
     button('go','cta gold','');
   $('again').onclick=playRoute;
   $('height').oninput=e=>seek(Number(e.target.value)/1000);
