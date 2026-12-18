@@ -168,38 +168,50 @@ function target(c,p,g){
 }
 function wire(c,g,s){
  const {p,faces,n,kind}=g;
- const tower=kind==='tower',gold='#ffd579',mint='#70ffeb',edge='#d2f4fd',sw=g.dual?1.7:2.3;
+ const tower=kind==='tower',gold='#ffd579',mint='#70ffeb',sw=g.dual?1.7:2.3;
  // Shared edges inherit the visibility of either adjacent face.
  const edges=new Map();
  for(const f of faces)f.ids.forEach((id,i)=>{
    const b=f.ids[(i+1)%f.ids.length],k=min(id,b)+'-'+max(id,b);
    if(f.visible||!edges.has(k))edges.set(k,{a:id,b,visible:f.visible})
  });
- c.save();
- for(const {a,b,visible} of edges.values()){
-  c.setLineDash(visible?[]:[4,5]);line(c,[p[a],p[b]],visible?edge:'#badff996',visible?sw:1.55)
+ // Follow the textbook convention even on the colored base outlines.
+ // The moving overlay is a separate copy, so its full outline stays visible.
+ function strokeEdge(i,j,to,color,width){
+   const edge=edges.get(min(i,j)+'-'+max(i,j));
+   c.save();
+   if(!edge.visible)c.setLineDash(g.dual?[4,3]:[6,5]);
+   if(color!==undefined){c.shadowColor=color;c.shadowBlur=7}
+   line(c,[p[i],to],color||(edge.visible?'#d2f4fd':'#badff9b0'),width||(edge.visible?sw:1.55));
+   c.restore()
  }
- c.restore();
+ function baseOutline(f,color,width){
+   paint(c,f.poly,color+'46');
+   const ids=f.ids;
+   ids.forEach((v,k)=>{
+     const next=ids[(k+1)%ids.length];
+     strokeEdge(v,next,p[next],color,width)
+   })
+ }
  if(tower){
-   const base=faces[0].poly;
-   paint(c,base,'#18eed343');rim(c,base,mint,sw);
+   baseOutline(faces[0],mint,sw);
    for(let i=0;i<4;i++){
      let val=s.trace??1;
      const end=point(p[i],p[4],val);
      if(val<1){
-       line(c,[p[i],end],gold,sw+1.2);bead(c,end,'#ffc24a',3.8)
+       strokeEdge(i,4,p[4]);strokeEdge(i,4,end,gold,sw+1.2);bead(c,end,'#ffc24a',3.8)
      }else{
-       c.save();if(!faces[i+1].visible&&!faces[1+(i+3)%4].visible)c.setLineDash([6,4]);
-       line(c,[p[i],p[4]],gold,sw+.6);c.restore()
+       strokeEdge(i,4,p[4],gold,sw+.6)
      }
      bead(c,p[i],mint,g.dual?2.7:3.8)
    }
    if(s.trace>=.995||g.dual){gleam(c,...p[4],min(g.unit*.23,34),'#ffe594');bead(c,p[4],gold,g.dual?4.4:7)}
  }else{
    const lhs=p.slice(0,n),rhs=p.slice(n,2*n);
-   for(const [face,col] of [[lhs,mint],[rhs,gold]]){
-     paint(c,face,col+'4d');rim(c,face,col,sw+1.15);
-     for(const z of face)bead(c,z,col,g.dual?2.8:3.7)
+   for(let i=0;i<n;i++)strokeEdge(i,i+n,p[i+n]);
+   for(const [face,col] of [[faces[0],mint],[faces[1],gold]]){
+     baseOutline(face,col,sw+1.15);
+     for(const z of face.poly)bead(c,z,col,g.dual?2.8:3.7)
    }
    if(s.travel>=0&&s.travel<=1){
      const copy=lhs.map((q,i)=>point(q,rhs[i],s.travel));
@@ -237,7 +249,7 @@ function drawModel(c,g,s,tex){
  }else if(k==='tower'){
    if(s.miss>=0){
      const no=s.miss;
-     for(const f of faces.slice(1))if(f.ids.includes(no)){
+     for(const f of faces.slice(1))if(f.visible&&f.ids.includes(no)){
        paint(c,f.poly,'#ffb23248');rim(c,f.poly,'#ffcd70',2.4)
      }
    }

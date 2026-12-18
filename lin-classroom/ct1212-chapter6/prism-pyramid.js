@@ -25,10 +25,10 @@ const startAngles={
 };
 const explainAngles={
  box:{az:.78,el:.26,roll:0},
- tower:{az:.58,el:.41,roll:0},
+ tower:{az:.5,el:.38,roll:0},
  pen:{az:.63,el:.09,roll:.24}
 };
-const front={az:0,el:0,roll:0},turned={az:.81,el:.29,roll:0};
+const front={az:0,el:0,roll:0},turned={az:.5,el:.34,roll:0};
 const s={kind:'box',...startAngles.box,pass:false,mix:0,miss:-1,duo:false,trace:1,travel:-1};
 let w=0,h=0,phase=1,frameId=0,contact=null,models=[],solid=true,paired=false;
 let penView=0;
@@ -244,7 +244,7 @@ function turnPair(manual){
   animate('surface',manual?550:1750,(t,p)=>s.mix=ease(clip(manual?p:(p-.25)/.75,0,1)));
   heading(3,'并排对照','左边看两端，\n右边看顶点');
   controls(cta('front','再看正面')+cta('repeat','再来一次')+cta('done','完成',true),{front:compare,repeat:()=>start(),done:finishLesson});
-  voice.line('左边的两个三角形底面平行，能重合。右边的三角形侧面都交在同一个顶点。',115);
+  voice.line('左边的两个底面平行，能重合。右边的三角形侧面交在同一点。',115);
   resize()
 }
 function finishLesson(){interrupt();leave();location.href=destination}
