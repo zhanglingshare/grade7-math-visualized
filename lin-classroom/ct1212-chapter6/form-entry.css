@@ -78,3 +78,25 @@
  .textbook .form-entry b{font-size:clamp(12px,3.98vw,17px)}
  .textbook .form-launch{font-size:11.5px}
 }
+
+/* p.152 · Exercise 2. Keep the five activities in the book's reading order. */
+.textbook .surfaces-entry{--tone:#ffdc9e;border-color:#6c94bd;background:radial-gradient(ellipse at 64% 57%,#326e97,#164169 48%,#122540)}
+.textbook .surfaces-entry:before{background:linear-gradient(120deg,transparent 35%,#84cdef0b 35% 44%,transparent 44% 77%,#86e3ff0e 77% 82%,transparent 82%)}
+.textbook .surfaces-entry:after{display:none}
+.textbook .surfaces-entry small{color:#c1e6ff;white-space:nowrap}
+@media(min-width:828px){
+ .book-pair.textbook{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;container-type:inline-size}
+ .textbook .form-entry b{font-size:15px;font-size:clamp(15px,1.76cqw,19px)}
+ .textbook .form-entry small{font-size:10.5px}
+ .textbook .form-launch{font-size:12px}
+}
+@container (max-width:940px){
+ .textbook .form-entry small span:first-child{display:none}
+}
+@media(max-width:827px){
+ .book-pair.textbook .surfaces-entry{grid-column:1/-1;text-align:left;justify-content:flex-start;min-height:108px;padding:13px 5%}
+ .textbook .surfaces-entry .form-info{align-items:flex-start;gap:5px}
+ .textbook .surfaces-entry .form-info b{font-size:clamp(17px,4.7vw,20px)}
+ .book-pair.textbook .surfaces-entry img{top:50%;height:86%;width:32%;right:20%}
+ .textbook .surfaces-entry .form-launch{font-size:13px}
+}
