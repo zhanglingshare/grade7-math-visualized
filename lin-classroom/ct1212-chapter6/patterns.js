@@ -148,7 +148,7 @@ function pieceControls(){
   })
 }
 function spreadText(){
-  $('spread').innerHTML=svg('spread')+(spread?'拼回去':'分开看');
+  $('spread').innerHTML=svg('spreadIcon')+(spread?'拼回去':'分开看');
   $('spread').classList.toggle('active',spread)
 }
 function spreadPieces(){
@@ -160,7 +160,7 @@ function start(auto=true){
   Object.assign(s,base(),origin);enter('find');
   heading(1,'七巧板','哪些拼块\n是三角形？');tip('拖动旋转 · 点拼块');cameraButton();
   pieceControls();
-  controls('<div id="hits" role="status">'+svg('triTile','0 0 48 40')+'已找到 <b id="number">0</b> 块</div>'+cta('spread','分开看',false,'spread')+'<button class="cta guide" id="hint">'+svg('guide')+'描一块</button>',
+  controls('<div id="hits" role="status">'+svg('triTile','0 0 48 40')+'已找到 <b id="number">0</b> 块</div>'+cta('spread','分开看',false,'spreadIcon')+'<button class="cta guide" id="hint">'+svg('guide')+'描一块</button>',
     {spread:spreadPieces,hint:()=>{
       const i=[4,0,6,1,3].find(i=>!s.found[i]);
       if(i===undefined)return;
