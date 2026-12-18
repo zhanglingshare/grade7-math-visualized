@@ -698,7 +698,7 @@ body[data-view="game6"] .dock{display:none}
 .g6-diagram .cap{position:absolute;left:12px;top:10px;font-family:"DejaVu Sans Mono",monospace;font-size:10.5px;letter-spacing:1.5px;color:rgba(159,232,255,.62);z-index:1}
 .g6-diagram .cap2{position:absolute;right:12px;bottom:9px;font-size:11.5px;color:rgba(233,237,242,.6);letter-spacing:.5px;z-index:1}
 
-.g6-answer{flex:1;min-width:0;display:flex;gap:20px}
+.g6-answer{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .g6-btext{flex:1;min-width:0;display:flex;flex-direction:column}
 .g6-btext .kicker{font-size:12.5px;font-weight:700;color:#F2CF8F;letter-spacing:2px}
 .g6-btext h2{font-size:27px;font-weight:900;color:#F5F8FC;letter-spacing:1px;margin-top:3px;text-shadow:0 0 24px rgba(120,200,255,.25)}
@@ -711,22 +711,36 @@ body[data-view="game6"] .dock{display:none}
   border-left:2px solid #9FE8FF;padding:6px 10px;background:linear-gradient(90deg, rgba(143,232,255,.09), rgba(143,232,255,0) 85%)}
 .g6-rule b{color:#9FE8FF;font-weight:700;margin-right:6px}
 
-.g6-calc{flex:0 0 152px;display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:2px}
-.g6-ask{font-family:"DejaVu Sans Mono","Noto Sans CJK SC",monospace;font-size:24px;font-weight:700;color:#F2CF8F;
-  letter-spacing:0;text-shadow:0 0 16px rgba(242,207,143,.45);white-space:nowrap;display:flex;align-items:baseline;gap:2px}
-.g6-inp{display:inline-block;min-width:46px;text-align:center;border-bottom:2px solid rgba(242,207,143,.65);line-height:1.12;color:#ffe9c2;margin:0 2px}
-.g6-inp.err{animation:g6nope .32s;border-color:#ff765f;color:#ffb3a4}
-@keyframes g6nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.g6-bmsg{font-size:11px;line-height:1.45;color:rgba(233,237,242,.62);text-align:center;min-height:32px;letter-spacing:.2px}
+.g6-calc{flex:0 0 auto;margin-top:10px;padding-top:11px;border-top:1px dashed rgba(143,224,255,.26)}
+.g6-askrow{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:8px}
+.g6-ask{font-family:"DejaVu Sans Mono","Noto Sans CJK SC",monospace;font-size:21px;font-weight:700;color:#F2CF8F;
+  letter-spacing:0;text-shadow:0 0 16px rgba(242,207,143,.45);white-space:nowrap;display:flex;align-items:baseline;gap:0}
+.g6-inp{display:inline-block;min-width:32px;text-align:center;line-height:1.12;color:#ffe9c2;margin:0 1px}
+.g6-inp.ok{color:#fff3dc;text-shadow:0 0 18px rgba(246,213,150,.95);animation:g6pop .34s}
+@keyframes g6pop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+.g6-bmsg{font-size:12.5px;line-height:1.45;color:rgba(233,237,242,.66);text-align:right;letter-spacing:.2px;flex:1;min-height:18px}
 .g6-bmsg.warn{color:#ffb45e}
-.g6-pad{display:grid;grid-template-columns:repeat(3,46px);grid-auto-rows:36px;gap:6px}
-.g6-key{display:flex;align-items:center;justify-content:center;border:1px solid rgba(143,224,255,.26);
-  background:rgba(10,24,38,.72);color:#E9EDF2;font-family:"DejaVu Sans Mono","Noto Sans CJK SC",monospace;
-  font-size:17px;font-weight:700;cursor:pointer;border-radius:2px;padding:0;line-height:1}
-.g6-key:hover{border-color:rgba(143,232,255,.7);background:rgba(20,48,72,.8)}
-.g6-key:active{transform:translateY(1px)}
-.g6-key.back{font-size:15px;color:#BFEFFF}
-.g6-key.ok{border-color:rgba(246,213,150,.65);color:#F6D596;background:rgba(246,213,150,.12);font-size:13.5px;font-family:"Noto Sans CJK SC",sans-serif;letter-spacing:1px}
+.g6-bmsg.ok{color:#ffe9c2}
+.g6-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.g6-opt{position:relative;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;border-radius:2px;cursor:pointer;
+  border:1px solid rgba(143,224,255,.28);background:linear-gradient(180deg, rgba(17,40,62,.86), rgba(8,20,34,.88));color:#E9EDF2;
+  transition:border-color .12s, box-shadow .12s, background .12s, opacity .12s}
+.g6-opt .k{font-family:"DejaVu Sans Mono",monospace;font-size:11.5px;font-weight:700;color:rgba(159,232,255,.75);
+  border:1px solid rgba(143,224,255,.32);border-radius:2px;padding:1px 5px;line-height:1.25;margin-top:7px}
+.g6-opt .v{font-family:"DejaVu Sans Mono","Noto Sans CJK SC",monospace;font-size:28px;font-weight:700;letter-spacing:.5px;line-height:1}
+.g6-opt:hover:not(:disabled){border-color:rgba(143,232,255,.85);background:linear-gradient(180deg, rgba(24,56,86,.92), rgba(11,28,46,.92));box-shadow:0 0 20px rgba(90,190,255,.22)}
+.g6-opt:active:not(:disabled){transform:translateY(1px)}
+.g6-opt.wrong{border-color:rgba(255,118,95,.8);color:#ffb3a4;cursor:default;opacity:.9;
+  background:linear-gradient(180deg, rgba(60,16,14,.85), rgba(30,8,8,.9));box-shadow:none}
+.g6-opt.wrong::after{content:"✕";position:absolute;right:7px;top:5px;font-size:12px;font-weight:700;color:#ff8b78}
+.g6-opt.wrong .k{color:#ff8b78;border-color:rgba(255,118,95,.5)}
+.g6-opt.right{border-color:#F6D596;color:#fff3dc;cursor:default;
+  background:linear-gradient(180deg, rgba(246,213,150,.30), rgba(246,213,150,.08));
+  box-shadow:0 0 26px rgba(246,213,150,.35), inset 0 0 16px rgba(246,213,150,.12)}
+.g6-opt.right .k{color:#F6D596;border-color:rgba(246,213,150,.65)}
+.g6-opt.right::after{content:"✓";position:absolute;right:8px;top:4px;font-size:13px;font-weight:700;color:#F6D596}
+.g6-opt.fade{opacity:.32}
+.g6-opt:disabled{cursor:default}
 
 .g6-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:9px;border-top:1px solid rgba(143,224,255,.16)}
 .g6-foot .hint{font-size:13px;color:rgba(233,237,242,.8);letter-spacing:.2px}
@@ -1130,28 +1144,22 @@ body[data-view="game6"] .dock{display:none}
                 <div class="g6-rule"><b>角平分线</b>从一个角的顶点出发，把这个角分成两个相等的角的射线。</div>
               </div>
               <div class="g6-calc">
-                <div class="g6-ask">∠AOC =<span class="g6-inp" id="g6bIn">?</span>°</div>
-                <div class="g6-bmsg" id="g6bMsg">先算出 ∠AOC，再输入度数</div>
-                <div class="g6-pad" id="g6bPad">
-                  <button class="g6-key" type="button" data-k="1">1</button>
-                  <button class="g6-key" type="button" data-k="2">2</button>
-                  <button class="g6-key" type="button" data-k="3">3</button>
-                  <button class="g6-key" type="button" data-k="4">4</button>
-                  <button class="g6-key" type="button" data-k="5">5</button>
-                  <button class="g6-key" type="button" data-k="6">6</button>
-                  <button class="g6-key" type="button" data-k="7">7</button>
-                  <button class="g6-key" type="button" data-k="8">8</button>
-                  <button class="g6-key" type="button" data-k="9">9</button>
-                  <button class="g6-key back" type="button" data-k="back">⌫</button>
-                  <button class="g6-key" type="button" data-k="0">0</button>
-                  <button class="g6-key ok" type="button" data-k="ok">确认 ✓</button>
+                <div class="g6-askrow">
+                  <div class="g6-ask">∠AOC =<span class="g6-inp" id="g6bIn">?</span>°</div>
+                  <div class="g6-bmsg" id="g6bMsg">选出 ∠AOC 的度数</div>
+                </div>
+                <div class="g6-choices" id="g6bPad">
+                  <button class="g6-opt" type="button" data-i="0"><span class="k">A</span><span class="v">?</span></button>
+                  <button class="g6-opt" type="button" data-i="1"><span class="k">B</span><span class="v">?</span></button>
+                  <button class="g6-opt" type="button" data-i="2"><span class="k">C</span><span class="v">?</span></button>
+                  <button class="g6-opt" type="button" data-i="3"><span class="k">D</span><span class="v">?</span></button>
                 </div>
               </div>
             </div>
           </div>
           <div class="g6-foot">
-            <div class="hint">算出 <b>∠AOC</b>，进入座舱把瞄准线摆到 <b>∠AOC</b> 那个角度 · 保持 1 秒自动锁定</div>
-            <div class="hint2">数字键输入　Enter 确认</div>
+            <div class="hint">选出 <b>∠AOC</b>，进入座舱把瞄准线摆到 <b>∠AOC</b> 那个角度 · 保持 1 秒自动锁定</div>
+            <div class="hint2">点选答案　或按 1–4 / A–D</div>
             <button class="g6-exit" id="g6ExitBtn" type="button">‹ 返回大厅</button>
           </div>
         </div>
@@ -2680,7 +2688,11 @@ var T_IMPACT=1.00;           // 发射 → 命中
 var T_NEXT=3.25;             // 演练段总时长
 var HIT_FORCED=1.75, HIT_TIMEOUT=1.25;
 
-var WAVES=[{span:84, ans:42}, {span:76, ans:38}, {span:108, ans:54}];
+var WAVES=[
+  {span:84,  ans:42, choices:[21,42,84,96]},     // 正确项 B
+  {span:76,  ans:38, choices:[76,19,38,104]},    // 正确项 C
+  {span:108, ans:54, choices:[72,27,108,54]}     // 正确项 D
+];
 
 var GR='#84ffbc', GR_S='rgba(132,255,188,.85)';
 var GOLD='#f6d596', WARN='#ffb45e', RED='#ff765f';
@@ -2776,7 +2788,8 @@ var wave=0, hull=3;
 var span=84, ans=42, bisDeg=-100, angADeg=-142, angBDeg=-58;
 var aimDeg=-90, A={x:0,y:0}, B={x:0,y:0};
 var phaseT=0, aimHold=0, holdSndAcc=0, waveLeft=WAVE_TIME, totalTime=0;
-var briefInput='', briefTriesThis=0, briefWrongTotal=0, damageTotal=0;
+var choices=[], ansIdx=1, briefChosen=-1, briefLocked=false, briefTimer=0;
+var briefTriesThis=0, briefWrongTotal=0, damageTotal=0;
 var hist=[];
 var hitInfo=null;
 var impactDone=false, launched=false, hitstopLeft=0;
@@ -3504,22 +3517,29 @@ function nextWave(){
   if(wave>=2){ showResult(); return; }
   wave++;
   setupWave(wave);
-  briefTriesThis=0; briefInput='';
+  briefTriesThis=0;
   showBrief();
 }
 
 /* ---------------- 全息简报 ---------------- */
 function showBrief(){
   phase='brief'; paused=false; syncUI(); hideToast();
-  briefTriesThis=0; briefInput='';
+  if(briefTimer){ clearTimeout(briefTimer); briefTimer=0; }
+  briefTriesThis=0; briefChosen=-1; briefLocked=false;
+  choices=WAVES[wave].choices.slice(); ansIdx=choices.indexOf(ans);
   $('g6bWave').textContent='· 第 '+(wave+1)+' / 3 波';
   var hullTag=$('g6bHull');
   hullTag.textContent='机体 '+hull+' / 3';
   hullTag.className='g6-tag cy'+(hull<3?' warn':'');
-  $('g6bQ').innerHTML='敌机 <b class="cy">A</b>、<b class="cy">B</b> 出现在你前方的两侧，HUD 测得 <b class="cy">∠AOB = <span class="big">'+span+'°</span></b>。机炮只有一条瞄准线 <b class="gd">OC</b>——要同时锁定两架敌机，它必须落在 <b>∠AOB 的平分线</b>上，使 <b class="cy">∠AOC = ∠BOC</b>。';
+  $('g6bQ').innerHTML='敌机 <b class="cy">A</b>、<b class="cy">B</b> 出现在你前方的两侧，HUD 测得 <b class="cy">∠AOB = <span class="big">'+span+'°</span></b>。机炮只有一条瞄准线 <b class="gd">OC</b>——要同时锁定两架敌机，它必须落在 <b>∠AOB 的平分线</b>上，使 <b class="cy">∠AOC = ∠BOC</b>。那么 <b class="cy">∠AOC</b> 是多少度？';
   buildDiagram();
-  $('g6bIn').textContent='?'; $('g6bIn').classList.remove('err');
-  $('g6bMsg').className='g6-bmsg'; $('g6bMsg').textContent='先算出 ∠AOC，再输入度数';
+  var bh='';
+  for(var i=0;i<choices.length;i++){
+    bh+='<button class="g6-opt" type="button" data-i="'+i+'"><span class="k">'+'ABCD'.charAt(i)+'</span><span class="v">'+choices[i]+'°</span></button>';
+  }
+  padEl.innerHTML=bh;
+  $('g6bIn').textContent='?'; $('g6bIn').className='g6-inp';
+  $('g6bMsg').className='g6-bmsg'; $('g6bMsg').textContent='选出 ∠AOC 的度数';
   briefEl.classList.remove('shake');
   briefEl.classList.add('on'); dimEl.classList.add('on');
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
@@ -3573,44 +3593,37 @@ function buildDiagram(){
   svg+='</svg>';
   $('g6bSvg').innerHTML=svg;
 }
-function briefKey(k){
-  if(phase!=='brief'||paused) return;
-  var inp=$('g6bIn');
-  if(k.length===1 && k>='0' && k<='9'){
-    if(briefInput.length>=3) return;
-    if(briefInput==='' && k==='0') briefInput='0'; else briefInput+=k;
-    Snd.tick();
-    inp.textContent=briefInput; inp.classList.remove('err');
-    $('g6bMsg').className='g6-bmsg'; $('g6bMsg').textContent='按 ✓ 确认';
-    return;
-  }
-  if(k==='back'){
-    briefInput=briefInput.slice(0,-1);
-    inp.textContent=briefInput===''?'?':briefInput; inp.classList.remove('err');
-    return;
-  }
-  if(k==='ok') submitBrief();
+function enterAim(){
+  briefEl.classList.remove('on'); dimEl.classList.remove('on');
+  phase='aim'; phaseT=0; aimHold=0; holdSndAcc=0; waveLeft=WAVE_TIME; keys={};
+  syncUI();
+  toast('把瞄准线 OC 摆到 '+ans+'°，保持 1 秒 → 平分锁定', false, 2400);
 }
-function submitBrief(){
-  if(briefInput===''){ $('g6bMsg').className='g6bmsg warn'; $('g6bMsg').textContent='先输入一个度数'; return; }
-  var v=parseInt(briefInput,10);
-  if(v===ans){
+function pickOption(i){
+  if(phase!=='brief'||paused||briefLocked) return;
+  if(i<0||i>=choices.length||briefChosen>=0) return;
+  var btns=padEl.querySelectorAll('.g6-opt');
+  if(i===ansIdx){
+    briefLocked=true; briefChosen=i;
     Snd.ok();
-    briefEl.classList.remove('on'); dimEl.classList.remove('on');
-    phase='aim'; phaseT=0; aimHold=0; holdSndAcc=0; waveLeft=WAVE_TIME; keys={};
+    for(var k=0;k<btns.length;k++){
+      btns[k].disabled=true;
+      if(k===i){ btns[k].classList.add('right'); }
+      else if(!btns[k].classList.contains('wrong')){ btns[k].classList.add('fade'); }
+    }
+    var inp=$('g6bIn'); inp.textContent=ans; inp.className='g6-inp ok';
+    var mm=$('g6bMsg'); mm.className='g6-bmsg ok'; mm.textContent='✓ 正确 —— ∠AOC = '+ans+'°，进入座舱锁定';
     hist[wave]=hist[wave]||{}; hist[wave].wrongBrief=briefTriesThis;
-    syncUI();
-    toast('把瞄准线 OC 摆到 '+ans+'°，保持 1 秒 → 平分锁定', false, 2400);
+    briefTimer=setTimeout(function(){ briefTimer=0; if(phase==='brief'&&briefLocked) enterAim(); }, 700);
     return;
   }
   briefTriesThis++; briefWrongTotal++;
   Snd.err();
-  var inp=$('g6bIn'); inp.classList.remove('err'); void inp.offsetWidth; inp.classList.add('err');
+  var b=btns[i]; b.disabled=true; b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
   var msg=(briefTriesThis===1)
-    ? '∠AOC 和 ∠BOC 要相等，∠AOC 必须是 ∠AOB 的一半。再算算：'+span+'° ÷ 2 = ?'
-    : span+'° ÷ 2 = '+(span/2)+'°。输入 '+(span/2)+' 试试。';
-  briefInput=''; inp.textContent='?';
-  var mm=$('g6bMsg'); mm.className='g6bmsg warn'; mm.textContent=msg;
+    ? '∠AOC 是 ∠AOB 的一半：'+span+'° ÷ 2 = ?'
+    : span+'° ÷ 2 = '+ans+'°，选 '+ans+'° 试试。';
+  var mm2=$('g6bMsg'); mm2.className='g6-bmsg warn'; mm2.textContent=msg;
   briefEl.classList.remove('shake'); void briefEl.offsetWidth; briefEl.classList.add('shake');
 }
 
@@ -3706,10 +3719,9 @@ function onKeyDown(e){
   }
   if(paused) return;
   if(phase==='brief'){
-    if(/^Digit[0-9]$/.test(e.code)){ briefKey(e.code.slice(5)); e.preventDefault(); }
-    else if(/^Numpad[0-9]$/.test(e.code)){ briefKey(e.code.slice(6)); e.preventDefault(); }
-    else if(e.code==='Backspace'){ briefKey('back'); e.preventDefault(); }
-    else if(e.code==='Enter'||e.code==='NumpadEnter'){ briefKey('ok'); e.preventDefault(); }
+    if(/^Digit[1-4]$/.test(e.code)){ pickOption(+e.code.slice(5)-1); e.preventDefault(); }
+    else if(/^Numpad[1-4]$/.test(e.code)){ pickOption(+e.code.slice(6)-1); e.preventDefault(); }
+    else if(/^Key[A-D]$/.test(e.code)){ pickOption(e.code.charCodeAt(3)-65); e.preventDefault(); }
     return;
   }
   if(phase==='aim'){
@@ -3736,9 +3748,9 @@ function bind(){
   cv.addEventListener('pointermove', onPointer);
 
   padEl.addEventListener('click', function(e){
-    var b=e.target.closest ? e.target.closest('.g6-key') : null;
-    if(!b) return;
-    briefKey(b.getAttribute('data-k'));
+    var b=e.target.closest ? e.target.closest('.g6-opt') : null;
+    if(!b || b.disabled) return;
+    pickOption(+b.getAttribute('data-i'));
   });
   $('g6PauseBtn').addEventListener('click', togglePause);
   $('g6FireBtn').addEventListener('click', tryForcedFire);
@@ -3758,7 +3770,8 @@ function resetAll(){
   wave=0; hull=3;
   briefWrongTotal=0; damageTotal=0; totalTime=0; hist=[]; lastResult=null;
   hitInfo=null; paused=false; impactDone=false; launched=false; hitstopLeft=0; keys={};
-  briefInput=''; phaseT=0;
+  if(briefTimer){ clearTimeout(briefTimer); briefTimer=0; }
+  briefChosen=-1; briefLocked=false; phaseT=0;
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
@@ -3780,6 +3793,8 @@ function enter(){
 }
 function leave(){
   active=false; paused=false; keys={};
+  if(briefTimer){ clearTimeout(briefTimer); briefTimer=0; }
+  briefLocked=false; briefChosen=-1;
   if(rafId){ cancelAnimationFrame(rafId); rafId=0; }
   hideToast();
   if(briefEl){ briefEl.classList.remove('on'); dimEl.classList.remove('on'); }
@@ -3797,7 +3812,8 @@ window.FWGame6={
       state:phase, paused:paused, t:phaseT, wave:wave, span:span, ans:ans,
       bisDeg:bisDeg, angADeg:angADeg, angBDeg:angBDeg, aimDeg:aimDeg,
       aoc:m.aoc, boc:m.boc, err:m.err, hold:aimHold, hull:hull, waveLeft:waveLeft,
-      briefInput:briefInput, briefMsg:$('g6bMsg')?$('g6bMsg').textContent:'',
+      choices:choices.slice(), ansIdx:ansIdx, briefChosen:briefChosen, briefLocked:briefLocked,
+      briefMsg:$('g6bMsg')?$('g6bMsg').textContent:'',
       briefOn:briefEl?briefEl.classList.contains('on'):false,
       briefWrongTotal:briefWrongTotal, damageTotal:damageTotal, totalTime:totalTime,
       c:{x:C.x,y:C.y}, A:{x:A.x,y:A.y}, B:{x:B.x,y:B.y},
@@ -3806,7 +3822,7 @@ window.FWGame6={
     };
   },
   _setAim: function(d){ if(phase==='aim') aimDeg=clamp(d, angADeg+0.5, angBDeg-0.5); },
-  _skipBrief: function(){ if(phase==='brief'){ briefInput=String(ans); submitBrief(); } }
+  _skipBrief: function(){ if(phase==='brief' && !briefLocked){ pickOption(ansIdx); } }
 };
 
 })();
