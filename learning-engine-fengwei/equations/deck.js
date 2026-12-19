@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 const missions=window.FWMissions,M=window.FWLinear;
-if(!missions||!M)return;
+const T=window.FWTeach;
+if(!missions||!M||!T||!window.FWLessonScene)return;
 const pretty=s=>String(s).replace(/-/g,'−').replace(/\*/g,'×').replace(/\//g,'/').replace(/=/g,' = ');
 const escape=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const num=n=>+n.toFixed(2);
@@ -22,6 +23,7 @@ function block(x,y,w,h,c){
  return '<g stroke="'+c+'" stroke-width="1"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" fill-opacity=".24"/><path d="M'+x+' '+y+'l6 -5h'+w+'l-6 5Z" fill="'+c+'" fill-opacity=".58"/><path d="M'+(x+w)+' '+y+'l6 -5v'+h+'l-6 5Z" fill="'+c+'" fill-opacity=".13"/></g>';
 }
 function scene(t,p,history,done){
+ const custom=window.FWLessonScene(t,p,done);if(custom)return custom;
  const [kind,a,b,c,d]=t.scene||[],x=Number(M.equation(t.eq).x.n)/Number(M.equation(t.eq).x.d);
  const ends=(l,r)=>label(22,25,l,cyan,14,'start')+label(338,25,r,gold,14,'end');
  const track=(y)=>line(28,y,332,y,'#557489',1.5,true);
@@ -79,11 +81,12 @@ function scene(t,p,history,done){
    caption='每一小格代表相同的数量';
  }else{
    const ref=M.equation(t.eq);
-   const v=done?x:Math.round(-5+20*p);
+   const v=done?x:Math.round(-10+40*p);
    const L=Number(ref.l[0].n)/Number(ref.l[0].d)*v+Number(ref.l[1].n)/Number(ref.l[1].d);
    const R=Number(ref.r[0].n)/Number(ref.r[0].d)*v+Number(ref.r[1].n)/Number(ref.r[1].d);
    const tilt=24*Math.tanh((L-R)/5);
-   const left=done?t.check:num(L),right=done?t.check:num(R);
+   const val=done?ref.x:M.number(String(v));
+   const left=M.show(M.evaluate(ref.l,val)),right=M.show(M.evaluate(ref.r,val));
    pic=label(180,26,pretty(t.eq),white,t.eq.length>21?18:21)
     +'<path d="M180 95L158 142H202Z" fill="#385366" stroke="#8397a2"/>'+line(130,143,230,143,dim,3)
     +line(63,94+tilt,297,94-tilt,white,2)+dot(180,94,gold);
@@ -185,22 +188,142 @@ footer{font-size:13px;color:var(--dim);padding:8px 0 20px}
  .primary{padding:8px}.row{margin-bottom:2px}.control button{padding:2px 4px}
 }
 @media(hover:hover){button:hover:not(.primary){background:#285068}.primary:hover{filter:brightness(1.1)}}
+nav{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;padding:4px;border-radius:10px;background:#07131e;box-shadow:inset 0 0 0 1px #89c8dc21}
+nav button{flex:1;color:#afc5d5;padding:9px 4px;font-size:15px}
+nav button[aria-pressed=true]{background:#204253;color:var(--ice);box-shadow:0 0 0 1px #67ccd955}
+article{min-width:0}
+.work .row .tools{margin-left:auto;display:flex}
+.tools button{font-size:13px}
+.tools button+button{color:var(--ice)}
+.scope svg{overflow:hidden}
+.control input{height:26px}
+.sheet{padding:14px 0}
+.math{font-size:clamp(17px,2.5vw,25px);font-weight:540;line-height:1.65;color:var(--ice);overflow-wrap:anywhere;text-align:center;letter-spacing:.02em;white-space:normal}
+.math i{font-style:normal;color:var(--gold)}
+.fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;font-size:.88em;line-height:1.28;margin:.12em .15em;min-width:1.25em}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 .1em}
+.prev{font-size:16px;color:var(--dim);margin-bottom:5px}
+.why{color:#e2eff6;margin:15px 0;font-size:17px;line-height:1.65}
+.lesson-step{background:linear-gradient(90deg,#183c4d66,#27526938);border-block:1px solid #62c3d23b;padding:16px 4px}
+.why,.lesson-step{animation:arrive .3s ease-out}
+@keyframes arrive{from{opacity:.2;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+button:disabled{opacity:.38;cursor:default}
+.actionRow{display:flex;gap:10px;align-items:center}
+.actionRow .small{flex:0 0 auto;height:44px}
+.cue{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.cue button{padding:4px 10px;font-size:13px;background:#0c202f;color:#d5edf4}
+.tip.bad,.bad{color:#ffae99}
+.tip:not(:empty){border-left:2px solid currentColor;padding-left:10px}
+.notes{margin:0 0 8px;font-size:14px;color:var(--dim)}
+.mark{font-size:13px;color:var(--dim)}
+article .scope{margin-top:12px}
+#feedback{overflow-wrap:anywhere}
+.reading .scope svg{max-height:44vh}
+main{padding-top:clamp(8px,3vh,30px);padding-bottom:clamp(8px,3vh,30px)}
+section{padding:clamp(12px,3vh,35px) 0}
+@media(max-width:800px){
+ main{padding-block:8px}section{padding:9px 0}
+ header{padding-bottom:6px}header button{padding:5px 7px}
+ nav{margin-top:8px;gap:3px}nav button{font-size:14px;padding:6px 1px}
+ .pips{display:none}.tools button{font-size:13px}
+ .scope{padding:3px 6px 0}article .scope{margin-top:6px}
+ .scope svg{height:clamp(144px,21vh,192px)}
+ .reading .scope svg{height:clamp(170px,26vh,240px)}
+ .why{margin:12px 0;font-size:16px}
+ .lesson-step{padding:10px 4px}
+ footer{padding:0 0 18px}.mark{font-size:12px}
+ .mini{margin-block:5px}
+ .keys{margin:6px 0}
+ .log{line-height:1.4}
+}
+@media(max-height:700px) and (max-width:800px){
+ nav{margin-top:5px}nav button{padding:4px 1px}section{padding:6px 0}
+ .scope svg{height:135px}.control input{height:21px}
+ .row button{padding:4px 3px}.keys button{min-height:36px}
+ .sheet{padding:8px 0}.question{font-size:15px}
+}
+@media(orientation:landscape) and (min-width:650px) and (max-height:540px){
+ main{max-width:none;padding:6px 14px}
+ section{display:grid;gap:15px;grid-template-columns:1fr 1fr;padding-block:6px}
+ .work{padding:0}.keys button{min-height:31px;padding:0}
+ .scope svg,.reading .scope svg{height:125px}nav{margin:3px auto;max-width:410px}
+ nav button{font-size:13px;padding:2px}header{padding-bottom:4px}
+ .question{font-size:14px}h1{font-size:18px}footer{padding:1px}
+}
+
+#fold{display:none;color:var(--gold);border-left:1px solid var(--line);border-radius:0;padding:4px 2px 4px 10px;font-size:14px}
+#fold:focus{outline:none}
+@media(max-width:800px) and (orientation:portrait){
+ #fold{display:block;white-space:nowrap}
+ main:not(.typing) .keys,main:not(.typing) #submit{display:none}
+ main:not(.typing) .scope svg{height:auto;max-height:32vh}
+ main:not(.typing) .scope{margin:14px 0 16px;padding:9px}
+ main:not(.typing) .control button{padding:7px}
+ main:not(.typing) .work .row{margin-bottom:10px}
+ main:not(.typing) .panel{padding:9px 12px}
+ main:not(.typing) .panel input{min-width:0}
+ main:not(.typing) article h1{font-size:24px}
+ main:not(.typing) .question{font-size:17px;line-height:1.55;margin:10px 0}
+ main:not(.typing) .work h2{font-size:18px}
+ main:not(.typing) .row button{padding-block:9px}
+ main:not(.typing) .cue button{font-size:14px;padding:8px 12px}
+ .reading .scope svg{max-height:27vh}
+ .reading .question{font-size:16px}
+ main:not(.typing) .tools button{white-space:nowrap}
+ main:not(.typing) .panel input{font-size:17px}
+ main.typing .cue{display:none}
+ main.typing .question{font-size:15px}
+ main.typing nav{margin-top:5px}
+ main.typing nav button{padding-block:4px}
+}
+@media(max-width:800px) and (max-height:730px) and (orientation:portrait){
+ main.typing nav{display:none}
+ main.typing .scope svg{height:130px}
+ main.typing .control{display:none}
+ main.typing .scope{margin:4px 0}
+ main.typing .keys button{min-height:35px}
+ main.typing .row button{padding:3px}
+ main.typing .keys{margin:5px 0}
+ main:not(.typing) article h1{font-size:21px}
+ main:not(.typing) .question{font-size:16px}
+ main:not(.typing) .scope{margin:8px 0;padding:4px}
+ main:not(.typing) .cue button{padding:5px 8px}
+}
+@media(max-width:370px){
+ .tools{flex-shrink:0}
+ .work .tools button{font-size:12px;padding-inline:3px}
+ .row{gap:4px}
+ main:not(.typing) .work h2{font-size:16px}
+}
 `;
-function open(no,complete,exit){
- const act=missions[no],key='fw_written_v1_'+no;
+function formula(s){
+ const text=escape(pretty(s));
+ return text.replace(/(\([^()]*\)|\d+(?:\.\d+)?x?|x)\/(\d+)/g,(_,n,d)=>'<span class="fr"><span>'+n.replace(/^\((.*)\)$/,'$1')+'</span><span>'+d+'</span></span>').replaceAll('□','<i>□</i>');
+}
+const labModes={model:'用 x 列出方程',step:'写出一个中间等式',repair:'改正错行',answer:'求出 x 的值',mine:'找到第一处错误'};
+function open(no,complete,exit,options={}){
+ const flight=options.flight,act=flight||missions[no],single=Number.isInteger(options.only),start=single?options.only:0;
+ const key='fw_written_v1_'+no;
  const host=document.createElement('div'),shadow=host.attachShadow({mode:'open'});
  document.body.append(host);
  shadow.innerHTML='<style>'+styles+'</style><dialog aria-label="'+act.title+'"><main></main></dialog>';
  const $=s=>shadow.querySelector(s),dlg=$('dialog'),main=$('main');
- const initial=()=>({i:0,mistakes:0,hints:0,mode:'',lines:[],input:'',used:false,review:[]});
- let state=initial(),stored=true,task,phase,frame,utter,closed=false;
- try{
+ const initial=()=>({i:start,mistakes:0,hints:0,mode:'',lines:[],input:'',used:false,review:[],helped:false});
+ let state=initial(),stored=true,task,phase,frame,utter,closed=false,view='solo',step=0,blank='',passed=false,plan=[],readOn=false;
+ if(!single)try{
    const saved=JSON.parse(localStorage.getItem(key));
-   if(saved&&act.waves[saved.i]&&Array.isArray(saved.lines)&&Array.isArray(saved.review))state=saved;
+   if(saved&&act.waves[saved.i]&&Array.isArray(saved.lines)&&Array.isArray(saved.review)&&typeof saved.input==='string'){
+     state={...initial(),...saved};
+     if(state.used||state.review.includes(state.i))state.helped=true;
+   }
  }catch(e){stored=false}
+ const final=()=>single||state.i===act.waves.length-1;
+ const done=()=>state.mode==='done';
  function save(){
+   if(single)return;
    try{
-     if(state.mode==='done'&&state.i===act.waves.length-1)localStorage.removeItem(key);
+     if(done()&&final())localStorage.removeItem(key);
      else localStorage.setItem(key,JSON.stringify(state));
    }catch(e){stored=false}
  }
@@ -208,30 +331,44 @@ function open(no,complete,exit){
  const last=()=>state.lines[state.lines.length-1]||task.eq;
  function stop(){
    if(utter){utter.onend=utter.onerror=null;speechSynthesis.cancel();utter=null}
-   if($('#read'))$('#read').textContent='听题';
+   if($('#read'))$('#read').textContent=view==='watch'?'听讲':'听题';
  }
  function close(dest){
    if(closed)return;
-   closed=true;cancelAnimationFrame(frame);stop();dlg.close();host.remove();exit(dest);
+   closed=true;cancelAnimationFrame(frame);stop();dlg.close();host.remove();exit(dest,{helped:state.helped,hints:state.hints,mistakes:state.mistakes});
  }
  function feedback(msg,bad=false){
-   $('#feedback').className='tip'+(bad?' bad':'');
-   $('#feedback').textContent=msg;
-   if($('#submit')&&$('#submit').getBoundingClientRect().bottom>innerHeight)$('#submit').scrollIntoView({block:'nearest'});
+   const output=$('#feedback');if(!output)return;
+   output.className='tip'+(bad?' bad':'');
+   output.textContent=msg;
+   if(output.getBoundingClientRect().bottom>innerHeight)output.scrollIntoView({block:'nearest'});
+   if(main.classList.contains('typing')&&$('#submit')&&$('#submit').getBoundingClientRect().bottom>innerHeight)$('#submit').scrollIntoView({block:'nearest'});
  }
  function read(){
-   if(utter){stop();return}
-   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){feedback('当前浏览器没有朗读功能，请看题面。');return}
-   const text=task.q||'解方程，'+task.eq.replaceAll('(','左括号，').replaceAll(')','，右括号').replaceAll('-','减').replaceAll('+','加').replaceAll('/','除以').replaceAll('=','等于');
-   const speech=text.replaceAll('千米/时','千米每小时').replaceAll('x','艾克斯');
-   utter=new SpeechSynthesisUtterance(speech+'。'+$('h2').textContent);
+   if(utter){readOn=false;stop();return}
+   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){feedback('浏览器没有朗读功能，请看下方的文字。');return}
+   let text=(task.q||'')+(!task.scene?'。原方程，'+task.eq:'');
+   if(view==='watch'){const s=plan[step];text=s.name+'。'+s.why+'。'+s.eq;readOn=true}
+   else if(view==='follow')text+='。'+task.tip+'。'+task.frame[0];
+   else if(done())text=task.explain;
+   else text+='。'+$('h2').textContent;
+   utter=new SpeechSynthesisUtterance(T.speakMath(text));
    utter.lang='zh-CN';utter.rate=.82;
-   utter.onend=()=>{utter=null;$('#read').textContent='听题'};
-   utter.onerror=()=>{utter=null;$('#read').textContent='听题';feedback('设备没有可用的中文朗读声音。')};
+   const chinese=speechSynthesis.getVoices().filter(v=>/zh[-_]cn/i.test(v.lang));
+   const voice=chinese.find(v=>/xiaoxiao|晓晓/i.test(v.name))||chinese[0];
+   if(voice)utter.voice=voice;
+   utter.onend=()=>{utter=null;stop()};
+   utter.onerror=()=>{utter=null;readOn=false;stop();feedback('系统没有可用的中文语音，可以继续看文字和图。')};
    $('#read').textContent='停止';speechSynthesis.speak(utter);
  }
+ const changing=()=>view==='watch'&&window.FWChange?.has(task,plan[step]?.change);
+ const checkpoints=()=>{
+   const k=task.scene?.[0];
+   return {train:[[0,'进洞'],[.5,'车头出洞'],[1,'车尾出洞']],ring:[[0,'出发'],[.5,'首次相遇'],[1,'第二次相遇']],cross:[[0,'8:00'],[.5,'8:30'],[.75,'相遇'],[1,'9:00']],route:[[0,'起点'],[.6,'青山'],[230/300,'翠湖'],[1,'绿水']],tariff:[[.6,'180 方'],[.8,'240 方'],[1,'300 方']],lever:[[0,'左端'],[.5,'距支点 30 厘米'],[1,'支点']]}[k]||[];
+ };
  function draw(){
-   $('#svg').innerHTML=scene(task,phase,state.lines,state.mode==='done');
+   const solved=view==='watch'?plan[step].solved:view==='solo'&&done();
+   $('#svg').innerHTML=changing()?FWChange.draw(task,plan[step].change,phase):scene(task,phase,state.lines,solved);
    if($('#time'))$('#time').value=String(Math.round(phase*1000));
  }
  function pause(){
@@ -239,15 +376,28 @@ function open(no,complete,exit){
    if($('#play'))$('#play').textContent=phase>=1?'↻ 重播':'▷ 演示';
  }
  function play(){
-   if(frame){pause();return}
+   if(frame){pause();$('#play').textContent='▷ 继续';return}
    if(phase>=1||$('#play').textContent==='▷ 演示')phase=0;
-   const origin=performance.now()-phase*5200;
+   const target=checkpoints().map(c=>c[0]).find(v=>v>phase+.0001)||1;
+   const duration=changing()?2500:6000;
+   const origin=performance.now()-phase*duration;
    $('#play').textContent='Ⅱ 暂停';
-   const tick=now=>{
-     phase=Math.max(0,Math.min(1,(now-origin)/5200));draw();
-     if(phase>=1)pause();else frame=requestAnimationFrame(tick);
-   };
+   function tick(now){
+     phase=Math.max(0,Math.min(target,(now-origin)/duration));draw();
+     if(phase>=target){pause();if(target<1)$('#play').textContent='▷ 继续'}
+     else frame=requestAnimationFrame(tick);
+   }
    frame=requestAnimationFrame(tick);
+ }
+ function mark(hint,why){
+   if(done())return;
+   if(!state.review.includes(state.i))state.review.push(state.i);
+   if(flight)options.onAssist?.();
+   else if(!state.helped||!hint)stored=T.log(task,why||labModes[state.mode]||'代回检验')&&stored;
+   state.helped=true;
+   if(hint){if(!state.used)state.hints++;state.used=true}
+   else state.mistakes++;
+   save();
  }
  function keypad(full){
    const keys=full?'7 8 9 + − ⌫ 4 5 6 × / 清空 1 2 3 ( ) x 0 . = 左移 右移'.split(' '):
@@ -255,83 +405,132 @@ function open(no,complete,exit){
    return '<div class="keys">'+keys.map(k=>'<button type="button" data-key="'+k+'" class="'+
     (/^\d$/.test(k)?'':/清空|⌫|移/.test(k)?'edit':'op')+((full&&k==='=')||(!full&&['/','⌫','清空'].includes(k))?' wide':'')+'">'+k+'</button>').join('')+'</div>';
  }
+ function buttons(){
+   return '<div class="tools"><button id="hint">重点提示</button><button id="trap">难点提示</button></div>';
+ }
+ const status='<p id="feedback" class="tip" role="status"></p>';
+ function field(title,submit,full,prefix='',unit=''){
+   return '<div class="panel">'+prefix+'<input aria-label="'+escape(title)+'" maxlength="94" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(full?'输入等式':'填数或分数')+'">'+(unit?'<span>'+unit+'</span>':'')+'<button id="fold" type="button">写答案</button></div>'+status+keypad(full)+'<button class="primary" id="submit">'+submit+'</button>';
+ }
+ function teach(){
+   const entry=plan[step],end=step===plan.length-1;
+   return '<div class="row"><h2>'+entry.name+'</h2><span class="gold">'+(step+1)+' / '+plan.length+'</span></div>'+
+    '<div class="lesson-step">'+(entry.prev&&!changing()?'<div class="math prev">'+formula(entry.prev)+'</div>':'')+'<div class="math'+(entry.wrong?' bad':'')+'">'+formula(entry.eq)+'</div></div>'+
+    '<p class="why">'+entry.why+'</p>'+status+'<div class="actionRow"><button class="small" id="previous" '+(step?'':'disabled')+'>上一步</button><button id="forward" class="primary">'+(end?'跟老师做':'看下一步')+'</button></div>';
+ }
+ function follow(){
+   const filled=task.frame[0].replace('□',String(task.frame[1]));
+   let out='<div class="row"><h2>填上关键一步</h2>'+buttons()+'</div><div class="notes">'+task.tip+'</div><div class="sheet math">'+formula(passed?filled:task.frame[0])+'</div>';
+   if(!passed)return out+field('方框里填什么','检查这一步',false);
+   return out+'<p class="why"><em>这一步对了。</em>'+task.trap+'</p>'+status+'<button class="primary" data-view="solo">回到自己做</button>';
+ }
  function inputArea(){
    const mode=state.mode,full=['model','step','repair'].includes(mode);
-   const titles={model:'用 x 列出方程',step:state.lines.length?'再写一个等价步骤':'写出第一步变形',repair:'改正第 '+(task.bad+1)+' 行',answer:'求出 x 的值',verify:task.test,mine:'点出第一处错误'};
+   const titles={...labModes,step:state.lines.length?'再写一步':'写出第一步变形',repair:'改正第 '+(task.bad+1)+' 行',verify:task.test};
    const button={model:'检查方程',step:'检查这一步',repair:'检查改正结果',answer:'验算答案',verify:'确认检验'};
-   if(mode==='step' && task.name==='五步连解' && state.lines.every((s,i)=>M.clean(s)===M.clean(task.steps[i]||''))) titles.step=['先去分母','试着去括号','移项','合并同类项'][Math.min(state.lines.length,3)];
-   let body='<div class="row"><h2>'+titles[mode]+'</h2><button id="hint">提示</button></div>';
-   if(mode==='mine'){
-     body+=task.lines.map((s,i)=>'<button class="mine" data-line="'+i+'"><b>'+(i+1)+'</b>'+pretty(s)+'</button>').join('');
-     return body+'<p id="feedback" role="status"></p>';
+   if(task.key==='15-3'&&mode==='step'&&state.lines.length<4)titles.step=['先去分母','试着去括号','移项','合并同类项'][Math.min(state.lines.length,3)];
+   if(mode==='lead'||mode==='judge'||mode==='mine'){
+     const [head,items]=mode==='mine'?[titles.mine,task.lines]:task[mode];
+     return '<div class="row"><h2>'+head+'</h2>'+buttons()+'</div>'+
+       (mode==='judge'?'<div class="log">x = '+root()+' '+task.unit+'</div>':'')+
+       items.map((s,i)=>'<button class="mine" data-line="'+i+'"><b>'+(i+1)+'</b>'+escape(mode==='mine'?pretty(s):s)+'</button>').join('')+status;
    }
-   if(mode==='repair')body+='<p class="mini">从 '+pretty(task.lines[task.bad-1]||task.eq)+' 出发</p><p class="mini bad">错在 '+pretty(task.lines[task.bad])+'　'+task.why+'</p>';
-   if((mode==='step'&&state.lines.length)||mode==='answer')body+='<div class="log">'+escape(pretty(last()))+'</div>';
+   let body='<div class="row"><h2>'+titles[mode]+'</h2>'+buttons()+'</div>';
+   if(mode==='repair')body+='<p class="mini">从 '+pretty(task.lines[task.bad-1]||task.eq)+' 出发</p><p class="bad mini">错行　'+pretty(task.lines[task.bad])+'</p>';
+   if(mode==='step'&&state.lines.length||mode==='answer')body+='<div class="log">'+escape(pretty(last()))+'</div>';
    if(mode==='verify')body+='<div class="log">x = '+root()+' '+task.unit+'</div>';
-   body+='<div class="panel">'+(mode==='answer'?'x = ':'')+'<input aria-label="'+titles[mode]+'" maxlength="94" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(full?'输入等式':'填数或分数')+'">'+(mode==='answer'?'<span>'+task.unit+'</span>':'')+'</div>'+
-    '<div id="feedback" class="tip" role="status"></div>'+keypad(full)+'<button class="primary" id="submit">'+button[mode]+'</button>';
-   if(mode==='answer'&&!task.lines)body+='<div class="row"><button id="more">＋ 再写一步</button><button id="undo">改上一步</button></div>';
-   if(mode==='step'&&state.lines.length)body+='<div class="row"><button id="finish">直接填 x</button><button id="undo">改上一步</button></div>';
+   body+=field(titles[mode],button[mode],full,mode==='answer'?'x = ':'',mode==='answer'?task.unit:'');
+   if(mode==='answer'&&task.key==='15-3')body+='<button id="undo">改上一步</button>';
+   else if(mode==='answer'&&!task.lines)body+='<div class="row"><button id="more">＋ 再写一步</button><button id="undo">改上一步</button></div>';
+   if(mode==='step'&&state.lines.length)body+='<div class="row">'+(task.key==='15-3'&&state.lines.length<4?'<span></span>':'<button id="finish">直接填 x</button>')+'<button id="undo">改上一步</button></div>';
    return body;
  }
+ const score=()=>Math.max(0,100-5*state.mistakes-3*state.hints);
  function result(){
-   const final=state.i===act.waves.length-1;
-   const score=Math.max(0,100-5*state.mistakes-3*state.hints);
-   const grade=score>=95?'S':score>=80?'A':score>=65?'B':'C';
-   const own=state.lines.map(s=>'<div>'+escape(pretty(s))+'</div>').join('');
-   const labels=task.name==='五步连解'?['原方程','去分母','去括号','移项','合并同类项','系数化为 1']:[];
-   const path=[task.eq,...task.steps,'x='+root()].map((s,i)=>'<div>'+(labels[i]?'<small>'+labels[i]+'</small>':'')+pretty(s)+'</div>').join('');
-   let h='<h2><em>✓ '+(final?'行动完成 · '+grade:'检验通过')+'</em></h2><div class="steps">'+own+'<div><b>x = '+root()+' '+task.unit+'</b></div></div>'+
-    '<p>'+task.explain+'</p><details><summary>看完整解法</summary><div class="steps">'+path+'</div><p class="mini">'+task.tip+'</p></details>';
-   if(final)h+='<p class="mini">'+(state.review.length?'建议回看　'+state.review.map(i=>act.waves[i].name).join('、'):'全程独立答对')+'<br>'+score+' 分　纠错 '+state.mistakes+' 次　提示 '+state.hints+' 题</p>';
-   h+='<div id="feedback" role="status"></div><button class="primary" id="next">'+(final?(no==='31'?'返回第五章':'下一行动'):'下一题 · '+act.waves[state.i+1].name)+'</button>';
-   if(final)h+='<button id="replay">再练一次</button>';
+   const goal=final(),own=state.lines.map(s=>'<div>'+escape(pretty(s))+'</div>').join('');
+   let h='<h2><em>✓ '+(goal&&!single?'行动完成':'检验通过')+'</em></h2><div class="steps">'+own+'<div><b>x = '+root()+' '+task.unit+'</b></div></div>'+
+    '<p>'+task.explain+'</p>';
+   if(flight)return h+status+'<button class="primary" id="next">起飞 · 选择航门　▸</button>';
+   if(state.helped)h+='<p class="mini">这题已放进错题重练。下次不看提示独立做对，就会移出。</p>';
+   if(goal&&!single)h+='<p class="mini">'+(state.review.length?'建议回看　'+state.review.map(i=>act.waves[i].name).join('、'):'全程独立答对')+'<br>'+score()+' 分　纠错 '+state.mistakes+' 次　提示 '+state.hints+' 题</p>';
+   h+=status+'<button class="primary" id="next">'+(goal?(single||Number(no)>=36?'返回第五章':'下一行动'):'下一题 · '+act.waves[state.i+1].name)+'</button>';
+   if(goal)h+='<button id="replay">再练一次</button>';
    return h;
  }
+ function beginMode(){return task.lines?'mine':task.scene?'model':'step'}
  function render(){
-   stop();pause();task=act.waves[state.i];
-   if(!state.mode)state.mode=task.lines?'mine':task.scene?'model':'step';
-   const done=state.mode==='done';
-   phase=done?1:task.scene ? .48 : .3;
-   const pips=act.waves.map((t,i)=>'<i class="'+(i<state.i||done&&i===state.i?'past':i===state.i?'on':'')+'"></i>').join('');
+   stop();pause();task=act.waves[state.i];plan=T.plan(task);
+   if(!state.mode)state.mode=task.lead?'lead':beginMode();
+   const solved=done()&&view==='solo'||view==='watch'&&plan[step].solved;
+   const k=task.scene?.[0];
+   const goal={ac:.5,sale:65/140,swim:.6,tariff:250/300,lever:.75,temp:.32,table:.5,integer:5/14,bolt:10/22,desk:10/12,parts:10/30,wins:.6};
+   const point=goal[k]??1;
+   const init={ac:.2,swim:.25,table:0,digits:0,age:0,sequence:0,bolt:.32,desk:.42,parts:.53,ring:0,train:0,area:0,cross:0,repeat1:0,repeat2:0,repeat3:0};
+   phase=solved?point:view==='watch'&&task.scene?(step?point:0):task.scene?(init[k]??(checkpoints().length ? .25 : .65)):.28;
+   const pips=act.waves.map((t,i)=>'<i class="'+(i<state.i||done()&&i===state.i?'past':i===state.i?'on':'')+'"></i>').join('');
    const context=task.q?'<p class="question">'+task.q+'</p>':'';
-   const controls=done?'':'<div class="control">'+(task.scene?'<button id="play">▷ 演示</button>':'<span style="font-size:13px;white-space:nowrap">拖动试数</span>')+
-    '<input id="time" type="range" min="0" max="1000" aria-label="'+(task.scene?'拖动观察变化':'拖动试代不同的 x')+'"><button id="end">'+(task.scene?'看终点':'归零')+'</button></div>';
-   main.innerHTML='<header><button id="back">‹ 第五章</button><span>行动 '+no+'　'+act.title+'</span><div class="pips">'+pips+'</div><button id="read">听题</button></header>'+
-    '<section><article><span class="kicker">第 '+(state.i+1)+' / '+act.waves.length+' 题</span> <h1>'+task.name+'</h1>'+context+
-    '<div class="scope"><div id="svg"></div>'+controls+'</div></article><div class="work">'+(done?result():inputArea())+'</div></section>'+
-    '<footer><span>'+(stored?'第五章 · '+act.kp:'本次进度可能无法保存')+'</span>'+(no==='15'&&!done?'<button class="small" id="guide">原版语音跟练</button>':'')+'</footer>';
+   const sub=checkpoints(),motion=changing()||task.scene;
+   if(changing())phase=1;
+   const controls=solved?'':'<div class="control">'+(motion?'<button id="play">▷ 演示</button>':'<span class="mark" style="white-space:nowrap">拖动试数</span>')+
+    '<input id="time" type="range" min="0" max="1000" aria-label="'+(motion?'拖动观察变化':'拖动试代不同的 x')+'"><button id="end">'+(motion?'看终点':'归零')+'</button></div>'+
+     (sub.length?'<div class="cue">'+sub.map(([v,s])=>'<button data-at="'+v+'">'+s+'</button>').join('')+'</div>':'');
+   const tabs=[['watch','看林老师做'],['follow','跟老师做'],['solo',done()?'看结果':'自己做']].map(([id,text])=>'<button data-view="'+id+'" aria-pressed="'+(id===view)+'">'+text+'</button>').join('');
+   main.className=view==='watch'?'reading':'';
+   main.innerHTML='<header><button id="back">‹ '+(flight?'简报':'第五章')+'</button><span>'+(flight?'苍穹行动':single?'单题重练':+no>=37?'选做':('行动 '+no))+'　'+act.title+'</span><div class="pips">'+pips+'</div><button id="read">'+(view==='watch'?'听讲':'听题')+'</button></header>'+
+    '<nav aria-label="学习方式">'+tabs+'</nav><section><article><span class="kicker">第 '+(state.i+1)+' / '+act.waves.length+' 题</span> <h1>'+task.name+'</h1>'+context+
+    '<div class="scope"><div id="svg"></div>'+controls+'</div></article><div class="work">'+(view==='watch'?teach():view==='follow'?follow():done()?result():inputArea())+'</div></section>'+
+    '<footer><span class="mark">'+(stored?'人教版七上 · 对照第 '+task.page+' 页':'本次进度可能无法保存')+'</span>'+(+no<=20&&!done()&&!single?'<button class="small" id="guide">原版语音跟练</button>':'')+'</footer>';
    draw();
-   if($('#time'))$('#time').oninput=e=>{pause();phase=e.target.value/1000;draw();pause()};
-   const field=$('.panel input');
-   if(field){
-     field.value=state.input;
-     field.oninput=()=>{state.input=field.value;save()};
-     field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
+   if($('#time'))$('#time').oninput=e=>{pause();phase=e.target.value/1000;draw();if($('#play'))$('#play').textContent=phase>=1?'↻ 重播':'▷ 继续'};
+   const input=$('.panel input');
+   if(input){
+     input.onfocus=()=>{fold(true)};
+     input.value=view==='follow'?blank:state.input;
+     input.oninput=()=>{if(view==='follow')blank=input.value;else{state.input=input.value;save()}};
+     input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
    }
    dlg.scrollTop=0;
    save();
+   if(changing()){
+     if(matchMedia('(prefers-reduced-motion: reduce)').matches)pause();
+     else play();
+   }
+   if(flight&&view==='solo'&&done())$('#read').textContent='听讲';
+   if(view==='watch'&&readOn)read();
  }
- function mark(hint){
-   if(!state.review.includes(state.i))state.review.push(state.i);
-   if(hint){if(!state.used)state.hints++;state.used=true}
-   else state.mistakes++;
-   save();
+ function fold(on){
+   if(!$('#fold'))return;
+   main.classList.toggle('typing',on);
+   $('#fold').textContent=on?'收起':'写答案';
+   if(on){
+     const sub=$('#submit');
+     if(sub.getBoundingClientRect().bottom>innerHeight)sub.scrollIntoView({block:'nearest'});
+   }else{$('.panel input').blur();dlg.scrollTop=0}
+ }
+ function finishWave(){
+   state.mode='done';
+   if(!flight&&!state.helped)stored=T.log(task,null)&&stored;
+   if(final()&&!single)complete(score(),state.review.length===0);
  }
  function submit(){
    const input=M.clean($('.panel input').value);
    if(!input){feedback('先写下你的想法，可以用下方键盘。');return}
+   if(view==='follow'){
+     try{
+       if(!M.eq(M.number(input),M.number(String(task.frame[1])))){feedback(task.trap,true);return}
+     }catch(e){feedback(e.message,true);return}
+     passed=true;render();return;
+   }
    try{M.check(task,state.mode,input,[task.eq,...state.lines])}
    catch(e){mark(false);feedback(e.message,true);return}
    state.input='';
    if(state.mode==='verify'){
-     state.mode='done';
-     if(state.i===act.waves.length-1)complete(Math.max(0,100-5*state.mistakes-3*state.hints));
+     if(task.judge)state.mode='judge';else finishWave();
    }else if(state.mode==='answer')state.mode='verify';
    else{
      state.lines.push(input);
-     // Keep the full worked chain in focus. A shorter equivalent derivation can still finish early.
-     state.mode=task.name==='五步连解' && state.lines.length<4 && !M.identical(M.equation(input),M.equation('3x=10'))?'step':'answer';
+     const multi=task.key==='15-3'&&state.lines.length<4;
+     state.mode=multi?'step':'answer';
    }
    render();
  }
@@ -348,40 +547,70 @@ function open(no,complete,exit){
      if(k==='⌫'){if(a===b)a=Math.max(0,a-1);k=''}
      if(field.value.length-b+a+k.length<=94)field.setRangeText(k,a,b,'end');
    }
-   state.input=field.value;save();
+   field.oninput();
+ }
+ function showMode(v){
+   if(v===view)return;
+   if(v!=='solo'&&!done())mark(true,v==='watch'?'看过讲解':'用过跟练');
+   view=v;readOn=false;render();
+ }
+ function hintText(){
+   if(view==='follow')return task.tip;
+   if(state.mode==='verify')return task.testHint;
+   if(state.mode==='repair')return task.why;
+   if(state.mode==='answer')return task.calc;
+   if(state.mode==='step'&&task.name==='五步连解')
+    return ['两边同乘 6，把两个分子分别括起来。','看看括号前的负号，括号内各项要一起变号。','把含 x 的项移到左边，常数移到右边。','把同类项分别合并，再求 x。'][Math.min(3,state.lines.length)];
+   return task.tip;
  }
  main.addEventListener('pointerdown',e=>{if(e.target.closest('[data-key]'))e.preventDefault()});
  main.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.key)return edit(b.dataset.key);
+   if(b.dataset.view)return showMode(b.dataset.view);
+   if(b.dataset.at!==undefined){pause();phase=Number(b.dataset.at);draw();$('#play').textContent=phase===1?'↻ 重播':'▷ 继续';return}
    if(b.dataset.line!==undefined){
-     const index=Number(b.dataset.line);
-     if(index!==task.bad){
-       mark(false);b.classList.add('incorrect');feedback(index<task.bad?'这一行和上一行等价，继续往下看。':'再往前查一步，这行之前已经出现了错误。',true);
-     }else{state.mode='repair';render()}
+     const i=Number(b.dataset.line),mine=state.mode==='mine',right=mine?task.bad:task[state.mode][2];
+     if(i!==right){
+       mark(false,mine?'判断首个错行':'判断条件');b.classList.add('incorrect');
+       feedback(mine?(i<task.bad?'这一行和上一行等价，继续往下看。':'再往前查一步，这行之前已经出现了错误。'):task[state.mode][3][i],true);
+     }else{
+       if(mine)state.mode='repair';
+       else if(state.mode==='judge')finishWave();
+       else state.mode=beginMode();
+       render();
+     }
      return;
    }
    switch(b.id){
      case 'back':return close();
      case 'guide':return close('guide');
+     case 'fold':{
+       if(main.classList.contains('typing'))return fold(false);
+       $('.panel input').focus({preventScroll:true});fold(true);return;
+     }
      case 'read':return read();
-     case 'play':if(frame){pause();$('#play').textContent='▷ 继续';return}return play();
-     case 'end':phase=task.scene?1:.25;draw();pause();break;
-     case 'hint':
-       mark(true);feedback(state.mode==='verify'?task.testHint:state.mode==='repair'?task.why:state.mode==='answer'?task.calc:state.mode==='step'&&task.name==='五步连解'?['两边同乘 6，把两个分子分别括起来。','看看括号前的负号，括号内各项要一起变号。','把含 x 的项移到左边，常数移到右边。','把同类项分别合并，再求 x。'][Math.min(3,state.lines.length)]:task.tip);break;
+     case 'play':return play();
+     case 'end':phase=task.scene||changing()?1:.25;draw();pause();break;
+     case 'hint':case 'trap':
+       mark(true,'用过提示');feedback(b.id==='trap'?task.trap:hintText());break;
+     case 'forward':if(step===plan.length-1)return showMode('follow');step++;render();break;
+     case 'previous':step=Math.max(0,step-1);render();break;
      case 'submit':return submit();
      case 'more':state.mode='step';state.input='';render();break;
      case 'finish':state.mode='answer';state.input='';render();break;
      case 'undo':state.input=state.lines.pop();state.mode=task.scene&&!state.lines.length?'model':'step';render();break;
-     case 'replay':state=initial();render();break;
+     case 'replay':state=initial();step=0;passed=false;blank='';render();break;
      case 'next':
-       if(state.i===act.waves.length-1)return close(no==='31'?undefined:'next');
-       state.i++;state.input='';state.lines=[];state.mode='';state.used=false;render();break;
+       if(flight)return close('launch');
+       if(final())return close(single||Number(no)>=36?undefined:'next');
+       state.i++;state.input='';state.lines=[];state.mode='';state.used=false;state.helped=false;
+       passed=false;step=0;blank='';render();break;
    }
  });
  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
  dlg.showModal();render();
  return close;
 }
-window.FWEquationDeck={open,cards:Object.values(missions).filter(a=>a.no!=='15')};
+window.FWEquationDeck={open,cards:Object.values(missions).filter(a=>+a.no>=26&&+a.no<=36),optional:[missions[37],missions[38]]};
 })();
