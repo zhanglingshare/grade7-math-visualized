@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#109dce">
 <title>峰玮的数学世界 · 初一数学</title>
-<meta name="description" content="跟着林老师学数学，到工坊动手做实验，去冒险岛闯关。每天发现一个有趣的数学问题。">
+<meta name="description" content="跟着林老师学数学，到工坊动手调天平，去冒险岛闯关。每天发现一个有趣的数学问题。">
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./world/map.css">
+<link rel="stylesheet" href="./world/map.css?v=ch5a">
 <script>if(new URLSearchParams(location.search).get('legacy')==='1')location.replace('./legacy.html')</script>
 </head>
 <body>
@@ -26,23 +26,23 @@
  <section class="map" aria-label="数学世界地图">
   <picture><source media="(max-aspect-ratio: 9/10)" srcset="./world/lagoon-tall.webp"><img src="./world/lagoon.webp" alt="" fetchpriority="high"></picture>
   <canvas id="life" aria-hidden="true"></canvas>
-  <button class="place school" data-panel="school"><span class="sign"><i><svg><use href="#book"/></svg></i><span>林老师的教室<small>跟着教材学</small></span><svg><use href="#go"/></svg></span></button>
-  <button class="place lab" data-panel="lab"><span class="sign"><i><svg><use href="#cube"/></svg></i><span>数学造物工坊<small>动手做实验</small></span><svg><use href="#go"/></svg></span></button>
-  <button class="place quest" data-panel="quest"><span class="sign"><i><svg><use href="#flag"/></svg></i><span>数学冒险岛<small>去闯关</small></span><svg><use href="#go"/></svg></span></button>
+  <button class="place school" data-panel="school"><span class="sign"><i><svg><use href="#book"/></svg></i><span>林老师的教室<small>正在学 · 第五章</small></span><svg><use href="#go"/></svg></span></button>
+  <button class="place lab" data-panel="lab"><span class="sign"><i><svg><use href="#cube"/></svg></i><span>数学造物工坊<small>动手调天平</small></span><svg><use href="#go"/></svg></span></button>
+  <button class="place quest" data-panel="quest"><span class="sign"><i><svg><use href="#flag"/></svg></i><span>数学冒险岛<small>方程闯关</small></span><svg><use href="#go"/></svg></span></button>
  </section>
  <header>
   <h1><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fff8de" stroke="#e5992a" stroke-width="2"/><circle cx="24" cy="24" r="16" fill="#157390" stroke="#f4c456"/><path d="M24 10v28M10 24h28" stroke="#9de8e0"/><path fill="#ffad22" d="M35 11 28 28 13 37 20 20Z"/><path d="m20 20 8 8-15 9Z" fill="#fff"/><circle cx="24" cy="24" r="2.6" fill="#174965"/></svg>峰玮的数学世界</h1>
   <nav aria-label="学习工具">
    <a href="./lin-classroom/help-me/"><svg><use href="#camera"/></svg>拍照求助</a>
    <button data-panel="review" id="reviewButton" title="错题复习"><svg><use href="#review"/></svg>错题复习</button>
-   <button id="resume"><svg><use href="#play"/></svg><span>第六章</span></button>
+   <a id="resume" href="./lin-classroom/ct1128-chapter5/"><svg><use href="#play"/></svg><span>第五章 · 一元一次方程</span></a>
    <button data-panel="more" aria-label="更多工具"><svg><use href="#more"/></svg></button>
   </nav>
  </header>
  <aside>
   <button class="daily" id="today">
    <canvas width="196" height="142" id="mini" aria-hidden="true"></canvas>
-   <span><small id="tag">今日发现</small><b id="teaser"></b></span>
+   <span><small id="tag">第五章 · 每日一题</small><b id="teaser"></b></span>
    <strong><span>试一试</span><svg><use href="#go"/></svg></strong>
   </button>
  </aside>
@@ -51,8 +51,8 @@
  <header><h2 id="panelTitle"></h2><button aria-label="关闭" id="exit"><svg><use href="#close"/></svg></button></header>
  <section id="content"></section>
 </dialog>
-<noscript><a href="./lin-classroom/ct1212-chapter6/">打开第六章同步学习</a></noscript>
-<script src="./world/discover.js"></script>
-<script src="./world/portal.js"></script>
+<noscript><a href="./lin-classroom/ct1128-chapter5/">打开第五章同步学习</a></noscript>
+<script src="./world/discover.js?v=ch5a"></script>
+<script src="./world/portal.js?v=ch5a"></script>
 <script src="./world/life.js"></script>
 </body></html>

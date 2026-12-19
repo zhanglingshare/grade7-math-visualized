@@ -124,3 +124,23 @@ noscript{position:fixed;bottom:12px;background:white}
 @media(max-width:900px) and (min-aspect-ratio:901/1000) and (min-height:491px){.map{height:64vw;top:calc((100% - 64vw)*.36)}}
 dialog[open]{animation:pop .22s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.school .sign{border-color:#ffdf75;background:linear-gradient(#fffbed,#ffe2a1);box-shadow:0 3px #ffbb46,0 5px #ac5b1b,0 8px 26px #4b2d1377}
+.school .sign small{color:#a64010;font-weight:800}
+.row.featured{background:linear-gradient(115deg,#ffefbf,#fff9e4);border:1px solid #f6c15f;box-shadow:0 2px #e9af43;margin-bottom:16px}
+.row.featured em{background:#ffca57;color:#673506}
+.row.featured small{color:#81511b}
+#resume{white-space:nowrap}
+@media(max-width:870px) and (min-aspect-ratio:901/1000){
+ #resume{font-size:12px;padding:0 .75em}
+ nav{gap:5px}
+}
+@media(max-width:745px) and (min-aspect-ratio:901/1000){
+ #reviewButton{display:none}
+}
+@media(max-width:550px) and (min-aspect-ratio:901/1000){
+ #resume{font-size:0;padding:0 10px;height:34px}
+ #resume:after{content:'第五章';font-size:13px}
+}
+@media(max-width:600px) and (max-aspect-ratio:9/10){
+ #resume{font-size:clamp(12px,3.25vw,15px)}
+}
