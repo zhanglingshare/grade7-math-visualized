@@ -95,3 +95,7 @@
 #azStrip{width:100%;max-width:100%}
 #azDeck #azPractice{margin-left:auto;margin-right:18px;font-size:12px;color:#bdd2e0;min-height:38px}
 @media(max-width:365px){#azDeck #azPractice{margin-right:10px}#gMenu .gm-top button{padding:0 7px;font-size:12px}}
+
+/* 第五章战斗范式入口：特种兵（与配平战并列在苍穹行动页头） */
+.az-head .az-tools{display:flex;align-items:center;gap:6px;text-shadow:none}
+#azDeck .az-head .az-tools button{font-size:12px;padding:0 10px;letter-spacing:.04em;white-space:nowrap;text-shadow:none}

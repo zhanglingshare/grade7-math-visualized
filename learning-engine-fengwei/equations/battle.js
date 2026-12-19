@@ -196,7 +196,7 @@
       ".bt-stage *{pointer-events:auto}",
       ".bt-dim{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 50%,rgba(3,8,16,.82) 0%,rgba(4,10,18,.55) 55%,rgba(2,5,10,.4) 100%);opacity:0;transition:opacity .28s;pointer-events:none}",
       ".bt-dim.on{opacity:1}",
-      ".bt-hud{position:absolute;left:28px;right:28px;top:22px;display:flex;align-items:center;gap:18px;pointer-events:none}",
+      ".bt-hud{position:absolute;left:28px;right:28px;top:64px;display:flex;align-items:center;gap:18px;pointer-events:none}",
       ".bt-tag{font-size:12px;letter-spacing:.22em;color:" + TECH + ";opacity:.9}",
       ".bt-wave{font-size:17px;font-weight:650;letter-spacing:.06em}",
       ".bt-kp{flex:1;text-align:center;font-size:12px;letter-spacing:.1em;color:rgba(233,237,242,.62)}",
@@ -207,7 +207,7 @@
       ".bt-ult .bar i{display:block;height:100%;background:" + CYAN + ";width:0;transition:width .2s}",
       ".bt-ult.ready{animation:btPulse 1s infinite}",
       "@keyframes btPulse{0%,100%{filter:none}50%{filter:drop-shadow(0 0 8px rgba(111,214,255,.8))}}",
-      ".bt-gear{position:absolute;right:28px;top:76px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none}",
+      ".bt-gear{position:absolute;right:28px;top:108px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none}",
       ".bt-gear span{font-size:11px;letter-spacing:.06em;color:rgba(233,237,242,.55)}",
       ".bt-gear span b{color:" + GOLD + ";font-weight:600}",
       ".bt-panel{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(960px,88%);pointer-events:auto}",
@@ -232,10 +232,10 @@
       ".bt-reshuffle button{height:34px;padding:0 18px;border:1px solid rgba(111,214,255,.4);background:rgba(10,20,30,.5);color:" + CYAN + ";font-size:12px;letter-spacing:.1em;cursor:pointer;transition:.15s}",
       ".bt-reshuffle button:hover{border-color:" + CYAN + ";background:rgba(111,214,255,.08)}",
       ".bt-reshuffle button:disabled{opacity:.35;cursor:default}",
-      ".bt-btnrow{position:absolute;left:28px;top:22px;display:flex;gap:10px;pointer-events:auto}",
+      ".bt-btnrow{position:absolute;left:28px;top:18px;display:flex;gap:10px;pointer-events:auto}",
       ".bt-btn{height:34px;padding:0 14px;border:1px solid rgba(121,169,201,.35);background:rgba(10,16,25,.62);color:" + SILVER + ";font-size:11.5px;letter-spacing:.18em;cursor:pointer;transition:.15s}",
       ".bt-btn:hover{border-color:" + GOLD + ";color:" + GOLD + "}",
-      ".bt-toast{position:absolute;left:50%;top:150px;transform:translateX(-50%);font-size:14px;letter-spacing:.06em;color:" + WARN + ";opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 0 12px rgba(0,0,0,.8)}",
+      ".bt-toast{position:absolute;left:50%;top:124px;transform:translateX(-50%);font-size:14px;letter-spacing:.06em;color:" + WARN + ";opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 0 12px rgba(0,0,0,.8)}",
       ".bt-toast.on{opacity:1}",
       ".bt-brief{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.28s;pointer-events:none}",
       ".bt-brief.on{opacity:1;visibility:visible;pointer-events:auto}",
@@ -331,7 +331,7 @@
 
   /* ---------------- 战斗状态 ---------------- */
   var S = null;
-  var particles = [];
+  var particles = [], shots = [], booms = [], floats = [];
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -350,7 +350,7 @@
     };
     S.shield = S.gear.shield;
     S.reshuffleLeft = S.gear.reshuffle;
-    particles = [];
+    particles = []; shots = []; booms = []; floats = [];
   }
 
   function curWave() { return WAVES[S.wave]; }
@@ -425,110 +425,341 @@
     if (rot) rot.classList.toggle('on', vh > vw * 1.08);
   }
 
+  var SLOT_DX = 330, ENEMY_Y = 202, MECH_Y = 505;
+  function slotX(i) { return W / 2 + (i - 1) * SLOT_DX; }
+
   function drawBg(t) {
-    ctx.fillStyle = '#05080e';
-    ctx.fillRect(0, 0, W, H);
-    // 网格
-    ctx.strokeStyle = 'rgba(111,150,190,0.06)';
-    ctx.lineWidth = 1;
-    var g = 64;
-    for (var x = 0; x <= W; x += g) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (var y = 0; y <= H; y += g) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // 深空天幕
+    var sky = ctx.createLinearGradient(0, 0, 0, 425);
+    sky.addColorStop(0, '#03050b');
+    sky.addColorStop(0.55, '#06101d');
+    sky.addColorStop(1, '#0e2537');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 425);
+
     // 星点
-    for (var i = 0; i < 46; i++) {
-      var sx = (i * 137.5) % W, sy = (i * 89.3 + Math.sin(t / 3000 + i) * 8) % (H * 0.7);
-      ctx.fillStyle = 'rgba(180,210,240,' + (0.2 + 0.3 * ((i % 3) / 3)) + ')';
-      ctx.fillRect(sx, sy, 2, 2);
+    for (var i = 0; i < 72; i++) {
+      var sx = (i * 173.3 + 40) % W;
+      var sy = (i * 67.7 + 16) % 372;
+      var tw = 0.25 + 0.4 * Math.abs(Math.sin(t / 1400 + i * 0.7));
+      ctx.fillStyle = 'rgba(190,220,245,' + tw.toFixed(3) + ')';
+      var ss = (i % 7 === 0) ? 2.4 : 1.6;
+      ctx.fillRect(sx, sy, ss, ss);
     }
-    // 地面基座光带
-    var grad = ctx.createLinearGradient(0, H - 150, 0, H);
-    grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(14,34,54,0.55)');
-    ctx.fillStyle = grad; ctx.fillRect(0, H - 150, W, 150);
+
+    // 行星
+    var px = 1176, py = 186, pr = 70;
+    var halo = ctx.createRadialGradient(px, py, pr * 0.6, px, py, pr * 2.1);
+    halo.addColorStop(0, 'rgba(90,150,215,0.22)');
+    halo.addColorStop(1, 'rgba(90,150,215,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(px, py, pr * 2.1, 0, 6.283); ctx.fill();
+    var pg = ctx.createRadialGradient(px - 26, py - 26, 6, px, py, pr);
+    pg.addColorStop(0, '#a9cbe6');
+    pg.addColorStop(0.45, '#4f7ca6');
+    pg.addColorStop(1, '#132a44');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, 6.283); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, 6.283); ctx.clip();
+    ctx.fillStyle = 'rgba(4,8,15,0.72)';
+    ctx.beginPath(); ctx.arc(px + 36, py + 20, pr, 0, 6.283); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(160,205,235,0.26)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(px, py + 6, pr * 1.55, pr * 0.30, -0.22, 0, 6.283); ctx.stroke();
+
+    // 地平线远山剪影
+    ctx.fillStyle = '#081522';
+    ctx.beginPath();
+    ctx.moveTo(0, 421);
+    for (var x = 0; x <= W; x += 24) {
+      var hh = 14 + 26 * Math.abs(Math.sin(x * 0.011 + 1.3)) + 12 * Math.abs(Math.sin(x * 0.037));
+      ctx.lineTo(x, 421 - hh);
+    }
+    ctx.lineTo(W, 421); ctx.closePath(); ctx.fill();
+    // 远方哨塔灯
+    for (var k = 0; k < 8; k++) {
+      var tx = 90 + k * 180, ty = 421 - (26 + 7 * (k % 3));
+      ctx.fillStyle = 'rgba(255,150,110,' + (0.4 + 0.35 * Math.sin(t / 600 + k)).toFixed(3) + ')';
+      ctx.fillRect(tx, ty, 3, 3);
+    }
+
+    // 地面
+    var gr = ctx.createLinearGradient(0, 421, 0, H);
+    gr.addColorStop(0, '#0c1c2c');
+    gr.addColorStop(0.5, '#07121e');
+    gr.addColorStop(1, '#03060b');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 421, W, H - 421);
+    // 地平线辉光
+    var hz = ctx.createLinearGradient(0, 400, 0, 456);
+    hz.addColorStop(0, 'rgba(80,150,210,0)');
+    hz.addColorStop(0.5, 'rgba(96,176,232,0.22)');
+    hz.addColorStop(1, 'rgba(80,150,210,0)');
+    ctx.fillStyle = hz; ctx.fillRect(0, 400, W, 56);
+    // 透视网格地面
+    ctx.strokeStyle = 'rgba(96,156,208,0.14)';
+    ctx.lineWidth = 1;
+    for (var j = -14; j <= 14; j++) {
+      ctx.beginPath(); ctx.moveTo(720 + j * 26, 421); ctx.lineTo(720 + j * 235, H); ctx.stroke();
+    }
+    for (var q = 1; q <= 12; q++) {
+      var yy = 421 + Math.pow(q / 12, 1.9) * (H - 421);
+      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+    }
+    // 四角暗角
+    var vg = ctx.createRadialGradient(W / 2, 460, 140, W / 2, 460, 860);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
 
-  function drawMech() {
-    var mx = W / 2, my = H - 96;
+  function drawMech(t) {
+    var bob = Math.sin(t / 520) * 2.2;
+    var recoil = S.fireT > 0 ? Math.min(1, S.fireT / 0.32) * 10 : 0;
     ctx.save();
-    ctx.translate(mx, my);
+    ctx.translate(W / 2, MECH_Y + bob);
     if (S.shake > 0) ctx.translate(rnd(-S.shake, S.shake), rnd(-S.shake, S.shake));
-    // 基座
-    ctx.fillStyle = 'rgba(30,44,62,0.9)';
-    ctx.beginPath(); ctx.moveTo(-70, 0); ctx.lineTo(-46, -34); ctx.lineTo(-18, -34); ctx.lineTo(18, -34); ctx.lineTo(46, -34); ctx.lineTo(70, 0); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(127,179,213,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
-    // 双轨道炮
+
+    // 平台光圈
+    var glow = ctx.createRadialGradient(0, 2, 10, 0, 2, 150);
+    glow.addColorStop(0, 'rgba(111,214,255,0.30)');
+    glow.addColorStop(0.5, 'rgba(111,214,255,0.10)');
+    glow.addColorStop(1, 'rgba(111,214,255,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.ellipse(0, 4, 150, 26, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(111,214,255,0.35)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 4, 118, 17, 0, 0, 6.283); ctx.stroke();
+
+    // 双腿
     for (var s = -1; s <= 1; s += 2) {
-      var bx = s * 40;
-      ctx.save();
-      ctx.translate(bx, -44);
-      // 炮管
-      ctx.fillStyle = 'rgba(90,120,150,0.95)';
-      ctx.fillRect(-7, -86, 14, 86);
-      ctx.fillStyle = 'rgba(160,200,230,0.6)';
-      ctx.fillRect(-3, -86, 6, 86);
-      // 炮口
-      ctx.fillStyle = S.fireT > 0 ? '#ffe6a8' : 'rgba(217,181,120,0.8)';
-      ctx.beginPath(); ctx.arc(0, -88, 9, 0, 6.283); ctx.fill();
-      // 配平光环
-      ctx.strokeStyle = 'rgba(132,255,188,' + (0.25 + 0.15 * Math.sin(Date.now() / 300)) + ')';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, -30, 22, 0, 6.283); ctx.stroke();
-      ctx.restore();
+      ctx.strokeStyle = '#2b3f55'; ctx.lineWidth = 16; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(s * 22, -60); ctx.lineTo(s * 40, -26); ctx.lineTo(s * 44, -8); ctx.stroke();
+      ctx.strokeStyle = '#5f819e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(s * 22, -60); ctx.lineTo(s * 40, -26); ctx.stroke();
+      ctx.fillStyle = '#22344a';
+      roundRect(ctx, s * 44 - 22, -11, 44, 12, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(140,190,230,0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
     }
-    // 机体核心
-    ctx.fillStyle = 'rgba(111,214,255,0.9)';
-    ctx.beginPath(); ctx.arc(0, -30, 10, 0, 6.283); ctx.fill();
-    ctx.fillStyle = 'rgba(111,214,255,0.3)';
-    ctx.beginPath(); ctx.arc(0, -30, 16, 0, 6.283); ctx.fill();
+    // 髋部
+    ctx.fillStyle = '#1b2b3d';
+    roundRect(ctx, -32, -74, 64, 20, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(140,190,230,0.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // 躯干装甲
+    var tg = ctx.createLinearGradient(0, -136, 0, -64);
+    tg.addColorStop(0, '#3d5873'); tg.addColorStop(0.5, '#243850'); tg.addColorStop(1, '#152436');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(-46, -120); ctx.lineTo(-28, -136); ctx.lineTo(28, -136); ctx.lineTo(46, -120);
+    ctx.lineTo(36, -68); ctx.lineTo(-36, -68); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,200,240,0.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = 'rgba(8,16,26,0.55)';
+    roundRect(ctx, -24, -122, 48, 40, 4); ctx.fill();
+    // 能量核心
+    var pulse = 0.6 + 0.4 * Math.sin(t / 260);
+    var cg = ctx.createRadialGradient(0, -102, 2, 0, -102, 22);
+    cg.addColorStop(0, 'rgba(140,240,255,' + (0.55 + 0.4 * pulse).toFixed(3) + ')');
+    cg.addColorStop(0.45, 'rgba(80,190,240,0.5)');
+    cg.addColorStop(1, 'rgba(80,190,240,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(0, -102, 22, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#d8f6ff';
+    ctx.beginPath(); ctx.arc(0, -102, 6.5, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(111,214,255,0.8)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, -102, 13, 0, 6.283); ctx.stroke();
+
+    // 头部
+    ctx.fillStyle = '#2c4259';
+    roundRect(ctx, -15, -158, 30, 22, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,200,240,0.7)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(140,240,255,' + (0.75 + 0.25 * Math.sin(t / 300)).toFixed(3) + ')';
+    roundRect(ctx, -10, -151, 20, 5, 2); ctx.fill();
+    ctx.strokeStyle = '#6f93b2'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(12, -158); ctx.lineTo(18, -178); ctx.stroke();
+
+    // 双肩 + 双轨道炮（等式两边同步操作）
+    for (var s2 = -1; s2 <= 1; s2 += 2) {
+      var gx = s2 * 60;
+      ctx.fillStyle = '#35506a';
+      ctx.beginPath();
+      ctx.moveTo(s2 * 30, -132); ctx.lineTo(s2 * 76, -124); ctx.lineTo(s2 * 76, -98); ctx.lineTo(s2 * 36, -86);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,200,240,0.6)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      var gy0 = -206 - recoil;   // 枪口（相对 y）
+      var gy1 = -98;             // 枪尾
+      ctx.fillStyle = '#8fb2cc';
+      roundRect(ctx, gx - 10, gy0, 6, gy1 - gy0, 2); ctx.fill();
+      roundRect(ctx, gx + 4, gy0, 6, gy1 - gy0, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(215,240,255,0.85)';
+      ctx.fillRect(gx - 3, gy0 + 2, 6, gy1 - gy0 - 4);
+      // 电磁线圈
+      for (var ci = 0; ci < 4; ci++) {
+        var cy = gy0 + 16 + ci * 26;
+        ctx.fillStyle = 'rgba(246,213,150,0.85)';
+        roundRect(ctx, gx - 13, cy, 26, 5, 2); ctx.fill();
+      }
+      // 枪口
+      ctx.fillStyle = S.fireT > 0 ? '#fff2c4' : '#ffcf7a';
+      ctx.beginPath(); ctx.arc(gx, gy0, 8, 0, 6.283); ctx.fill();
+      if (S.fireT > 0) {
+        var mg = ctx.createRadialGradient(gx, gy0, 2, gx, gy0, 34);
+        mg.addColorStop(0, 'rgba(255,240,190,0.9)'); mg.addColorStop(1, 'rgba(255,240,190,0)');
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(gx, gy0, 34, 0, 6.283); ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
-  function drawEnemy() {
-    var e = curEnemy();
-    if (!e) return;
-    var slots = [-1, 0, 1];
-    // 画 3 个槽位（已灭 / 当前 / 未到）
+  function drawEnemy(t) {
+    if (!curEnemy()) return;
+    var wv = WAVES[S.wave];
     for (var i = 0; i < 3; i++) {
-      var ex = W / 2 + slots[i] * 300;
-      var ey = 190 - i * 8;
+      var e = wv.enemies[i];
+      var ex = slotX(i);
+      var ey = ENEMY_Y + (i === S.enemy ? S.enemyProg * 60 : 0) + Math.sin(t / 700 + i * 1.7) * 4;
       var dead = i < S.enemy;
       var cur = i === S.enemy;
-      var alpha = dead ? 0.18 : (cur ? 1 : 0.5);
       ctx.save();
-      ctx.globalAlpha = alpha;
-      // 推进位移：当前敌人随 enemyProg 下压
-      var push = cur ? S.enemyProg * 60 : 0;
-      var y = ey + push;
-      // 装甲块
-      ctx.fillStyle = dead ? 'rgba(60,66,72,0.5)' : (cur ? 'rgba(80,60,70,0.95)' : 'rgba(60,74,92,0.85)');
-      roundRect(ctx, ex - 66, y - 34, 132, 68, 8); ctx.fill();
-      ctx.strokeStyle = cur ? 'rgba(240,164,138,0.9)' : 'rgba(127,179,213,0.4)';
-      ctx.lineWidth = cur ? 2.5 : 1.5; ctx.stroke();
-      // 方程标签
-      ctx.fillStyle = cur ? '#f6d596' : 'rgba(233,237,242,0.7)';
-      ctx.font = '700 19px ' + FMONO;
+      ctx.translate(ex, ey);
+      ctx.globalAlpha = dead ? 0.22 : (cur ? 1 : 0.5);
+
+      // 悬浮推进光
+      if (!dead) {
+        var th = ctx.createRadialGradient(0, 36, 2, 0, 36, 30);
+        th.addColorStop(0, cur ? 'rgba(255,120,90,0.55)' : 'rgba(255,120,90,0.25)');
+        th.addColorStop(1, 'rgba(255,120,90,0)');
+        ctx.fillStyle = th; ctx.beginPath(); ctx.arc(0, 36, 30, 0, 6.283); ctx.fill();
+      }
+      // 侧翼
+      for (var w = -1; w <= 1; w += 2) {
+        ctx.fillStyle = dead ? '#2a2f36' : '#3a2530';
+        ctx.beginPath();
+        ctx.moveTo(w * 44, -8); ctx.lineTo(w * 92, -26); ctx.lineTo(w * 98, -14); ctx.lineTo(w * 52, 10); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = cur ? 'rgba(255,140,110,0.75)' : 'rgba(150,110,120,0.5)'; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = cur ? 'rgba(255,130,100,' + (0.55 + 0.4 * Math.sin(t / 180 + i)).toFixed(3) + ')' : 'rgba(255,130,100,0.3)';
+        ctx.beginPath(); ctx.arc(w * 94, -22, 3.2, 0, 6.283); ctx.fill();
+      }
+      // 机体
+      var bg = ctx.createLinearGradient(0, -32, 0, 30);
+      if (dead) { bg.addColorStop(0, '#3a3f46'); bg.addColorStop(1, '#23272c'); }
+      else { bg.addColorStop(0, '#5a2c34'); bg.addColorStop(0.55, '#341b24'); bg.addColorStop(1, '#1c1016'); }
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(-74, 0); ctx.lineTo(-46, -24); ctx.lineTo(-16, -33); ctx.lineTo(16, -33); ctx.lineTo(46, -24);
+      ctx.lineTo(74, 0); ctx.lineTo(46, 21); ctx.lineTo(16, 27); ctx.lineTo(-16, 27); ctx.lineTo(-46, 21);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = cur ? 'rgba(255,130,100,0.95)' : 'rgba(140,120,130,0.5)';
+      ctx.lineWidth = cur ? 2.2 : 1.4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,160,130,0.25)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-40, -12); ctx.lineTo(40, -12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-30, 12); ctx.lineTo(30, 12); ctx.stroke();
+      // 核心眼
+      if (dead) {
+        ctx.fillStyle = '#596068'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 6.283); ctx.fill();
+      } else {
+        var eg = ctx.createRadialGradient(0, 0, 1, 0, 0, 18);
+        eg.addColorStop(0, '#ffe1c9'); eg.addColorStop(0.3, '#ff7a5f'); eg.addColorStop(1, 'rgba(255,90,60,0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#ffd6c2'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, 6.283); ctx.fill();
+      }
+      // 方程全息牌
+      var plateW = 190, plateH = 42, py = -82;
+      ctx.fillStyle = 'rgba(6,10,17,0.88)';
+      roundRect(ctx, -plateW / 2, py - plateH / 2, plateW, plateH, 4); ctx.fill();
+      ctx.strokeStyle = dead ? 'rgba(120,130,140,0.4)' : (cur ? 'rgba(246,213,150,0.9)' : 'rgba(246,213,150,0.4)');
+      ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = cur ? 'rgba(246,213,150,0.95)' : 'rgba(246,213,150,0.5)';
+      ctx.fillRect(-plateW / 2, py - plateH / 2, 7, 2); ctx.fillRect(-plateW / 2, py - plateH / 2, 2, 7);
+      ctx.fillRect(plateW / 2 - 7, py - plateH / 2, 7, 2); ctx.fillRect(plateW / 2 - 2, py - plateH / 2, 2, 7);
+      ctx.fillRect(-plateW / 2, py + plateH / 2 - 2, 7, 2); ctx.fillRect(-plateW / 2, py + plateH / 2 - 7, 2, 7);
+      ctx.fillRect(plateW / 2 - 7, py + plateH / 2 - 2, 7, 2); ctx.fillRect(plateW / 2 - 2, py + plateH / 2 - 7, 2, 7);
+      ctx.font = '700 21px ' + FMONO;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(dead ? '✓ 击破' : (e.eq || '?'), ex, y);
-      // 弱点标记
+      ctx.fillStyle = dead ? 'rgba(160,170,180,0.6)' : (cur ? '#f6d596' : 'rgba(233,237,242,0.72)');
+      ctx.fillText(dead ? '✓ 已击破' : (e.eq || '?'), 0, py + 1);
+
+      // 锁定框
       if (cur) {
-        ctx.fillStyle = 'rgba(255,118,95,' + (0.5 + 0.4 * Math.sin(Date.now() / 150)) + ')';
-        ctx.beginPath(); ctx.arc(ex, y - 34, 6, 0, 6.283); ctx.fill();
+        var lk = 0.6 + 0.4 * Math.sin(t / 160);
+        ctx.strokeStyle = 'rgba(255,118,95,' + (0.55 + 0.4 * lk).toFixed(3) + ')';
+        ctx.lineWidth = 2;
+        var bx = 112, byTop = -112, byBot = 44;
+        ctx.beginPath(); ctx.moveTo(-bx, byTop + 18); ctx.lineTo(-bx, byTop); ctx.lineTo(-bx + 18, byTop); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 18, byTop); ctx.lineTo(bx, byTop); ctx.lineTo(bx, byTop + 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-bx, byBot - 18); ctx.lineTo(-bx, byBot); ctx.lineTo(-bx + 18, byBot); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 18, byBot); ctx.lineTo(bx, byBot); ctx.lineTo(bx, byBot - 18); ctx.stroke();
+      }
+      // 重甲血条
+      if (cur && S.enemyHp > 1) {
+        var need = Math.ceil(S.enemyHp / S.gear.damage);
+        ctx.fillStyle = 'rgba(255,150,120,0.8)';
+        ctx.font = '600 12px ' + FZH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('重甲 · 还需 ' + need + ' 次命中', 0, 62);
+        for (var hp = 0; hp < need; hp++) {
+          ctx.fillStyle = '#ff8a6a';
+          ctx.fillRect(-need * 12 + hp * 25 + 3, 48, 19, 5);
+        }
       }
       ctx.restore();
     }
-    // 开炮光束
-    if (S.fireT > 0) {
+  }
+
+  function drawShots() {
+    for (var i = 0; i < shots.length; i++) {
+      var s = shots[i];
+      var tt = clamp(s.t, 0, 1);
+      var e = tt * tt * (3 - 2 * tt);
+      var x = s.x0 + (s.x1 - s.x0) * e;
+      var y = s.y0 + (s.y1 - s.y0) * e;
+      var tp = Math.max(0, e - 0.16);
+      var qx = s.x0 + (s.x1 - s.x0) * tp;
+      var qy = s.y0 + (s.y1 - s.y0) * tp;
       ctx.save();
-      ctx.globalAlpha = clamp(S.fireT / 0.25, 0, 1);
-      var ex = W / 2 + slots[S.enemy] * 300;
-      var ey = 190 + S.enemyProg * 60;
-      for (var s = -1; s <= 1; s += 2) {
-        ctx.strokeStyle = 'rgba(255,230,168,' + (s === -1 ? 0.9 : 0.9) + ')';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(W / 2 + s * 40, H - 140);
-        ctx.lineTo(ex, ey - 30);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = 'rgba(255,236,170,0.9)';
+      ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(x, y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(x, y); ctx.stroke();
+      var g = ctx.createRadialGradient(x, y, 1, x, y, 16);
+      g.addColorStop(0, 'rgba(255,245,210,0.95)'); g.addColorStop(1, 'rgba(255,220,150,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 16, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawBooms() {
+    for (var i = 0; i < booms.length; i++) {
+      var b = booms[i];
+      var k = clamp(b.t / b.dur, 0, 1);
+      var r = 14 + k * 92;
+      ctx.save();
+      ctx.globalAlpha = (1 - k) * 0.9;
+      ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 4 * (1 - k) + 1;
+      ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = (1 - k) * 0.5;
+      ctx.strokeStyle = '#8cf0ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.62, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = (1 - k) * 0.55;
+      var g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, r * 0.8);
+      g.addColorStop(0, 'rgba(255,250,225,0.95)'); g.addColorStop(0.5, 'rgba(255,190,110,0.5)'); g.addColorStop(1, 'rgba(255,150,80,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.8, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawFloats() {
+    for (var i = 0; i < floats.length; i++) {
+      var f = floats[i];
+      ctx.save();
+      ctx.globalAlpha = clamp(f.t, 0, 1);
+      ctx.font = '700 ' + f.size + 'px ' + FZH;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = f.c;
+      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8;
+      ctx.fillText(f.txt, f.x, f.y);
       ctx.restore();
     }
   }
@@ -571,9 +802,12 @@
     if (!ctx || !S) return;
     var t = Date.now();
     drawBg(t);
-    drawEnemy();
-    drawMech();
+    drawEnemy(t);
+    drawMech(t);
+    drawShots();
+    drawBooms();
     drawParticles();
+    drawFloats();
     drawFlash();
   }
 
@@ -654,7 +888,8 @@
       S.ult = clamp(S.ult + 1, 0, S.gear.ultMax);
       S.enemyHp -= S.gear.damage;
       buttons[i].classList.add('right');
-      spawnBurst(W / 2, 190 + S.enemyProg * 60, GR);
+      fireShots();
+      floats.push({ txt: '双炮命中', x: slotX(S.enemy), y: ENEMY_Y + S.enemyProg * 60 - 92, t: 1.0, size: 20, c: '#f6d596' });
       if (S.enemyHp > 0) {
         // Boss 装甲未破：继续命中同一敌人（工程机械臂伤害 +1 可加速破甲）
         document.getElementById('btWhy').textContent = '⚔ 命中！装甲 −' + S.gear.damage + '，还剩 ' + S.enemyHp + ' 层';
@@ -670,6 +905,7 @@
       S.miss++; S.shield--; S.wrongFx = 0.4; S.shake = 7; S.flash = 0.4;
       S.enemyProg = clamp(S.enemyProg + 0.42, 0, 1);
       buttons[i].classList.add('wrong');
+      floats.push({ txt: '护盾 −1', x: W / 2, y: MECH_Y - 150, t: 1.2, size: 24, c: '#ff8f78' });
       showToast(e.kp || '配平失衡 · 护盾 −1');
       if (S.gear.scan) { for (var k = 0; k < buttons.length; k++) if (k === e.ans) buttons[k].classList.add('scan'); }
       if (S.shield <= 0) { finish(false); return; }
@@ -728,6 +964,13 @@
     syncHud();
   }
 
+  function fireShots() {
+    var tx = slotX(S.enemy), ty = ENEMY_Y + S.enemyProg * 60;
+    for (var s = -1; s <= 1; s += 2) {
+      shots.push({ x0: W / 2 + s * 60, y0: MECH_Y - 206, x1: tx + s * 8, y1: ty, t: 0 });
+    }
+  }
+
   function spawnBurst(x, y, color) {
     for (var i = 0; i < 26; i++) {
       var a = Math.random() * 6.283, sp = rnd(2, 7);
@@ -744,8 +987,8 @@
     S.hit++; S.fireT = 0.4; S.hitFx = 0.5;
     document.getElementById('btWhy').textContent = '⚡ 代回检验大招：代入原方程，左右相等 → 命中确认';
     document.getElementById('btWhy').classList.add('on');
-    spawnBurst(W / 2, 190, CYAN);
-    spawnBurst(W / 2, 190, GR);
+    fireShots();
+    floats.push({ txt: '代回检验 · 确认命中', x: W / 2, y: ENEMY_Y - 104, t: 1.2, size: 22, c: '#8cf0ff' });
     syncHud();
     setTimeout(function () { nextEnemy(); }, 680);
   }
@@ -761,6 +1004,24 @@
       // 敌人缓慢推进
       if (S.fireT <= 0.12) S.enemyProg = clamp(S.enemyProg + S.gear.enemySpeed * dt * 0.55, 0, 1);
       if (S.enemyProg >= 1) { S.enemyProg = 1; }
+    }
+    // 炮弹 → 爆炸 → 飘字
+    for (var si = shots.length - 1; si >= 0; si--) {
+      shots[si].t += dt / 0.17;
+      if (shots[si].t >= 1) {
+        booms.push({ x: shots[si].x1, y: shots[si].y1, t: 0, dur: 0.5 });
+        spawnBurst(shots[si].x1, shots[si].y1, GR);
+        spawnBurst(shots[si].x1, shots[si].y1, GOLD);
+        shots.splice(si, 1);
+      }
+    }
+    for (var bi = booms.length - 1; bi >= 0; bi--) {
+      booms[bi].t += dt;
+      if (booms[bi].t >= booms[bi].dur) booms.splice(bi, 1);
+    }
+    for (var fi = floats.length - 1; fi >= 0; fi--) {
+      floats[fi].t -= dt * 1.05; floats[fi].y -= dt * 34;
+      if (floats[fi].t <= 0) floats.splice(fi, 1);
     }
     // 衰减特效
     if (S) {
