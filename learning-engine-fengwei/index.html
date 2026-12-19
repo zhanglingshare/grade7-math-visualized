@@ -2148,7 +2148,8 @@ body.tr-playing .tr-brief{top:51%}
  #gCalc .gc-display{height:49px}
  #gCalc .gc-display #gcVal{font-size:30px}
 }
-</style></head>
+</style><link rel="stylesheet" href="./air/sorties.css?v=air25b">
+</head>
 <body>
 
 <header class="topbar">
@@ -2228,7 +2229,7 @@ body.tr-playing .tr-brief{top:51%}
         <div class="feat-num" id="featNum">05</div>
         <div class="feat-title" id="featTitle">苍穹行动</div>
         <div class="feat-chapter" id="featChapter">第五章 · 一元一次方程</div>
-        <div class="feat-desc" id="featDesc">从试航校准到终局破晓，驾驶战机，与僚机并肩出击。</div>
+        <div class="feat-desc" id="featDesc">25 个战场 · 从破晓跑道起飞，穿过峡谷与碎星带，决战日蚀要塞。</div>
         <div class="feat-actions">
           <button class="btn-primary" id="hallEnter">
             <span class="tt"><b>进入行动</b><span id="hallEnterSub">第五章 苍穹行动</span></span>
@@ -2913,8 +2914,42 @@ body.tr-playing .tr-brief{top:51%}
 <div class="g-screen" id="opRoom"><div class="g-wrap"></div></div>
   <!-- 行动列表 -->
   <div class="g-screen" id="gMenu">
+<div id="azDeck" hidden>
+  <header class="az-head">
+    <button id="azHall" aria-label="返回大厅">‹ 大厅</button>
+    <div><b>苍穹行动</b><span>第五章　/　一元一次方程</span></div>
+    <button id="azBalance" aria-label="工程师轨道炮配平战">配平战</button>
+  </header>
+  <div id="azGlass" aria-hidden="true"></div>
+  <div class="az-arrows">
+    <button id="azPrev" aria-label="上一个战场">‹</button>
+    <button id="azNext" aria-label="下一个战场">›</button>
+  </div>
+  <div class="az-info">
+    <div class="az-copy">
+      <div class="az-label"><i></i><span id="azKind"></span><em id="azRank"></em></div>
+      <h2 id="azWhere"></h2>
+      <p id="azPlan"></p>
+      <span id="azSkill"></span>
+    </div>
+    <div class="az-route">
+      <div><span>战役进度　<b id="azDone"></b></span><button id="azPractice">教材练习</button><button id="azMore">全部战场　▦</button></div>
+      <nav id="azStrip" aria-label="滑动切换战场"></nav>
+    </div>
+    <div class="az-controls">
+      <div id="azShips" hidden></div>
+      <button id="azPilot" aria-expanded="false" aria-controls="azShips" aria-label="切换战机"></button>
+      <button id="azGo">立即出击　▸</button>
+    </div>
+  </div>
+</div>
+<section id="azMap" hidden>
+ <div class="az-maphead"><button id="azClose">‹ 返回</button><b>全部战场</b><span>25 关</span></div>
+ <div id="azGrid"></div>
+</section>
+
     <div class="g-wrap gm-wrap">
-      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button><button class="gbtn ghost gm-balance" id="gmBalance" type="button">工程师 · 轨道炮配平战　›</button></div>
+      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button><button class="gbtn ghost gm-balance" id="gmBalance" type="button">配平战 ›</button></div>
       <div class="g-kicker">CHAPTER 05 · 一元一次方程</div>
       <h1 class="gm-title">苍穹<em>行动</em></h1>
       <p class="gm-sub" id="gmSub">编队会合，穿越风暴，拦截指挥机。</p>
@@ -2956,7 +2991,7 @@ body.tr-playing .tr-brief{top:51%}
         <div class="gc-eq" id="gcEq"></div>
         <div class="gc-feedback" id="gcFeedback"></div>
         <div class="gc-steps" id="gcSteps"></div>
-        <button class="gbtn gold gc-launch" id="gcLaunch" type="button">起飞 ▸</button>
+        <button class="gbtn gold gc-launch" id="gcLaunch" type="button">继续出击 ▸</button>
       </div>
       <div class="gc-right">
         <div class="gc-display"><span class="gx">x</span><span class="geq">=</span><span id="gcVal">—</span><span class="gcur"></span><span class="g-unit" id="gcUnit">km</span></div>
@@ -2966,7 +3001,7 @@ body.tr-playing .tr-brief{top:51%}
           <button class="gbtn ghost" id="gcCheck" type="button">验算</button>
           <button class="gbtn primary" id="gcOk" type="button">确认解锁</button>
         </div>
-        <button class="gbtn ghost gc-back" id="gcBack" type="button">‹ 返回简报</button>
+        <button class="gbtn ghost gc-back" id="gcBack" type="button">‹ 返回战场选择</button>
       </div>
     </div>
   </div>
@@ -2981,7 +3016,7 @@ body.tr-playing .tr-brief{top:51%}
       <div class="gr-stats" id="grStats"></div>
       <div class="gr-unlock" id="grUnlock"></div>
       <div class="gr-actions">
-        <button class="gbtn ghost" id="grMenu" type="button">返回行动列表</button>
+        <button class="gbtn ghost" id="grMenu" type="button">选择战场</button>
         <button class="gbtn ghost" id="grRetry" type="button">再次出击</button>
         <button class="gbtn gold" id="grNext" type="button">下一行动 ▸</button>
       </div>
@@ -2995,7 +3030,7 @@ body.tr-playing .tr-brief{top:51%}
       <h2>暂停</h2>
       <button class="gbtn gold" id="gpResume" type="button">继续飞行</button>
       <button class="gbtn ghost" id="gpRestart" type="button">重新开始本行动</button>
-      <button class="gbtn ghost" id="gpMenu" type="button">返回行动列表</button>
+      <button class="gbtn ghost" id="gpMenu" type="button">选择战场</button>
       <button class="gbtn ghost" id="gpSound" type="button">声音：开</button>
     </div>
   </div>
@@ -3825,7 +3860,8 @@ body.tr-playing .tr-brief{top:51%}
 
 <div id="toast"></div>
 
-<script src="./equations/operations.js?v=ops25a"></script>
+<script src="./air/sorties.js?v=air25b"></script>
+<script src="./equations/operations.js?v=air25b"></script>
 <script>
 /* ============================================================
    第五章 · 苍穹行动 —— 可玩原型（内联进 index.html）
@@ -4154,6 +4190,7 @@ function buildClouds(){
 // The old five retain their original indices, unlock order and save. Later
 // groups are open for targeted revision. The teacher routes remain separate.
 const groups=['原五关','识别','破障','增援','决战'];
+let focusArea=0,clearedWave=null;
 const chapterLabels=['编队会合，穿越风暴，拦截指挥机。','5.1　识别方程、验解，校准两侧信号。','5.2　突破括号、分母和小数干扰。','5.3　分配人手和物资，算准交会时间。','5.3　核算成本，抢在窗口关闭前出击。'];
 const ops=window.FWOperations?[0,1,2].map(v=>FWOperations.build(v)):[[]];
 MISSIONS.push(...ops[0]);
@@ -4175,9 +4212,27 @@ function campaignTotal(){
  save=loadSave();readService();
  return {done:MISSIONS.slice(0,classicCount).filter((m,i)=>bestOf(i)?.rank).length,total:classicCount};
 }
+function launchArea(i){
+   focusArea=sel=i;skyGroup=lastGroup=groups[Math.floor(i/5)];
+   clearedWave=null;
+   if(MISSIONS[i].op){
+     readService();
+     const v=(Number(service[i+1]?.runs)||0)%ops.length;
+     MISSIONS[i]=ops[v][i-5];
+   }
+   Snd.ensure();Snd.tap();startFlight(i,null,0,true);
+}
 function combatList(){
  const group=groups.indexOf(skyGroup);
  const combat=group>=0;
+ if(window.FWAir&&classicCount===25){
+   campaignTotal();
+   FWAir.menu(combat,focusArea,MISSIONS,bestOf,{
+    launch:launchArea,hall:backToHall,
+    practice:()=>{focusArea=FWAir.selected;skyGroup='5.1';renderMenu();gmScrollTop(0)}
+   });
+   if(combat)return true;
+ }
  $('gmMap').hidden=false;
  $('gmMode').hidden=!skyReady;
  $('gmMode').textContent=combat?'教材练习　›':'‹ 返回战役';
@@ -4214,7 +4269,7 @@ function combatList(){
 function openOps(mi){
  const m=MISSIONS[mi];sel=mi;
  state='op';syncScreens();
- opKeys=FWOperations.computer(m,()=>showBrief(mi),hints=>{
+ opKeys=FWOperations.computer(m,()=>window.FWAir?backToMenu():showBrief(mi),hints=>{
     if(state==='op')startFlight(mi,null,hints);
  },type=>{Snd.ensure();Snd[type]()});
 }
@@ -4413,6 +4468,7 @@ function renderMenu(){
 }
 
 function showBrief(mi){
+  if(window.FWAir&&mi<classicCount){focusArea=mi;skyGroup=groups[Math.floor(mi/5)];backToMenu();return}
   sel=mi;
   if(MISSIONS[mi].op){
     readService();
@@ -4529,8 +4585,11 @@ function buildPad(){
 }
 
 /* ---------------- 飞行：开始 ---------------- */
-function startFlight(mi, solvedVal, hints){
-  var m=MISSIONS[mi];
+function startFlight(mi, solvedVal, hints,front){
+  var m=front?FWAir.initial(mi,MISSIONS[mi]):MISSIONS[mi];
+  if(window.FWAir&&!m.route&&!front){
+    m={...m,drone:m.drone?{...m.drone}:null,storm:['rain','drizzle'].includes(FWAir.info(mi).air)};
+  }
   resize();
   var jetH=clamp(H*0.112, 62, 104);
   var scl=clamp(H/900, 0.72, 1.25);
@@ -4562,22 +4621,31 @@ function startFlight(mi, solvedVal, hints){
     if(G.boss)G.boss.maxhp=G.boss.hp=m.params.hp;
     if(m.params.wing&&!m.meetFirst)joinWingmen();
   }
+  if(window.FWAir&&!m.route){
+    FWAir.equip(G,mi,FWAir.ship);
+    if(front){
+      spawnDrone();
+      if(mi>0)spawnDrone();
+      G.droneNext=2.15;
+    }
+  }
   // 重置云层位置，让每次起飞画面不同
   clouds.forEach(function(c){ newCloud(c); });
   drag=null; keys={};
   state='fly';
-  elHud.classList.toggle('is-op',!!m.op);
-  elHud.classList.toggle('is-command',!!m.op&&!!m.boss);
-  $('ghCode').textContent=m.code;
-  $('ghName').textContent=m.name;
+  elHud.classList.toggle('air-active',!!G.zone);
+  elHud.classList.toggle('is-op',!!G.zone||!!m.op);
+  elHud.classList.toggle('is-command',!!G.zone&&!!m.boss);
+  $('ghCode').textContent=m.code+(G.zone?(front?'　前锋战':'　主战'):'');
+  $('ghName').textContent=G.zone?G.zone.name:m.name;
   $('ghTimer').classList.remove('on');
   $('ghBoss').classList.remove('on');
   hideMsg();
   paintHud();
   syncScreens();
   Snd.ensure(); Snd.startEngine();
-  showMsg(m.intro, 1800);
-  if(mi===0) setTimeout(function(){ if(state==='fly'&&G&&G.mi===0&&G.t<8) showMsg('加力（Shift）更快，但更耗油', 1700); }, 5200);
+  showMsg(mi===0&&!front?'穿过三个航点 · 击落两架敌机':m.intro, 1800);
+  if(mi===0&&!front) setTimeout(function(){ if(state==='fly'&&G&&G.mi===0&&G.t<8) showMsg('加力（Shift）更快，但更耗油', 1700); }, 5200);
 }
 
 /* ---------------- 飞行：辅助 ---------------- */
@@ -4606,10 +4674,10 @@ function paintHud(){
   var parts=[];
   if(g.obj.ringTotal) parts.push('航点 '+g.ringsDone+' / '+g.obj.ringTotal);
   if(g.obj.crateTotal) parts.push('补给 '+g.cratesDone+' / '+g.obj.crateTotal);
-  if(g.obj.killTotal) parts.push('击落 '+g.kills+' / '+g.obj.killTotal);
+  if(g.obj.killTotal) parts.push('击落 '+Math.min(g.kills,g.obj.killTotal)+' / '+g.obj.killTotal);
   if(g.obj.timer) parts.push('击落指挥机');
   if(g.m.params?.cd)parts.push('装填 '+g.reload+' 秒');
-  $('ghObj').textContent=parts.join('　·　');
+  $('ghObj').textContent=parts.join(parts.length>2?' · ':'　·　');
 
   if(g.obj.timer){
     $('ghTimer').classList.add('on');
@@ -4678,6 +4746,7 @@ function spawnDrone(){
     vy:rnd(120,170)*g.scl, sway:rnd(30,80), ph:rnd(0,6), t:0,
     hp:3, flash:0, fireCd:rnd(0.8,1.7)
   });
+  if(g.zone)FWAir.mob(g,g.enemies.at(-1),W,H);
   if(m.params?.pattern==='zig'){let d=g.enemies.at(-1);d.sway=Math.min(110,W*.23);d.vy=117*g.scl}
 
 }
@@ -4708,7 +4777,7 @@ function complete(){
   var g=G; if(!g||g.finished) return;
   g.finished=true; g.win=true; g.endT=1.05;
   Snd.win();
-  showMsg('行动完成', 1500);
+  showMsg(g.m.front?'先遣队已清除 · 收到新情报':'行动完成', 1500);
 }
 function fail(reason){
   var g=G; if(!g||g.finished) return;
@@ -4775,7 +4844,7 @@ function updateFly(dt){
     if(g.timeLeft<=0){ g.timeLeft=0; fail('拦截窗口已关闭，敌指挥机逃出巡逻区。'); }
   }
 
-  var boost=g.boost && g.maxFuel>0 && g.fuel>0 && !g.finished;
+  var boost=g.boost && (g.maxFuel>0&&g.fuel>0||!!g.boss) && !g.finished;
   g.boostOn=boost;
   if(Snd.eng) Snd.setBoost(boost);
   var spd=g.baseSpd*(boost?1.8:1);
@@ -4806,7 +4875,7 @@ function updateFly(dt){
     g.tx=clamp(g.tx+kx/kl*ksp, 24, W-24);
     g.ty=clamp(g.ty+ky/kl*ksp, H*0.16, H-70);
   }
-  var k=Math.min(1, dt*15);
+  var k=Math.min(1, dt*(boost?23:15));
   var nx=g.jx+(g.tx-g.jx)*k, ny=g.jy+(g.ty-g.jy)*k;
   g.vx=(nx-g.jx)/Math.max(dt,0.001);
   g.jx=nx; g.jy=ny;
@@ -4818,13 +4887,23 @@ function updateFly(dt){
   if(g.trailT<=0){ g.trailT=0.04; g.trail.push({x:g.jx, y:g.jy+g.jetH*0.36, t:g.t}); }
   while(g.trail.length && g.t-g.trail[0].t>0.6) g.trail.shift();
 
+  if(g.zone)FWAir.front(g,dt,W,H,{hurt:hitJet,spark:burstSparks,boom:explosion,say:showMsg,warn:()=>Snd.warn()});
   /* 主炮 */
   g.tick++;
   g.shootCd-=dt;
   if(g.shootCd<=0 && !g.finished){
-    g.shootCd=0.1;
-    fireBolt(g.jx-g.jetW*0.12, g.jy-g.jetH*0.46, false);
-    fireBolt(g.jx+g.jetW*0.12, g.jy-g.jetH*0.46, false);
+    const top=g.jy-g.jetH*.46;
+    if(g.pilot===1){
+      g.shootCd=.143;
+      for(let u of [-1,0,1]){fireBolt(g.jx+u*5,top,false);g.bolts.at(-1).vx=u*154*g.scl}
+    }else if(g.pilot===2){
+      g.shootCd=.184;fireBolt(g.jx,top,false);
+      Object.assign(g.bolts.at(-1),{dmg:4,pierce:1,heavy:true});
+    }else{
+      g.shootCd=0.1;
+      fireBolt(g.jx-g.jetW*0.12,top,false);
+      fireBolt(g.jx+g.jetW*0.12,top,false);
+    }
     if(g.tick%3===0) Snd.shoot();
   }
 
@@ -4851,12 +4930,16 @@ function updateFly(dt){
   /* 我方炮弹 */
   for(var bi=g.bolts.length-1; bi>=0; bi--){
     var b=g.bolts[bi];
-    b.y+=b.vy*dt;
+    b.y+=b.vy*dt;b.x+=(b.vx||0)*dt;
     if(b.y<-30){ g.bolts.splice(bi,1); continue; }
     var hit=false;
     for(var ei=0; ei<g.enemies.length; ei++){
       var en=g.enemies[ei];
-      if(Math.abs(b.x-en.x)<en.r && Math.abs(b.y-en.y)<en.h*0.55){ damageEnemy(en, b.dmg); hit=true; break; }
+      if(b.last!==en&&Math.abs(b.x-en.x)<en.r&&Math.abs(b.y-en.y)<en.h*.55){
+        damageEnemy(en,b.dmg);
+        if(b.pierce){b.pierce--;b.last=en}else hit=true;
+        break;
+      }
     }
     if(!hit && g.boss && !g.boss.dead){
       var bs=g.boss, bw=clamp(W*0.2,150,240);
@@ -4876,13 +4959,22 @@ function updateFly(dt){
   for(var di=g.enemies.length-1; di>=0; di--){
     var e=g.enemies[di];
     e.t+=dt;
-    e.y+=e.vy*dt;
-    e.x=clamp(e.x0+Math.sin(e.t*1.35+e.ph)*e.sway, 30, W-30);
+    if(g.zone)FWAir.move(g,e,dt,W,H);
+    else {e.y+=e.vy*dt;e.x=clamp(e.x0+Math.sin(e.t*1.35+e.ph)*e.sway,30,W-30)}
     if(e.flash>0) e.flash-=dt;
     e.fireCd-=dt;
     if(e.fireCd<=0 && e.y>H*0.08 && e.y<H*0.72 && !g.finished){
       e.fireCd=rnd(1.6,2.4);
-      aimBullet(e.x, e.y+e.h*0.3, 240*g.scl);
+      if(e.path==='hover'||e.path==='heavy'){
+        for(let a of [-.31,0,.31])angleBullet(e.x,e.y+e.h*.3,Math.PI/2+a,205*g.scl,false,11);
+        e.fireCd=2.35;
+      }else aimBullet(e.x,e.y+e.h*.3,240*g.scl,false,g.zone?(m.front?11:15):20);
+    }
+    if(g.defense!=null&&e.y>H-25&&!g.finished){
+      g.enemies.splice(di,1);g.defense--;
+      if(g.defense<=0)fail('敌机突破了防线。提前横移，拦截离底线最近的目标。');
+      else showMsg('防线受损 · 剩 '+g.defense+' 格',1100);
+      continue;
     }
     if(e.y>H+80){ g.enemies.splice(di,1); continue; }
     if(Math.hypot(g.jx-e.x, g.jy-e.y) < e.r+16){
@@ -4900,13 +4992,15 @@ function updateFly(dt){
       bo.rage=true;bo.spreadCd=1.3;
       showMsg('指挥机变阵 · 留意交叉火力',1200);
     }
-    bo.x=W/2+Math.sin(bo.t*0.85+bo.seed)*W*0.30;
-    bo.y=(m.op?Math.min(H*.37,Math.max(H*.235,111+bw2*.40)):H*.17)+Math.sin(bo.t*1.15)*H*0.028;
+    bo.x=W/2+Math.sin(bo.t*(g.mi===24?.68:g.mi===14?1.02:.85)+bo.seed)*Math.min(W*.30,W/2-bw2*.5);
+    bo.y=(g.zone?Math.min(H*.37,Math.max(H*.235,111+bw2*.40)):H*.17)+Math.sin(bo.t*1.15)*H*0.028;
     if(bo.flash>0) bo.flash-=dt;
     bo.spreadCd-=dt; bo.aimCd-=dt;
     if(bo.spreadCd<=0){
       bo.spreadCd=bo.rage?1.95:1.6;
-      if(bo.rage){
+      if(g.mi===24&&bo.rage){
+        for(let k=0;k<=7;k++)angleBullet(bo.x,bo.y+bw2*.24,.65+.249*k+.15*Math.sin(bo.t),224*g.scl,k===3,11);
+      }else if(bo.rage){
         for(let side of [-1,1])for(let a=-1;a<=1;a++)angleBullet(bo.x+side*bw2*.23,bo.y+bw2*.25,Math.PI/2+side*.19+a*.28,225*g.scl,false,11);
       }else for(var s=-2;s<=2;s++) angleBullet(bo.x, bo.y+bw2*0.3, Math.PI/2+s*0.19, 215*g.scl, s===0, s===0?15:12);
     }
@@ -5048,8 +5142,14 @@ function updateFly(dt){
 
 /* ---------------- 飞行：结算 ---------------- */
 function finishNow(){
-  var g=G, m=g.m;
-  var res={ win:g.win, mi:g.mi, t:g.t, hp:g.hp, hints:g.hints, kills:g.kills,
+  var g=G,m=g.m;
+  if(m.front&&g.win){
+    clearedWave={i:g.mi,kills:g.kills,time:g.t};
+    Snd.stopEngine();hideMsg();keys={};drag=null;G=null;
+    showCalc(g.mi);return;
+  }
+  const prior=(!m.front&&!m.route&&clearedWave?.i===g.mi)?clearedWave:null;
+  var res={ win:g.win, mi:g.mi, t:g.t+(prior?.time||0), hp:g.hp, hints:g.hints, kills:g.kills+(prior?.kills||0),
             fuelPct: g.maxFuel>0 ? g.fuel/g.maxFuel : (g.obj.timer ? Math.max(0,g.timeLeft)/g.obj.timer : 0),
             reason:g.failReason||'' };
   if(g.win){
@@ -5087,6 +5187,9 @@ function renderResult(){
   var res=G.result, m=MISSIONS[res.mi];
   $('grKicker').textContent = res.win ? 'MISSION COMPLETE' : 'MISSION FAILED';
   $('grTitle').textContent = res.win ? '行动完成' : '行动受挫';
+  $('grRetry').textContent=res.win?'再战一次':m.front?'重新迎击':'重试主战';
+  $('grMenu').textContent=m.route?'返回航线':'选择战场';
+  $('gpMenu').textContent=m.route?'返回航线':'选择战场';
   var rk=$('grRank');
   if(m.route&&res.win){
     $('grTitle').textContent=skyAttempt?'完成 · 待重飞':'独立通过';
@@ -5096,7 +5199,7 @@ function renderResult(){
   rk.className='gr-rank'+(res.win?(' rank-'+res.rank):'');
   rk.textContent = res.win ? res.rank : '';
   $('grSub').textContent = res.win
-    ? (m.code+' · '+m.name+'　用时 '+res.t.toFixed(1)+' 秒')
+    ? (m.code+' · '+(G.zone?.name||m.name)+'　用时 '+res.t.toFixed(1)+' 秒')
     : (res.reason||'再检查一下航线和操控，调整后重新出击。');
   var stats=[
     ['用时', res.t.toFixed(1)+' s'],
@@ -5118,7 +5221,7 @@ function renderResult(){
       if(m.task.pos===m.route.waves.length-1)unlock.push('本航线已飞 '+m.route.waves.filter(t=>skyProgress[t.key]?.rank).length+' / '+m.route.waves.length);
     }else{
       if(m.op)unlock.push(m.arm+'　·　'+(res.hints?'已获提示':'独立解出'));
-      if(res.mi+1<classicCount)unlock.push('下一行动　<b>'+MISSIONS[res.mi+1].name+'</b>');
+      if(res.mi+1<classicCount)unlock.push('下一战场　<b>'+(window.FWAir?.info(res.mi+1).name||MISSIONS[res.mi+1].name)+'</b>');
       else unlock.push('终局破晓完成　·　战役 '+campaignTotal().done+' / '+classicCount);
       if(!recordOK)unlock.push('设备未能保存进度');
     }
@@ -5138,6 +5241,7 @@ function pauseGame(){
   state='pause';
   Snd.stopEngine();
   $('gpSound').textContent='声音：'+(Snd.on?'开':'关');
+  $('gpMenu').textContent=G.m.route?'返回航线':'选择战场';
   syncScreens();
 }
 function resumeGame(){
@@ -5254,7 +5358,7 @@ function drawPlayerJet(x,y,scale,alpha,bank,boost){
   rg.addColorStop(0,'rgba(110,170,235,.20)'); rg.addColorStop(1,'rgba(110,170,235,0)');
   ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(0,h*0.12,w*1.15,0,TAU); ctx.fill();
   ctx.globalCompositeOperation='source-over';
-  ctx.drawImage(IMG.jet, -w/2, -h/2, w, h);
+  if(!(G.zone&&scale===1&&FWAir.shipSprite(ctx,w,h,alpha)))ctx.drawImage(IMG.jet,-w/2,-h/2,w,h);
   ctx.restore();
   ctx.globalAlpha=1;
 }
@@ -5300,6 +5404,7 @@ function drawCrate(cr){
   ctx.restore();
 }
 function drawEnemy(e){
+  if(G.zone&&FWAir.enemy(ctx,e,false,G))return;
   var flash=Math.max(0,e.flash||0);
   ctx.save(); ctx.translate(e.x, e.y);
   ctx.globalCompositeOperation='lighter';
@@ -5316,6 +5421,7 @@ function drawEnemy(e){
   ctx.restore();
 }
 function drawBoss(bo){
+  if(G.zone&&FWAir.enemy(ctx,bo,true,G))return;
   var ew=clamp(W*0.2, 150, 240), eh=ew/1.1245;
   ctx.save(); ctx.translate(bo.x, bo.y);
   ctx.globalCompositeOperation='lighter';
@@ -5357,6 +5463,7 @@ function drawParts(){
 }
 function drawWorld(){
   var g=G; if(!g) return;
+  if(g.zone)FWAir.renderEvents(ctx,g,W,H);
   /* 航点 */
   for(var i=0;i<g.rings.length;i++) drawRing(g.rings[i]);
   /* 空投箱 */
@@ -5383,7 +5490,7 @@ function drawWorld(){
     gd.addColorStop(0,'rgba(180,230,255,0)');
     gd.addColorStop(0.4, bl.wing?'rgba(150,215,255,.75)':'rgba(195,235,255,.95)');
     gd.addColorStop(1,'rgba(90,170,255,0)');
-    ctx.strokeStyle=gd; ctx.lineWidth=3.2;
+    ctx.strokeStyle=bl.heavy?'#ffd788':gd; ctx.lineWidth=bl.heavy?5.8:3.2;
     ctx.beginPath(); ctx.moveTo(bl.x, bl.y-14); ctx.lineTo(bl.x, bl.y+9); ctx.stroke();
   }
   ctx.restore();
@@ -5445,9 +5552,11 @@ function draw(dt){
   var shaking = (state==='fly'||state==='pause') && G && G.shake>0.3;
   ctx.save();
   if(shaking) ctx.translate(rnd(-G.shake,G.shake)*0.6, rnd(-G.shake,G.shake)*0.6);
-  drawSkyBg();
-  if(G?.m?.op&&(state==='fly'||state==='pause'))drawOrbit(G);
-  else drawClouds();
+  if(state==='menu'&&window.FWAir?.open){
+    FWAir.theatre(ctx,W,H,ambient,IMG);ctx.restore();return;
+  }
+  if(G?.zone&&(state==='fly'||state==='pause'||state==='result'))FWAir.scenery(ctx,W,H,G,ambient,IMG,false);
+  else{drawSkyBg();if(G?.m?.op&&(state==='fly'||state==='pause'))drawOrbit(G);else drawClouds()}
   if(G&&state==='gate')drawGate(dt);
   if(G && (state==='fly'||state==='pause'||state==='result')) drawWorld();
   ctx.restore();
@@ -5541,21 +5650,27 @@ function bind(){
   $('gmBalance').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('battle'); });
   $('gbBack').addEventListener('click', function(){ Snd.tap(); state='menu'; renderMenu(); syncScreens(); });
   $('gbGo').addEventListener('click', function(){ Snd.ensure(); Snd.tap(); showCalc(sel); });
-  $('gcBack').addEventListener('click', function(){ Snd.ensure(); Snd.tap(); state='brief'; syncScreens(); });
+  $('gcBack').addEventListener('click', function(){ Snd.ensure(); Snd.tap(); if(window.FWAir)backToMenu();else{state='brief';syncScreens()} });
   $('gcOk').addEventListener('click', function(){ Snd.ensure(); calcConfirm(); });
   $('gcHint').addEventListener('click', function(){ calcHint(); });
   $('gcCheck').addEventListener('click', function(){ Snd.ensure(); calcCheck(); });
   $('gcLaunch').addEventListener('click', function(){ Snd.ensure(); Snd.tap(); launchFromCalc(); });
   $('grMenu').addEventListener('click', function(){ Snd.tap(); backToMenu(); });
-  $('grRetry').addEventListener('click', function(){ Snd.tap(); showBrief(sel); });
+  $('grRetry').addEventListener('click', function(){
+    Snd.tap();
+    if(!G?.zone)return showBrief(sel);
+    if(G.win||G.m.front)launchArea(sel);
+    else startFlight(sel,G.solvedVal,G.hints);
+  });
   $('grNext').addEventListener('click', function(){
     Snd.tap();
-    if(sel+1<MISSIONS.length) showBrief(sel+1);
+    if(G?.zone&&sel+1<classicCount)launchArea(sel+1);
+    else if(sel+1<MISSIONS.length)showBrief(sel+1);
   });
   $('gpResume').addEventListener('click', function(){ Snd.tap(); resumeGame(); });
   $('gpRestart').addEventListener('click', function(){
     Snd.tap();
-    if(G) startFlight(sel, G.solvedVal, G.hints);
+    if(G) startFlight(sel,G.solvedVal,G.hints,!!G.m.front);
   });
   $('gpMenu').addEventListener('click', function(){ Snd.tap(); backToMenu(); });
   $('gpSound').addEventListener('click', function(){
@@ -5572,6 +5687,8 @@ function bind(){
       else if(e.key==='ArrowRight'||e.code==='KeyD')chooseLane(1);
       return;
     }
+    if(state==='menu'&&window.FWAir?.key(e)){e.preventDefault();return}
+    if(state==='calc'&&e.key==='Escape'&&window.FWAir){e.preventDefault();backToMenu();return}
     if(state==='op'){if(opKeys)opKeys(e);return}
     if(state==='calc'){
       if(writing){
@@ -5629,6 +5746,7 @@ function enter(){
   resize();
   campaignTotal();
   var nextOp=MISSIONS.slice(0,classicCount).findIndex((m,i)=>!bestOf(i)?.rank);
+  focusArea=Math.max(0,nextOp);
   skyGroup=groups[Math.floor(Math.max(0,nextOp)/5)];
   state='menu';
   G=null;
@@ -5650,7 +5768,7 @@ function leave(){
 window.FWGame = {
   campaignTotal:campaignTotal,
   openOperation:function(n){
-    if(Number.isInteger(n)&&n>=6&&n<=classicCount)showBrief(n-1);
+    if(Number.isInteger(n)&&n>=1&&n<=classicCount)showBrief(n-1);
   },
   openFlight:skyOpen,
   enter: enter,
@@ -20107,7 +20225,7 @@ safe-buffer/index.js:
 <script src="./equations/teaching.js?v=sky5d"></script>
 <script src="./equations/scenes.js?v=sky5d"></script>
 <script src="./equations/deck.js?v=sky5d"></script>
-<script src="./equations/sky.js?v=sky5d"></script>
+<script src="./equations/sky.js?v=air25b"></script>
 <script src="./equations/battle.js?v=battle1"></script>
 <script>
 /* ================= 补完计划 · 全知识点单人训练中心 =================
@@ -23211,7 +23329,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     {no:'02', name:'星际运输', short:'有理数的运算', ch:'第二章 · 有理数的运算', desc:'安排货运航线，用有理数算清燃料、成本和时间。', img:'./assets-ch5/art-ea3996455090.jpg'},
     {no:'03', name:'智能制造', short:'代数式', ch:'第三章 · 代数式', desc:'用代数式设计会随产量变化的机器与方案。', img:'./assets-ch5/art-a46b010c6f8e.jpg'},
     {no:'04', name:'城市建设', short:'整式的加减', ch:'第四章 · 整式的加减', desc:'合并同类项，把整座城市的资源与预算理清楚。', img:'./assets-ch5/art-3feed97c35e0.jpg'},
-    {no:'05', name:'苍穹行动', short:'一元一次方程', ch:'第五章 · 一元一次方程', desc:'从试航校准到终局破晓，驾驶战机，与僚机并肩出击。', img:'./assets-ch5/art-a9dd761dc38e.jpg', jet:true},
+    {no:'05', name:'苍穹行动', short:'一元一次方程', ch:'第五章 · 一元一次方程', desc:'25 个战场 · 从破晓跑道起飞，穿过峡谷与碎星带，决战日蚀要塞。', img:'./assets-ch5/art-a9dd761dc38e.jpg', jet:true},
     {no:'06', name:'空间工程', short:'几何图形初步', ch:'第六章 · 几何图形初步', desc:'第六章《几何图形初步》共 7 个行动：行动 06《平分航向》、行动 07《余补破盾》、行动 08《中点空降》、行动 09《分秒必锁》、行动 10《折叠封锁》、行动 11《维度造物》、行动 12《光刃定界》——从角平分线、余补角、线段中点、度分秒到正方体展开图、点线面体，最后驾驶机甲锁定直线、射线、线段光路，斩出光刃击破棱镜重甲。', img:'./assets-ch5/art-13aac471919b.jpg'}
   ];
   var worldList=document.getElementById('worldList');

@@ -247,14 +247,14 @@ FWOperations.computer=function(m,back,launch,sound){
    const s=m.steps[pos];root.scrollTop=0;
    const line=document.createElement('span');
    line.textContent=answers.at(-1)||'';
-   wrap.innerHTML='<div class="op-head"><button class="gbtn ghost" id="opBack">‹ 简报</button><span>'+m.code+'　'+m.name+'</span></div>'+
+   wrap.innerHTML='<div class="op-head"><button class="gbtn ghost" id="opBack">‹ 战场</button><span>'+m.code+'　'+m.name+'</span></div>'+
      '<div class="op-track">'+m.steps.map((_,i)=>'<i class="'+(i<pos?'done':i===pos?'current':'')+'"></i>').join('')+'</div>'+
      '<div class="op-columns"><div><h2>'+m.skill+'</h2><p class="op-problem">'+m.problem+'</p>'+
      (s&&answers.length?'<div class="op-prev">✓　'+line.innerHTML+'</div>':'')+'</div><div id="opWork"></div></div>';
    by('opBack').onclick=back;
    const box=by('opWork');
    if(!s){
-     box.innerHTML='<div class="op-proof">'+m.proof+'</div><div class="op-arm">'+m.arm+'</div><button class="op-go" id="opLaunch">起飞　▸</button>';
+     box.innerHTML='<div class="op-proof">'+m.proof+'</div><div class="op-arm">'+m.arm+'</div><button class="op-go" id="opLaunch">继续出击　▸</button>';
      by('opLaunch').onclick=()=>launch(assists);sound('unlock');return;
    }
    box.innerHTML='<h3>'+s.prompt+'</h3><div id="opNote" role="status"></div>'+
