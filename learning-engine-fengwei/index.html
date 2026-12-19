@@ -281,6 +281,8 @@ button{font-family:inherit;color:inherit;border:none;background:none}
 .dock-item span{font-size:10px;letter-spacing:.03em;white-space:nowrap}
 .dock-item:hover{color:var(--silver);background:rgba(38,55,70,.4)}
 .dock-item.active{color:var(--gold)}
+.dock-item.featured{color:var(--gold);background:rgba(217,181,120,.10);box-shadow:inset 0 0 0 1px rgba(217,181,120,.22)}
+.dock-item.featured:hover{background:rgba(217,181,120,.16)}
 .dock-item.active::after{content:"";position:absolute;bottom:-2px;width:16px;height:2px;background:var(--gold);border-radius:1px}
 
 /* ===== Toast ===== */
@@ -2102,7 +2104,7 @@ body.tr-playing .tr-brief{top:51%}
     <button class="ai-call-chip" id="aiCall" type="button" title="呼叫林老师"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg><span class="ai-call-txt">呼叫林老师</span></button>
     <span class="chip"><span class="dot"></span>基地在线</span>
     <span class="chip hide-sm">能源 <b id="energy">92</b><em>%</em></span>
-    <span class="chip">本周任务 <b>3</b><em>/7</em></span>
+    <span class="chip" id="ch5Chip" title="第五章补完计划通关进度">第五章 <b id="ch5Done">0</b><em>/8</em></span>
   </div>
 </header>
 
@@ -2118,13 +2120,13 @@ body.tr-playing .tr-brief{top:51%}
   </div>
   <div class="actions">
     <div class="greet">
-      <div class="kicker">Mission Control · 基地已就绪</div>
+      <div class="kicker">Mission Control · 当前主线 第五章</div>
       <h1>峰玮，<br>去<em>探索</em>你的世界</h1>
-      <p>游戏、学习、老师、好友，一个入口直达。</p>
+      <p>当前主攻第五章一元一次方程：先配平、再解码，8 个行动逐步通关。</p>
     </div>
-    <button class="btn-primary" data-act="game">
+    <button class="btn-primary" data-act="ch5">
       <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg></span>
-      <span class="tt"><b>开始游戏</b><span>第六章 · 平分航向 · 角平分线</span></span>
+      <span class="tt"><b>开始第五章</b><span id="ch5BtnSub">一元一次方程 · 已通关 0 / 8</span></span>
       <span class="arrow">›</span>
     </button>
     <div class="sub-row">
@@ -2660,13 +2662,13 @@ body.tr-playing .tr-brief{top:51%}
 
 <nav class="dock" aria-label="基地导航">
   <button class="dock-item active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>我的基地</span></button>
+  <button class="dock-item featured" data-nav="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 8l3.6 2v4L12 16l-3.6-2v-4L12 8z"/></svg><span>第五章训练</span></button>
   <button class="dock-item" data-nav="hall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M8 13h4M15 13h1M8 17h2"/></svg><span>游戏大厅</span></button>
   <button class="dock-item" data-nav="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.2.3 3.7 1.7 4.3 3.9"/></svg><span>好友世界</span></button>
   <button class="dock-item" data-nav="role"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"/></svg><span>角色中心</span></button>
   <button class="dock-item" data-nav="armory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v6c0 4.5-3.3 7.2-8 8-4.7-.8-8-3.5-8-8V7l8-4z"/><path d="M8.5 12l2.3 2.3L15.5 9.5"/></svg><span>装备仓库</span></button>
   <button class="dock-item" data-nav="supply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>补给中心</span></button>
   <button class="dock-item" data-nav="honor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="9" r="6"/><path d="M9 14.5L8 21l4-2 4 2-1-6.5"/></svg><span>荣誉殿堂</span></button>
-  <button class="dock-item" data-nav="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 8l3.6 2v4L12 16l-3.6-2v-4L12 8z"/></svg><span>补完计划</span></button>
   <button class="dock-item" data-nav="none1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.5 2.5L12 8 9.5 5.5 12 3z"/><path d="M12 8l8 8-4 4-8-8 4-4z"/><path d="M14 17l3 3"/></svg><span>创造工坊</span></button>
   <button class="dock-item" data-nav="none2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>我的成长</span></button>
 </nav>
@@ -22679,11 +22681,30 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     }catch(e){}
   };
 
-  /* ================= 首页按钮 ================= */
+  /* ================= 首页按钮（当前主线：第五章） ================= */
+  function refreshCh5Progress(){
+    try{
+      var p=JSON.parse(localStorage.getItem('fw_train_progress')||'{}'), n=0;
+      for(var i=13;i<=20;i++){ if(p['a'+i] && p['a'+i].rank) n++; }
+      var d=document.getElementById('ch5Done'); if(d) d.textContent=n;
+      var sub=document.getElementById('ch5BtnSub'); if(sub) sub.textContent='一元一次方程 · 已通关 '+n+' / 8';
+    }catch(e){}
+  }
+  refreshCh5Progress();
+  onShown.home=refreshCh5Progress;
+  function openCh5Train(){
+    showView('train');
+    try{
+      var tab5=document.querySelector('#trTabs button[data-ch="5"]');
+      if(tab5 && !tab5.classList.contains('active')) tab5.click();
+      if(window.FWTrain && window.FWTrain.showHub) window.FWTrain.showHub();
+    }catch(e){}
+  }
   document.querySelectorAll('[data-act]').forEach(function(el){
     el.addEventListener('click',function(){
       var a=el.dataset.act;
-      if(a==='game'){ showView('hall'); setWorld(5); }
+      if(a==='ch5'){ openCh5Train(); say('第五章《一元一次方程》· 8 个行动待训练'); }
+      else if(a==='game'){ showView('hall'); setWorld(4); }
       else if(a==='learn'){
         try{ window.open('https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter5/index.html','_blank','noopener'); }catch(e){}
         say('第五章《一元一次方程》· 林老师课堂已打开');
