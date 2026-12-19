@@ -82,7 +82,7 @@ aside{position:absolute;bottom:calc(3.2% + var(--foot));width:100%;justify-conte
 main[data-place] .map{transform:scale(1.08)}
 @media(max-width:365px){.sign{font-size:13px;gap:.25em}.sign>svg{display:none}#reviewButton{display:none}.daily strong span{display:none}.daily strong{padding:.65em}}
 @media(max-height:490px) and (min-aspect-ratio: 9/10){
- main{min-height:340px}.map{height:100%;top:0}.place{height:60%}
+ main{min-height:310px}.map{height:100%;top:0}.place{height:60%}
  .sign{font-size:14px}.sign small{display:none}#mini{width:55px}.daily b{font-size:14px}.daily{padding:4px 12px}
  nav{font-size:12px}h1{font-size:17px}main>header{top:6px}
 }
@@ -117,7 +117,7 @@ noscript{position:fixed;bottom:12px;background:white}
  .place{height:60%}.daily{padding:5px 10px;gap:8px}#mini{width:56px}
 }
 @media(max-width:480px) and (min-aspect-ratio:901/1000){
- main{min-height:345px}.sign{font-size:13px}.sign i{display:none}
+ main{min-height:310px}.sign{font-size:13px}.sign i{display:none}
  nav a{font-size:0;width:34px;height:34px}nav a svg{width:19px;height:19px}
  .daily strong{font-size:12px;margin:0}.daily b{font-size:14px}
 }
