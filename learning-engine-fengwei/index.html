@@ -2770,7 +2770,7 @@ body.tr-playing .tr-brief{top:51%}
   <header class="az-head">
     <button id="azHall" aria-label="返回大厅">‹ 大厅</button>
     <div><b>苍穹行动</b><span>第五章　/　一元一次方程</span></div>
-    <div class="az-tools"><button id="azRecruit" type="button" aria-label="特种兵新兵档案审查">特种兵</button><button id="azBalance" aria-label="工程师轨道炮配平战">配平战</button></div>
+    <div class="az-tools"><button id="azSpecops" type="button" aria-label="特种兵选拔营十科全训">选拔营</button><button id="azRecruit" type="button" aria-label="特种兵新兵档案审查">特种兵</button><button id="azBalance" aria-label="工程师轨道炮配平战">配平战</button></div>
   </header>
   <div id="azGlass" aria-hidden="true"></div>
   <div class="az-arrows">
@@ -2802,7 +2802,7 @@ body.tr-playing .tr-brief{top:51%}
 
     <div class="g-wrap gm-wrap">
       <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button></div>
-      <div class="gm-paradigms" aria-label="第五章战斗范式"><button class="gbtn ghost gm-paradigm" id="gmRecruit" type="button">特种兵 · 新兵档案审查</button><button class="gbtn ghost gm-paradigm" id="gmBalance" type="button">工程师 · 轨道炮配平战</button><button class="gbtn ghost gm-paradigm" id="gmRacer" type="button">赛车手 · 解方程追击战</button><button class="gbtn ghost gm-paradigm" id="gmExplorer" type="button">探险家 · 极地前线突围战</button></div>
+      <div class="gm-paradigms" aria-label="第五章战斗范式"><button class="gbtn ghost gm-paradigm" id="gmSpecops" type="button">特种兵 · 选拔营（十科全训）</button><button class="gbtn ghost gm-paradigm" id="gmRecruit" type="button">特种兵 · 新兵档案审查</button><button class="gbtn ghost gm-paradigm" id="gmBalance" type="button">工程师 · 轨道炮配平战</button><button class="gbtn ghost gm-paradigm" id="gmRacer" type="button">赛车手 · 解方程追击战</button><button class="gbtn ghost gm-paradigm" id="gmExplorer" type="button">探险家 · 极地前线突围战</button></div>
       <div class="g-kicker">CHAPTER 05 · 一元一次方程</div>
       <h1 class="gm-title">苍穹<em>行动</em></h1>
       <p class="gm-sub" id="gmSub">编队会合，穿越风暴，拦截指挥机。</p>
@@ -5502,6 +5502,8 @@ function bind(){
   $('gmBack').addEventListener('click', function(){ Snd.tap(); backToHall(); });
   $('gmRecruit').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('recruit'); });
   if($('azRecruit')) $('azRecruit').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('recruit'); });
+  if($('gmSpecops')) $('gmSpecops').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('specops'); });
+  if($('azSpecops')) $('azSpecops').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('specops'); });
   $('gmBalance').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('battle'); });
   $('gmRacer').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('racer'); });
   $('gmExplorer').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('explorer'); });
@@ -18754,6 +18756,10 @@ safe-buffer/index.js:
 <script src="./equations/racer.js?v=racer1"></script>
 <script src="./equations/explorer.js?v=explorer1"></script>
 <script src="./equations/recruit.js?v=recruit1"></script>
+<script src="./equations/specops-core.js?v=specops1"></script>
+<script src="./equations/specops-51.js?v=specops1"></script>
+<script src="./equations/specops-52.js?v=specops1"></script>
+<script src="./equations/specops-53.js?v=specops1"></script>
 <script>
 /* ================= 补完计划 · 全知识点单人训练中心 =================
    24 个主线单人行动（行动 13–36），涵盖七上第五、六章。
@@ -21758,7 +21764,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   var toast=document.getElementById('toast'), tTimer=null;
   function say(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(tTimer); tTimer=setTimeout(function(){toast.classList.remove('show');},2200); }
 
-  var VIEWS=['home','hall','friends','role','armory','supply','honor','game','game6','game7','game8','game9','game10','game11','game12','train','battle','racer','explorer','recruit'];
+  var VIEWS=['home','hall','friends','role','armory','supply','honor','game','game6','game7','game8','game9','game10','game11','game12','train','battle','racer','explorer','recruit','specops'];
   var onShown={};
   function showView(name){
     if(VIEWS.indexOf(name)<0) name='home';
@@ -21781,6 +21787,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     if(prev==='racer' && name!=='racer' && window.FWRacer) window.FWRacer.leave();
     if(prev==='explorer' && name!=='explorer' && window.FWExplorer) window.FWExplorer.leave();
     if(prev==='recruit' && name!=='recruit' && window.FWRecruit) window.FWRecruit.leave();
+    if(prev==='specops' && name!=='specops' && window.FWSpecops) window.FWSpecops.leave();
     if(onShown[name]) onShown[name]();
     if(name==='game' && window.FWGame) window.FWGame.enter();
     if(name==='game6' && window.FWGame6) window.FWGame6.enter();
@@ -21796,6 +21803,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     if(name==='racer' && window.FWRacer) window.FWRacer.enter();
     if(name==='explorer' && window.FWExplorer) window.FWExplorer.enter();
     if(name==='recruit' && window.FWRecruit) window.FWRecruit.enter();
+    if(name==='specops' && window.FWSpecops) window.FWSpecops.enter();
   }
   window.__fwShowView=showView;
   document.querySelectorAll('.dock-item').forEach(function(el){
