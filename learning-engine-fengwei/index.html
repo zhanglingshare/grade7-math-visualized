@@ -168,6 +168,11 @@ button{font-family:inherit;color:inherit;border:none;background:none}
 .r-gear ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .r-gear li{font-size:12px;color:rgba(233,237,242,.8);display:flex;justify-content:space-between}
 .r-gear li span{color:rgba(233,237,242,.42);font-size:11px}
+.r-action{margin-top:14px}
+.r-deploy{width:100%;height:44px;border:1px solid var(--gold);background:rgba(217,181,120,.08);color:var(--gold);font-size:13px;font-weight:650;letter-spacing:.16em;cursor:pointer;transition:.15s}
+.r-deploy:hover{background:rgba(217,181,120,.18)}
+.r-deploy:disabled{border-color:var(--line);background:rgba(16,21,29,.4);color:rgba(233,237,242,.36);cursor:default}
+.r-deploy-note{margin-top:6px;font-size:10.5px;letter-spacing:.08em;color:rgba(233,237,242,.5);text-align:center}
 .r-hint{position:absolute;left:clamp(20px,4vw,56px);top:92px;font-size:10.5px;letter-spacing:.22em;color:rgba(233,237,242,.42);z-index:5;pointer-events:none}
 .v-role .r-switch{position:absolute;left:clamp(20px,4vw,56px);bottom:104px;z-index:7;display:flex;gap:8px}
 .r-opt{position:relative;width:70px;height:96px;padding:0;border:1px solid var(--line);background:linear-gradient(180deg,rgba(38,55,70,.35),rgba(16,21,29,.55));cursor:pointer;overflow:hidden;transition:.16s}
@@ -2279,6 +2284,10 @@ body.tr-playing .tr-brief{top:51%}
     <p class="r-desc" id="rDesc"></p>
     <ul class="r-traits" id="rTraits"></ul>
     <div class="r-gear"><h4>已装备</h4><ul id="rGear"></ul></div>
+    <div class="r-action">
+      <button class="r-deploy" id="rDeploy" type="button">出击 · 轨道炮配平战</button>
+      <p class="r-deploy-note" id="rDeployNote">工程师专属战斗范式 · 5.1 等式性质</p>
+    </div>
   </div>
 </section>
 
@@ -2905,7 +2914,7 @@ body.tr-playing .tr-brief{top:51%}
   <!-- 行动列表 -->
   <div class="g-screen" id="gMenu">
     <div class="g-wrap gm-wrap">
-      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button></div>
+      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button><button class="gbtn ghost gm-balance" id="gmBalance" type="button">工程师 · 轨道炮配平战　›</button></div>
       <div class="g-kicker">CHAPTER 05 · 一元一次方程</div>
       <h1 class="gm-title">苍穹<em>行动</em></h1>
       <p class="gm-sub" id="gmSub">编队会合，穿越风暴，拦截指挥机。</p>
@@ -5529,6 +5538,7 @@ function bind(){
   });
 
   $('gmBack').addEventListener('click', function(){ Snd.tap(); backToHall(); });
+  $('gmBalance').addEventListener('click', function(){ Snd.tap(); if(window.__fwShowView) window.__fwShowView('battle'); });
   $('gbBack').addEventListener('click', function(){ Snd.tap(); state='menu'; renderMenu(); syncScreens(); });
   $('gbGo').addEventListener('click', function(){ Snd.ensure(); Snd.tap(); showCalc(sel); });
   $('gcBack').addEventListener('click', function(){ Snd.ensure(); Snd.tap(); state='brief'; syncScreens(); });
@@ -20098,6 +20108,7 @@ safe-buffer/index.js:
 <script src="./equations/scenes.js?v=sky5d"></script>
 <script src="./equations/deck.js?v=sky5d"></script>
 <script src="./equations/sky.js?v=sky5d"></script>
+<script src="./equations/battle.js?v=battle1"></script>
 <script>
 /* ================= 补完计划 · 全知识点单人训练中心 =================
    24 个主线单人行动（行动 13–36），涵盖七上第五、六章。
@@ -23102,7 +23113,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   var toast=document.getElementById('toast'), tTimer=null;
   function say(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(tTimer); tTimer=setTimeout(function(){toast.classList.remove('show');},2200); }
 
-  var VIEWS=['home','hall','friends','role','armory','supply','honor','game','game6','game7','game8','game9','game10','game11','game12','ai','train'];
+  var VIEWS=['home','hall','friends','role','armory','supply','honor','game','game6','game7','game8','game9','game10','game11','game12','ai','train','battle'];
   var onShown={};
   function showView(name){
     if(VIEWS.indexOf(name)<0) name='home';
@@ -23122,6 +23133,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     if(prev==='ai' && name!=='ai' && window.FWAI) window.FWAI.leave();
     if(prev==='friends' && name!=='friends' && window.FWCOOP) window.FWCOOP.leave();
     if(prev==='train' && name!=='train' && window.FWTrain) window.FWTrain.leave();
+    if(prev==='battle' && name!=='battle' && window.FWBattle) window.FWBattle.leave();
     if(onShown[name]) onShown[name]();
     if(name==='game' && window.FWGame) window.FWGame.enter();
     if(name==='game6' && window.FWGame6) window.FWGame6.enter();
@@ -23134,6 +23146,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     if(name==='ai' && window.FWAI) window.FWAI.enter();
     if(name==='friends' && window.FWCOOP) window.FWCOOP.enter();
     if(name==='train' && window.FWTrain) window.FWTrain.enter();
+    if(name==='battle' && window.FWBattle) window.FWBattle.enter();
   }
   window.__fwShowView=showView;
   document.querySelectorAll('.dock-item').forEach(function(el){
@@ -23307,6 +23320,13 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   var rImg=document.getElementById('rImg'), rTag=document.getElementById('rTag'), rName=document.getElementById('rName'), rRoleLine=document.getElementById('rRoleLine'), rDesc=document.getElementById('rDesc'), rTraits=document.getElementById('rTraits'), rGear=document.getElementById('rGear');
   var rStage=document.getElementById('rStage'), rChar=document.getElementById('rChar'), rRing=document.getElementById('rRing');
   var curRole=0, ang=0, drag=null;
+  // 角色 = 战斗范式（总纲第一环）
+  var DEPLOY=[
+    {btn:'出击 · 轨道炮配平战', note:'工程师专属战斗范式 · 5.1 等式性质', view:'battle', ok:true},
+    {btn:'出击 · 苍穹行动', note:'飞行员专属战斗范式 · 5.2/5.3 方程解法与应用', view:'game', ok:true},
+    {btn:'极限赛道 · 待解锁', note:'赛车手专属战斗范式 · 追及与方案选择', view:null, ok:false},
+    {btn:'极地前线 · 待解锁', note:'探险家专属战斗范式 · 配套与工程问题', view:null, ok:false}
+  ];
   function applyAng(){
     rChar.style.transform='rotateY('+ang.toFixed(2)+'deg)';
     rRing.style.setProperty('--rot',(ang*3).toFixed(1)+'deg');
@@ -23317,6 +23337,9 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     rTraits.innerHTML=''; r.traits.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; rTraits.appendChild(li); });
     rGear.innerHTML=''; r.gear.forEach(function(g){ var li=document.createElement('li'); li.innerHTML='<span style="color:rgba(233,237,242,.8)">'+g[0]+'</span><span>'+g[1]+'</span>'; rGear.appendChild(li); });
     var opts=rSwitch.querySelectorAll('.r-opt'); for(var k=0;k<opts.length;k++) opts[k].classList.toggle('active', k===i);
+    var d=DEPLOY[i], rDeploy=document.getElementById('rDeploy'), rDeployNote=document.getElementById('rDeployNote');
+    if(rDeploy){ rDeploy.textContent=d.btn; rDeploy.disabled=!d.ok; }
+    if(rDeployNote) rDeployNote.textContent=d.note;
   }
   ROLES.forEach(function(r,i){
     var b=document.createElement('button'); b.className='r-opt'; b.type='button'; b.setAttribute('aria-label',r.name);
@@ -23325,6 +23348,10 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     rSwitch.appendChild(b);
   });
   setRole(0);
+  document.getElementById('rDeploy').addEventListener('click',function(){
+    var d=DEPLOY[curRole];
+    if(d.ok && d.view){ showView(d.view); }
+  });
   rStage.addEventListener('pointerdown',function(ev){ drag={x:ev.clientX, a:ang}; try{ rStage.setPointerCapture(ev.pointerId); }catch(e){} });
   rStage.addEventListener('pointermove',function(ev){ if(!drag) return; ang=Math.max(-32,Math.min(32, drag.a+(ev.clientX-drag.x)*0.28)); applyAng(); });
   ['pointerup','pointercancel','pointerleave'].forEach(function(t){ rStage.addEventListener(t,function(){ drag=null; }); });
@@ -23346,7 +23373,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   ];
   var CATS=['全部','头盔','服装','背包','扫描仪','导航','工程工具','载具','基地装饰'];
   var aCats=document.getElementById('aCats'), aGrid=document.getElementById('aGrid'), aDetail=document.getElementById('aDetail'), aCount=document.getElementById('aCount');
-  var curCat='全部', curItem='helmet', equipped={helmet:true,suit:true};
+  var curCat='全部', curItem='helmet', equipped=(function(){ try{ var s=localStorage.getItem('fw_equipped'); if(s) return JSON.parse(s); }catch(e){} return {helmet:true,suit:true}; })();
   function renderCats(){
     aCats.innerHTML='';
     CATS.forEach(function(c){
@@ -23374,6 +23401,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     aDetail.innerHTML='<img class="d-img '+(it.fit?'fit':'')+'" src="'+it.img+'" alt=""><h3>'+it.name+'</h3><div class="d-rare r-'+it.rc+'">'+it.rarity+' · '+it.cat+'</div><p>'+it.desc+'</p><div class="d-stat">'+it.stat+'</div><button class="d-btn '+(eq?'on':'')+'" type="button">'+(eq?'已装备 ✓':'装备')+'</button>';
     aDetail.querySelector('.d-btn').addEventListener('click',function(){
       equipped[it.id]=!equipped[it.id];
+      try{ localStorage.setItem('fw_equipped', JSON.stringify(equipped)); }catch(e){}
       say((equipped[it.id]?'已装备：':'已卸下：')+it.name);
       renderDetail();
     });
