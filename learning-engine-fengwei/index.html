@@ -2157,7 +2157,7 @@ body.tr-playing .tr-brief{top:51%}
     <button class="ai-call-chip" id="aiCall" type="button" title="呼叫林老师"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg><span class="ai-call-txt">呼叫林老师</span></button>
     <span class="chip"><span class="dot"></span>基地在线</span>
     <span class="chip hide-sm">能源 <b id="energy">92</b><em>%</em></span>
-    <span class="chip" id="ch5Chip" title="第五章已完成的主线航段">第五章 <b id="ch5Done">0</b><em>/65</em></span>
+    <span class="chip" id="ch5Chip" title="苍穹行动已完成战役">第五章 <b id="ch5Done">0</b><em>/25</em></span>
   </div>
 </header>
 
@@ -2179,7 +2179,7 @@ body.tr-playing .tr-brief{top:51%}
     </div>
     <button class="btn-primary" data-act="sky">
       <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg></span>
-      <span class="tt"><b>苍穹行动</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 21 条航线</span></span>
+      <span class="tt"><b>苍穹行动</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 25 关</span></span>
       <span class="arrow">›</span>
     </button>
     <div class="sub-row">
@@ -2223,7 +2223,7 @@ body.tr-playing .tr-brief{top:51%}
         <div class="feat-num" id="featNum">05</div>
         <div class="feat-title" id="featTitle">苍穹行动</div>
         <div class="feat-chapter" id="featChapter">第五章 · 一元一次方程</div>
-        <div class="feat-desc" id="featDesc">21 条教材航线 · 解出方程，驾驶战机通过变式航门。</div>
+        <div class="feat-desc" id="featDesc">从试航校准到终局破晓，驾驶战机，与僚机并肩出击。</div>
         <div class="feat-actions">
           <button class="btn-primary" id="hallEnter">
             <span class="tt"><b>进入行动</b><span id="hallEnterSub">第五章 苍穹行动</span></span>
@@ -2770,6 +2770,7 @@ body.tr-playing .tr-brief{top:51%}
 #gmScore{font-size:14px;color:#d8e7f5;font-variant-numeric:tabular-nums}
 #gmRedo{border:1px solid #f2cb8655;padding:8px 13px;font-size:13px;background:#edb95e15;color:#ffda90;border-radius:5px}
 #gmRedo:disabled{color:#a5baca;border-color:#9ab0bd44;background:#344b5a33;cursor:default}
+#gmTabs[hidden]{display:none}#gmTabs:has(button:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}
 #gmTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 #gmTabs button{padding:11px 2px;background:rgba(14,30,43,.89);border:1px solid #96bbd044;color:#bdd4e4;font-size:15px;border-radius:6px}
 #gmTabs span{display:block;font-size:12px;letter-spacing:.04em;color:#8eafc2;margin-bottom:4px}
@@ -2816,13 +2817,98 @@ body.tr-playing .tr-brief{top:51%}
   </div>
   <div class="sky-note"><p id="skyStatus" role="status"></p><button type="button" id="skyResume" hidden></button></div>
 </div>
+<style>
+#gMenu .gm-top,.op-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
+#gMenu .gm-top button,.op-head button{height:38px;margin:0;padding:0 14px;font-size:13px;letter-spacing:.04em}
+#gMenu #gmMode{background:transparent;border:0;color:#b4cad8;padding-right:0}
+#gMenu .gm-item.locked{opacity:.63}
+#gMenu .gm-progress{display:flex;justify-content:space-between;gap:6px;color:#9ebfce}
+#gMenu .gm-progress b{color:#f2ce91;font-weight:500}
+#gmMap .sky-score[hidden],#gmMode[hidden]{display:none}
+#gMenu .gm-item.ready{border-left-color:#f1c987;background:linear-gradient(90deg,#d6b16922,transparent)}
+#gMenu .ready .gm-state,#gmList .gm-item.ready b{color:#f5d29a}
+#gMenu .gm-item:not(.sky-item) .gm-main{display:grid;gap:4px}
+#gMenu .gm-item:not(.sky-item) .gm-main em{font-size:12px;color:#c1d3df;letter-spacing:.015em}
+#gMenu .gm-item:not(.sky-item) .gm-state{font-size:12px;letter-spacing:.03em}
+#gMenu .gm-item:not(.sky-item){padding:10px 8px 10px 12px;min-height:60px}
+#opRoom{background:linear-gradient(180deg,#060e1cfa,#08131ff2 60%,#08101dec);padding:clamp(14px,3.3vh,36px) clamp(16px,4vw,56px)}
+#opRoom>.g-wrap{max-width:850px}
+#opRoom button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.op-head{font-size:14px;color:#a4c4d9;letter-spacing:.1em}
+.op-track{display:flex;gap:5px;margin:0 0 22px}
+.op-track i{height:3px;background:#284153;flex:1}
+.op-track .done{background:#7bcac2}.op-track .current{background:#e3bd7f}
+.op-columns{display:grid;grid-template-columns:1fr 1.1fr;gap:48px}
+#opRoom h2{font-size:clamp(22px,3vw,32px);color:#ebd0a2;letter-spacing:.035em}
+#opRoom h3{font-weight:600;font-size:18px;line-height:1.5;color:#fff}
+.op-problem,.op-proof{font-size:17px;line-height:1.8;color:#dce8f1;margin-top:14px}
+.op-prev{font-size:15px;color:#8fd7c5;overflow-wrap:anywhere;margin-top:12px}
+#opNote{font-size:14px;line-height:1.5;color:#a8c5de;min-height:12px}
+#opNote:not(:empty){margin:9px 0 12px}#opNote.bad,#opPicks .wrong{color:#ffb498;border-color:#e08b67}
+#opNote.help{color:#ffdb94}
+#opInput{font:500 20px/1.35 ui-monospace,monospace;color:#ffda96;width:100%;min-width:0;display:block;height:46px;border:1px solid #577490;background:#071221;padding:6px 12px;border-radius:5px;user-select:text;touch-action:auto}
+#opInput::placeholder{color:#879dac;font-size:15px}
+#opKeys,#opPicks{display:grid;gap:6px;margin-top:10px}
+#opKeys.equation{grid-template-columns:repeat(6,1fr)}#opKeys.number{grid-template-columns:repeat(4,1fr)}
+#opKeys button,#opPicks button{background:#122339;border:1px solid #9dc3db42;border-radius:5px;min-height:45px;color:#e1eff6;font-size:19px}
+#opKeys button:active,#opPicks button:active{background:#31516d}
+#opKeys .symbol{color:#90dada}
+#opKeys.equation button:last-child{grid-column:span 4;background:#263b48;color:#ffda96}
+#opKeys.number button:last-child{grid-column:span 2}
+#opKeys.equation button:nth-child(12),#opKeys.number button:last-child{font-size:14px}
+#opPicks button{padding:12px 12px;text-align:left;font-size:17px;min-height:54px;line-height:1.45}
+#opPicks button::before{content:attr(data-index);color:#94b9cd;font:14px monospace;margin-right:16px}
+.op-actions{display:flex;gap:10px;margin-top:12px}
+.op-go{width:100%;height:48px;color:#1d1c1a;background:linear-gradient(110deg,#f8dca9,#dcb372);border:0;border-radius:5px;font-weight:700;font-size:17px}
+#opRoom .gbtn{min-width:95px;border-radius:5px}
+.op-proof{margin:0;padding:4px 0 4px 16px;border-left:2px solid #7cc8c5}
+.op-arm{padding:22px 0;font-size:19px;color:#f3cf88}
+@media(max-width:720px){
+ .op-columns{display:block}.op-track{margin-bottom:14px}
+ .op-problem,.op-proof{font-size:16px;margin:9px 0 12px;line-height:1.6}
+ .op-prev{margin:0 0 12px}.op-head{margin-bottom:12px}
+ #opRoom h3{font-size:17px}
+ #gMenu #gmTabs button{padding:8px 0;font-size:14px}#gmTabs span{font-size:11px}
+ #gMenu .gm-foot{font-size:11px;letter-spacing:0;color:#9aafbb}
+}
+@media(max-height:730px) and (max-width:720px){
+ #gMenu{padding-top:14px;padding-bottom:12px}#gMenu .gm-top{margin-bottom:10px}
+ #gMenu .gm-item:not(.sky-item){padding:7px 5px;min-height:52px}
+ #gMenu .gm-sub,#gMenu .gm-progress,#gmMap{margin-top:9px}
+ #opKeys button{min-height:40px}
+}
+/* Keep the aiming lane clear on a phone. */
+#gHud.is-op .gh-msg{top:40%;text-align:center;max-width:92vw;letter-spacing:.08em;font-size:clamp(15px,4vw,23px);white-space:normal;width:max-content}
+#gHud.is-op .gh-mid{border-radius:8px}
+#gHud.is-command .gh-center{display:contents}
+#gHud.is-command .gh-timer{position:absolute;top:14px;right:20px;text-align:right}
+#gHud.is-command .gh-timer b{font-size:24px}
+#gHud.is-command .gh-boss{position:absolute;top:75px;left:50%;transform:translateX(-50%);width:min(260px,40vw)}
+@media(max-width:820px){
+ #gHud.is-op .gh-spacer{display:block;width:44px}
+ #gHud.is-op .gh-top{gap:3px}
+ #gHud.is-op .gh-obj{font-size:11px;letter-spacing:0}
+ #gHud.is-command .gh-timer{top:9px;right:13px}
+ #gHud.is-command .gh-timer em{font-size:9px;letter-spacing:.08em}
+ #gHud.is-command .gh-timer b{font-size:21px}
+ #gHud.is-command .gh-boss{top:64px;left:auto;right:14px;text-align:right;transform:none;width:calc(50% - 20px)}
+ #gHud.is-command .gh-boss em{font-size:9px;letter-spacing:.2em;margin-bottom:4px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #gHud.is-command .gh-boss{top:50px}
+ #gHud.is-command .gh-hp{top:50px}
+ #gHud.is-op .gh-timer b{font-size:17px}
+ #gHud.is-op .gh-obj{margin-top:0}
+}
+</style>
+<div class="g-screen" id="opRoom"><div class="g-wrap"></div></div>
   <!-- 行动列表 -->
   <div class="g-screen" id="gMenu">
     <div class="g-wrap gm-wrap">
-      <button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button>
+      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button></div>
       <div class="g-kicker">CHAPTER 05 · 一元一次方程</div>
       <h1 class="gm-title">苍穹<em>行动</em></h1>
-      <p class="gm-sub">选一条航线，解出方程。起飞后，条件会变一次。</p>
+      <p class="gm-sub" id="gmSub">编队会合，穿越风暴，拦截指挥机。</p>
       <div id="gmMap" hidden>
         <div class="sky-score"><span id="gmScore"></span><button id="gmRedo"></button></div>
         <div id="gmTabs" role="group" aria-label="按教材选航线"></div>
@@ -3730,6 +3816,7 @@ body.tr-playing .tr-brief{top:51%}
 
 <div id="toast"></div>
 
+<script src="./equations/operations.js?v=ops25a"></script>
 <script>
 /* ============================================================
    第五章 · 苍穹行动 —— 可玩原型（内联进 index.html）
@@ -3765,7 +3852,7 @@ var MISSIONS = [
     hint1:'把等号左边的 +120 移到右边，移项要变号。',
     hint2:'x = 420 − 120，算一算。',
     steps:['移项：x = 420 − 120','合并：x = 300'],
-    solvedNote:'本次出击燃油：<b>300</b> 升',
+    solvedNote:'检查点距基地 <b>300</b> 千米。另配出击燃油 <b>300</b> 升。',
     fuel:300, burn:4.0,
     obj:{ ringTotal:3 },
     objText:['依次穿过 3 个金色航点','没有敌机，熟悉战机操控'],
@@ -3814,7 +3901,7 @@ var MISSIONS = [
     hint1:'已飞的两段加上剩余的 170 km，才是全程 x。',
     hint2:'等号两边同乘 3，得到 x + 150 + 510 = 3x。再两边都减 x。',
     steps:['同乘 3，得 x + 150 + 510 = 3x','两边减 x，得 660 = 2x','全程 x = 330 km','验算 110 + 50 + 170 = 330 km'],
-    solvedNote:'救援补给 · 燃油 <b>360</b> 升',
+    solvedNote:'信标距基地 <b>330</b> 千米。另配救援燃油 <b>360</b> 升。',
     fuel:360, burn:4.5,
     obj:{ ringTotal:4 },
     lastLabel:'救援信标',
@@ -3825,7 +3912,7 @@ var MISSIONS = [
   },
   {
     code:'行动 05', name:'云顶拦截', skill:'方程综合 · 行程问题',
-    story:'敌方指挥机正在逃跑。它的速度是 220 m/s，歼-20 是 300 m/s，现在相距 3200 m。算清楚追上它要多少秒——这就是你的拦截窗口。',
+    story:'敌方指挥机正在逃跑。它的速度是 220 m/s，歼-20 是 300 m/s，现在相距 3200 m。追平前可以远程攻击。算出两机并排前还剩多少秒。',
     problem:'歼-20 以 <b class="mn">300</b> m/s 追击前方 <b class="mn">3200</b> m 处的指挥机，指挥机以 <b class="mn">220</b> m/s 同向逃窜。设 <b class="mx">x</b> 秒后追上，列方程求 x。',
     eq:'300x = 220x + 3200', ans:40, unit:'秒',
     lhs:function(v){ return 300*v; }, rhs:function(v){ return 220*v+3200; },
@@ -4005,7 +4092,7 @@ function persist(){ try{ localStorage.setItem('fw_c5_save', JSON.stringify(save)
 
 /* ---------------- 屏幕切换 ---------------- */
 function syncScreens(){
-  var map={menu:'gMenu', brief:'gBrief', calc:'gCalc', result:'gResult', pause:'gPause'};
+  var map={op:'opRoom',menu:'gMenu', brief:'gBrief', calc:'gCalc', result:'gResult', pause:'gPause'};
   Object.keys(map).forEach(function(k){ $(map[k]).classList.toggle('on', state===k); });
   $('skyGate').hidden=state!=='gate';
   elHud.classList.toggle('on', state==='fly'||state==='pause');
@@ -4055,7 +4142,74 @@ function buildClouds(){
 
 /* ---------------- 菜单 ---------------- */
 /* Chapter-five flight dispatch. Keep the original five save slots isolated. */
-var classicCount=MISSIONS.length, skyGroup='5.1', skyReady=false, skyClose=null;
+// The old five retain their original indices, unlock order and save. Later
+// groups are open for targeted revision. The teacher routes remain separate.
+const groups=['原五关','识别','破障','增援','决战'];
+const chapterLabels=['编队会合，穿越风暴，拦截指挥机。','5.1　识别方程、验解，校准两侧信号。','5.2　突破括号、分母和小数干扰。','5.3　分配人手和物资，算准交会时间。','5.3　核算成本，抢在窗口关闭前出击。'];
+const ops=window.FWOperations?[0,1,2].map(v=>FWOperations.build(v)):[[]];
+MISSIONS.push(...ops[0]);
+var classicCount=MISSIONS.length, skyGroup='原五关', skyReady=false, skyClose=null;
+var opKeys=null,lastGroup='原五关',service={},recordOK=true;
+function readService(){
+ try{service=JSON.parse(localStorage.getItem('fw_c5_ops_v1')||'{}')||{}}
+ catch(e){recordOK=false}
+}
+function recordOp(m,res){
+ readService();
+ const prev=service[m.no]||{},order={S:4,A:3,B:2,C:1};
+ service[m.no]={runs:(Number(prev.runs)||0)+1,rank:order[prev.rank]>order[res.rank]?prev.rank:res.rank,
+   t:Math.min(prev.t||Infinity,Math.round(res.t*10)/10),own:!!prev.own||!res.hints};
+ try{localStorage.setItem('fw_c5_ops_v1',JSON.stringify(service))}catch(e){recordOK=false}
+}
+function bestOf(i){return i<5?save.best[i]:service[i+1]}
+function campaignTotal(){
+ save=loadSave();readService();
+ return {done:MISSIONS.slice(0,classicCount).filter((m,i)=>bestOf(i)?.rank).length,total:classicCount};
+}
+function combatList(){
+ const group=groups.indexOf(skyGroup);
+ const combat=group>=0;
+ $('gmMap').hidden=false;
+ $('gmMode').hidden=!skyReady;
+ $('gmMode').textContent=combat?'教材练习　›':'‹ 返回战役';
+ $('gmMode').onclick=()=>{skyGroup=combat?'5.1':lastGroup;renderMenu();gmScrollTop(0)};
+ $('gmTabs').setAttribute('aria-label',combat?'选择战役':'选择教材小节');
+ $('gmTabs').onclick=e=>{
+   let b=e.target.closest('button[data-group]');if(!b)return;
+   skyGroup=b.dataset.group;renderMenu();gmScrollTop(0);
+ };
+ $('gmScore').parentElement.hidden=combat;
+ $('gmSub').textContent=combat?chapterLabels[group]:'选一条航线，解出方程，再飞过正确的航门。';
+ if(!combat)return false;
+ lastGroup=skyGroup;
+ const total=campaignTotal(),list=$('gmList'),start=group*5;
+ $('gmTabs').hidden=classicCount===5;
+ $('gmTabs').innerHTML=groups.map((g,i)=>'<button data-group="'+g+'" aria-pressed="'+(group===i)+'"><span>'+String(i*5+1).padStart(2,'0')+'–'+String(i*5+5).padStart(2,'0')+'</span>'+(i?g:'首航')+'</button>').join('');
+ const here=MISSIONS.slice(start,start+5),next=here.findIndex((m,i)=>!bestOf(i+start)?.rank);
+ $('gmProgress').innerHTML='<b>战役 '+total.done+' / '+total.total+'</b><span>'+(recordOK?'本组 '+here.filter((m,i)=>bestOf(i+start)?.rank).length+' / 5':'本次进度无法保存')+'</span>';
+ here.forEach(function(m,j){
+   const i=start+j,best=bestOf(i),locked=i<5&&i>save.unlocked&&!best;
+   const b=document.createElement('button');b.type='button';b.dataset.mi=String(i);
+   b.className='gm-item'+(locked?' locked':next===j?' ready':'');
+   if(locked)b.setAttribute('aria-disabled','true');
+   b.innerHTML='<span class="gm-no">'+String(i+1).padStart(2,'0')+'</span><span class="gm-main"><b>'+m.name+'</b><em>'+m.skill+'</em></span>'+
+     '<span class="gm-state">'+(locked?'未解锁':best?'最佳 '+best.rank:next===j?'待出击':'可出击')+'</span><span class="gm-arrow">'+(locked?'':'›')+'</span>';
+   b.onclick=function(){
+     if(locked){Snd.ensure();Snd.err();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+     Snd.ensure();Snd.tap();showBrief(i);
+   };
+   list.appendChild(b);
+ });
+ return true;
+}
+function openOps(mi){
+ const m=MISSIONS[mi];sel=mi;
+ state='op';syncScreens();
+ opKeys=FWOperations.computer(m,()=>showBrief(mi),hints=>{
+    if(state==='op')startFlight(mi,null,hints);
+ },type=>{Snd.ensure();Snd[type]()});
+}
+
 var skyProgress={},skyStored=true,skyAttempt=false,choice=null,skyIndex=new Map();
 function skyRead(){
  try{skyProgress=JSON.parse(localStorage.getItem('fw_sky_math_v1')||'{}')||{}}
@@ -4088,11 +4242,6 @@ function skySetup(){
      MISSIONS.push(m);
    });
  });
- $('gmMap').hidden=false;
- $('gmTabs').onclick=function(e){
-   var btn=e.target.closest('button[data-group]');if(!btn)return;
-   skyGroup=btn.dataset.group;renderMenu();gmScrollTop(0);
- };
  $('skyReturn').onclick=backToMenu;
  $('skyResume').onclick=function(){
    if(!G||state!=='gate'||!choice||!choice.passed)return;
@@ -4109,20 +4258,22 @@ function skySetup(){
  });
 }
 function skyMenu(){
- skySetup();if(!skyReady)return false;
+ skySetup();if(combatList())return true;
+ if(!skyReady){skyGroup='原五关';return combatList()}
+ $('gmTabs').hidden=false;
  skyRead();
  var main=MISSIONS.filter(m=>m.route&&m.route.section!=='选做');
  var isDone=m=>!!skyProgress[m.task.key]?.rank,independent=m=>!!skyProgress[m.task.key]?.own;
  var here=MISSIONS.filter(m=>m.route&&m.route.section===skyGroup);
  var review=MISSIONS.filter(m=>m.route&&skyProgress[m.task.key]?.review);
- $('gmTabs').innerHTML=[['5.1','方程'],['5.2','解法'],['5.3','应用'],['选做','拓展'],['原五关','首航']].map(([id,label])=>
+ $('gmTabs').innerHTML=[['5.1','方程'],['5.2','解法'],['5.3','应用'],['选做','拓展']].map(([id,label])=>
     '<button data-group="'+id+'" aria-pressed="'+(skyGroup===id)+'"><span>'+id+'</span>'+label+'</button>').join('');
- $('gmScore').textContent='主线 '+main.filter(isDone).length+' / '+main.length+'　独立通过 '+main.filter(independent).length;
+ $('gmScore').textContent='练习 '+main.filter(isDone).length+' / '+main.length+'　独立通过 '+main.filter(independent).length;
  $('gmRedo').textContent='重飞 '+review.length;
  $('gmRedo').disabled=!review.length;
  $('gmRedo').onclick=function(){skyGroup='重飞';renderMenu();gmScrollTop(0)};
  var list=$('gmList');
- if(skyGroup==='原五关')return false;
+
  var retry=skyGroup==='重飞';
  $('gmProgress').textContent=!skyStored?'设备未开启本地存储，本次进度可能无法保存':retry?(review.length?'看过提示或选错航门的任务，独立通过后移出。':'没有待重飞任务，点上方小节继续。'):
     (skyGroup==='选做'?'选做不计入主线':skyGroup==='5.1'?'先判断，再列式':skyGroup==='5.2'?'分步求解，代回检验':'从实际条件找到等量关系')+'　·　本组 '+here.filter(isDone).length+' / '+here.length;
@@ -4150,7 +4301,7 @@ function skyBrief(m){
  $('gBrief').querySelector('.gb-grid').hidden=!!m.route;
  $('gbGo').textContent=m.route?'启动航程计算机　▸':'启动航程计算机 ▸';
  $('gBrief').scrollTop=0;
- if(!m.route){skyGroup='原五关';return}
+ if(!m.route){skyGroup=lastGroup=groups[Math.floor(sel/5)];return}
  var r=m.route;
  if(skyGroup!=='重飞')skyGroup=r.section;
  skyRead();
@@ -4249,36 +4400,16 @@ function skyOpen(no,n){
 function renderMenu(){
   save=loadSave();
   var list=$('gmList'); list.innerHTML='';
-  if(skyMenu())return;
-  MISSIONS.slice(0,classicCount).forEach(function(m,i){
-    var locked=i>save.unlocked;
-    var best=save.best[i];
-    var b=document.createElement('button'); b.type='button';
-    b.className='gm-item'+(locked?' locked':'');
-    b.dataset.mi=String(i);
-    b.innerHTML='<span class="gm-no">0'+(i+1)+'</span>'+
-      '<span class="gm-main"><b>'+m.name+'</b><em>'+m.skill+'</em></span>'+
-      '<span class="gm-state">'+(locked?'未解锁':(best?('最佳 '+best.rank):'待出击'))+'</span>'+
-      '<span class="gm-arrow">'+(locked?'':'›')+'</span>';
-    b.addEventListener('click',function(){
-      if(i>save.unlocked){
-        Snd.ensure(); Snd.err();
-        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-        return;
-      }
-      Snd.ensure(); Snd.tap();
-      showBrief(i);
-    });
-    list.appendChild(b);
-  });
-  var done=Object.keys(save.best).length;
-  $('gmProgress').textContent = done>=classicCount
-    ? '原五关完成 · 可直接选择课本航线'
-    : ('已完成 '+done+' / '+classicCount+' 个行动 · 进度自动保存');
+  skyMenu();
 }
 
 function showBrief(mi){
   sel=mi;
+  if(MISSIONS[mi].op){
+    readService();
+    const variant=(Number(service[mi+1]?.runs)||0)%ops.length;
+    MISSIONS[mi]=ops[variant][mi-5];
+  }
   var m=MISSIONS[mi];
   skyBrief(m);
   $('gbCode').textContent=m.code;
@@ -4300,6 +4431,7 @@ function refreshCalcVal(){
 }
 function showCalc(mi){
   if(MISSIONS[mi]?.route)return skyCalc(mi);
+  if(MISSIONS[mi]?.op)return openOps(mi);
   sel=mi; calcMission=mi; calcInput=''; calcHints=0; calcSolved=false;
   var m=MISSIONS[mi];
   $('gcTitle').textContent=m.name;
@@ -4397,7 +4529,7 @@ function startFlight(mi, solvedVal, hints){
     mi:mi, m:m, t:0,
     baseSpd:250*scl,
     jx:W*0.5, jy:H*0.72, tx:W*0.5, ty:H*0.72, vx:0, vy:0, bank:0,
-    hp:100, invuln:0,
+    hp:100, invuln:0, shield:m.params?.shield||0, reload:m.params?.cd||5, side:1,
     fuel:m.fuel||0, maxFuel:m.fuel||0, burn:m.burn||0, boost:false, boostOn:false,
     shootCd:0, missileCd:0, tick:0,
     bolts:[], enemies:[], ebullets:[], missiles:[], parts:[], rings:[], crates:[], trail:[],
@@ -4417,10 +4549,16 @@ function startFlight(mi, solvedVal, hints){
   if(m.boss){
     G.boss={ isBoss:true, x:W/2, y:H*0.17, hp:90, maxhp:90, t:0, seed:rnd(0,3), spreadCd:1.5, aimCd:1.0, flash:0, dead:false };
   }
+  if(m.op){
+    if(G.boss)G.boss.maxhp=G.boss.hp=m.params.hp;
+    if(m.params.wing&&!m.meetFirst)joinWingmen();
+  }
   // 重置云层位置，让每次起飞画面不同
   clouds.forEach(function(c){ newCloud(c); });
   drag=null; keys={};
   state='fly';
+  elHud.classList.toggle('is-op',!!m.op);
+  elHud.classList.toggle('is-command',!!m.op&&!!m.boss);
   $('ghCode').textContent=m.code;
   $('ghName').textContent=m.name;
   $('ghTimer').classList.remove('on');
@@ -4446,7 +4584,7 @@ function paintHud(){
   if(!G) return;
   var g=G;
   $('ghHp').style.width=Math.max(0,g.hp)+'%';
-  $('ghHpNum').textContent=Math.max(0,Math.round(g.hp));
+  $('ghHpNum').textContent=Math.max(0,Math.round(g.hp))+(g.shield>0?'　盾 '+g.shield:'');
   if(g.maxFuel>0){
     var fp=clamp(g.fuel/g.maxFuel,0,1);
     $('ghFuel').style.width=(fp*100).toFixed(1)+'%';
@@ -4461,6 +4599,7 @@ function paintHud(){
   if(g.obj.crateTotal) parts.push('补给 '+g.cratesDone+' / '+g.obj.crateTotal);
   if(g.obj.killTotal) parts.push('击落 '+g.kills+' / '+g.obj.killTotal);
   if(g.obj.timer) parts.push('击落指挥机');
+  if(g.m.params?.cd)parts.push('装填 '+g.reload+' 秒');
   $('ghObj').textContent=parts.join('　·　');
 
   if(g.obj.timer){
@@ -4477,7 +4616,7 @@ function paintHud(){
   }
   var mb=$('gMissileBtn');
   if(mb){
-    var cd = g.missileCd>0 ? g.missileCd/5 : 0;
+    var cd = g.missileCd>0 ? g.missileCd/g.reload : 0;
     mb.style.setProperty('--cd', cd.toFixed(2));
     mb.classList.toggle('cooling', g.missileCd>0);
   }
@@ -4524,11 +4663,14 @@ function spawnDrone(){
   var g=G, m=g.m;
   var ew=clamp(H*0.078, 46, 74);
   var x=rnd(W*0.16, W*0.84);
+  if(m.params?.pattern==='pair'||m.params?.guard){g.side*=-1;x=W*(.5+g.side*.26)}
   g.enemies.push({
     x:x, x0:x, y:-70, w:ew, h:ew/1.2209, r:ew*0.46,
     vy:rnd(120,170)*g.scl, sway:rnd(30,80), ph:rnd(0,6), t:0,
     hp:3, flash:0, fireCd:rnd(0.8,1.7)
   });
+  if(m.params?.pattern==='zig'){let d=g.enemies.at(-1);d.sway=Math.min(110,W*.23);d.vy=117*g.scl}
+
 }
 
 function onRingPass(r){
@@ -4568,6 +4710,12 @@ function fail(reason){
 }
 function hitJet(dmg){
   var g=G; if(!g||g.finished||g.invuln>0) return;
+  if(g.shield){
+    const absorb=Math.min(g.shield,dmg);
+    g.shield-=absorb;dmg-=absorb;
+    burstSparks(g.jx,g.jy,'105,219,255',16,165);
+    showMsg(g.shield?'护盾吸收 '+absorb:'护盾耗尽',800);
+  }
   g.hp-=dmg; g.invuln=1.6; g.shake=Math.max(g.shake,14); g.flash=0.5;
   Snd.hit();
   if(g.hp<=0){ g.hp=0; fail('机体受创过重，长机被迫脱离战场。'); }
@@ -4603,7 +4751,7 @@ function launchMissile(){
     if(d<bd){ bd=d; best=t; }
   });
   g.missiles.push({ x:g.jx, y:g.jy-g.jetH*0.3, ang:-Math.PI/2, target:best, t:0, trail:[] });
-  g.missileCd=5.0;
+  g.missileCd=g.reload;
   Snd.missile();
   showMsg('追踪导弹已发射', 800);
 }
@@ -4712,6 +4860,7 @@ function updateFly(dt){
   if(m.drone && !g.finished){
     if(g.t>=g.droneNext && g.enemies.length<m.drone.max){
       spawnDrone();
+      if(m.params?.pattern==='pair'&&g.enemies.length<m.drone.max&&g.kills+g.enemies.length<g.obj.killTotal)spawnDrone();
       g.droneNext=g.t+m.drone.every+rnd(-0.6,0.9);
     }
   }
@@ -4738,13 +4887,19 @@ function updateFly(dt){
   if(g.boss && !g.boss.dead && !g.finished){
     var bo=g.boss, bw2=clamp(W*0.2,150,240);
     bo.t+=dt;
+    if(m.params?.phase&&bo.hp<=bo.maxhp*.5&&!bo.rage){
+      bo.rage=true;bo.spreadCd=1.3;
+      showMsg('指挥机变阵 · 留意交叉火力',1200);
+    }
     bo.x=W/2+Math.sin(bo.t*0.85+bo.seed)*W*0.30;
-    bo.y=H*0.17+Math.sin(bo.t*1.15)*H*0.028;
+    bo.y=(m.op?Math.min(H*.37,Math.max(H*.235,111+bw2*.40)):H*.17)+Math.sin(bo.t*1.15)*H*0.028;
     if(bo.flash>0) bo.flash-=dt;
     bo.spreadCd-=dt; bo.aimCd-=dt;
     if(bo.spreadCd<=0){
-      bo.spreadCd=1.6;
-      for(var s=-2;s<=2;s++) angleBullet(bo.x, bo.y+bw2*0.3, Math.PI/2+s*0.19, 215*g.scl, s===0, s===0?15:12);
+      bo.spreadCd=bo.rage?1.95:1.6;
+      if(bo.rage){
+        for(let side of [-1,1])for(let a=-1;a<=1;a++)angleBullet(bo.x+side*bw2*.23,bo.y+bw2*.25,Math.PI/2+side*.19+a*.28,225*g.scl,false,11);
+      }else for(var s=-2;s<=2;s++) angleBullet(bo.x, bo.y+bw2*0.3, Math.PI/2+s*0.19, 215*g.scl, s===0, s===0?15:12);
     }
     if(bo.aimCd<=0){
       bo.aimCd=1.0;
@@ -4894,6 +5049,8 @@ function finishNow(){
     if(m.route){
       var old=skyProgress[m.task.key]||{},orderSky={S:4,A:3,B:2,C:1};
       skySave(m,{rank:orderSky[old.rank]>orderSky[res.rank]?old.rank:res.rank,own:!!old.own||!skyAttempt,review:!!skyAttempt});
+    }else if(m.op){
+      recordOp(m,res);
     }else{
     save=loadSave();
     var prev=save.best[g.mi];
@@ -4901,7 +5058,7 @@ function finishNow(){
     if(!prev || order[res.rank]>order[prev.rank] || (order[res.rank]===order[prev.rank] && g.t<prev.t)){
       save.best[g.mi]={ rank:res.rank, t:Math.round(g.t*10)/10 };
     }
-    save.unlocked=Math.max(save.unlocked, Math.min(classicCount-1, g.mi+1));
+    save.unlocked=Math.max(save.unlocked, Math.min(4, g.mi+1));
     persist();
     if(g.mi===0 && g.hints===0){
       try{
@@ -4950,10 +5107,14 @@ function renderResult(){
       if(skyAttempt)unlock.push('下次不看提示并一次选对，就能移出重飞。');
       unlock.push(m.gate[3]);
       if(m.task.pos===m.route.waves.length-1)unlock.push('本航线已飞 '+m.route.waves.filter(t=>skyProgress[t.key]?.rank).length+' / '+m.route.waves.length);
-    }else if(res.mi+1<classicCount)unlock.push('下一行动已解锁　<b>'+MISSIONS[res.mi+1].name+'</b>');
-    else unlock.push('原五关完成，返回航线可进入教材任务。');
+    }else{
+      if(m.op)unlock.push(m.arm+'　·　'+(res.hints?'已获提示':'独立解出'));
+      if(res.mi+1<classicCount)unlock.push('下一行动　<b>'+MISSIONS[res.mi+1].name+'</b>');
+      else unlock.push('终局破晓完成　·　战役 '+campaignTotal().done+' / '+classicCount);
+      if(!recordOK)unlock.push('设备未能保存进度');
+    }
   }else if(res.hints>0){
-    unlock.push('提示已使用 '+res.hints+' 次：下次试着自己先移项。');
+    unlock.push(m.op?'按刚才的计算结果调整战术，再次出击。':'下次试试独立列式。');
   }
   $('grUnlock').innerHTML = unlock.join('<br>');
   var gn=$('grNext');
@@ -4989,6 +5150,29 @@ function backToHall(){
 }
 
 /* ---------------- 绘制 ---------------- */
+// Parallax star layers on top of the original horizon. No change to the first five.
+function drawOrbit(g){
+  ctx.save();
+  const group=Math.floor(g.mi/5),sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#030814e8');sky.addColorStop(.44,['','#081126b0','#27103393','#02243199','#291620a0'][group]);sky.addColorStop(.62,'#0a1f311a');sky.addColorStop(1,'#020919c4');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(let layer=0;layer<3;layer++){
+    const size=.8+layer*.6;
+    ctx.fillStyle=['#bedcff66','#b1dcffa0','#fff2d4d0'][layer];
+    for(let i=0;i<95-layer*34;i++){
+      let x=(Math.sin(88.1*i+layer*53)*7183.37+10000)%1*W;
+      let y=((i*.618034+layer*.316)*H+g.scroll*(.022+layer*.062))%H;
+      if(y>H*.55)continue;
+      ctx.fillRect(x,y,size,size*(g.boostOn?4:1));
+    }
+  }
+  const r=Math.min(W,H)*.092,px=W*(group%2?.78:.19)-g.jx*.016,py=H*.31;
+  let light=ctx.createRadialGradient(px-r*.55,py-r*.6,r*.12,px-r*.55,py-r*.6,r*1.48);
+  light.addColorStop(0,['','#6896b5','#ae838b','#549698','#b9946d'][group]);light.addColorStop(.42,'#314560');light.addColorStop(.56,'#131e36');light.addColorStop(1,'#060d1c');
+  ctx.globalAlpha=.86;ctx.fillStyle=light;ctx.beginPath();ctx.arc(px,py,r,0,TAU);ctx.fill();
+  ctx.lineWidth=1.3;ctx.strokeStyle='#abcfe999';ctx.beginPath();ctx.arc(px,py,r,Math.PI*.93,Math.PI*1.64);ctx.stroke();
+  ctx.restore();
+}
 function drawSkyBg(){
   if(IMG.sky.complete && IMG.sky.naturalWidth){
     var iw=IMG.sky.naturalWidth, ih=IMG.sky.naturalHeight;
@@ -5219,6 +5403,16 @@ function drawWorld(){
     rg2.addColorStop(1,'rgba(255,70,50,0)');
     ctx.fillStyle=rg2; ctx.beginPath(); ctx.arc(b2.x, b2.y, rad, 0, TAU); ctx.fill();
   }
+  if(g.shield>0&&!g.finished){
+    ctx.save();ctx.translate(g.jx,g.jy);
+    const radius=g.jetH*.63;
+    ctx.strokeStyle='rgba(118,229,255,.83)';ctx.lineWidth=1.6;
+    ctx.shadowColor='#43bcf4';ctx.shadowBlur=7;
+    ctx.beginPath();ctx.arc(0,0,radius,Math.PI*.77,Math.PI*2.23);ctx.stroke();
+    ctx.strokeStyle='#89f6fd';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,0,radius+4,-Math.PI*.5-g.shield*.018,-Math.PI*.5+g.shield*.018);ctx.stroke();
+    ctx.restore();
+  }
   /* 粒子 */
   drawParts();
   /* 加力速度线 */
@@ -5243,7 +5437,8 @@ function draw(dt){
   ctx.save();
   if(shaking) ctx.translate(rnd(-G.shake,G.shake)*0.6, rnd(-G.shake,G.shake)*0.6);
   drawSkyBg();
-  drawClouds();
+  if(G?.m?.op&&(state==='fly'||state==='pause'))drawOrbit(G);
+  else drawClouds();
   if(G&&state==='gate')drawGate(dt);
   if(G && (state==='fly'||state==='pause'||state==='result')) drawWorld();
   ctx.restore();
@@ -5367,6 +5562,7 @@ function bind(){
       else if(e.key==='ArrowRight'||e.code==='KeyD')chooseLane(1);
       return;
     }
+    if(state==='op'){if(opKeys)opKeys(e);return}
     if(state==='calc'){
       if(writing){
         if(e.key==='Enter'){e.preventDefault();calcConfirm();}
@@ -5421,7 +5617,9 @@ function enter(){
     requestAnimationFrame(loop);
   }
   resize();
-  if(skyGroup==='重飞'||skyGroup==='原五关')skyGroup='5.1';
+  campaignTotal();
+  var nextOp=MISSIONS.slice(0,classicCount).findIndex((m,i)=>!bestOf(i)?.rank);
+  skyGroup=groups[Math.floor(Math.max(0,nextOp)/5)];
   state='menu';
   G=null;
   Snd.stopEngine();
@@ -5440,6 +5638,10 @@ function leave(){
 }
 
 window.FWGame = {
+  campaignTotal:campaignTotal,
+  openOperation:function(n){
+    if(Number.isInteger(n)&&n>=6&&n<=classicCount)showBrief(n-1);
+  },
   openFlight:skyOpen,
   enter: enter,
   leave: leave,
@@ -22996,7 +23198,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     {no:'02', name:'星际运输', short:'有理数的运算', ch:'第二章 · 有理数的运算', desc:'安排货运航线，用有理数算清燃料、成本和时间。', img:'./assets-ch5/art-ea3996455090.jpg'},
     {no:'03', name:'智能制造', short:'代数式', ch:'第三章 · 代数式', desc:'用代数式设计会随产量变化的机器与方案。', img:'./assets-ch5/art-a46b010c6f8e.jpg'},
     {no:'04', name:'城市建设', short:'整式的加减', ch:'第四章 · 整式的加减', desc:'合并同类项，把整座城市的资源与预算理清楚。', img:'./assets-ch5/art-3feed97c35e0.jpg'},
-    {no:'05', name:'苍穹行动', short:'一元一次方程', ch:'第五章 · 一元一次方程', desc:'21 条教材航线 · 解出方程，驾驶战机通过变式航门。', img:'./assets-ch5/art-a9dd761dc38e.jpg', jet:true},
+    {no:'05', name:'苍穹行动', short:'一元一次方程', ch:'第五章 · 一元一次方程', desc:'从试航校准到终局破晓，驾驶战机，与僚机并肩出击。', img:'./assets-ch5/art-a9dd761dc38e.jpg', jet:true},
     {no:'06', name:'空间工程', short:'几何图形初步', ch:'第六章 · 几何图形初步', desc:'第六章《几何图形初步》共 7 个行动：行动 06《平分航向》、行动 07《余补破盾》、行动 08《中点空降》、行动 09《分秒必锁》、行动 10《折叠封锁》、行动 11《维度造物》、行动 12《光刃定界》——从角平分线、余补角、线段中点、度分秒到正方体展开图、点线面体，最后驾驶机甲锁定直线、射线、线段光路，斩出光刃击破棱镜重甲。', img:'./assets-ch5/art-13aac471919b.jpg'}
   ];
   var worldList=document.getElementById('worldList');
@@ -23263,12 +23465,10 @@ if(!rafId) rafId=requestAnimationFrame(loop);
 
   /* ================= 首页按钮（当前主线：第五章） ================= */
   function refreshCh5Progress(){
-    var all=(window.FWSkyRoutes||[]).filter(r=>r.section!=='选做'),p={};
-    try{p=JSON.parse(localStorage.getItem('fw_sky_math_v1')||'{}')||{}}catch(e){}
-    var tasks=all.flatMap(r=>r.waves),done=tasks.filter(t=>p[t.key]?.rank).length;
-    document.getElementById('ch5Done').textContent=done;
-    document.querySelector('#ch5Chip em').textContent='/'+(tasks.length||5);
-    document.getElementById('ch5BtnSub').textContent='第五章 · 一元一次方程 · '+(all.length?all.length+' 条航线':'首航');
+    var score=FWGame.campaignTotal();
+    document.getElementById('ch5Done').textContent=score.done;
+    document.querySelector('#ch5Chip em').textContent='/'+score.total;
+    document.getElementById('ch5BtnSub').textContent='第五章 · 一元一次方程 · '+score.total+' 关';
   }
   refreshCh5Progress();
   onShown.home=refreshCh5Progress;
@@ -23299,6 +23499,8 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   var query=new URLSearchParams(location.search),actionNo=query.get('action');
   if(initHash==='game'&&window.FWSkyRoutes&&query.has('flight')){
     FWGame.openFlight(query.get('flight'),Number(query.get('task')||1));
+  }else if(initHash==='game'&&query.has('battle')){
+    FWGame.openOperation(Number(query.get('battle')));
   }
   if(initHash==='train'&&window.FWEquationDeck&&(actionNo==='review'||/^(1[3-9]|20|2[6-9]|3[0-8])$/.test(actionNo))){
     if(actionNo==='review')FWTrain.reviews();
