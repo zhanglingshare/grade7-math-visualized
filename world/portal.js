@@ -1,0 +1,98 @@
+'use strict';
+const el=id=>document.getElementById(id);
+const sheet=el('sheet'), content=el('content');
+const chapter='./lin-classroom/', sixth=chapter+'ct1212-chapter6/';
+const sets={
+ school:['林老师的教室',[
+  ...['有理数','有理数的运算','代数式','整式的加减','一元一次方程','几何图形初步'].map((t,i)=>['0'+(i+1),t,i===5?sixth:chapter+'ct1128-chapter'+(i+1)+'/']),
+  ['难题','压轴题精选',chapter+'ct1128-capstone-hub/']
+ ],'#fff0d3','#a5450b'],
+ lab:['数学造物工坊',[
+  ['3D','几何互动实验室',chapter+'ct1217-chapter6-3d/','搭积木、折纸、画角平分线'],
+  ...[['150','从实物到几何图形','from-life.html'],['151','立体图形与平面图形','one-plane.html'],['151','棱柱和棱锥','prism-pyramid.html'],['152','图案中的平面图形','patterns.html'],['152','表面中的平面图形','surface-faces.html?v=2'],['153','从不同方向观察','step-views.html?v=2']].map(([page,title,file])=>[page+' 页',title,sixth+file]),
+  ['01','进位制实验室',chapter+'ct1128-number-bases/','二进制、八进制与编码']
+ ]],
+ quest:['数学冒险岛',[
+  ['01','空间工程','./learning-engine-fengwei/','峰玮学习引擎 · 几何行动'],
+  ['02','田径运动场',chapter+'ct1128-sports-field/','设计跑道与起跑线'],
+  ['03','猫咪数学冒险',chapter+'cat-director/'],
+  ['04','苍穹破阵',chapter+'ct1128-chapter5-delta/','一元一次方程'],
+  ['05','苍穹作战基地',chapter+'math-home/','进入原来的游戏大厅']
+ ],'#ede7ff','#6234a4']
+};
+const links=Object.values(sets).flatMap(s=>s[1]);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const get=(name,def)=>{try{return JSON.parse(localStorage.getItem('fw-map-1-'+name))??def}catch{return def}};
+function save(name,value){try{localStorage.setItem('fw-map-1-'+name,JSON.stringify(value))}catch{}}
+let misses=get('misses',[]), last=get('last',''), playMotion=get('motion',true);
+if(!Array.isArray(misses))misses=[];
+misses=misses.filter(Number.isSafeInteger);
+const chevron='<svg aria-hidden="true"><use href="#go"/></svg>';
+function jump(target){return links.find(item=>item[2]===target)}
+function refresh(){
+ const hit=jump(last);
+ el('resume').querySelector('span').textContent=hit?'继续学习':'第六章';
+ el('resume').title=hit?'返回上次打开的「'+hit[1]+'」':'第六章 · 几何图形初步';
+ el('reviewButton').toggleAttribute('data-has',misses.length>0);
+ const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ daySeed=day-20806;
+ const q=discovery(daySeed);
+ el('teaser').textContent=q.short;
+ const solved=get('solved',null)===daySeed;
+ el('tag').textContent='今日发现'+(solved?' · 已解开':'');
+ el('today').querySelector('strong span').textContent=solved?'再看看':'试一试';
+ paint(el('mini'),q,q.start,true);
+}
+function openSheet(title){
+ el('panelTitle').textContent=title;content.replaceChildren();sheet.scrollTop=0;
+ if(!sheet.open)sheet.showModal();
+ el('exit').focus({preventScroll:true});
+}
+function row(badge,name,action,note=''){
+ const anchor=typeof action==='string';
+ const item=document.createElement(anchor?'a':'button');
+ item.className='row';
+ if(anchor){
+  item.href=action;
+  if(jump(action))item.onclick=()=>{last=action;save('last',last);refresh();sheet.close()};
+ }else item.onclick=action;
+ item.innerHTML='<em></em><span></span>'+chevron;
+ item.firstChild.textContent=badge;
+ const title=item.children[1];title.textContent=name;
+ if(note){let small=document.createElement('small');small.textContent=note;title.append(small)}
+ content.append(item);
+}
+function panel(id){
+ if(sets[id]){
+  const main=document.querySelector('main');
+  main.dataset.place=id;
+  document.querySelector('.map').style.transformOrigin=matchMedia('(max-aspect-ratio: 9/10)').matches?
+   {school:'26% 24%',lab:'70% 50%',quest:'30% 78%'}[id]:
+   {school:'17% 52%',lab:'50% 52%',quest:'83% 52%'}[id];
+ }
+ const [title,list,paper,tone]=sets[id]||[id==='review'?'错题复习':'更多工具'];
+ openSheet(title);
+ content.style.setProperty('--paper',paper||'#dcf4f6');content.style.setProperty('--tone',tone||'#14677e');
+ if(list)list.forEach(args=>row(...args));
+ else if(id==='review'){
+  content.innerHTML='<p>'+(misses.length?'这里收着在本机答错的每日题。独立答对一次，题目就会移出。':'本机还没有待复习的每日题。')+'</p>';
+  misses.forEach(seed=>row('复习',discovery(seed).short,()=>challenge(seed,true)));
+  if(!misses.length)row('今天',discovery(daySeed).short,()=>challenge(daySeed));
+ }else{
+  row('复习','每日错题',()=>panel('review'));
+  row('难题','压轴题精选',chapter+'ct1128-capstone-hub/');
+  row('地图',playMotion?'暂停场景动画':'开启场景动画',()=>{playMotion=!playMotion;save('motion',playMotion);sheet.close();animateMap()});
+  row('旧版','原学习站','./legacy.html');
+ }
+}
+document.querySelectorAll('[data-panel]').forEach(btn=>btn.onclick=()=>panel(btn.dataset.panel));
+el('resume').onclick=()=>{if(jump(last))location.href=last;else {last=sixth;save('last',last);location.href=sixth}};
+el('exit').onclick=()=>sheet.close();
+sheet.addEventListener('click',e=>{if(e.target===sheet){let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}});
+sheet.addEventListener('close',()=>{delete document.querySelector('main').dataset.place});
+let daySeed;
+el('today').onclick=()=>challenge(daySeed);
+addEventListener('pageshow',refresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(refresh,60000);
+refresh();
