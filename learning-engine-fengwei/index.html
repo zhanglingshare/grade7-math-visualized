@@ -2182,11 +2182,21 @@ body.tr-playing .tr-brief{top:51%}
       <h1>峰玮，<br>去<em>探索</em>你的世界</h1>
       <p>追踪斥候，辨破军报，亲自出手。</p>
     </div>
-    <button class="btn-primary" data-act="sky">
+    <a style="text-decoration:none" class="btn-primary" data-act="sky" href="./field/?v=fh1">
       <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg></span>
       <span class="tt"><b>烽火山河</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 30 道军令</span></span>
       <span class="arrow">›</span>
-    </button>
+    </a>
+    <script>
+  function refreshCh5Progress(){
+    var score={done:0,total:30};
+    try{var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');for(var j=0;j<30;j++)if(fh[j]?.done)score.done++;}catch(e){}
+    document.getElementById('ch5Done').textContent=score.done;
+    document.querySelector('#ch5Chip em').textContent='/'+score.total;
+    document.getElementById('ch5BtnSub').textContent='第五章 · 一元一次方程 · '+score.total+' 道军令';
+  }
+  refreshCh5Progress();
+    </script>
     <div class="sub-row">
                   <button class="sub" data-act="friend">
         <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.2.3 3.7 1.7 4.3 3.9"/></svg></span>
@@ -22133,20 +22143,11 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   };
 
   /* ================= 首页按钮（当前主线：第五章） ================= */
-  function refreshCh5Progress(){
-    var score={done:0,total:30};
-    try{var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');for(var j=0;j<30;j++)if(fh[j]?.done)score.done++;}catch(e){}
-    document.getElementById('ch5Done').textContent=score.done;
-    document.querySelector('#ch5Chip em').textContent='/'+score.total;
-    document.getElementById('ch5BtnSub').textContent='第五章 · 一元一次方程 · '+score.total+' 道军令';
-  }
-  refreshCh5Progress();
   onShown.home=refreshCh5Progress;window.addEventListener('pageshow',refreshCh5Progress);
   document.querySelectorAll('[data-act]').forEach(function(el){
     el.addEventListener('click',function(){
       var a=el.dataset.act;
-      if(a==='sky')location.href='./field/?v=fh1';
-      else if(a==='game'){ showView('hall'); setWorld(0); }
+      if(a==='game'){ showView('hall'); setWorld(0); }
       else if(a==='friend') showView('friends');
     });
   });
