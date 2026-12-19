@@ -2162,7 +2162,7 @@ body.tr-playing .tr-brief{top:51%}
   <div class="top-right">
         <span class="chip"><span class="dot"></span>基地在线</span>
     <span class="chip hide-sm">能源 <b id="energy">92</b><em>%</em></span>
-    <span class="chip" id="ch5Chip" title="苍穹行动已完成战役">第五章 <b id="ch5Done">0</b><em>/25</em></span>
+    <span class="chip" id="ch5Chip" title="烽火山河已完成军令">第五章 <b id="ch5Done">0</b><em>/30</em></span>
   </div>
 </header>
 
@@ -2180,11 +2180,11 @@ body.tr-playing .tr-brief{top:51%}
     <div class="greet">
       <div class="kicker">Mission Control · 当前主线 第五章</div>
       <h1>峰玮，<br>去<em>探索</em>你的世界</h1>
-      <p>解出航程，飞过正确的航门。</p>
+      <p>追踪斥候，辨破军报，亲自出手。</p>
     </div>
     <button class="btn-primary" data-act="sky">
       <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg></span>
-      <span class="tt"><b>苍穹行动</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 25 关</span></span>
+      <span class="tt"><b>烽火山河</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 30 道军令</span></span>
       <span class="arrow">›</span>
     </button>
     <div class="sub-row">
@@ -21885,7 +21885,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     hallEnterSub.textContent=w.ch.split(' · ')[0]+' '+w.name;
     hallJet.classList.toggle('on', !!w.jet);
     hallHud.classList.toggle('on', !!w.jet);
-    var hpv=document.getElementById('hallPreview'); if(hpv) hpv.textContent=(i===1)?'进入座舱 ▸':'实机预览 ▸';
+    var hpv=document.getElementById('hallPreview'); if(hpv) hpv.textContent=i===0?'烽火山河 ▸':(i===1)?'进入座舱 ▸':'实机预览 ▸';
     var he7=document.getElementById('hallEnter7'); if(he7) he7.classList.toggle('on', i===1);
     var he8=document.getElementById('hallEnter8'); if(he8) he8.classList.toggle('on', i===1);
     var he9=document.getElementById('hallEnter9'); if(he9) he9.classList.toggle('on', i===1);
@@ -21930,6 +21930,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     if(window.FWGame12){ showView('game12'); }
   });
   document.getElementById('hallPreview').addEventListener('click',function(){
+    if(curWorld===0){location.href='./field/?v=fh1';return}
     if(curWorld===1 && window.FWGame6){ showView('game6'); return; }
     if(!WORLDS[curWorld].jet){ say('该世界实机画面将在后续阶段公布。'); return; }
     hallHud.classList.remove('on'); void hallHud.offsetWidth; hallHud.classList.add('on'); say('实机预览：苍穹行动 · 高空飞行画面');
@@ -22133,17 +22134,18 @@ if(!rafId) rafId=requestAnimationFrame(loop);
 
   /* ================= 首页按钮（当前主线：第五章） ================= */
   function refreshCh5Progress(){
-    var score=FWGame.campaignTotal();
+    var score={done:0,total:30};
+    try{var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');for(var j=0;j<30;j++)if(fh[j]?.done)score.done++;}catch(e){}
     document.getElementById('ch5Done').textContent=score.done;
     document.querySelector('#ch5Chip em').textContent='/'+score.total;
-    document.getElementById('ch5BtnSub').textContent='第五章 · 一元一次方程 · '+score.total+' 关';
+    document.getElementById('ch5BtnSub').textContent='第五章 · 一元一次方程 · '+score.total+' 道军令';
   }
   refreshCh5Progress();
-  onShown.home=refreshCh5Progress;
+  onShown.home=refreshCh5Progress;window.addEventListener('pageshow',refreshCh5Progress);
   document.querySelectorAll('[data-act]').forEach(function(el){
     el.addEventListener('click',function(){
       var a=el.dataset.act;
-      if(a==='sky')showView('game');
+      if(a==='sky')location.href='./field/?v=fh1';
       else if(a==='game'){ showView('hall'); setWorld(0); }
       else if(a==='friend') showView('friends');
     });
