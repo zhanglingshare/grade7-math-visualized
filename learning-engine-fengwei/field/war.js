@@ -20,7 +20,7 @@ function resume(i,rev){
  clean=!(turn&&state.dirty);
 }
 function load(i,retry=false){
- if(i!==idx)resume(i,false);idx=i;area=terrain(i);task=records[i];if(task.turns)task={...task,...task.turns[turn]};phase('choose');running=false;
+ if(i!==idx)resume(i,false);idx=i;area=terrain(i);task=records[i];if(task.turns)task={...task,...task.turns[turn]};phase('choose');running=false;if(Watch.state)Watch.state.full=false;
  if(!retry){data.last=idx;save()}
  $('name').hidden=false;$('sim').hidden=true;$('impact').textContent='';
  $('ch').textContent='烽火山河　/　第 '+(route(i)+1)+' 战';$('title').textContent=campaigns[route(i)];
@@ -67,6 +67,7 @@ function answer(c){
  $('body').innerHTML='<h2 class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'✓　':'×　')+c.text+'</h2><p>'+c.why+'</p><p class="note">教材原型 · '+sourcePage(task)+'　·　'+task.skill+(storage?'':'　·　本机未能存档')+'</p><div class="btns"><button class="back" id="again">看原题</button><button class="go" id="continue">'+(!c.ok?'重新下令':more?'下一步 · '+commands[turn+1]:review?'下一道错题':last?'进入决战 ▸':'下一道军令 ▸')+'</button></div>';
  $('again').onclick=()=>load(idx,true);
  $('continue').onclick=()=>{if(!c.ok)load(idx,true);else if(more){turn++;load(idx,true)}else if(review){const next=records.findIndex((v,j)=>j!==idx&&data[j]?.review);if(next<0)openMenu('mistakes');else jump(next,true)}else if(last)battle();else jump(idx%5===4||data[idx+1]?.done?missing:idx+1)};
+ Watch.result(c.ok&&!more&&!review,$('continue').onclick);
  window.scrollTo(0,0);drawGraph();
 }
 let clean=true,selected;
@@ -85,7 +86,7 @@ function showList(page){
  tab=page;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.id===page));
  let html='';
  if(page==='regions'){
-   html='<p>每战五道军令，五种操作。收集两份情报后答题，决战连过三关。</p>';
+   html='<p>收齐两份情报，察看现场，点「下令」答题。答对后可看战果。</p>';
    for(const i of [13,14,15,16,17,18,19,6,7,8,9,10,11,12,0,1,2,3,4,5]){
     if(i===13||i===6||i===0)html+='<h3>'+({13:'新战役　·　每战末题分五步',6:'专项战役　·　35 道',0:'原六战　·　30 道'})[i]+'</h3>';
     const ids=[0,1,2,3,4].map(k=>5*i+k),next=ids.find(j=>!data[j]?.done);

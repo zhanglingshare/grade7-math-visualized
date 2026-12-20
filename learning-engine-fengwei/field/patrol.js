@@ -64,14 +64,14 @@ function phase(m){
  $('sim').hidden=m!=='replay';$('name').hidden=m==='replay'||m==='fight'||m==='scout';
  $('impact').textContent='';shot=null;pending=0;drag=null;focusName='';spent=0
 }
-function ready(i,rev=false){
+function ready(i,rev=false){Watch.clear();
  idx=i;area=terrain(i);task=records[i];review=rev;resume(i,rev);
  data.last=i;save();dest=steer=0;roundTime=0;hitCount=0;marked.clear();targets=[];flashes=[];won=false;
  if(rev){load(i);return}
  patrol(false)
 }
 function battle(){patrol(true)}
-function patrol(boss){
+function patrol(boss){Watch.clear();
  phase(boss?'fight':'scout');targets=[];dest=steer=0;flashes=[];paintHeader();goal=boss?3:2;hitCount=0;marked.clear();won=false;
  $('label').textContent='第 '+(route(idx)+1)+' 战　／　'+(boss?'决战':'军令 '+(idx%5+1));
  $('body').innerHTML='<h1></h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go"></button></div>';
@@ -120,7 +120,10 @@ function strike(x,y,hit){
  const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):reports[idx][hitCount-1];
  notice(msg,true);
  Maneuvers.advance();
- if(hitCount>=goal)pending=mode==='scout'?2.1:1.22;
+ if(hitCount>=goal){
+  pending=mode==='scout'?Watch.settle():1.22;
+  if(mode==='scout'){$('fire').disabled=true;$('fire').textContent='军报已齐';$('goal').textContent='正在送达军报…'}
+ }
 }
 function aimPoint(e){let b=fx.getBoundingClientRect();return {x:e.clientX-b.x,y:e.clientY-b.y}}
 Maneuvers.bind(fx);
@@ -197,7 +200,7 @@ function overlay(c,w,h,dt,visible){
  if(elapsed-lastBeat>2.1&&$('impact').textContent)$('impact').textContent='';
  if(pending&&live){
   pending=Math.max(0,pending-dt);
-  if(!pending){if(mode==='fight')victory();else load(idx)}
+  if(!pending){if(mode==='fight')victory();else Watch.dispatch()}
  }
 }
 function loop(ms){
@@ -206,7 +209,7 @@ function loop(ms){
  FieldAudio.hush(false);
  if(ms-last<16&&last)return;
  const dt=last?clamp((ms-last)/1000,0,.12):.016;last=ms;
- elapsed+=dt;spent+=dt;
+ elapsed+=dt;spent+=dt;Watch.tick(dt);
  const active=mode==='scout'||mode==='fight';
  roundTime+=dt*(active?(shot ? .54 : Maneuvers.speed):mode==='replay'?.34:.55);
  if(mode==='choose'&&task.turns)drawGraph();
@@ -222,8 +225,8 @@ function loop(ms){
   try{visible=world.draw(roundTime,mode,area,idx,w,h,steer,aimOffset,marked)}
   catch(e){console.warn('切换到轻量战场',e);stage.hidden=true;world=null}
  }
- if(!world)visible=lightField(c,w,h,area,roundTime,steer);
- for(let i=0;i<52;i++){
+ if(!world)visible=Watch.state?Watch.light(c,w,h):lightField(c,w,h,area,roundTime,steer);
+ if(!Watch.state)for(let i=0;i<52;i++){
   const r=route(idx),rain=r===1||r===18,snow=r===6||r===9,leaf=r===14||r===15,xx=(i*137.41+Math.sin(elapsed*.56+i)*23+w)%w,yy=(i*47.82+elapsed*(rain?520:14+i%25))%h;
   let y=rain||snow||leaf?yy:h-yy;
   if(snow||leaf||r===19){
@@ -231,12 +234,20 @@ function loop(ms){
   }
   path(c,xx,y,xx+(rain?3:1),y+(rain?-15:1.6),rain?'#b7d9ff57':area===3?'#d4f7ff8a':'#ffca779c',1.6)
  }
+ if(world&&mode==='dispatch'&&Watch.state?.pins){
+  for(const q of Watch.state.pins){
+   const width=q.name.length>4?86:53;
+   c.fillStyle='#101a1edb';c.fillRect(q.x-width*.5,q.y-13,width,26);
+   print(c,q.name,q.x,q.y,'#ffe7b1',14)
+  }
+ }
  overlay(c,w,h,dt,visible);
- FieldAudio.tick(route(idx),active&&!won,roundTime);
+ FieldAudio.tick(Watch.state?.sound??route(idx),(active&&!won)||mode==='dispatch',Watch.state?.age??roundTime);
 }
 let last=0;
 initWorld();
 jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
+if(location.hash==='#dispatch')Watch.dispatch();
 if(location.hash==='#orders')openMenu('regions');
 if(location.hash==='#book')openMenu('book');
 if(location.hash==='#review')openMenu('mistakes');

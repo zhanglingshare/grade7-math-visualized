@@ -44,11 +44,11 @@ nav,footer{display:flex;margin:16px 0 4px;gap:6px}nav button{flex:1;color:#a9b8b
 @media(max-height:680px){#panel{padding:8px 4vw 12px}#body p{margin:6px 0;font-size:14px}#body h2{font-size:18px;margin:6px 0 10px}#options button,.go,.back{min-height:44px;font-size:15px}#scene{min-height:270px}#graph{height:116px}#options{gap:6px}header{top:8px}header button{padding:6px 8px}#progress{font-size:12px}#options.extra button{min-height:36px;padding:5px}}
 @media(max-width:360px){#options.long button{font-size:13px}}
 #cloud,#stage{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#game[data-phase=scout],#game[data-phase=fight]{display:block;position:relative;min-height:100svh;height:100dvh;overflow:hidden}
-:is([data-phase=scout],[data-phase=fight]) #scene{height:100%;min-height:0;width:100%}
-:is([data-phase=scout],[data-phase=fight]) #panel{position:absolute;bottom:0;left:0;width:100%;padding:35px max(6vw,20px) max(24px,calc(env(safe-area-inset-bottom) + 12px));background:linear-gradient(transparent,#090e14e0 28%,#080e13fa);pointer-events:none}
-:is([data-phase=scout],[data-phase=fight]) #body h1{font-size:clamp(27px,4.1vh,50px);text-shadow:0 2px 6px #241609}
-:is([data-phase=scout],[data-phase=fight]) #body p{color:#f6efe5;font-size:clamp(14px,2vh,17px);margin:0 0 13px}
+#game[data-phase=scout],#game[data-phase=fight],#game[data-phase=dispatch]{display:block;position:relative;min-height:100svh;height:100dvh;overflow:hidden}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #scene{height:100%;min-height:0;width:100%}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #panel{position:absolute;bottom:0;left:0;width:100%;padding:35px max(6vw,20px) max(24px,calc(env(safe-area-inset-bottom) + 12px));background:linear-gradient(transparent,#090e14e0 28%,#080e13fa);pointer-events:none}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #body h1{font-size:clamp(27px,4.1vh,50px);text-shadow:0 2px 6px #241609}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #body p{color:#f6efe5;font-size:clamp(14px,2vh,17px);margin:0 0 13px}
 .attack,.btns{pointer-events:auto;display:flex;gap:12px;margin:auto;max-width:485px}
 .attack .go,.attack .back{font-size:17px;min-height:51px;letter-spacing:.08em}
 .attack .back{font-size:15px;padding:0 16px}
@@ -63,14 +63,14 @@ header button{padding:9px 10px}
 #impact:not(:empty){background:linear-gradient(90deg,transparent,#14131aed 14%,#14131aed 86%,transparent);padding:10px 28px;border-block:1px solid #ddb87d8a}
 #impact.confirm{color:#ffe5a5}
 #game:has(#freeze[data-stop]) #scene:after{background:#0919286e}
-@media(min-width:680px){:is([data-phase=scout],[data-phase=fight]) #panel{padding:46px 7% 29px;display:flex;flex-direction:column}
-:is([data-phase=scout],[data-phase=fight]) #body{display:grid;grid-template-columns:1fr min(42%,450px);align-items:center;gap:2px}
-:is([data-phase=scout],[data-phase=fight]) #body p{grid-column:1;margin:0}
-.attack,:is([data-phase=scout],[data-phase=fight]) .btns{grid-column:2;grid-row:1/3;width:100%}
+@media(min-width:680px){:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #panel{padding:46px 7% 29px;display:flex;flex-direction:column}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #body{display:grid;grid-template-columns:1fr min(42%,450px);align-items:center;gap:2px}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #body p{grid-column:1;margin:0}
+.attack,:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) .btns{grid-column:2;grid-row:1/3;width:100%}
 #progress{font-size:15px}header button{font-size:15px;padding:9px 17px}}
-@media(max-height:550px){:is([data-phase=scout],[data-phase=fight]) #panel{padding:25px 4vw 12px}
-:is([data-phase=scout],[data-phase=fight]) #body h1{font-size:23px}
-:is([data-phase=scout],[data-phase=fight]) .line{font-size:12px}
+@media(max-height:550px){:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #panel{padding:25px 4vw 12px}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) #body h1{font-size:23px}
+:is([data-phase=scout],[data-phase=fight],[data-phase=dispatch]) .line{font-size:12px}
 .attack .go,.attack .back{min-height:44px;font-size:14px}}
 @media(max-width:355px){header button{font-size:12px;padding:7px}#progress{font-size:11px}#body h1{font-size:25px}.attack .go{font-size:15px}}
 
@@ -116,3 +116,18 @@ header button{padding:9px 10px}
 #goal{min-height:1.52em}
 @media(max-width:360px){#fire{gap:7px}#count{padding-left:.6em}#body h1 small{letter-spacing:.04em}}
 @media(max-height:490px){#impact:not(:empty){font-size:13px;padding:3px 12px;top:14%}.attack{gap:6px}#fire{gap:5px;font-size:14px}.attack .back{padding:0 7px}}
+
+[data-phase=dispatch] #fx{cursor:default}
+[data-phase=dispatch] #panel{background:linear-gradient(transparent,#0c1315e8 28%,#0b1116 100%);padding-top:56px}
+[data-phase=dispatch] #intel{border-left:2px solid #e9c787;padding-left:12px;margin:7px 0 14px;min-width:0}
+#game[data-phase=dispatch] #intel p{margin:2px 0;line-height:1.48;overflow-wrap:anywhere}
+[data-phase=dispatch] .attack{width:100%}
+#decide{letter-spacing:0;font-size:clamp(14px,3.9vw,17px)}
+#view{padding:0 10px}
+#outcome{color:#ffd594}
+#game[data-phase=dispatch] #scene{animation:arrival .55s ease-out}
+@keyframes arrival{from{opacity:.32;filter:saturate(.45)}to{opacity:1;filter:saturate(1)}}
+@media(min-width:680px){#intel{grid-column:1;grid-row:2}}
+@media(max-height:550px){#game[data-phase=dispatch] #panel{padding-top:29px}#intel{margin:4px 0}#game[data-phase=dispatch] #intel p{font-size:13px}}
+@media(max-width:375px){.btns:has(#outcome){gap:5px}.btns:has(#outcome) button{padding:6px 3px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#game[data-phase=dispatch] #scene{animation:none}}
