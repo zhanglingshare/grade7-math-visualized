@@ -2679,14 +2679,14 @@ body.tr-playing .tr-brief{top:51%}
 <style>
 #gMenu .gm-top,.op-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
 #gMenu .gm-top button,.op-head button{height:38px;margin:0;padding:0 14px;font-size:13px;letter-spacing:.04em}
-#gMenu #gmMode{background:transparent;border:0;color:#b4cad8;padding-right:0}
+
 #gMenu .gm-paradigms{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 16px}
 #gMenu .gm-paradigms button{height:34px;padding:0 12px;font-size:12px;letter-spacing:.04em;border-color:rgba(246,213,150,.38);color:#f6d596}
 #gMenu .gm-paradigms button:hover{border-color:#f6d596;background:rgba(246,213,150,.10)}
 #gMenu .gm-item.locked{opacity:.63}
 #gMenu .gm-progress{display:flex;justify-content:space-between;gap:6px;color:#9ebfce}
 #gMenu .gm-progress b{color:#f2ce91;font-weight:500}
-#gmMap .sky-score[hidden],#gmMode[hidden]{display:none}
+#gmMap .sky-score[hidden]{display:none}
 #gMenu .gm-item.ready{border-left-color:#f1c987;background:linear-gradient(90deg,#d6b16922,transparent)}
 #gMenu .ready .gm-state,#gmList .gm-item.ready b{color:#f5d29a}
 #gMenu .gm-item:not(.sky-item) .gm-main{display:grid;gap:4px}
@@ -2785,7 +2785,7 @@ body.tr-playing .tr-brief{top:51%}
       <span id="azSkill"></span>
     </div>
     <div class="az-route">
-      <div><span>战役进度　<b id="azDone"></b></span><button id="azPractice">教材练习</button><button id="azMore">全部战场　▦</button></div>
+      <div><span>战役进度　<b id="azDone"></b></span><button id="azMore">全部战场　▦</button></div>
       <nav id="azStrip" aria-label="滑动切换战场"></nav>
     </div>
     <div class="az-controls">
@@ -2801,7 +2801,7 @@ body.tr-playing .tr-brief{top:51%}
 </section>
 
     <div class="g-wrap gm-wrap">
-      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button><button class="gbtn ghost" id="gmMode" type="button" hidden>教材练习　›</button></div>
+      <div class="gm-top"><button class="gbtn ghost gm-back" id="gmBack" type="button">‹ 游戏大厅</button></div>
       <div class="gm-paradigms" aria-label="第五章战斗范式"><button class="gbtn ghost gm-paradigm" id="gmSpecops" type="button">特种兵 · 选拔营（十科全训）</button><button class="gbtn ghost gm-paradigm" id="gmRecruit" type="button">特种兵 · 新兵档案审查</button><button class="gbtn ghost gm-paradigm" id="gmBalance" type="button">工程师 · 轨道炮配平战</button><button class="gbtn ghost gm-paradigm" id="gmRacer" type="button">赛车手 · 解方程追击战</button><button class="gbtn ghost gm-paradigm" id="gmExplorer" type="button">探险家 · 极地前线突围战</button></div>
       <div class="g-kicker">CHAPTER 05 · 一元一次方程</div>
       <h1 class="gm-title">苍穹<em>行动</em></h1>
@@ -4076,28 +4076,21 @@ function launchArea(i){
    Snd.ensure();Snd.tap();startFlight(i,null,0,true);
 }
 function combatList(){
+ if(groups.indexOf(skyGroup)<0) skyGroup='原五关';
  const group=groups.indexOf(skyGroup);
- const combat=group>=0;
  if(window.FWAir&&classicCount===25){
    campaignTotal();
-   FWAir.menu(combat,focusArea,MISSIONS,bestOf,{
-    launch:launchArea,hall:backToHall,
-    practice:()=>{focusArea=FWAir.selected;skyGroup='5.1';renderMenu();gmScrollTop(0)}
-   });
-   if(combat)return true;
+   FWAir.menu(true,focusArea,MISSIONS,bestOf,{launch:launchArea,hall:backToHall});
+   return true;
  }
  $('gmMap').hidden=false;
- $('gmMode').hidden=!skyReady;
- $('gmMode').textContent=combat?'教材练习　›':'‹ 返回战役';
- $('gmMode').onclick=()=>{skyGroup=combat?'5.1':lastGroup;renderMenu();gmScrollTop(0)};
- $('gmTabs').setAttribute('aria-label',combat?'选择战役':'选择教材小节');
+ $('gmTabs').setAttribute('aria-label','选择战役');
  $('gmTabs').onclick=e=>{
    let b=e.target.closest('button[data-group]');if(!b)return;
    skyGroup=b.dataset.group;renderMenu();gmScrollTop(0);
  };
- $('gmScore').parentElement.hidden=combat;
- $('gmSub').textContent=combat?chapterLabels[group]:'选一条航线，解出方程，再飞过正确的航门。';
- if(!combat)return false;
+ $('gmScore').parentElement.hidden=false;
+ $('gmSub').textContent=chapterLabels[group];
  lastGroup=skyGroup;
  const total=campaignTotal(),list=$('gmList'),start=group*5;
  $('gmTabs').hidden=classicCount===5;

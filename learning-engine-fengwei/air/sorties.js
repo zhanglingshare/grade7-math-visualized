@@ -250,7 +250,7 @@ function closeMap(){
 }
 function bind(events){
  deck=get('azDeck');bar=get('azStrip');board=get('azGrid');dropdown=get('azShips');
- get('azBalance').onclick=()=>get('gmBalance').click();get('azHall').onclick=events.hall;get('azPractice').onclick=events.practice;
+ get('azBalance').onclick=()=>get('gmBalance').click();get('azHall').onclick=events.hall;
  get('azGo').onclick=()=>events.launch(current);
  get('azPilot').onclick=()=>{dropdown.hidden=!dropdown.hidden;get('azPilot').setAttribute('aria-expanded',String(!dropdown.hidden))};
  get('azMore').onclick=()=>overlay(true);get('azClose').onclick=()=>overlay(false);
