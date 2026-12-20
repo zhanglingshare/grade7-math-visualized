@@ -285,14 +285,14 @@ function lightField(c,w,h,a,s,offset){
   }
   c.restore()
  }
- const kind=a===3?'船':a===2||a===4||area===0&&idx%5===3?'车':a===1?'兵':'骑';
+ const kind=a===3?'船':a===2||a===4||(a===0&&idx%5===3)?'车':a===1?'兵':'骑';
  const scale=Math.min(w/282,h/503), actors=[];
  for(let j=0;j<14;j++){
   const d=j/14+s*[.235,.166,.11,.137,.14,.16][a],u=d%1;
   const ally=j%3===0,name='u'+j+'-'+Math.floor(d),hit=marked.has(name);
   const x=cx+(.025+.7*u)*(ally?-.47:j%2?.15:.54)*w+sin(s+j)*8+(hit?30:0),y=hz+u*u*h*.59,z=scale*(.24+1.5*u**2);
   actors.push({x,y,z,ally,j,hit});
-  if(!ally&&u>.34)out.push({name,x,y:y-z*(kind==='车'?31:51),r:clamp(22*z,18,42),info:['斥候','巡灯','攻城车','战船','车轴','战旗'][a]})
+  if(!ally&&u>.34)out.push({name,x,y:y-z*(kind==='车'?31:51),r:clamp(22*z,18,42),info:[kind==='车'?'粮车':'斥候','巡灯','攻城车','战船','车轴','战旗'][a]})
  }
  actors.sort((b,d)=>b.y-d.y).forEach(v=>unit(v.x,v.y,v.z,kind,v.ally,v.j,v.hit));
  unit(w*(.32+offset*.21),h*.72,scale*1.57,sea?'船':a===0?'骑':'兵',true,2,false);
