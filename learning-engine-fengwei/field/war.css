@@ -106,3 +106,5 @@ header button{padding:9px 10px}
  [data-phase=choose] #body h2{font-size:17px}
  [data-phase=replay] #scene{min-height:252px}
 }
+
+.thumb{background-image:url(atlas.webp?v=war20);background-size:500% 400%;background-repeat:no-repeat}

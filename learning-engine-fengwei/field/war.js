@@ -1,21 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id),key='fw_fenghuo_1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
-const loc=i=>['0%','50%','100%'][i%3]+' '+(i<3?'0%':'100%');
+const loc=i=>(i%5)*25+'% '+Math.floor(i/5)*100/3+'%';
 let data={},storage=true;
 try{data=JSON.parse(localStorage.getItem(key))||{}}catch(e){storage=false}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){storage=false}};
 let idx=0,area=0,task,mode,elapsed=0,t=0,running=false,spent=0,tab,review=false;
 const url=new URL(location.href),direct=Number(url.searchParams.get('q'));
 const nDone=()=>records.filter((r,j)=>data[j]?.done).length;
-let sound=false,ac;
-function tone(f,d=.12,end=f,kind='sine',volume=.075){
- if(!sound)return;
- try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
- const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime;
- o.type=kind;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,s+d);g.gain.value=volume;g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(s+d)}catch(e){}
-}
-function mute(){ $('sound').textContent=sound?'声音 开':'声音 关'}
-$('sound').onclick=()=>{sound=!sound;mute();tone(550)};mute();
 const stageNames=['截住信使','锁定巡灯','弩箭破阵','截断航道','检验车队','封锁关隘'];
 function paintHeader(){
  $('progress').textContent='第五章　'+nDone()+' / '+records.length;
@@ -67,7 +58,7 @@ function answer(c){
    if(chain){delete s.nextStep;delete s.dirty}
    if(s.review&&!s.corrected)s.corrected=true;else if(s.review&&clean)s.review=false;
  }
- save();paintHeader();tone(c.ok?490:190,.38,c.ok?840:95);
+ save();paintHeader();FieldAudio.fx(c.ok?'right':'retry');
  phase('replay');running=true;t=0;
  $('label').textContent=c.ok?'军令核准　·　推演':'军报有误　·　复查';
  if(chain)$('label').textContent=(turn+1)+'/5　'+commands[turn]+' · '+(c.ok?'核准':'复查');
@@ -81,7 +72,7 @@ function answer(c){
 let clean=true,selected;
 function jump(n,rev=false){ready(n,rev)}
 function openMenu(page){if(paused)pause();
- $('menu').showModal();showList(page);
+ FieldAudio.hush(true);$('menu').showModal();showList(page);
 }
 let filter=4;
 function unitOf(j){
@@ -99,7 +90,7 @@ function showList(page){
     if(i===13||i===6||i===0)html+='<h3>'+({13:'新战役　·　每战末题分五步',6:'专项战役　·　35 道',0:'原六战　·　30 道'})[i]+'</h3>';
     const ids=[0,1,2,3,4].map(k=>5*i+k),next=ids.find(j=>!data[j]?.done);
     const [scene,section,desc]=fronts[i];
-    html+='<button class="row" data-j="'+(next??i*5)+'"><i class="thumb" style="--loc:'+loc(scene)+'"></i><span>'+campaigns[i]+'<small>'+(i>=6?section+' · ':'')+desc+'</small></span><em>'+ids.filter(k=>data[k]?.done).length+' / 5　›</em></button>';
+    html+='<button class="row" data-j="'+(next??i*5)+'"><i class="thumb" style="--loc:'+loc(i)+'"></i><span>'+campaigns[i]+'<small>'+(i>=6?section+' · ':'')+desc+'</small></span><em>'+ids.filter(k=>data[k]?.done).length+' / 5　›</em></button>';
     if(next===undefined)html+='<button class="row" data-fight="'+i+'">↳ '+stageNames[scene]+'　'+(data['hit'+i]?'已破阵':'待破阵')+'</button>';
    }
  }else{

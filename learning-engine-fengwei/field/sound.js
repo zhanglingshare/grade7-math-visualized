@@ -1,0 +1,141 @@
+// 烽火山河 · 本地合成。声音跟随战场的时钟，停战和后台不再调度。
+const FieldAudio=(()=>{
+ const key='fh_audio_enabled',button=document.getElementById('sound');
+ let ac,bus,bed,source,filter,noise,enabled=true,id=-1,last=-1,pulse=-1,level=-1,blocked=false;
+ try{enabled=localStorage.getItem(key)!=='0'}catch{}
+ const kinds=['hoof','rain','siege','oar','forge','drum','wind','chain','drum','wheel','march','port','scroll','wood','leaf','hoof','stone','oar','chain','star'];
+ function label(){
+  const on=enabled&&ac?.state==='running';
+  button.textContent=on?'声音 开':enabled?'开声音':'声音 关';
+  button.setAttribute('aria-pressed',String(on));
+  button.setAttribute('aria-label',on?'关闭战场声音':'开启战场声音');
+ }
+ function fade(g,v,sec=.04){g.gain.setTargetAtTime(v,ac.currentTime,sec)}
+ function hush(stop){
+  if(blocked===stop)return;blocked=stop;
+  if(bus)fade(bus,stop?0:.84,.016);
+ }
+ function start(){
+  if(!enabled)return;
+  try{
+   if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    bus=ac.createGain();bus.gain.value=blocked?0:.84;
+    const limiter=ac.createDynamicsCompressor();limiter.threshold.value=-17;limiter.ratio.value=5;
+    bus.connect(limiter).connect(ac.destination);
+    noise=ac.createBuffer(1,3*ac.sampleRate,ac.sampleRate);
+    const data=noise.getChannelData(0);
+    for(let k=0;k<data.length;k++)data[k]=Math.random()*2-1;
+    source=ac.createBufferSource();source.buffer=noise;source.loop=true;
+    filter=ac.createBiquadFilter();filter.type='bandpass';filter.Q.value=.67;
+    bed=ac.createGain();bed.gain.value=0;
+    source.connect(filter).connect(bed).connect(bus);source.start();
+    ac.onstatechange=label;
+   }
+   if(ac.state!=='running')ac.resume().then(label).catch(label);
+   fade(bus,blocked?0:.84);label();
+  }catch{button.textContent='无音频'}
+ }
+ function gesture(e){
+  if(!enabled||ac?.state==='running'||e.target.closest?.('#sound'))return;
+  start()
+ }
+ for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,gesture,true);
+ document.addEventListener('visibilitychange',()=>hush(document.hidden||paused||$('menu').open));
+ button.onclick=()=>{
+  enabled=!(enabled&&ac?.state==='running');
+  try{localStorage.setItem(key,enabled?'1':'0')}catch{}
+  if(enabled){start();bell(523,.14)}else if(ac){fade(bus,0,.01);ac.suspend().catch(()=>{})}
+  label();
+ };
+ label();
+ // All one-shots have bounded lifetimes. Noise starts at a random offset.
+ function voice(type,f,end,len,vol,pan=0,delay=0,attack=.004){
+  if(!enabled||!ac||blocked)return;
+  const t=ac.currentTime+delay,g=ac.createGain(),air=type==='noise';
+  let v=air?ac.createBufferSource():ac.createOscillator(),node=v;
+  if(air){
+   v.buffer=noise;node=ac.createBiquadFilter();node.type='bandpass';node.Q.value=.92;v.connect(node)
+  }else v.type=type;
+  node.frequency.setValueAtTime(f,t);node.frequency.exponentialRampToValueAtTime(end,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);
+  g.gain.exponentialRampToValueAtTime(.00005,t+len);
+  node.connect(g);
+  if(pan&&ac.createStereoPanner){
+   const p=ac.createStereoPanner();p.pan.value=Math.min(.95,Math.max(-.95,pan));g.connect(p).connect(bus)
+  }else g.connect(bus);
+  if(air)v.start(t,Math.random());else v.start(t);
+  v.stop(t+len+.01)
+ }
+ const air=(...a)=>voice('noise',...a),note=(...a)=>voice('sine',...a);
+ function drum(v=.27,p=0,t=0,hz=155){
+  note(hz,54,.49,v,p,t);note(hz*1.54,94,.27,v*.56,p,t);air(780,155,.21,v*.65,p,t)
+ }
+ function bell(f,v,p=0,t=0){
+  [1,2.03,3.72,5.46].forEach((n,i)=>note(f*n,f*n*.995,1.3/(1+i*.55),v/(1+i),p,t))
+ }
+ function wood(v,p,t=0){
+  voice('triangle',380+Math.random()*60,120,.105,v,p,t);air(1480,460,.134,v*1.3,p,t)
+ }
+ function tick(r,active,time){
+  if(!enabled||!ac||ac.state!=='running'||blocked)return;
+  const k=kinds[r],sea=k==='oar'||k==='port',battle=mode==='fight';
+  if(id!==r||time<last){id=r;last=-1;pulse=-1;level=-1}
+  if(level!==+active){
+   level=+active;
+   filter.frequency.setTargetAtTime(k==='rain'?2280:sea?690:k==='leaf'?1850:k==='forge'?450:265,ac.currentTime,.28);
+   fade(bed,(active?1:.22)*(k==='rain'?.094:sea?.122:k==='scroll'||k==='star'?.044:.146),.2);
+  }
+  if(!active){last=time;return}
+  const p=Math.sin(time*.83)*.57;
+  const period=({hoof:r===0?1/(7.62*.222*2):1/3.34,rain:Math.PI/8,siege:.87,oar:2*Math.PI/3.24,forge:Math.PI/4,drum:.68,wind:1.61,chain:.81,wheel:.43,march:Math.PI/8,port:2*Math.PI/3.24,scroll:2.3,wood:.67,leaf:1.44,stone:1.14,star:1.94})[k];
+  const n=Math.floor(time/period),side=n%2?.55:-.55;
+  if(last<0||Math.floor(last/period)!==n){
+   switch(k){
+   case 'hoof':wood(.135,side);wood(.089,side,.097);note(138,71,.21,.118,side);air(440,160,.24,.12,side);break;
+   case 'march':case 'rain':air(910,185,.26,.23,side);note(152,81,.16,.099,side);if(n%3===1)air(4340,2310,.11,.079,-side,.18);break;
+   case 'oar':case 'port':air(1360,347,.92,.32,p,0,.092);air(2870,671,.76,.17,-p,.18,.12);wood(.07,p);if(k==='port'&&n%4===0)bell(462,.063,-p);break;
+   case 'stone':case 'forge':wood(.13,side);air(3880,980,.19,.2,side);if(k==='forge')bell(739,.092,side);else drum(.14,side);break;
+   case 'drum':drum(n%4?.17:.35,side);if(n%4===3)drum(.14,-side,.33,214);break;
+   case 'chain':bell(831,.057,p);bell(1090,.041,p,.081);air(1410,330,.29,.125,p);break;
+   case 'star':bell([392,523,587,784,659][n%5],.053,p);break;
+   case 'leaf':case 'wind':case 'scroll':air(k==='wind'?570:2470,360,1.45,.18,p,0,.25);if(k==='wind')air(3420,1140,.14,.057,p);break;
+   default:wood(.12,p);wood(.055,-p,.19);air(475,133,.46,.18,p);break
+   }
+  }
+  const bar=Math.floor(time/(battle?1.5:3.2));
+  if(bar!==pulse){
+   pulse=bar;
+   if(battle||['hoof','march','siege','drum'].includes(k))drum(battle?.29:.15,-p,.02,123);
+   if(battle||bar%3===0){
+    const f=[146.83,164.81,196,220,261.63][(r+bar)%5];
+    voice('triangle',f*.97,f,1.85,battle?.129:.081,p,.07,.29);
+    note(f*1.5,f*1.5,1.56,.042,-p,.21,.32)
+   }
+  }
+  last=time
+ }
+ function fx(type,r=0,p=0){
+  if(!enabled||!ac||blocked)return;
+  const k=kinds[r],metal=['forge','chain','star'].includes(k),sea=k==='port'||k==='oar';
+  if(type==='cast'){
+   if(k==='drum')drum(.32,p);
+   else if(metal)wood(.25,p);
+   else voice('triangle',353,84,.196,.174,p);
+   air(3820,347,.37,.26,p,0,.043);air(930,2760,.265,.16,p,.05,.08)
+  }else if(type==='hit'){
+   if(r===8){drum(.52,p,0,133);drum(.24,-p,.18,157);return}
+   if(r===19){[523,659,784,1046].forEach((f,i)=>bell(f,.095,p,i*.082));return}
+   if(r===12||r===13){air(3100,530,.41,.25,p);wood(.27,p,.14);return}
+   if(r===18||r===16)for(let i=0;i<5;i++){wood(.146,p,.1*i);bell(601+i*92,.064,p,.1*i)}
+   drum(.28,p);wood(.22,p,.018);
+   if(sea)air(2120,490,.88,.49,p,.012,.05);
+   else if(k==='wind'||k==='leaf')air(412,3180,.65,.34,p,.02,.128);
+   bell(metal?554:392,metal?.19:.102,p,.059)
+  }else if(type==='miss')air(690,179,.35,.26,p);
+  else if(type==='right'){bell(523,.14);bell(784,.13,.18,.134)}
+  else if(type==='retry'){voice('triangle',294,220,.31,.12);note(196,165,.32,.11,0,.16)}
+  else if(type==='victory'){[0,.17,.33,.67].forEach((t,i)=>{drum(.29,0,t);bell([392,523,659,784][i],.15,0,t)})}
+ }
+ return {tick,fx,hush}
+})();

@@ -5,6 +5,23 @@ let world=null,marked=new Set(),targets=[],shot=null,drag=null,steer=0,dest=0,ai
     flashes=[],pending=0,roundTime=0,paused=false,won=false,hitCount=0,goal=2,focusName='',lastBeat=0,slow=0;
 const objectives=['点中红方斥候，截获两份军报','锁定巡逻兵手中的火把，截取密令','瞄准推进中的攻城车，掩护守军','标记两艘红帆船，查看江面情报','点选运输车，核查两批军械','点中敌方战旗，核实战报'];
 const actions=['放响箭','探查','射弩','抛钩','查验','齐射'];
+// 目标、操作、决战名、侦察任务。编号与战役图一致。
+const missions=[,,,,,,
+ ['烽炉','点火','烽火传关','点燃两座烽炉，让雪岭守军看见信号'],
+ ['秤盘','校衡','四盘校衡','校准两只秤盘，稳住横梁'],
+ ['战鼓','击鼓','击鼓聚兵','敲响两面战鼓，传达进军令'],
+ ['粮车','接应','护粮过栈','为栈道上的两辆粮车插上护送旗'],
+ ['令旗','接旗','破门驰援','接应两名举旗的援军'],
+ ['吊箱','起吊','粮饷入库','起吊两箱军饷，核对装船清单'],
+ ['密卷','启封','军机启封','解开两卷军书的封印'],
+ ['界桩','定界','合围立营','标出两根界桩，拉紧营绳'],
+ ['信灯','放灯','飞灯传信','放飞两盏信灯，送出密令'],
+ ['骑队','调兵','三军合围','向两支骑队下达变阵令'],
+ ['绞盘','提升','城垛合龙','转动两处绞盘，把石料升上城墙'],
+ ['货箱','验货','清点渡资','清点渡口的两只浮箱'],
+ ['机锁','解锁','吊桥开关','松开两道机锁，放下吊桥'],
+ ['星符','归位','星盘归阵','点亮两枚星符，开启古卷']
+];
 const reports=[
  ['三十分钟后　相距 9 里','六十分钟后　又相距 9 里'],
  ['慢马先走 12 天','慢马日行 150 里，快马 240 里'],
@@ -56,10 +73,10 @@ function ready(i,rev=false){
 }
 function battle(){patrol(true)}
 function patrol(boss){
- phase(boss?'fight':'scout');paintHeader();goal=boss?3:2;hitCount=0;marked.clear();won=false;
+ const order=missions[route(idx)];phase(boss?'fight':'scout');paintHeader();goal=boss?3:2;hitCount=0;marked.clear();won=false;
  $('label').textContent='第 '+(route(idx)+1)+' 战　／　'+(boss?'决战':'军令 '+(idx%5+1));
- $('body').innerHTML='<h1>'+(boss?stageNames[area]:campaigns[route(idx)])+'</h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go">'+actions[area]+'　<span id="count"></span></button></div>';
- $('goal').textContent=boss?'点中三个移动目标，完成破阵':area===0&&idx%5===3?'点选两辆粮车，收集车队情报':objectives[area];
+ $('body').innerHTML='<h1>'+(boss?(order?.[2]||stageNames[area]):campaigns[route(idx)])+'</h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go">'+(order?.[1]||actions[area])+'　<span id="count"></span></button></div>';
+ $('goal').textContent=boss?(order?'依次'+order[1]+'三次，完成破阵':'点中三个移动目标，完成破阵'):order?order[3]:area===0&&idx%5===3?'点选两辆粮车，收集车队情报':objectives[area];
  if(!boss&&task.intel)$('label').textContent=fronts[route(idx)][1]+'　／　'+task.skill+'　'+(idx%5+1)+'/5';
  if(!boss&&multi())$('label').textContent='五步军令　／　'+task.skill+(turn?' · 续'+commands[turn]:'');
  $('count').textContent='0 / '+goal;
@@ -68,7 +85,7 @@ function patrol(boss){
  window.scrollTo(0,0)
 }
 function victory(){
- data['hit'+route(idx)]=true;save();won=true;tone(110,.65,42,'triangle',.25);
+ data['hit'+route(idx)]=true;save();won=true;FieldAudio.fx('victory');
  const end=5*(route(idx)+1);
  let next=records.findIndex((r,j)=>j>=end&&!data[j]?.done);
  if(next<0)next=records.findIndex((r,j)=>!data[j]?.done);
@@ -88,7 +105,7 @@ function shoot(p){
  }
  if(!p&&!hit){notice('等目标进入射程',false);return}
  shot={x,y,target:hit?.name,age:0,x0:fx.clientWidth*(area===0?.32:.48),y0:fx.clientHeight*.76};
- tone(740,.24,90,'triangle',.14)
+ FieldAudio.fx('cast',route(idx),2*x/fx.clientWidth-1)
 }
 function notice(msg,good){
  $('impact').textContent=msg;$('impact').className=good?'confirm':'';
@@ -97,10 +114,10 @@ function notice(msg,good){
 function strike(x,y,hit){
  const ok=!!hit;
  flashes.push({x,y,life:0,ok});
- if(!ok){notice('再瞄准金色标记',false);tone(135,.16,60);return}
+ if(!ok){notice('再瞄准金色标记',false);FieldAudio.fx('miss',route(idx),2*x/fx.clientWidth-1);return}
  marked.add(hit);hitCount++;
  $('count').textContent=hitCount+' / '+goal;
- tone(144,.46,43,'triangle',.28);tone(950,.43,480);
+ FieldAudio.fx('hit',route(idx),2*x/fx.clientWidth-1);
  const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):reports[idx][hitCount-1];
  notice(msg,true);
  if(hitCount>=goal)pending=mode==='scout'?2.1:1.22;
@@ -119,7 +136,7 @@ fx.onpointermove=e=>{
 };
 fx.onpointerup=e=>{if(drag&&drag.id===e.pointerId){if(!drag.moved)shoot(drag);drag=null}};
 fx.onpointercancel=()=>drag=null;
-function pause(){paused=!paused;$('freeze').toggleAttribute('data-stop',paused);$('freeze').textContent=paused?'继续':'暂停';drag=null}
+function pause(){paused=!paused;FieldAudio.hush(paused);$('freeze').toggleAttribute('data-stop',paused);$('freeze').textContent=paused?'继续':'暂停';drag=null}
 $('freeze').onclick=pause;
 document.onkeydown=e=>{
  if($('menu').open)return;
@@ -158,23 +175,48 @@ function overlay(c,w,h,dt,visible){
   const b=shot,tar=visible.find(v=>v.name===b.target);
   if(tar){b.x=tar.x;b.y=tar.y}
   b.age+=dt;let f=clamp(b.age/.318);
-  for(let i=0;i<12;i++){
+  const r=route(idx),signal=[7,8,12,13,16,17,18,19].includes(r);
+  if(signal){
+   c.save();c.globalAlpha=.94-f*.35;
+   c.beginPath();c.arc(b.x,b.y,9+(1-f)*84,0,Math.PI*2);c.strokeStyle=r===19?'#acffed':gold;c.lineWidth=3;c.stroke();c.restore()
+  }else {for(let i=0;i<12;i++){
    let u=Math.max(0,f-i*.022),x=b.x0+(b.x-b.x0)*u,y=b.y0+(b.y-b.y0)*u-105*u*(1-u);
    if(!i){c.save();c.shadowBlur=14;c.shadowColor='#ff9d32'}
    c.fillStyle='rgba(255,219,130,'+(1-i/12)+')';c.beginPath();c.arc(x,y,i?2.55:5,0,7);c.fill();
-  }c.restore();
+  }c.restore()}
   if(f===1){shot=null;strike(b.x,b.y,b.target)}
  }
  for(let v of flashes){
   v.life+=dt;
-  const f=v.life/.94;
+  const f=v.life/.94,rid=route(idx),water=[3,11,17,18].includes(rid),flame=rid===6||rid===14;
+  const ink=rid===12||rid===13,signal=rid===8||rid===19;
   c.save();c.translate(v.x,v.y);c.globalCompositeOperation='lighter';c.globalAlpha=clamp(1-f);
+  if(!v.ok){
+   c.strokeStyle='#b0a392';c.lineWidth=1.5;c.beginPath();c.arc(0,0,13+33*f,0,7);c.stroke();c.restore();continue
+  }
+  if(water||signal){
+   c.strokeStyle=water?'#8de6ff':rid===19?'#91ffd3':'#ffcb85';
+   for(let i=0;i<3;i++){
+    const radius=8+Math.max(0,f-.14*i)*137;
+    c.lineWidth=1+i;c.beginPath();c.ellipse(0,0,radius,radius*(water?.29:1),0,0,7);c.stroke()
+   }
+   if(water)for(let j=0;j<30;j++){
+    const x=Math.cos(j*2.4)*113*f,y=(170*f-154-48*Math.sin(j))*f;
+    path(c,x,y,x+1,y+6,'#b3efff',2.4)
+   }
+   c.restore();continue
+  }
+  if(ink){
+   c.rotate(-.2);const size=44+53*Math.exp(-f*17);
+   c.strokeStyle='#ffd683';c.lineWidth=4;c.strokeRect(-size,-size,2*size,2*size);
+   print(c,rid===12?'启':'定',0,0,'#ffe5af',32);c.restore();continue
+  }
   let glow=c.createRadialGradient(0,0,0,0,0,90);
   glow.addColorStop(0,'#ffc664');glow.addColorStop(.22,'#e2792788');glow.addColorStop(1,'#a9370000');c.fillStyle=glow;c.fillRect(-100,-100,200,200);
   c.strokeStyle=gold;c.lineWidth=3;c.beginPath();c.arc(0,0,Math.sqrt(f)*82,0,7);c.stroke();
   for(let j=0;j<33;j++){
    let a=2.4*j,r=(j%8+2)*17*f;
-   path(c,r*Math.sin(a),r*Math.cos(a)+f*f*58,(r+8)*Math.sin(a),(r+8)*Math.cos(a)+f*f*58,'#ffab53',2)
+   path(c,r*Math.sin(a),r*Math.cos(a)+(flame?-137*f:f*f*58),(r+8)*Math.sin(a),(r+8)*Math.cos(a)+(flame?-137*f:f*f*58),'#ffab53',2)
   }
   c.restore()
  }
@@ -188,6 +230,7 @@ function overlay(c,w,h,dt,visible){
 function loop(ms){
  requestAnimationFrame(loop);
  if(document.hidden||$('menu').open||paused){last=0;return}
+ FieldAudio.hush(false);
  if(ms-last<16&&last)return;
  const dt=last?clamp((ms-last)/1000,0,.12):.016;last=ms;
  elapsed+=dt;spent+=dt;
@@ -208,17 +251,17 @@ function loop(ms){
  }
  if(!world)visible=lightField(c,w,h,area,roundTime,steer);
  for(let i=0;i<52;i++){
-  const rain=area===1,xx=(i*137.41+Math.sin(elapsed*.56+i)*23+w)%w,yy=(i*47.82+elapsed*(rain?520:14+i%25))%h;
-  let y=rain?yy:h-yy;
+  const r=route(idx),rain=r===1||r===18,snow=r===6||r===9,leaf=r===14||r===15,xx=(i*137.41+Math.sin(elapsed*.56+i)*23+w)%w,yy=(i*47.82+elapsed*(rain?520:14+i%25))%h;
+  let y=rain||snow||leaf?yy:h-yy;
+  if(snow||leaf||r===19){
+   path(c,xx,y,xx+(leaf?6:1.5),y+(leaf?4*Math.cos(i+elapsed):1.2),snow?'#f3fdffcf':leaf?'#eed573ae':'#fff1c4cf',snow?2.4:1.8);continue
+  }
   path(c,xx,y,xx+(rain?3:1),y+(rain?-15:1.6),rain?'#b7d9ff57':area===3?'#d4f7ff8a':'#ffca779c',1.6)
  }
  overlay(c,w,h,dt,visible);
- if(sound&&active&&elapsed>beat){
-  beat=elapsed+[.27,.41,.82,1.23,.72,.58][area];
-  tone([98,73,114,81,382,110][area],.14,41,'triangle',.058)
- }
+ FieldAudio.tick(route(idx),active&&!won,roundTime);
 }
-let last=0,beat=0;
+let last=0;
 initWorld();
 jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
 if(location.hash==='#orders')openMenu('regions');
@@ -287,6 +330,7 @@ function lightField(c,w,h,a,s,offset){
   }
   c.restore()
  }
+ if(missions[route(idx)])return relief(c,w,h,s,offset);
  const kind=a===3?'船':a===2||a===4||(a===0&&idx%5===3)?'车':a===1?'兵':'骑';
  const scale=Math.min(w/282,h/503), actors=[];
  for(let j=0;j<14;j++){
@@ -299,4 +343,42 @@ function lightField(c,w,h,a,s,offset){
  actors.sort((b,d)=>b.y-d.y).forEach(v=>unit(v.x,v.y,v.z,kind,v.ally,v.j,v.hit));
  unit(w*(.32+offset*.21),h*.72,scale*1.57,sea?'船':a===0?'骑':'兵',true,2,false);
  return out.sort((b,d)=>d.r-b.r)
+}
+
+// 无 WebGL 的设备用同一战役实景作底图，叠加实时运动的目标。
+const terrainSheet=new Image();
+terrainSheet.src='atlas.webp?v=war20';
+function relief(c,w,h,s,offset){
+ const r=route(idx),out=[],name=missions[r][0],{sin,cos,PI}=Math;
+ if(terrainSheet.naturalWidth){
+  const a=terrainSheet.width/5,b=terrainSheet.height/4;
+  c.drawImage(terrainSheet,(r%5)*a,Math.floor(r/5)*b,a,b,-w*.07-offset*w*.04,0,w*1.14,h);
+  c.fillStyle='#130e1991';c.fillRect(0,0,w,h)
+ }
+ const scale=Math.min(w/360,h/540);
+ for(let j=0;j<5;j++){
+  const angle=j*PI*.4+s*.57,spin=r===8||r===19;
+  const x=w*(.49-.04*offset+(spin?.31*cos(angle):(j-2)*.168+.037*sin(s+j)));
+  const y=h*(.42+(spin?.17*sin(angle):(j%2?-.09:.085)+.049*sin(j+s*1.4)));
+  const key='seal'+j,on=marked.has(key);
+  c.save();c.translate(x,y);c.scale(scale,scale);
+  c.fillStyle=on?'#166d77':'#962d19';c.strokeStyle='#f0ba67';c.lineWidth=3;
+  if([8,16,18,19].includes(r)){
+   c.beginPath();c.arc(0,0,25,0,PI*2);c.fill();c.stroke();
+   for(let i=0;i<10;i++){let b=s+i*PI*.2;path(c,18*cos(b),18*sin(b),25*cos(b),25*sin(b),gold,2)}
+  }else if([6,14].includes(r)){
+   c.fillStyle=on?'#ffc74c':'#c43522';c.beginPath();c.ellipse(0,0,20,28,0,0,7);c.fill();c.stroke();
+   path(c,0,27,0,45,gold,3)
+  }else if([10,13,15].includes(r)){
+   path(c,-22,-24,-22,67,gold,4);
+   c.beginPath();c.moveTo(-21,-21);c.lineTo(24,-17+6*sin(s*3+j));c.lineTo(19,20);c.lineTo(-21,16);c.fill();c.stroke()
+  }else{
+   if(r===7||r===11)path(c,0,-16,0,-h,gold,2);
+   c.fillRect(-22,-18,44,36);c.strokeRect(-22,-18,44,36);
+   for(let d of [-17,17])path(c,d,-18,d,18,gold,2)
+  }
+  print(c,on?'令':name[0],0,0,'#fff4c6',17);c.restore();
+  if(!on)out.push({x,y,name:key,r:clamp(24*scale,18,39),info:name})
+ }
+ return out
 }
