@@ -37,6 +37,7 @@ const reports=[
  ['机关第二项是 −(x＋2)/6','副将把减去整组写成了 −x＋2'],
  ['每公顷从 2400 千克增至 2700 千克','含油率由 40% 增加 10 个百分点']
 ];
+reports.push(...records.slice(reports.length).map(r=>r.intel));
 function initWorld(){
  try{world=window.FHWorld.init(stage)}catch(e){world=null}
  if(!world)stage.hidden=true;
@@ -48,7 +49,7 @@ function phase(m){
  $('impact').textContent='';shot=null;pending=0;drag=null;focusName='';spent=0
 }
 function ready(i,rev=false){
- idx=i;area=Math.floor(i/5);task=records[i];review=rev;clean=true;
+ idx=i;area=terrain(i);task=records[i];review=rev;clean=true;
  data.last=i;save();dest=steer=0;roundTime=0;hitCount=0;marked.clear();targets=[];flashes=[];won=false;
  if(rev){load(i);return}
  patrol(false)
@@ -56,19 +57,22 @@ function ready(i,rev=false){
 function battle(){patrol(true)}
 function patrol(boss){
  phase(boss?'fight':'scout');paintHeader();goal=boss?3:2;hitCount=0;marked.clear();won=false;
- $('label').textContent='第 '+(area+1)+' 战　／　'+(boss?'决战':'军令 '+(idx%5+1));
- $('body').innerHTML='<h1>'+(boss?stageNames[area]:campaigns[area])+'</h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go">'+actions[area]+'　<span id="count"></span></button></div>';
- $('goal').textContent=boss?'点中三个移动目标，完成破阵':idx===3?'点选两辆粮车，收集车队情报':objectives[area];
+ $('label').textContent='第 '+(route(idx)+1)+' 战　／　'+(boss?'决战':'军令 '+(idx%5+1));
+ $('body').innerHTML='<h1>'+(boss?stageNames[area]:campaigns[route(idx)])+'</h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go">'+actions[area]+'　<span id="count"></span></button></div>';
+ $('goal').textContent=boss?'点中三个移动目标，完成破阵':area===0&&idx%5===3?'点选两辆粮车，收集车队情报':objectives[area];
+ if(!boss&&task.intel)$('label').textContent=fronts[route(idx)][1]+'　／　'+task.skill+'　'+(idx%5+1)+'/5';
  $('count').textContent='0 / '+goal;
  $('skip').onclick=()=>boss?openMenu('regions'):load(idx);
  $('fire').onclick=()=>shoot(null);
  window.scrollTo(0,0)
 }
 function victory(){
- data['hit'+area]=true;save();won=true;tone(110,.65,42,'triangle',.25);
- const next=records.findIndex((r,j)=>!data[j]?.done);
- $('body').innerHTML='<h1>'+campaigns[area]+' · 破阵</h1><p>军令核准 '+nDone()+' / 30　·　待复核 '+records.filter((v,j)=>data[j]?.review).length+' 道</p><div class="btns"><button class="back" id="return">战役图</button><button class="go" id="next">'+(next===-1?'查看错题':area===5?'继续战役':'下一战 · '+campaigns[area+1])+'</button></div>';
- $('return').onclick=()=>openMenu('regions');$('next').onclick=()=>{if(next<0)openMenu('mistakes');else jump(area===5?next:idx+1)}
+ data['hit'+route(idx)]=true;save();won=true;tone(110,.65,42,'triangle',.25);
+ const end=5*(route(idx)+1);
+ let next=records.findIndex((r,j)=>j>=end&&!data[j]?.done);
+ if(next<0)next=records.findIndex((r,j)=>!data[j]?.done);
+ $('body').innerHTML='<h1>'+campaigns[route(idx)]+' · 破阵</h1><p>军令核准 '+nDone()+' / '+records.length+'　·　待复核 '+records.filter((v,j)=>data[j]?.review).length+' 道</p><div class="btns"><button class="back" id="return">战役图</button><button class="go" id="next">'+(next===-1?'查看错题':'下一战 · '+campaigns[route(next)])+'</button></div>';
+ $('return').onclick=()=>openMenu('regions');$('next').onclick=()=>{if(next<0)openMenu('mistakes');else jump(next)}
 }
 function hot(){return (mode==='scout'||mode==='fight')&&!won&&!pending&&!paused&&!$('menu').open}
 function shoot(p){
@@ -188,7 +192,7 @@ function loop(ms){
  elapsed+=dt;spent+=dt;
  const active=mode==='scout'||mode==='fight';
  roundTime+=dt*(active?(shot ? .54 : 1):mode==='replay'?.34:.55);
- if(mode==='replay'&&running){t=clamp(t+dt/(idx<5||idx===28?6:3.5));if(t>=1)running=false;drawGraph()}
+ if(mode==='replay'&&running){t=clamp(t+dt/(task.intel?7.2:idx<5||idx===28?6:3.5));if(t>=1)running=false;drawGraph()}
  const [c,w,h]=surface(fx);
  if(!w||!h)return;
  steer+=(dest-steer)*clamp(dt*6);
@@ -214,7 +218,8 @@ function loop(ms){
 }
 let last=0,beat=0;
 initWorld();
-jump(Number.isInteger(direct)&&direct>=1&&direct<=30?direct-1:records[data.last]?data.last:0);
+jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
+if(location.hash==='#orders')openMenu('regions');
 if(location.hash==='#book')openMenu('book');
 if(location.hash==='#review')openMenu('mistakes');
 requestAnimationFrame(loop);
@@ -280,7 +285,7 @@ function lightField(c,w,h,a,s,offset){
   }
   c.restore()
  }
- const kind=a===3?'船':a===2||a===4||idx===3?'车':a===1?'兵':'骑';
+ const kind=a===3?'船':a===2||a===4||area===0&&idx%5===3?'车':a===1?'兵':'骑';
  const scale=Math.min(w/282,h/503), actors=[];
  for(let j=0;j<14;j++){
   const d=j/14+s*[.235,.166,.11,.137,.14,.16][a],u=d%1;

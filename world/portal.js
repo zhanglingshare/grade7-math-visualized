@@ -19,7 +19,7 @@ const sets={
   ['01','进位制实验室',chapter+'ct1128-number-bases/','二进制、八进制与编码']
  ]],
  quest:['数学冒险岛',[
-  ['第五章','烽火山河','./learning-engine-fengwei/field/?v=fh1','古代战场 · 六大战役，30 道易错题'],
+  ['第五章','烽火山河','./learning-engine-fengwei/field/?v=fh65','六个战场 · 65 道军令，新增 35 道'],
   ['第五章','苍穹行动','./learning-engine-fengwei/?v=air25b#game','25 个战场 · 峡谷突围、航母防线、日蚀要塞'],
   ['训练','第五章方程训练','./learning-engine-fengwei/?v=air25b#train','列式、计算和验算 · 跟林老师练习'],
   ['闯关','苍穹破阵',chapter+'ct1128-chapter5-delta/','一元一次方程 · 闯关练习'],
@@ -87,7 +87,7 @@ function panel(id){
  }
  else if(id==='review'){
   content.innerHTML='<p>'+(misses.length?'这里收着在本机答错的每日题。独立答对一次，题目就会移出。':'本机还没有待复习的每日题。')+'</p>';
-  row('第五章','烽火山河 · 错题重战','./learning-engine-fengwei/field/?v=fh1#review','查看本机待复核的军令');
+  row('第五章','烽火山河 · 错题重战','./learning-engine-fengwei/field/?v=fh65#review','查看本机待复核的军令');
   if(skyMisses())row('第五章','苍穹行动 · 重飞 '+skyMisses()+' 段','./learning-engine-fengwei/?v=air25b&flight=retry#game','独立完成计算和航门判断后移出');
   if(writtenMisses())row('第五章','方程错题重练 · '+writtenMisses()+' 题','./learning-engine-fengwei/?action=review#train','独立通过后移出');
   misses.forEach(seed=>row('复习',discovery(seed).short,()=>challenge(seed,true)));

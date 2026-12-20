@@ -73,3 +73,13 @@ header button{padding:9px 10px}
 :is([data-phase=scout],[data-phase=fight]) .line{font-size:12px}
 .attack .go,.attack .back{min-height:44px;font-size:14px}}
 @media(max-width:355px){header button{font-size:12px;padding:7px}#progress{font-size:11px}#body h1{font-size:25px}.attack .go{font-size:15px}}
+
+#list h3{font:600 14px var(--serif);letter-spacing:.15em;color:var(--gold);margin:19px 0 4px}
+.filters{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 5px}
+.filters button{padding:8px 7px;color:#becad0;border-bottom:2px solid transparent;font-size:14px}
+.filters .active{color:var(--gold);border-color:#dfb35e}
+.row span{min-width:0;overflow-wrap:anywhere}
+#label{letter-spacing:.05em}
+#progress{white-space:nowrap}
+@media(max-width:399px){dialog{padding:12px}.filters{justify-content:space-between}.filters button{font-size:12px;padding:7px 2px}.line{font-size:12px}.line:after{display:none}.row{gap:8px}.row small{font-size:12px}#dots{flex-shrink:0}#progress{font-size:11px}header button{padding:8px 7px;font-size:12px}}
+@media(min-aspect-ratio:11/10) and (max-height:525px){#graph{height:128px}#sim{bottom:2%}}
