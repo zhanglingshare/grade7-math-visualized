@@ -115,7 +115,8 @@ function strike(x,y,hit){
  const ok=!!hit;
  flashes.push({x,y,life:0,ok});
  if(!ok){notice('再瞄准金色标记',false);FieldAudio.fx('miss',route(idx),2*x/fx.clientWidth-1);return}
- marked.add(hit);hitCount++;
+ if(marked.has(hit))return;
+ marked.add(hit);targets=targets.filter(v=>v.name!==hit);hitCount++;
  $('count').textContent=hitCount+' / '+goal;
  FieldAudio.fx('hit',route(idx),2*x/fx.clientWidth-1);
  const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):reports[idx][hitCount-1];
@@ -184,7 +185,7 @@ function overlay(c,w,h,dt,visible){
    if(!i){c.save();c.shadowBlur=14;c.shadowColor='#ff9d32'}
    c.fillStyle='rgba(255,219,130,'+(1-i/12)+')';c.beginPath();c.arc(x,y,i?2.55:5,0,7);c.fill();
   }c.restore()}
-  if(f===1){shot=null;strike(b.x,b.y,b.target)}
+  if(f===1){shot=null;strike(b.x,b.y,b.target);if(!targets.length&&!pending)targets=available.filter(v=>!marked.has(v.name)).slice(0,1)}
  }
  for(let v of flashes){
   v.life+=dt;

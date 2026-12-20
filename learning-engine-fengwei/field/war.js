@@ -91,7 +91,7 @@ function showList(page){
     const ids=[0,1,2,3,4].map(k=>5*i+k),next=ids.find(j=>!data[j]?.done);
     const [scene,section,desc]=fronts[i];
     html+='<button class="row" data-j="'+(next??i*5)+'"><i class="thumb" style="--loc:'+loc(i)+'"></i><span>'+campaigns[i]+'<small>'+(i>=6?section+' · ':'')+desc+'</small></span><em>'+ids.filter(k=>data[k]?.done).length+' / 5　›</em></button>';
-    if(next===undefined)html+='<button class="row" data-fight="'+i+'">↳ '+stageNames[scene]+'　'+(data['hit'+i]?'已破阵':'待破阵')+'</button>';
+    if(next===undefined)html+='<button class="row" data-fight="'+i+'">↳ '+(missions[i]?.[2]||stageNames[scene])+'　'+(data['hit'+i]?'已破阵':'待破阵')+'</button>';
    }
  }else{
   if(page==='book'){
