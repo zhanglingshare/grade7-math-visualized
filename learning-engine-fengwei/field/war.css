@@ -108,3 +108,11 @@ header button{padding:9px 10px}
 }
 
 .thumb{background-image:url(atlas.webp?v=war20);background-size:500% 400%;background-repeat:no-repeat}
+#body h1 small{display:inline-block;font:600 .55em var(--serif);padding-left:.8em;border-left:1px solid #ca965a99;color:#ecc183;letter-spacing:.12em;vertical-align:middle}
+#fire{display:flex;justify-content:center;align-items:center;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#fire span{pointer-events:none}
+#fire.hold:active{background:#98e7c5}
+#fx{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#goal{min-height:1.52em}
+@media(max-width:360px){#fire{gap:7px}#count{padding-left:.6em}#body h1 small{letter-spacing:.04em}}
+@media(max-height:490px){#impact:not(:empty){font-size:13px;padding:3px 12px;top:14%}.attack{gap:6px}#fire{gap:5px;font-size:14px}.attack .back{padding:0 7px}}

@@ -118,6 +118,9 @@ const FieldAudio=(()=>{
  function fx(type,r=0,p=0){
   if(!enabled||!ac||blocked)return;
   const k=kinds[r],metal=['forge','chain','star'].includes(k),sea=k==='port'||k==='oar';
+  if(type==='tick'){wood(.11,p);return}
+  if(type==='beat'){drum(.31,p*.51,0,194+p*67);bell([294,392,523][p+1],.08,p*.36);return}
+  if(type==='string'){air(530,1540,.59,.078,0,0,.26);voice('triangle',89,250,.68,.036,0,0,.18);return}
   if(type==='cast'){
    if(k==='drum')drum(.32,p);
    else if(metal)wood(.25,p);

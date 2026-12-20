@@ -71,7 +71,7 @@ function answer(c){
 }
 let clean=true,selected;
 function jump(n,rev=false){ready(n,rev)}
-function openMenu(page){if(paused)pause();
+function openMenu(page){Maneuvers.cancel();if(paused)pause();
  FieldAudio.hush(true);$('menu').showModal();showList(page);
 }
 let filter=4;
@@ -85,7 +85,7 @@ function showList(page){
  tab=page;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.id===page));
  let html='';
  if(page==='regions'){
-   html='<p>左右拖动调整位置，点中金圈收集情报。每战五道军令，全部通过后破阵。</p>';
+   html='<p>每战五道军令，五种操作。收集两份情报后答题，决战连过三关。</p>';
    for(const i of [13,14,15,16,17,18,19,6,7,8,9,10,11,12,0,1,2,3,4,5]){
     if(i===13||i===6||i===0)html+='<h3>'+({13:'新战役　·　每战末题分五步',6:'专项战役　·　35 道',0:'原六战　·　30 道'})[i]+'</h3>';
     const ids=[0,1,2,3,4].map(k=>5*i+k),next=ids.find(j=>!data[j]?.done);
