@@ -2261,7 +2261,6 @@ body.tr-playing .tr-brief{top:51%}
             <span class="arrow">›</span>
           </button>
           <button class="btn-ghost" id="hallPreview">实机预览 ▸</button>
-          <button class="btn-ghost" id="hallTrain">补完计划 · 23 个单人行动 ▸</button>
         </div>
       </div>
     </div>
@@ -2576,7 +2575,7 @@ body.tr-playing .tr-brief{top:51%}
 
 <nav class="dock" aria-label="基地导航">
   <button class="dock-item active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>我的基地</span></button>
-  <button class="dock-item featured" data-nav="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 8l3.6 2v4L12 16l-3.6-2v-4L12 8z"/></svg><span>第五章训练</span></button>
+  
   <button class="dock-item" data-nav="hall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M8 13h4M15 13h1M8 17h2"/></svg><span>游戏大厅</span></button>
   <button class="dock-item" data-nav="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.2.3 3.7 1.7 4.3 3.9"/></svg><span>好友世界</span></button>
   <button class="dock-item" data-nav="role"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"/></svg><span>角色中心</span></button>
@@ -21675,8 +21674,7 @@ sndBtn.addEventListener('click',function(){
   if(S.sound){ audioCtx(); sfx('click'); }
   else { voiceStop(true); }
 });
-var hallEnterTrain=$('hallTrain');
-if(hallEnterTrain){ hallEnterTrain.addEventListener('click',function(){ if(window.__fwShowView) window.__fwShowView('train'); }); }
+
 window.addEventListener('resize',function(){
   if(S.view==='game') resizeCanvas();
   if(S.view==='hub') updateHubVideo();
@@ -21727,7 +21725,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   var toast=document.getElementById('toast'), tTimer=null;
   function say(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(tTimer); tTimer=setTimeout(function(){toast.classList.remove('show');},2200); }
 
-  var VIEWS=['home','hall','friends','role','armory','supply','honor','game','game6','game7','game8','game9','game10','game11','game12','train','battle','racer','explorer','recruit','specops'];
+  var VIEWS=['home','hall','friends','role','armory','supply','honor','game','game6','game7','game8','game9','game10','game11','game12','battle','racer','explorer','recruit','specops'];
   var onShown={};
   function showView(name){
     if(VIEWS.indexOf(name)<0) name='home';
