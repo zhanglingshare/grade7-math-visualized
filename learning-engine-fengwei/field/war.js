@@ -21,19 +21,32 @@ function paintHeader(){
  $('progress').textContent='第五章　'+nDone()+' / '+records.length;
  $('dots').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(data[5*route(idx)+i]?.done?'won ':'')+(idx%5===i?'here':'')+'"></i>').join('');
 }
+let turn=0;
+const multi=()=>task.turns?.length===5;
+function resume(i,rev){
+ const state=data[i]||{};
+ turn=(!rev&&records[i].turns?.length===5&&Number.isInteger(state.nextStep)&&state.nextStep>=0&&state.nextStep<5)?state.nextStep:0;
+ clean=!(turn&&state.dirty);
+}
 function load(i,retry=false){
- idx=i;area=terrain(i);task=records[i];phase('choose');running=false;
+ if(i!==idx)resume(i,false);idx=i;area=terrain(i);task=records[i];if(task.turns)task={...task,...task.turns[turn]};phase('choose');running=false;
  if(!retry){data.last=idx;save()}
  $('name').hidden=false;$('sim').hidden=true;$('impact').textContent='';
  $('ch').textContent='烽火山河　/　第 '+(route(i)+1)+' 战';$('title').textContent=campaigns[route(i)];
  $('label').textContent=(review?'重战':task.intel?fronts[route(i)][1]:'军令')+'　'+(i%5+1)+' / 5';
  paintHeader();
+ if(task.turns){
+   $('label').textContent=(review?'重战 · ':'')+(multi()?(turn+1)+'/5　'+commands[turn]+' · ':'')+task.skill;
+   $('name').hidden=true;$('sim').hidden=false;
+   $('graph').setAttribute('aria-label',planText(idx+1));
+ }
  $('body').innerHTML='<p>'+task.story+'</p><h2>'+task.ask+'</h2><div id="options"></div>';
  const list=[...task.choices],w=Math.max(...list.map(c=>c.text.length));
  $('options').className=w>14?'long extra':w>7?'long':'';
  for(let j=3;j>0;j--){let k=Math.floor(Math.random()*(j+1));[list[k],list[j]]=[list[j],list[k]]}
  list.forEach(c=>{let b=document.createElement('button');b.textContent=c.text;b.onclick=()=>{if(!paused)answer(c)};$('options').append(b)});
  window.scrollTo(0,0);
+ if(task.turns)drawGraph();
 }
 function sourcePage(v){
  const [p,n]=v.page.split(' · ');
@@ -42,18 +55,27 @@ function sourcePage(v){
 function answer(c){
  if(mode!=='choose')return;
  selected=c.text;let s=data[idx]??={};
- if(s.first===undefined)s.first=c.ok;
- if(!c.ok){s.review=true;s.wrong=c.text;s.count=(s.count||0)+1;s.corrected=false}
- else{s.done=true;if(s.review&&!s.corrected)s.corrected=true;else if(s.review&&clean)s.review=false}
- if(!c.ok)clean=false;
+ const chain=multi(),more=chain&&turn<4;
+ if(s.first===undefined&&(!c.ok||!more))s.first=c.ok;
+ if(!c.ok){
+   clean=false;s.review=true;s.wrong=c.text;s.count=(s.count||0)+1;s.corrected=false;
+   if(chain){s.dirty=true;s.failAt=turn;(s.errors??={})[turn]=c.text;s.nextStep=turn}
+ }else if(more){
+   s.nextStep=turn+1;s.dirty=!clean;
+ }else{
+   s.done=true;
+   if(chain){delete s.nextStep;delete s.dirty}
+   if(s.review&&!s.corrected)s.corrected=true;else if(s.review&&clean)s.review=false;
+ }
  save();paintHeader();tone(c.ok?490:190,.38,c.ok?840:95);
  phase('replay');running=true;t=0;
  $('label').textContent=c.ok?'军令核准　·　推演':'军报有误　·　复查';
+ if(chain)$('label').textContent=(turn+1)+'/5　'+commands[turn]+' · '+(c.ok?'核准':'复查');
  $('sim').hidden=false;$('name').hidden=true;
  const missing=records.findIndex((v,j)=>route(j)===route(idx)&&!data[j]?.done),last=missing<0;
- $('body').innerHTML='<h2 class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'✓　':'×　')+c.text+'</h2><p>'+c.why+'</p><p class="note">教材原型 · '+sourcePage(task)+'　·　'+task.skill+(storage?'':'　·　本机未能存档')+'</p><div class="btns"><button class="back" id="again">看原题</button><button class="go" id="continue">'+(!c.ok?'重新下令':review?'下一道错题':last?'进入决战 ▸':'下一道军令 ▸')+'</button></div>';
+ $('body').innerHTML='<h2 class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'✓　':'×　')+c.text+'</h2><p>'+c.why+'</p><p class="note">教材原型 · '+sourcePage(task)+'　·　'+task.skill+(storage?'':'　·　本机未能存档')+'</p><div class="btns"><button class="back" id="again">看原题</button><button class="go" id="continue">'+(!c.ok?'重新下令':more?'下一步 · '+commands[turn+1]:review?'下一道错题':last?'进入决战 ▸':'下一道军令 ▸')+'</button></div>';
  $('again').onclick=()=>load(idx,true);
- $('continue').onclick=()=>{if(!c.ok)load(idx,true);else if(review){const next=records.findIndex((v,j)=>j!==idx&&data[j]?.review);if(next<0)openMenu('mistakes');else jump(next,true)}else if(last)battle();else jump(idx%5===4||data[idx+1]?.done?missing:idx+1)};
+ $('continue').onclick=()=>{if(!c.ok)load(idx,true);else if(more){turn++;load(idx,true)}else if(review){const next=records.findIndex((v,j)=>j!==idx&&data[j]?.review);if(next<0)openMenu('mistakes');else jump(next,true)}else if(last)battle();else jump(idx%5===4||data[idx+1]?.done?missing:idx+1)};
  window.scrollTo(0,0);drawGraph();
 }
 let clean=true,selected;
@@ -63,6 +85,7 @@ function openMenu(page){if(paused)pause();
 }
 let filter=4;
 function unitOf(j){
+ if(j>=65)return [0,1,1,2,2,2,3][route(j)-13];
  if(j>=30)return Math.min(3,Math.floor((j-30)/10));
  if(j>=5&&j<10)return 0;
  return [0,1,2,3,4,10,11,14,15,16,17,18,28].includes(j)?1:2
@@ -72,8 +95,8 @@ function showList(page){
  let html='';
  if(page==='regions'){
    html='<p>左右拖动调整位置，点中金圈收集情报。每战五道军令，全部通过后破阵。</p>';
-   for(const i of [6,7,8,9,10,11,12,0,1,2,3,4,5]){
-    if(i===6||i===0)html+='<h3>'+(i?'新增战役　·　35 道':'原六战　·　30 道')+'</h3>';
+   for(const i of [13,14,15,16,17,18,19,6,7,8,9,10,11,12,0,1,2,3,4,5]){
+    if(i===13||i===6||i===0)html+='<h3>'+({13:'新战役　·　每战末题分五步',6:'专项战役　·　35 道',0:'原六战　·　30 道'})[i]+'</h3>';
     const ids=[0,1,2,3,4].map(k=>5*i+k),next=ids.find(j=>!data[j]?.done);
     const [scene,section,desc]=fronts[i];
     html+='<button class="row" data-j="'+(next??i*5)+'"><i class="thumb" style="--loc:'+loc(scene)+'"></i><span>'+campaigns[i]+'<small>'+(i>=6?section+' · ':'')+desc+'</small></span><em>'+ids.filter(k=>data[k]?.done).length+' / 5　›</em></button>';
@@ -83,11 +106,11 @@ function showList(page){
   if(page==='book'){
     html='<div class="filters">'+['5.1 方程','5.2 解法','5.3 应用','选做','全部'].map((v,i)=>'<button data-cat="'+i+'" class="'+(i===filter?'active':'')+'">'+v+'</button>').join('')+'</div>';
   }else html='<p>先订正，下一次从错题册独立答对后移出。</p>';
-  const ordered=records.map((v,j)=>j).sort((a,b)=>(b>=30)-(a>=30));
+  const ordered=records.map((v,j)=>j).sort((a,b)=>((b>=65)+(b>=30))-((a>=65)+(a>=30)));
   for(const j of ordered){
     const v=records[j],s=data[j],sec=unitOf(j);
     if(page==='mistakes'?!s?.review:filter!==4&&filter!==sec)continue;
-    html+='<button class="row" data-j="'+j+'"><span>'+(j+1)+'　'+v.skill+'<small>'+sourcePage(v)+'　·　'+campaigns[route(j)]+(s?.wrong?'　曾选 '+s.wrong:'')+'</small></span><em>'+(s?.review?'待复核':s?.done?s.first?'首次正确':'已复核':'进入')+' ›</em></button>';
+    html+='<button class="row" data-j="'+j+'"><span>'+(j+1)+'　'+v.skill+(v.turns?.length===5?' · 五步':'')+'<small>'+sourcePage(v)+'　·　'+campaigns[route(j)]+(s?.nextStep?'　续至'+commands[s.nextStep]:'')+(s?.errors&&s.review?'　错在'+Object.keys(s.errors).map(k=>commands[k]).join('、'):'')+(s?.wrong&&s.review?'　曾选 '+s.wrong:'')+'</small></span><em>'+(s?.review?'待复核':s?.done?s.first?'首次正确':'已复核':'进入')+' ›</em></button>';
   }
  }
  if(page==='mistakes'&&!records.some((v,j)=>data[j]?.review))html+='<p>暂时没有待复核的军令。</p>';
@@ -121,6 +144,7 @@ function drawGraph(){
  $('play').textContent=t>=1?'重播':running?'暂停':'继续';
  document.querySelector('#sim input').value=Math.round(t*1000);
  $('clock').textContent='拖动推演';
+ if(task.turns){tactics(c,w,h);return}
  if(task.intel){proof(c,w,h,t,task.trace);return}
  if(lesson(c,w,h))return;
  if(v==='cross'||v==='chase'){
@@ -157,7 +181,7 @@ function drawGraph(){
  });
  }
 }
-window.onresize=()=>{if(mode==='replay')drawGraph()};
+window.onresize=()=>{if(mode==='replay'||(mode==='choose'&&task.turns))drawGraph()};
 // 根据军令改变推演，拖动时重新计算实际工时、距离、配套数及代价。
 function lesson(c,w,h){
  const n=idx+1,p=clamp(t*1.2),f=k=>Math.round(k*10)/10;

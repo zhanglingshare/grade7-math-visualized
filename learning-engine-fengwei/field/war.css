@@ -83,3 +83,26 @@ header button{padding:9px 10px}
 #progress{white-space:nowrap}
 @media(max-width:399px){dialog{padding:12px}.filters{justify-content:space-between}.filters button{font-size:12px;padding:7px 2px}.line{font-size:12px}.line:after{display:none}.row{gap:8px}.row small{font-size:12px}#dots{flex-shrink:0}#progress{font-size:11px}header button{padding:8px 7px;font-size:12px}}
 @media(min-aspect-ratio:11/10) and (max-height:525px){#graph{height:128px}#sim{bottom:2%}}
+
+[data-phase=choose] #sim .bar{display:none}
+[data-phase=choose] #sim{padding:6px 10px;bottom:3%;background:linear-gradient(105deg,#0a131ded,#152129e8);border-color:#dfc19091}
+[data-phase=choose] #sim #graph{height:clamp(98px,14.5vh,140px)}
+#sim{max-width:770px;left:50%;transform:translateX(-50%)}
+@media(max-width:405px){#label{font-size:12px;letter-spacing:0}#dots{gap:5px}#options.extra button{font-size:14px}#progress{letter-spacing:0}}
+@media(max-width:349px){#progress{font-size:10px}header{gap:3px}header button{padding:8px 5px}}
+@media(max-height:735px) and (orientation:portrait){[data-phase=choose] #scene,[data-phase=replay] #scene{min-height:285px}#body h2{font-size:18px;margin:7px 0}#options.extra button{min-height:37px;padding:5px}#body p{margin:5px 0}}
+
+@media(max-height:760px) and (orientation:portrait){
+ [data-phase=choose] #scene{min-height:clamp(215px,34vh,255px)}
+ [data-phase=choose] #panel{padding:8px 4vw max(11px,env(safe-area-inset-bottom))}
+ [data-phase=choose] #options.extra button{min-height:39px;padding:5px}
+ [data-phase=choose] #body p{font-size:14px;line-height:1.48;margin:6px 0}
+ [data-phase=choose] #body h2{font-size:18px;margin:6px 0 9px}
+}
+@media(max-height:610px) and (orientation:portrait){
+ [data-phase=choose] #scene{min-height:203px}
+ [data-phase=choose] #options{gap:6px}
+ [data-phase=choose] #options.extra button{min-height:36px;padding:4px}
+ [data-phase=choose] #body h2{font-size:17px}
+ [data-phase=replay] #scene{min-height:252px}
+}

@@ -44,12 +44,12 @@ function initWorld(){
 }
 stage.addEventListener('webglcontextlost',e=>{e.preventDefault();world=null;stage.hidden=true});
 function phase(m){
- if(paused)pause();mode=m;battleRoot.dataset.phase=m;
+ if(paused)pause();mode=m;$('graph').removeAttribute('aria-label');battleRoot.dataset.phase=m;
  $('sim').hidden=m!=='replay';$('name').hidden=m==='replay'||m==='fight'||m==='scout';
  $('impact').textContent='';shot=null;pending=0;drag=null;focusName='';spent=0
 }
 function ready(i,rev=false){
- idx=i;area=terrain(i);task=records[i];review=rev;clean=true;
+ idx=i;area=terrain(i);task=records[i];review=rev;resume(i,rev);
  data.last=i;save();dest=steer=0;roundTime=0;hitCount=0;marked.clear();targets=[];flashes=[];won=false;
  if(rev){load(i);return}
  patrol(false)
@@ -61,6 +61,7 @@ function patrol(boss){
  $('body').innerHTML='<h1>'+(boss?stageNames[area]:campaigns[route(idx)])+'</h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go">'+actions[area]+'　<span id="count"></span></button></div>';
  $('goal').textContent=boss?'点中三个移动目标，完成破阵':area===0&&idx%5===3?'点选两辆粮车，收集车队情报':objectives[area];
  if(!boss&&task.intel)$('label').textContent=fronts[route(idx)][1]+'　／　'+task.skill+'　'+(idx%5+1)+'/5';
+ if(!boss&&multi())$('label').textContent='五步军令　／　'+task.skill+(turn?' · 续'+commands[turn]:'');
  $('count').textContent='0 / '+goal;
  $('skip').onclick=()=>boss?openMenu('regions'):load(idx);
  $('fire').onclick=()=>shoot(null);
@@ -192,6 +193,7 @@ function loop(ms){
  elapsed+=dt;spent+=dt;
  const active=mode==='scout'||mode==='fight';
  roundTime+=dt*(active?(shot ? .54 : 1):mode==='replay'?.34:.55);
+ if(mode==='choose'&&task.turns)drawGraph();
  if(mode==='replay'&&running){t=clamp(t+dt/(task.intel?7.2:idx<5||idx===28?6:3.5));if(t>=1)running=false;drawGraph()}
  const [c,w,h]=surface(fx);
  if(!w||!h)return;

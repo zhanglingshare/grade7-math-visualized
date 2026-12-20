@@ -2162,7 +2162,7 @@ body.tr-playing .tr-brief{top:51%}
   <div class="top-right">
         <span class="chip"><span class="dot"></span>基地在线</span>
     <span class="chip hide-sm">能源 <b id="energy">92</b><em>%</em></span>
-    <span class="chip" id="ch5Chip" title="烽火山河已完成军令">第五章 <b id="ch5Done">0</b><em>/65</em></span>
+    <span class="chip" id="ch5Chip" title="烽火山河已完成军令">第五章 <b id="ch5Done">0</b><em>/100</em></span>
   </div>
 </header>
 
@@ -2182,14 +2182,14 @@ body.tr-playing .tr-brief{top:51%}
       <h1>峰玮，<br>去<em>探索</em>你的世界</h1>
       <p>追踪斥候，辨破军报，亲自出手。</p>
     </div>
-    <a style="text-decoration:none" class="btn-primary" data-act="sky" href="./field/?v=fh65">
+    <a style="text-decoration:none" class="btn-primary" data-act="sky" href="./field/?v=fh100">
       <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg></span>
-      <span class="tt"><b>烽火山河</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 65 道军令</span></span>
+      <span class="tt"><b>烽火山河</b><span id="ch5BtnSub">第五章 · 一元一次方程 · 100 道军令</span></span>
       <span class="arrow">›</span>
     </a>
     <script>
   function refreshCh5Progress(){
-    var score={done:0,total:65};
+    var score={done:0,total:100};
     try{var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');for(var j=0;j<score.total;j++)if(fh[j]?.done)score.done++;}catch(e){}
     document.getElementById('ch5Done').textContent=score.done;
     document.querySelector('#ch5Chip em').textContent='/'+score.total;
@@ -21907,7 +21907,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     if(window.FWGame12){ showView('game12'); }
   });
   document.getElementById('hallPreview').addEventListener('click',function(){
-    if(curWorld===0){location.href='./field/?v=fh65';return}
+    if(curWorld===0){location.href='./field/?v=fh100';return}
     if(curWorld===1 && window.FWGame6){ showView('game6'); return; }
     if(!WORLDS[curWorld].jet){ say('该世界实机画面将在后续阶段公布。'); return; }
     hallHud.classList.remove('on'); void hallHud.offsetWidth; hallHud.classList.add('on'); say('实机预览：苍穹行动 · 高空飞行画面');
