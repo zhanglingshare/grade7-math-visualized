@@ -9,7 +9,7 @@ const url=new URL(location.href),direct=Number(url.searchParams.get('q'));
 const nDone=()=>records.filter((r,j)=>data[j]?.done).length;
 const stageNames=['截住信使','锁定巡灯','弩箭破阵','截断航道','检验车队','封锁关隘'];
 function paintHeader(){
- $('progress').textContent='第五章　'+nDone()+' / '+records.length;
+ $('progress').textContent='第五章 · 巡城 '+nDone()+'/'+records.length+' ›';
  $('dots').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(data[5*route(idx)+i]?.done?'won ':'')+(idx%5===i?'here':'')+'"></i>').join('');
 }
 let turn=0;

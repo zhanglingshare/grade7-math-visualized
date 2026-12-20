@@ -131,3 +131,40 @@ header button{padding:9px 10px}
 @media(max-height:550px){#game[data-phase=dispatch] #panel{padding-top:29px}#intel{margin:4px 0}#game[data-phase=dispatch] #intel p{font-size:13px}}
 @media(max-width:375px){.btns:has(#outcome){gap:5px}.btns:has(#outcome) button{padding:6px 3px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#game[data-phase=dispatch] #scene{animation:none}}
+
+#cityMenu{display:flex;width:100%;align-items:center;justify-content:space-between;background:linear-gradient(105deg,#573521,#26241d);border:1px solid #ad8450;padding:10px 14px;color:#ffe0a0;letter-spacing:.09em;margin:12px 0 0;font:600 17px var(--serif)}
+#cityMenu span{font:13px system-ui;color:#eed8ad}
+#progress{color:#ffe4a8;padding-inline:3px;max-width:150px}
+#visitBuilt{color:#ffdb94;pointer-events:auto;border-bottom:1px solid #937245;font-size:14px;padding:5px 2px}
+#game.visiting{position:fixed;inset:0;width:100%;height:100dvh;display:block;overflow:hidden}
+#game.visiting #scene{height:100%;width:100%;min-height:0}
+#game.visiting :is(header,#impact,#panel,#name,#sim){display:none!important}
+#game.visiting #scene:after{background:linear-gradient(#0a0c16a3,transparent 15%,transparent 78%,#0a1016)}
+#city{position:fixed;inset:0;z-index:12;overflow:hidden;user-select:none}
+#districtTouch{position:absolute;inset:0;touch-action:none}
+#townTop,#townDeck{position:absolute;left:0;right:0;margin:auto;width:min(100%,640px);padding-inline:4%}
+#townTop,#townTop>div,.townActions,.sites{display:flex;align-items:center;gap:7px}
+#townTop{top:calc(12px + env(safe-area-inset-top));justify-content:space-between}
+#townTop button,#townZoom,.district{min-height:41px;border-radius:4px;background:#131b1fdb;color:#fff3d7;border:1px solid #ffe0a36b;padding:6px 12px;font-size:14px;box-shadow:0 2px 8px #1b120a36}
+#townTop button[aria-pressed=true]{color:#261808;background:#ffe4ac}
+#pins .district{position:absolute;transform:translate(-50%,-50%);min-height:39px;font:600 15px var(--serif);white-space:nowrap;letter-spacing:.05em;border-color:#e8c688;box-shadow:0 0 0 2px #3e2819a6,0 5px 16px #0d121858;padding:6px 9px}
+.district small{font:12px system-ui;letter-spacing:0;color:#ffdfab}
+#townDeck{bottom:0;padding:18px min(5vw,26px) calc(18px + env(safe-area-inset-bottom));text-shadow:0 1px 4px #070a0c}
+#townDeck:before{content:"";position:absolute;z-index:-1;inset:-44px -100vw 0;background:linear-gradient(transparent,#0a1014cf 40%,#091115 100%);pointer-events:none}
+.townKicker{font:13px system-ui;color:#edc389;letter-spacing:.09em}
+#townDeck h2{font-size:clamp(24px,4vw,29px);letter-spacing:.08em;line-height:1.55}
+#townDeck p{font-size:14px;color:#fbeed5}
+.townGo{border:1px solid #f1bd74;background:linear-gradient(#ffdc98,#d99849);font-weight:650;min-height:44px;color:#34200e;border-radius:4px;padding:7px 13px;font-size:15px}
+#gotoSite{position:absolute;right:5%;top:23px}
+.sites{margin:14px 0 12px;gap:5px}
+.sites button{flex:1;font-size:14px;padding:10px 0;border:1px solid #dcc38c44;background:#18272bbc;border-radius:3px}
+.sites button[aria-pressed=true]{border-color:#dfb77a;color:#ffdb9e;background:#4a3522}
+.townActions .townGo{flex:1}
+#townZoom{min-height:44px;flex:0 0 26%}
+@media(max-width:360px){.sites button,.townGo,#townTop button,#townZoom{font-size:13px;padding-inline:5px}.townKicker{font-size:11px}}
+@media(max-height:540px) and (orientation:landscape){#city.detail #townDeck{left:auto;width:44%;padding:10px 12px;background:#091115d9}#city.detail #townDeck:before{display:none}.sites button{font-size:12px}#townTop{width:100%}#townDeck{padding-block:7px}#townDeck p{font-size:12px}#gotoSite{top:14px}#townDeck h2{font-size:20px}}
+
+@media(max-width:420px){header{gap:4px;left:3%;right:3%}header button{padding-inline:7px}#progress{font-size:12px}}
+@media(max-width:349px){#progress{font-size:10px}header button{padding-inline:4px}}
+#townTop{padding-inline:min(4%,25px)}
+#city button:focus:not(:focus-visible){outline:none}

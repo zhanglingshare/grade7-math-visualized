@@ -90,7 +90,7 @@ function victory(){
  $('body').innerHTML='<h1>'+campaigns[route(idx)]+' · 破阵</h1><p>军令核准 '+nDone()+' / '+records.length+'　·　待复核 '+records.filter((v,j)=>data[j]?.review).length+' 道</p><div class="btns"><button class="back" id="return">战役图</button><button class="go" id="next">'+(next===-1?'查看错题':'下一战 · '+campaigns[route(next)])+'</button></div>';
  $('return').onclick=()=>openMenu('regions');$('next').onclick=()=>{if(next<0)openMenu('mistakes');else jump(next)}
 }
-function hot(){return (mode==='scout'||mode==='fight')&&!won&&!pending&&!paused&&!$('menu').open}
+function hot(){return !City.active&&(mode==='scout'||mode==='fight')&&!won&&!pending&&!paused&&!$('menu').open}
 function shoot(p){
  if(!hot()||shot)return;
  let hit=targets[0],x=p?.x??hit?.x,y=p?.y??hit?.y;
@@ -130,6 +130,7 @@ Maneuvers.bind(fx);
 function pause(){Maneuvers.cancel();paused=!paused;FieldAudio.hush(paused);$('freeze').toggleAttribute('data-stop',paused);$('freeze').textContent=paused?'继续':'暂停';drag=null}
 $('freeze').onclick=pause;
 document.onkeydown=e=>{
+ if(City.active){if(e.key==='Escape')City.back();return}
  if($('menu').open)return;
  if(e.key==='Escape'){openMenu('regions');return}
  if(e.code==='KeyP')pause();
@@ -209,6 +210,7 @@ function loop(ms){
  FieldAudio.hush(false);
  if(ms-last<16&&last)return;
  const dt=last?clamp((ms-last)/1000,0,.12):.016;last=ms;
+ if(City.active){City.draw(dt);return}
  elapsed+=dt;spent+=dt;Watch.tick(dt);
  const active=mode==='scout'||mode==='fight';
  roundTime+=dt*(active?(shot ? .54 : Maneuvers.speed):mode==='replay'?.34:.55);
@@ -247,6 +249,7 @@ function loop(ms){
 let last=0;
 initWorld();
 jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
+if(location.hash==='#city')City.open();
 if(location.hash==='#dispatch')Watch.dispatch();
 if(location.hash==='#orders')openMenu('regions');
 if(location.hash==='#book')openMenu('book');

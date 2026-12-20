@@ -72,6 +72,10 @@ const Watch=(()=>{
   for(const msg of after?[o.result]:reports[idx]){
    const li=document.createElement('p');li.textContent=msg;$('intel').append(li)
   }
+  if(after){
+   const b=document.createElement('button');b.id='visitBuilt';b.textContent='入城查看 ›';
+   b.onclick=()=>City.open(o.id);$('intel').append(b)
+  }
   function label(){$('view').textContent=o.near?'看全景':o.close}
   label();
   $('view').onclick=()=>{if(!paused){o.near=!o.near;label();FieldAudio.fx('tick',o.sound)}};
@@ -99,7 +103,7 @@ const Watch=(()=>{
   f.zoom+=(Number(f.near)-f.zoom)*Math.min(1,dt*3.4)
  }
  let sheet;
- function light(c,w,h){
+ function light(c,w,h,f=Watch.state){
   if(!sheet){sheet=new Image();sheet.src='garrison.webp?v=garrison1'}
   if(!sheet.naturalWidth)return [];
   const W=sheet.width/4,H=sheet.height/8,scale=Math.max(w/W,h/H)*(1+f.zoom*.32);
@@ -116,5 +120,5 @@ const Watch=(()=>{
   }
   c.restore();return []
  }
- return {light,get state(){return f},scene,clear,dispatch,settle,result,tick}
+ return {places,orders,byOrder,light,get state(){return f},scene,clear,dispatch,settle,result,tick}
 })();
