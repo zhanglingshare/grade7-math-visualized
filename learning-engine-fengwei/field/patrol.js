@@ -10,9 +10,33 @@ const reports=[
  ['慢马先走 12 天','慢马日行 150 里，快马 240 里'],
  ['甲队先走 30 分钟','快慢两队同时登顶'],
  ['整队经过灯下用 10 秒','通过 300 米关道用 20 秒'],
- ['沿城墙反向巡逻','两次相遇间合走一圈']
+ ['沿城墙反向巡逻','两次相遇间合走一圈'],
+ ['四张通行符，只有一张正确','只含一个未知数，次数为一的整式方程'],
+ ['口令上写着 3x−a＝5','内应确认，x＝−2 是解'],
+ ['原坐标满足 −4x＝12','两边乘零后只剩 0＝0'],
+ ['密道坐标满足 (k−2)x＋6＝0','要求坐标唯一'],
+ ['两位数，个位是 1','交换数位后少了 18'],
+ ['每营 3 袋，还余 20 袋','每营 4 袋，还缺 25 袋'],
+ ['箭库原有 20 箱','两座箭楼各领 x−3 箱'],
+ ['全程需 40 工时，先修 4 小时','增援 2 人，再修 8 小时完工'],
+ ['总计 80 工时，先挖 2 小时','增援 5 人再挖 8 小时，共完成 ¾'],
+ ['绞盘左侧 (x＋1)/2 − (x−1)/3','右侧是 3，两侧都要乘 6'],
+ ['顺流 2 小时，水速每小时 3 里','原路逆流返回用了 2.5 小时'],
+ ['静水船速每小时 18 里','顺流 2 小时与逆流 4 小时等程'],
+ ['相距 84 里，相向半小时相遇','两船每小时相差 20 里'],
+ ['上游潮位 0.5x−0.7','下游潮位 6.5−1.3x'],
+ ['前 180 石单价 4 钱，再 60 石单价 6 钱','其余单价 8 钱，共付 1240 钱'],
+ ['27 名工匠，每车要配 4 轮','一人一天造 1 个车身或 5 个轮子'],
+ ['右边 1 枚，距支点 60 厘米','左边 3 枚同重砝码挂在一起'],
+ ['甲胄一，售价 60 两，赚 25%','甲胄二，售价 60 两，亏 25%'],
+ ['先按成本加价 20%','再打八折，实收 144 两'],
+ ['原来卖出 100 条弓弦','降价 20%，总收入保持不变'],
+ ['共 14 场，无平局，胜负各记 2 分、1 分','军报称胜场、负场得分相同'],
+ ['20 发全中得 100 分，中 19 发得 94 分','军报记载得了 80 分'],
+ ['甲道办令 120 钱，每次另付 15 钱','乙道每次 20 钱，免办令费'],
+ ['机关第二项是 −(x＋2)/6','副将把减去整组写成了 −x＋2'],
+ ['每公顷从 2400 千克增至 2700 千克','含油率由 40% 增加 10 个百分点']
 ];
-const blips=[['截获前哨情报','收到第二份军报'],['截获口令上卷','截获口令下卷'],['敌军前锋受阻','守城军报送达'],['捕获江面信号','船队情报到齐'],['首批军械验收','工坊账册送达'],['侧翼战况确认','中军战报到齐']];
 function initWorld(){
  try{world=window.FHWorld.init(stage)}catch(e){world=null}
  if(!world)stage.hidden=true;
@@ -72,9 +96,9 @@ function strike(x,y,hit){
  marked.add(hit);hitCount++;
  $('count').textContent=hitCount+' / '+goal;
  tone(144,.46,43,'triangle',.28);tone(950,.43,480);
- const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):((reports[idx]||blips[area])[hitCount-1]);
+ const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):reports[idx][hitCount-1];
  notice(msg,true);
- if(hitCount>=goal)pending=1.22;
+ if(hitCount>=goal)pending=mode==='scout'?2.1:1.22;
 }
 function aimPoint(e){let b=fx.getBoundingClientRect();return {x:e.clientX-b.x,y:e.clientY-b.y}}
 fx.onpointerdown=e=>{
@@ -90,7 +114,7 @@ fx.onpointermove=e=>{
 };
 fx.onpointerup=e=>{if(drag&&drag.id===e.pointerId){if(!drag.moved)shoot(drag);drag=null}};
 fx.onpointercancel=()=>drag=null;
-function pause(){paused=!paused;$('freeze').textContent=paused?'继续':'暂停';drag=null}
+function pause(){paused=!paused;$('freeze').toggleAttribute('data-stop',paused);$('freeze').textContent=paused?'继续':'暂停';drag=null}
 $('freeze').onclick=pause;
 document.onkeydown=e=>{
  if($('menu').open)return;
@@ -150,7 +174,7 @@ function overlay(c,w,h,dt,visible){
   c.restore()
  }
  flashes=flashes.filter(x=>x.life<.94);
- if(elapsed-lastBeat>1.69&&$('impact').textContent)$('impact').textContent='';
+ if(elapsed-lastBeat>2.1&&$('impact').textContent)$('impact').textContent='';
  if(pending&&live){
   pending=Math.max(0,pending-dt);
   if(!pending){if(mode==='fight')victory();else load(idx)}
