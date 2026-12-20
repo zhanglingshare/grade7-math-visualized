@@ -1,0 +1,271 @@
+// Recon and combat share the same live targets. The only way to earn an
+// equation check mark is to solve it. Shooting never writes a correct answer.
+const fx=$('fx'), battleRoot=$('game'), stage=$('stage');
+let world=null,marked=new Set(),targets=[],shot=null,drag=null,steer=0,dest=0,aimOffset=0,
+    flashes=[],pending=0,roundTime=0,paused=false,won=false,hitCount=0,goal=2,focusName='',lastBeat=0,slow=0;
+const objectives=['点中红方斥候，截获两份军报','锁定巡逻兵手中的火把，截取密令','瞄准推进中的攻城车，掩护守军','标记两艘红帆船，查看江面情报','点选运输车，核查两批军械','点中敌方战旗，核实战报'];
+const actions=['放响箭','探查','射弩','抛钩','查验','齐射'];
+const reports=[
+ ['三十分钟后　相距 9 里','六十分钟后　又相距 9 里'],
+ ['慢马先走 12 天','慢马日行 150 里，快马 240 里'],
+ ['甲队先走 30 分钟','快慢两队同时登顶'],
+ ['整队经过灯下用 10 秒','通过 300 米关道用 20 秒'],
+ ['沿城墙反向巡逻','两次相遇间合走一圈']
+];
+const blips=[['截获前哨情报','收到第二份军报'],['截获口令上卷','截获口令下卷'],['敌军前锋受阻','守城军报送达'],['捕获江面信号','船队情报到齐'],['首批军械验收','工坊账册送达'],['侧翼战况确认','中军战报到齐']];
+function initWorld(){
+ try{world=window.FHWorld.init(stage)}catch(e){world=null}
+ if(!world)stage.hidden=true;
+}
+stage.addEventListener('webglcontextlost',e=>{e.preventDefault();world=null;stage.hidden=true});
+function phase(m){
+ if(paused)pause();mode=m;battleRoot.dataset.phase=m;
+ $('sim').hidden=m!=='replay';$('name').hidden=m==='replay'||m==='fight'||m==='scout';
+ $('impact').textContent='';shot=null;pending=0;drag=null;focusName='';spent=0
+}
+function ready(i,rev=false){
+ idx=i;area=Math.floor(i/5);task=records[i];review=rev;clean=true;
+ data.last=i;save();dest=steer=0;roundTime=0;hitCount=0;marked.clear();targets=[];flashes=[];won=false;
+ if(rev){load(i);return}
+ patrol(false)
+}
+function battle(){patrol(true)}
+function patrol(boss){
+ phase(boss?'fight':'scout');paintHeader();goal=boss?3:2;hitCount=0;marked.clear();won=false;
+ $('label').textContent='第 '+(area+1)+' 战　／　'+(boss?'决战':'军令 '+(idx%5+1));
+ $('body').innerHTML='<h1>'+(boss?stageNames[area]:campaigns[area])+'</h1><p id="goal"></p><div class="attack"><button id="skip" class="back">'+(boss?'返回战役':'查看军报')+'</button><button id="fire" class="go">'+actions[area]+'　<span id="count"></span></button></div>';
+ $('goal').textContent=boss?'点中三个移动目标，完成破阵':idx===3?'点选两辆粮车，收集车队情报':objectives[area];
+ $('count').textContent='0 / '+goal;
+ $('skip').onclick=()=>boss?openMenu('regions'):load(idx);
+ $('fire').onclick=()=>shoot(null);
+ window.scrollTo(0,0)
+}
+function victory(){
+ data['hit'+area]=true;save();won=true;tone(110,.65,42,'triangle',.25);
+ const next=records.findIndex((r,j)=>!data[j]?.done);
+ $('body').innerHTML='<h1>'+campaigns[area]+' · 破阵</h1><p>军令核准 '+nDone()+' / 30　·　待复核 '+records.filter((v,j)=>data[j]?.review).length+' 道</p><div class="btns"><button class="back" id="return">战役图</button><button class="go" id="next">'+(next===-1?'查看错题':area===5?'继续战役':'下一战 · '+campaigns[area+1])+'</button></div>';
+ $('return').onclick=()=>openMenu('regions');$('next').onclick=()=>{if(next<0)openMenu('mistakes');else jump(area===5?next:idx+1)}
+}
+function hot(){return (mode==='scout'||mode==='fight')&&!won&&!pending&&!paused&&!$('menu').open}
+function shoot(p){
+ if(!hot()||shot)return;
+ let hit=targets[0],x=p?.x??hit?.x,y=p?.y??hit?.y;
+ if(p){
+  let gap=1.7;hit=null;
+  for(let v of targets){
+   const d=Math.hypot(v.x-p.x,v.y-p.y)/Math.max(31,v.r);
+   if(d<gap){gap=d;hit=v}
+  }
+ }
+ if(!p&&!hit){notice('等目标进入射程',false);return}
+ shot={x,y,target:hit?.name,age:0,x0:fx.clientWidth*(area===0?.32:.48),y0:fx.clientHeight*.76};
+ tone(740,.24,90,'triangle',.14)
+}
+function notice(msg,good){
+ $('impact').textContent=msg;$('impact').className=good?'confirm':'';
+ lastBeat=elapsed
+}
+function strike(x,y,hit){
+ const ok=!!hit;
+ flashes.push({x,y,life:0,ok});
+ if(!ok){notice('再瞄准金色标记',false);tone(135,.16,60);return}
+ marked.add(hit);hitCount++;
+ $('count').textContent=hitCount+' / '+goal;
+ tone(144,.46,43,'triangle',.28);tone(950,.43,480);
+ const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):((reports[idx]||blips[area])[hitCount-1]);
+ notice(msg,true);
+ if(hitCount>=goal)pending=1.22;
+}
+function aimPoint(e){let b=fx.getBoundingClientRect();return {x:e.clientX-b.x,y:e.clientY-b.y}}
+fx.onpointerdown=e=>{
+ if(!hot())return;
+ fx.setPointerCapture(e.pointerId);
+ drag={...aimPoint(e),id:e.pointerId,start:dest,moved:false};
+};
+fx.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId||!hot())return;
+ const dx=aimPoint(e).x-drag.x;
+ if(Math.abs(dx)>8)drag.moved=true;
+ if(drag.moved)dest=clamp(drag.start+dx/fx.clientWidth*3,-.82,.83)
+};
+fx.onpointerup=e=>{if(drag&&drag.id===e.pointerId){if(!drag.moved)shoot(drag);drag=null}};
+fx.onpointercancel=()=>drag=null;
+function pause(){paused=!paused;$('freeze').textContent=paused?'继续':'暂停';drag=null}
+$('freeze').onclick=pause;
+document.onkeydown=e=>{
+ if($('menu').open)return;
+ if(e.key==='Escape')openMenu('regions');
+ if(e.code==='KeyP')pause();
+ if(mode==='choose'&&/^[1234]$/.test(e.key))$('options').children[+e.key-1].click();
+ if(hot()&&['ArrowLeft','ArrowRight',' '].includes(e.key)){
+ e.preventDefault();if(e.key===' ')shoot(null);else dest=clamp(dest+(e.key==='ArrowLeft'?-.18:.18),-.82,.83)
+ }
+};
+function cursor(c,p,j){
+ const {x,y}=p,r=p.r+2+2*Math.sin(elapsed*5);
+ c.save();c.translate(x,y);
+ for(let i=0;i<4;i++){
+  c.rotate(Math.PI/2);c.beginPath();c.arc(0,0,r,.19,1.37);
+  c.strokeStyle='#21151299';c.lineWidth=5;c.stroke();
+  c.strokeStyle=j?'#ffcd83':'#ffeca0';c.lineWidth=2.65;c.stroke()
+ }
+ if(!j){
+ c.fillStyle='#ffda78';c.beginPath();c.moveTo(-6,-r-10);c.lineTo(6,-r-10);c.lineTo(0,-r-4);c.fill();
+ c.fillStyle='#19120dd9';c.fillRect(-25,-r-34,50,21);print(c,p.info,0,-r-24,'#ffe3a0',12)
+ }
+ c.restore()
+}
+function overlay(c,w,h,dt,visible){
+ const live=mode==='scout'||mode==='fight';
+ const available=visible.filter(p=>p.x>p.r*.65&&p.x<w-.65*p.r&&p.y>h*.14&&p.y<h*.71&&!marked.has(p.name));
+ targets=[];
+ const primary=available.find(v=>v.name===focusName&&v.r>=22);
+ if(primary)targets.push(primary);
+ for(let v of available)if(targets.every(p=>Math.hypot(p.x-v.x,p.y-v.y)>p.r+v.r+15))targets.push(v);
+ focusName=targets[0]?.name||'';
+ targets.length=Math.min(targets.length,2);
+ if(live&&!won&&!pending)targets.forEach((v,j)=>cursor(c,v,j));
+ if(shot){
+  const b=shot,tar=visible.find(v=>v.name===b.target);
+  if(tar){b.x=tar.x;b.y=tar.y}
+  b.age+=dt;let f=clamp(b.age/.318);
+  for(let i=0;i<12;i++){
+   let u=Math.max(0,f-i*.022),x=b.x0+(b.x-b.x0)*u,y=b.y0+(b.y-b.y0)*u-105*u*(1-u);
+   if(!i){c.save();c.shadowBlur=14;c.shadowColor='#ff9d32'}
+   c.fillStyle='rgba(255,219,130,'+(1-i/12)+')';c.beginPath();c.arc(x,y,i?2.55:5,0,7);c.fill();
+  }c.restore();
+  if(f===1){shot=null;strike(b.x,b.y,b.target)}
+ }
+ for(let v of flashes){
+  v.life+=dt;
+  const f=v.life/.94;
+  c.save();c.translate(v.x,v.y);c.globalCompositeOperation='lighter';c.globalAlpha=clamp(1-f);
+  let glow=c.createRadialGradient(0,0,0,0,0,90);
+  glow.addColorStop(0,'#ffc664');glow.addColorStop(.22,'#e2792788');glow.addColorStop(1,'#a9370000');c.fillStyle=glow;c.fillRect(-100,-100,200,200);
+  c.strokeStyle=gold;c.lineWidth=3;c.beginPath();c.arc(0,0,Math.sqrt(f)*82,0,7);c.stroke();
+  for(let j=0;j<33;j++){
+   let a=2.4*j,r=(j%8+2)*17*f;
+   path(c,r*Math.sin(a),r*Math.cos(a)+f*f*58,(r+8)*Math.sin(a),(r+8)*Math.cos(a)+f*f*58,'#ffab53',2)
+  }
+  c.restore()
+ }
+ flashes=flashes.filter(x=>x.life<.94);
+ if(elapsed-lastBeat>1.69&&$('impact').textContent)$('impact').textContent='';
+ if(pending&&live){
+  pending=Math.max(0,pending-dt);
+  if(!pending){if(mode==='fight')victory();else load(idx)}
+ }
+}
+function loop(ms){
+ requestAnimationFrame(loop);
+ if(document.hidden||$('menu').open||paused){last=0;return}
+ if(ms-last<16&&last)return;
+ const dt=last?clamp((ms-last)/1000,0,.12):.016;last=ms;
+ elapsed+=dt;spent+=dt;
+ const active=mode==='scout'||mode==='fight';
+ roundTime+=dt*(active?(shot ? .54 : 1):mode==='replay'?.34:.55);
+ if(mode==='replay'&&running){t=clamp(t+dt/(idx<5||idx===28?6:3.5));if(t>=1)running=false;drawGraph()}
+ const [c,w,h]=surface(fx);
+ if(!w||!h)return;
+ steer+=(dest-steer)*clamp(dt*6);
+ aimOffset=(dest-steer)*1.52;
+ let visible;
+ if(world){
+  if(dt>.066)slow++;else slow=Math.max(0,slow-1);
+  if(slow>12)world.reduced();
+  try{visible=world.draw(roundTime,mode,area,idx,w,h,steer,aimOffset,marked)}
+  catch(e){console.warn('切换到轻量战场',e);stage.hidden=true;world=null}
+ }
+ if(!world)visible=lightField(c,w,h,area,roundTime,steer);
+ for(let i=0;i<52;i++){
+  const rain=area===1,xx=(i*137.41+Math.sin(elapsed*.56+i)*23+w)%w,yy=(i*47.82+elapsed*(rain?520:14+i%25))%h;
+  let y=rain?yy:h-yy;
+  path(c,xx,y,xx+(rain?3:1),y+(rain?-15:1.6),rain?'#b7d9ff57':area===3?'#d4f7ff8a':'#ffca779c',1.6)
+ }
+ overlay(c,w,h,dt,visible);
+ if(sound&&active&&elapsed>beat){
+  beat=elapsed+[.27,.41,.82,1.23,.72,.58][area];
+  tone([98,73,114,81,382,110][area],.14,41,'triangle',.058)
+ }
+}
+let last=0,beat=0;
+initWorld();
+jump(Number.isInteger(direct)&&direct>=1&&direct<=30?direct-1:records[data.last]?data.last:0);
+if(location.hash==='#book')openMenu('book');
+if(location.hash==='#review')openMenu('mistakes');
+requestAnimationFrame(loop);
+
+
+// 同一张触控画布也可以独立承载战场，供禁用 WebGL 的浏览器使用。
+function lightField(c,w,h,a,s,offset){
+ const sky=['#465e77','#071627','#653b43','#1b5470','#522d29','#534451'][a],
+ sea=a===3,night=a===1,land=sea?'#185368':night?'#202a3e':'#7c5134',
+ {sin,cos,PI}=Math, out=[],cx=w*.49-offset*w*.06,hz=h*.32;
+ const grad=c.createLinearGradient(0,0,0,h);
+ for(let [t,color] of [[0,sky],[.31,night?'#7d9cbc':sea?'#ffe6bd':'#ffbf75'],[.48,land],[1,'#121724']])grad.addColorStop(t,color);
+ c.fillStyle=grad;c.fillRect(0,0,w,h);
+ const oval=(x,y,u,v,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,u,v,0,0,7);c.fill()};
+ const poly=(color,...p)=>{c.beginPath();c.fillStyle=color;for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+ oval(.71*w,h*.18,h*.034,h*.034,'#fff5ca');
+ for(let j=0;j<3;j++){
+  c.beginPath();c.moveTo(-1,hz+2);
+  for(let x=0;x<w+8;x+=6)c.lineTo(x,hz-h*(.09-.024*j+.041*sin(x*.024+j+s*.09)+.014*cos(x*.09-j)));
+  c.lineTo(w,hz+3);c.fillStyle=night?'#141b30a0':'#34303866';c.fill();
+ }
+ for(let i=0;i<6;i++){
+  c.save();c.translate((i+.5)*w/6,hz);c.scale(.57,.57);
+  c.fillStyle='#34282c';c.fillRect(-12,-38,24,38);
+  poly('#201e2c',-28,-31,-9,-40,0,-52,12,-40,27,-31);
+  c.fillStyle='#ffb652';c.fillRect(-4,-31,7,10);c.restore()
+ }
+ if(!sea)poly('#f9ba6e36',cx-12,hz,cx+12,hz,w*1.35,h,-w*.46,h);
+ for(let j=0;j<95;j++){
+  const u=((j*.173+s*.27)%1)**2,x=cx+(w*1.7*u+42)*sin(j*12.37),y=hz+u*h*.69;
+  path(c,x,y,x+(sea?50:9)*u,y+(sea?0:u*4),sea?'#ddffff60':'#ffe4ac57',u*3)
+ }
+ function unit(x,y,z,kind,ally,i,hit){
+  const color=ally?'#1183b9':'#cc3822',v=s*12+i,metal='#172030',coat='#33313b',edge='#d39748';
+  oval(x,y,30*z,6*z,'#110d1866');c.save();c.translate(x,y);c.scale(z,z);c.rotate(hit?.26:.02*sin(v));
+  if(kind==='船'){
+    poly('#321f1c',-39,-24,0,-12,37,-24,22,0,-26,0);
+    path(c,0,0,0,-86,'#563820',4);
+    poly(color,-24,-74,23,-74,29+4*sin(s*5),-30,-26,-30);
+    for(let j=-1;j<=1;j+=2)for(let k=0;k<3;k++)path(c,j*10,-14+k*4,j*(38+9*sin(s*4)),3-9*cos(s*4)+k*4,edge,2)
+  }else if(kind==='车'){
+    c.fillStyle='#613a20';c.fillRect(-26,-42,52,32);poly('#252935',-34,-38,0,-61,34,-38);
+    c.fillStyle=edge;c.fillRect(-27,-23,54,4);
+    for(let j of [-24,24]){oval(j,-11,9,13,'#241920');path(c,j-8*sin(v),-11+10*cos(v),j+8*sin(v),-11-10*cos(v),edge,2)}
+    if(hit&&a===2)for(let j=0;j<8;j++)poly(j%2?edge:'#ff5620',j*6-25,-38,j*6-19,-62+19*sin(v+j),j*6-14,-38);
+  }else{
+    const horse=kind==='骑';
+    for(let j=0;j<(horse?4:2);j++){
+      const side=j%2?1:-1,dx=side*(horse?10:6),dy=sin(v+PI*j+.65*(j>1));
+      path(c,dx,-31,dx+dy*3,-16+dy*5,metal,7);
+      path(c,dx+dy*3,-16+dy*5,dx-dy*4,-5+dy*5,metal,5)
+    }
+    c.translate(0,cos(2*v)*2);
+    if(horse){oval(0,-33,17,15,'#45271f');oval(10,-46,9,14,'#634334');c.translate(0,-18)}
+    path(c,17,-25,17,-79,edge,2);
+    if(night)oval(17,-79,6,9+sin(v)*4,'#ffd660');
+    else poly(color,17,-77,43+sin(v)*4,-74,39,-57,17,-61);
+    poly(color,-10,-47,10,-47,18,-22,-17,-22);
+    poly(coat,-14,-46,12,-46,9,-31,-8,-31);
+    path(c,-11,-43,16,-43,edge,3);
+    oval(0,-54,9,10,metal);poly('#323645',-12,-53,0,-70,12,-53);
+    path(c,-8,-53,8,-53,edge,2)
+  }
+  c.restore()
+ }
+ const kind=a===3?'船':a===2||a===4||idx===3?'车':a===1?'兵':'骑';
+ const scale=Math.min(w/282,h/503), actors=[];
+ for(let j=0;j<14;j++){
+  const d=j/14+s*[.235,.166,.11,.137,.14,.16][a],u=d%1;
+  const ally=j%3===0,name='u'+j+'-'+Math.floor(d),hit=marked.has(name);
+  const x=cx+(.025+.7*u)*(ally?-.47:j%2?.15:.54)*w+sin(s+j)*8+(hit?30:0),y=hz+u*u*h*.59,z=scale*(.24+1.5*u**2);
+  actors.push({x,y,z,ally,j,hit});
+  if(!ally&&u>.34)out.push({name,x,y:y-z*(kind==='车'?31:51),r:clamp(22*z,18,42),info:['斥候','巡灯','攻城车','战船','车轴','战旗'][a]})
+ }
+ actors.sort((b,d)=>b.y-d.y).forEach(v=>unit(v.x,v.y,v.z,kind,v.ally,v.j,v.hit));
+ unit(w*(.32+offset*.21),h*.72,scale*1.57,sea?'船':a===0?'骑':'兵',true,2,false);
+ return out.sort((b,d)=>d.r-b.r)
+}
