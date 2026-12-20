@@ -18,6 +18,8 @@ const City=(()=>{
   });progress=nDone()
  }
  function show(id=-1){
+  $('townCompare').hidden=false;
+  root.classList.remove('training');
   const item=level[id],n=compare?0:item?.count||0;
   view=id;if(item)quarter=district(id);
   const saved=f;
@@ -40,8 +42,12 @@ const City=(()=>{
     pins.append(b)
    }
    const last=Watch.byOrder[idx],built=level.filter(d=>d.count>0).length;
-   deck.innerHTML='<div class="townKicker">'+prefix+'　／　'+preview()+' 道军令</div><h2>我的城池</h2><p>'+(compare?'城门初建，四方待兴。':progress?'已建设 '+built+' 处，点地名查看。':'点地名巡城，完成当地军令就能动工。')+'</p><button class="townGo" id="gotoSite">去'+level[last].name+'　›</button>';
-   $('gotoSite').onclick=()=>show(last)
+   deck.innerHTML='<div class="townKicker">'+prefix+'　／　'+preview()+' 道军令</div><h2>我的城池</h2><p>'+(compare?'城门初建，四方待兴。':progress?'已建设 '+built+' 处，点地名查看。':'点地名巡城，完成军令动工。')+'</p><button class="townGo" id="gotoSite">去'+level[last].name+' ›</button>';
+   $('gotoSite').onclick=()=>show(last);
+   if(!compare){
+    const b=document.createElement('button');b.id='enterDrill';b.textContent='沙场试演　›';
+    b.onclick=()=>training();deck.append(b)
+   }
   }else{
    const [name,sites]=quarters[quarter],next=item.next;
    const status=compare?'旧貌预览，不影响进度':n===0?'首道军令完成后，'+works[id]:works[id]+(n===item.total?' · 全部完成':' · 继续扩建');
@@ -57,6 +63,25 @@ const City=(()=>{
   root.classList.toggle('detail',!!item);
   deck.animate?.([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:230})
  }
+ function training(slot=0){
+  if(!f)open();
+  view=-2;compare=false;drag=null;
+  const key=Drill.plays[slot][0]-1,id=Watch.byOrder[key];
+  f={city:true,key,id,age:0,near:false,count:level[id].count,progress,night,win:0,zoom:0,pan:0,orbit:0};
+  Drill.attach(f,slot);const d=f.drill;
+  root.classList.add('training');root.classList.remove('detail');
+  $('townCompare').hidden=false;$('townCompare').setAttribute('aria-pressed','false');$('townCompare').textContent='慢放';$('townBack').textContent='‹ 全城';
+  $('townLight').textContent=night?'日景':'夜景';
+  pins.replaceChildren();
+  deck.innerHTML='<div class="townKicker">沙场试演　'+(slot+1)+' / '+Drill.plays.length+'　·　不计分</div><h2>'+d.title+'</h2><p>'+d.goal+'</p>';
+  Drill.controls(f,deck);
+  const actions=document.createElement('div');actions.className='townActions';
+  actions.innerHTML='<button id="prevDrill">‹ 上一场</button><button id="nextDrill">下一场 ›</button><button class="townGo" id="startDrill">下令 · '+Watch.orders[key]+'</button>';
+  deck.append(actions);
+  $('prevDrill').onclick=()=>training((slot+Drill.plays.length-1)%Drill.plays.length);
+  $('nextDrill').onclick=()=>training((slot+1)%Drill.plays.length);
+  $('startDrill').onclick=()=>{close();jump(key);Watch.dispatch();load(key)};
+ }
  function open(id=-1){
   if(f)return;
   refresh();Maneuvers.cancel();
@@ -68,13 +93,20 @@ const City=(()=>{
  }
  function close(){
   f=null;drag=null;root.hidden=true;$('game').classList.remove('visiting');
-  if(location.hash==='#city')history.replaceState(null,'',location.pathname+location.search);
+  if(['#city','#drill'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   window.scrollTo(0,startY);last=0
  }
- function back(){if(view<0)close();else show()}
+ function back(){if(view===-1)close();else show()}
  $('townBack').onclick=back;
- $('townCompare').onclick=()=>{compare=!compare;show(view)};
- $('townLight').onclick=()=>{night=!night;show(view)};
+ $('townAudio').onclick=()=>$('sound').click();
+ $('townCompare').onclick=()=>{
+  if(f.drill){
+   f.drill.slow=!f.drill.slow;$('townCompare').textContent=f.drill.slow?'原速':'慢放';
+   $('townCompare').setAttribute('aria-pressed',String(f.drill.slow));return
+  }
+  compare=!compare;show(view)
+ };
+ $('townLight').onclick=()=>{night=!night;if(f.drill){f.night=night;$('townLight').textContent=night?'日景':'夜景'}else show(view)};
  $('cityMenu').onclick=()=>open();
  $('progress').onclick=()=>open();
  $('districtTouch').onpointerdown=e=>{if(!f)return;drag={x:e.clientX,from:f.pan};e.currentTarget.setPointerCapture(e.pointerId)};
@@ -82,16 +114,18 @@ const City=(()=>{
  $('districtTouch').onpointerup=$('districtTouch').onpointercancel=()=>drag=null;
  function draw(dt){
   const [c,w,h]=surface(fx);
-  f.age+=dt;f.zoom+=(Number(f.near)-f.zoom)*Math.min(1,dt*3.8);f.orbit+=(f.pan-f.orbit)*Math.min(1,dt*7);
+  if($('townAudio').textContent!==$('sound').textContent)$('townAudio').textContent=$('sound').textContent;
+  Drill.tick(f,dt);f.age+=dt*(f.drill?.slow?.5:1);f.zoom+=(Number(f.near)-f.zoom)*Math.min(1,dt*3.8);f.orbit+=(f.pan-f.orbit)*Math.min(1,dt*7);
   if(world){
    try{world.draw(f.age,'city',0,f.key,w,h,0,0,empty,f)}
    catch(e){console.warn('切换巡城视图',e);world=null;stage.hidden=true}
   }
   if(!world){
    $('townLight').hidden=true;
-   if(view<0)fallback(c,w,h);else Watch.light(c,w,h,f)
+   if(view===-1)fallback(c,w,h);else Watch.light(c,w,h,f)
   }
-  if(view<0){
+  if(f.drill)Drill.hud(f,c,w,h);
+  if(view===-1){
    const y0=$('townTop').offsetHeight+$('townTop').offsetTop+26,y1=h-deck.offsetHeight+8;
    for(let i=0;i<4;i++){
     const b=pins.children[i],q=f.marks[i],margin=b.offsetWidth/2+7;
@@ -113,5 +147,5 @@ const City=(()=>{
    f.marks.push({x:w*(i%2?.68:.32),y:base+(i+.5)*span/4})
   })
  }
- return {open,back,draw,get active(){return !!f},get state(){return f}}
+ return {open,training,back,draw,get active(){return !!f},get state(){return f}}
 })();

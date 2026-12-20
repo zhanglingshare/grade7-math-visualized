@@ -244,12 +244,14 @@ function loop(ms){
   }
  }
  overlay(c,w,h,dt,visible);
+ if(mode==='dispatch'&&Watch.state?.drill)Drill.hud(Watch.state,c,w,h);
  FieldAudio.tick(Watch.state?.sound??route(idx),(active&&!won)||mode==='dispatch',Watch.state?.age??roundTime);
 }
 let last=0;
 initWorld();
 jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
 if(location.hash==='#city')City.open();
+if(location.hash==='#drill')City.training();
 if(location.hash==='#dispatch')Watch.dispatch();
 if(location.hash==='#orders')openMenu('regions');
 if(location.hash==='#book')openMenu('book');

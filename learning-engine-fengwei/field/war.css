@@ -168,3 +168,48 @@ header button{padding:9px 10px}
 @media(max-width:349px){#progress{font-size:10px}header button{padding-inline:4px}}
 #townTop{padding-inline:min(4%,25px)}
 #city button:focus:not(:focus-visible){outline:none}
+
+#enterDrill{position:absolute;right:5%;bottom:calc(13px + env(safe-area-inset-bottom));font-size:14px;min-height:36px;color:#ffdaa3;padding:3px 9px;border-bottom:1px solid #bd9058}
+#townDeck:has(#enterDrill) p{width:59%;font-size:13px}
+#townDeck:has(#enterDrill){min-height:144px}
+.drillKeys{pointer-events:auto;display:flex;gap:8px;margin:10px 0;max-width:475px}
+.drillKeys button,.training .townActions button:not(.townGo){border:1px solid #e7c9927d;background:#12232adc;border-radius:4px;min-height:43px;color:#f7e3bd;font-size:15px;padding:5px 9px}
+.drillKeys button{flex:1}
+.drillKeys button[aria-pressed=true]{color:#ffe9ba;border-color:#efc779;background:#573822}
+.training #townDeck{padding-top:10px}
+.training #townDeck:before{background:linear-gradient(transparent,#0a1014e6 33%,#091115 100%)}
+.training #townDeck h2{line-height:1.52}
+#game[data-phase=dispatch] #panel:has(.drillKeys){padding-top:20px}
+#game[data-phase=dispatch] #intel:has(.drillKeys){margin-bottom:5px}
+@media(max-width:370px){
+ .drillKeys button,.training .townActions button:not(.townGo),.training .townGo{font-size:13px;padding-inline:5px}
+ .training #townDeck p{font-size:13px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #city.training #townDeck{width:100%;max-width:940px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:6px 12px}
+ .training #townDeck :is(h2,p,.townKicker){grid-column:1}
+ .training .drillKeys,.training .townActions{grid-column:2;margin:2px 0}
+ .training .drillKeys{grid-row:1/3}.training .townActions{grid-row:3}
+ .training .townActions button:not(.townGo),.training .townActions .townGo,.training .drillKeys button{font-size:13px;padding:4px;min-height:36px}
+ #townDeck:has(#enterDrill){min-height:103px}#enterDrill{bottom:6px}
+}
+#gotoSite{font-size:14px;padding:7px 9px}
+#townDeck:has(#enterDrill) p{width:57%}
+#townDeck:has(#enterDrill) .townKicker{letter-spacing:0}
+@media(max-width:359px){#gotoSite{font-size:13px}#enterDrill{font-size:13px}}
+#townAudio{font-size:13px!important;padding-inline:9px!important}
+#townTop:has(#townAudio:not([hidden]))>div{gap:4px}
+@media(max-width:380px){
+ #townTop,#townTop>div{gap:3px}
+ #townTop button,#townTop #townAudio{font-size:12px!important;padding:5px 6px!important}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #game[data-phase=dispatch] #body:has(.drillKeys){grid-template-columns:1fr 42%;position:relative}
+ #game[data-phase=dispatch] #body:has(.drillKeys) .attack{align-self:end}
+ #game[data-phase=dispatch] #intel:has(.drillKeys){margin:0}
+ #game[data-phase=dispatch] #body:has(.drillKeys) h1{font-size:18px}
+ #game[data-phase=dispatch] #intel:has(.drillKeys) .drillKeys{margin:3px 0}
+ #game[data-phase=dispatch] #intel:has(.drillKeys) .drillKeys button{font-size:13px;padding:3px;min-height:37px}
+}
+
+#showAgain{pointer-events:auto;font-size:14px;padding:7px 4px;margin-left:18px;color:#ffdb94;border-bottom:1px solid #937245}

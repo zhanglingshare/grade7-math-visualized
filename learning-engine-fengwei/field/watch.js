@@ -64,17 +64,24 @@ const Watch=(()=>{
  }
  function dispatch(after=false){
   const o=scene();
+  const slot=Drill.find(idx);
+  if(slot>=0)Drill.attach(o,slot,after);
   phase('dispatch');flashes=[];targets=[];steer=dest=0;
   $('name').hidden=true;$('sim').hidden=true;
   $('label').textContent=campaigns[route(idx)]+'　·　'+(after?'战果':'两份军报已齐');
   const el=$('body');
   el.innerHTML='<h1>'+o.name+'</h1><div id="intel"></div><div class="attack"><button class="back" id="view" type="button"></button><button class="go" id="decide" type="button"></button></div>';
-  for(const msg of after?[o.result]:reports[idx]){
+  for(const msg of after?[o.drill?records[idx].choices.find(c=>c.ok).why:o.result]:reports[idx]){
    const li=document.createElement('p');li.textContent=msg;$('intel').append(li)
   }
+  if(o.drill&&!after)Drill.controls(o,$('intel'));
   if(after){
    const b=document.createElement('button');b.id='visitBuilt';b.textContent='入城查看 ›';
-   b.onclick=()=>City.open(o.id);$('intel').append(b)
+   b.onclick=()=>City.open(o.id);$('intel').append(b);
+   if(o.drill){
+    const again=document.createElement('button');again.id='showAgain';again.textContent='重演战果';
+    again.onclick=()=>{if(!paused)Drill.attach(o,slot,true)};$('intel').append(again)
+   }
   }
   function label(){$('view').textContent=o.near?'看全景':o.close}
   label();
@@ -98,6 +105,7 @@ const Watch=(()=>{
  }
  function tick(dt){
   if(!f||mode==='scout'||mode==='fight')return;
+  if(mode==='dispatch')Drill.tick(f,dt);
   f.age+=dt*(mode==='dispatch'?1:.47);
   if(f.full)f.win+=dt;
   f.zoom+=(Number(f.near)-f.zoom)*Math.min(1,dt*3.4)

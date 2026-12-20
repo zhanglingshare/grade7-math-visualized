@@ -37,7 +37,7 @@ const FieldAudio=(()=>{
   }catch{button.textContent='无音频'}
  }
  function gesture(e){
-  if(!enabled||ac?.state==='running'||e.target.closest?.('#sound'))return;
+  if(!enabled||ac?.state==='running'||e.target.closest?.('#sound,#townAudio'))return;
   start()
  }
  for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,gesture,true);
@@ -79,7 +79,7 @@ const FieldAudio=(()=>{
  }
  function tick(r,active,time){
   if(!enabled||!ac||ac.state!=='running'||blocked)return;
-  const k=kinds[r],sea=k==='oar'||k==='port',battle=mode==='fight';
+  const k=kinds[r],sea=k==='oar'||k==='port',battle=mode==='fight'&&!City.active;
   if(id!==r||time<last){id=r;last=-1;pulse=-1;level=-1}
   if(level!==+active){
    level=+active;
@@ -118,6 +118,15 @@ const FieldAudio=(()=>{
  function fx(type,r=0,p=0){
   if(!enabled||!ac||blocked)return;
   const k=kinds[r],metal=['forge','chain','star'].includes(k),sea=k==='port'||k==='oar';
+  if(type==='drill'){
+   if(r===27){air(3520,750,.31,.38,p);wood(.29,-p,.22)}
+   else if(r===92){bell(658,.12,p);bell(983,.048,-p,.12)}
+   else if(r===97){air(1800,640,.23,.21,p);air(1430,490,.25,.19,p,.13)}
+   else if(r===54){wood(.2,p);bell(914,.14,p,.027)}
+   else if(r===76||r===53){drum(.26,p);wood(.15,p,.093);wood(.11,-p,.19)}
+   else {air(1170,183,.27,.26,p);wood(.14,p,.069)}
+   return
+  }
   if(type==='tick'){wood(.11,p);return}
   if(type==='beat'){drum(.31,p*.51,0,194+p*67);bell([294,392,523][p+1],.08,p*.36);return}
   if(type==='string'){air(530,1540,.59,.078,0,0,.26);voice('triangle',89,250,.68,.036,0,0,.18);return}
