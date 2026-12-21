@@ -46,7 +46,7 @@ const City=(()=>{
    $('gotoSite').onclick=()=>show(last);
    if(!compare){
     const b=document.createElement('button');b.id='enterDrill';b.textContent='沙场试演　›';
-    b.onclick=()=>training(Drill.find(79));deck.append(b)
+    b.onclick=()=>training();deck.append(b)
    }
   }else{
    const [name,sites]=quarters[quarter],next=item.next;
@@ -63,20 +63,47 @@ const City=(()=>{
   root.classList.toggle('detail',!!item);
   deck.animate?.([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:230})
  }
- function training(slot=0){
+ // 通用入口优先续上未完成的演练。固定军令链接不受这个偏好影响。
+ function entrySlot(){
+  let slot=Drill.find(68);
+  try{
+   const saved=Drill.find(Number(localStorage.getItem('fh_last_drill'))-1);
+   if(saved>=0)slot=saved
+  }catch{}
+  for(let i=0;i<Drill.plays.length;i++){
+   const j=(slot+i)%Drill.plays.length;
+   if(!data[Drill.plays[j][0]-1]?.done)return j
+  }
+  return slot
+ }
+ function training(slot=entrySlot()){
   if(!f)open();
   view=-2;compare=false;drag=null;
   const key=Drill.plays[slot][0]-1,id=Watch.byOrder[key];
   f={city:true,key,id,age:0,near:false,count:level[id].count,progress,night,win:0,zoom:0,pan:0,orbit:0};
   Drill.attach(f,slot);const d=f.drill;
+  try{localStorage.setItem('fh_last_drill',String(d.number))}catch{}
   root.classList.add('training');root.classList.remove('detail');
   $('townCompare').hidden=false;$('townCompare').setAttribute('aria-pressed','false');$('townCompare').textContent='慢放';$('townBack').textContent='‹ 全城';
   $('townLight').textContent=night?'日景':'夜景';
   pins.replaceChildren();
-  deck.innerHTML='<div class="townKicker">沙场试演　'+(slot+1)+' / '+Drill.plays.length+'　·　'+(Siege.has(d.number)?'五步军令':Market.range(d.number)?'滑动调数':d.front?'暂停可换方案':'不计分')+'</div><h2>'+d.title+'</h2><p>'+d.goal+'</p>';
+  deck.innerHTML='<div class="townKicker">沙场试演　·　第 '+d.number+' 令　·　'+(Siege.has(d.number)?'五步军令':Market.range(d.number)?'滑动调数':d.front?'暂停可换方案':'不计分')+'</div><h2>'+d.title+'</h2><p>'+d.goal+'</p>';
   const select=document.createElement('select');select.id='chooseDrill';select.setAttribute('aria-label','选择试演场景');
   select.add(new Option('换场景',-1));select.options[0].disabled=true;
-  Drill.plays.forEach(([n,name],i)=>select.add(new Option((i+1)+' · '+name+(data[n-1]?.done?' ✓':''),i)));
+  const groups=new Map();
+  for(const [i,[n,name]] of Drill.plays.entries()){
+   const r=route(n-1);
+   if(!groups.has(r)){
+    const g=document.createElement('optgroup');
+    g.label='第 '+(r+1)+' 战 · '+campaigns[r];groups.set(r,g)
+   }
+   const opt=new Option(n+' · '+name+(data[n-1]?.review?' · 复查':data[n-1]?.done?' ✓':''),i);
+   opt.dataset.mission=n;groups.get(r).append(opt)
+  }
+  for(const r of [...groups.keys()].sort((a,b)=>a-b)){
+   const g=groups.get(r);
+   g.append(...[...g.children].sort((a,b)=>a.dataset.mission-b.dataset.mission));select.append(g)
+  }
   select.value='-1';select.onchange=()=>training(Number(select.value));deck.append(select);
   Drill.controls(f,deck);
   const actions=document.createElement('div');actions.className='townActions';

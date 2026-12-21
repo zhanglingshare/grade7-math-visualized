@@ -122,7 +122,13 @@ const FieldAudio=(()=>{
   if(type==='seal'){bell(523,.105,-.2);bell(784,.1,.24,.14);return}
   if(type==='slip'){wood(.14,.1);note(184,103,.32,.12,-.1);return}
   if(type==='drill'){
-   if(r===80){drum(.22,p);wood(.15,p,.09);wood(.085,-p,.2)}
+   if([9,19,72,89,93,99].includes(r)){air(1780,370,.66,.17,p);wood(.095,-p,.145);if(r===72)bell(622,.08,p)}
+   else if([6,10,22,29,40,67,91].includes(r)){wood(.11,p);bell(361+r*3,.066,-p,.096);wood(.08,p,.21)}
+   else if([26,31,42,71,78,86,87,88].includes(r)){drum(.23,p);wood(.08,-p,.089);if(r===87)air(3380,520,.32,.245,p)}
+   else if([61,64,65,96,32].includes(r)){bell(392,.068,p);bell(523,.052,-p,.18)}
+   else if([7,35,68,69,77].includes(r)){air(1170,277,.51,.17,p);wood(.096,p,.082);wood(.071,-p,.19)}
+   else if([66,79,81,82,83,94,98,36].includes(r)){wood(.126,p);note(183,86,.29,.12,p);bell(613,.055,-p,.083)}
+   else if(r===80){drum(.22,p);wood(.15,p,.09);wood(.085,-p,.2)}
    else if(r===75){wood(.12,p);bell(534,.083,p,.09);note(110,77,.53,.1,-p)}
    else if(r===100){bell(392,.084,p);bell(587,.059,-p,.22)}
    else if(r===85){wood(.13,p);bell(871,.082,-p,.027)}

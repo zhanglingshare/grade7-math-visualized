@@ -82,7 +82,21 @@ const Watch=(()=>{
    if(o.drill){
     Drill.timeline(o,$('intel'));
     const again=document.createElement('button');again.id='showAgain';again.textContent=fault?'重查这步':'重演战果';
-    again.onclick=()=>{if(!paused)Drill.run(o,2)};$('intel').append(again)
+    again.onclick=()=>{if(!paused)Drill.run(o,2)};$('intel').append(again);
+    if(fault&&Outlands.has(idx+1)){
+     const compare=document.createElement('button');compare.id='compareFault';compare.className='back';
+     compare.textContent='看正解';
+     compare.onclick=()=>{
+      if(paused)return;
+      const drill=o.drill;
+      drill.fault=drill.fault?null:fault;
+      compare.textContent=drill.fault?'看正解':'看错招';
+      $('intel').querySelector('p').textContent=drill.fault?fault.why:records[idx].choices.find(c=>c.ok).why;
+      $('label').textContent=campaigns[route(idx)]+'　·　'+(drill.fault?'查错':'正解对照');
+      Drill.run(o,2)
+     };
+     $('intel').append(compare)
+    }
    }
   }
   function label(){$('view').textContent=o.near?'看全景':o.close}

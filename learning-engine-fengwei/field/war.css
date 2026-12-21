@@ -268,3 +268,7 @@ header button{padding:9px 10px}
 .btns:has(#counter) button{padding:5px 3px;font-size:14px}
 @media(max-width:360px){.btns:has(#counter) button{font-size:13px;min-width:23%}}
 @media(max-height:570px){#sim.orderView.equations #graph{height:120px}}
+
+#compareFault{pointer-events:auto;margin-left:8px;color:#ffe199;font:inherit;border:1px solid #ac8951;background:#16262f;padding:5px 13px;border-radius:3px;min-height:34px}
+#chooseDrill optgroup{color:#fed188;background:#172326}
+#chooseDrill option{color:#fff4d8}

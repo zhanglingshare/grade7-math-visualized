@@ -21,6 +21,7 @@ const Frontier=(()=>{
  const read=(x,step=1)=>Math.floor(x/step+1e-7)*step;
  const cap=(x,h=1)=>Math.max(0,Math.min(h,x)),fmt=x=>String(Math.round(x*100)/100);
  function sample(d){
+  if(Outlands.has(d.number))return Outlands.sample(d);
   if(Siege.has(d.number))return Siege.sample(d);
   if(Market.has(d.number))return Market.sample(d);
   const n=d.number,row=table.get(n),orig=d.after,wrong=d.fault?.index,wait=d.choice<0;
@@ -191,5 +192,5 @@ const Frontier=(()=>{
   }
   c.restore()
  }
- return {plays:[...plays,...Market.plays,...Siege.plays],sample,draw,has:n=>table.has(n)||Market.has(n)||Siege.has(n),style:n=>Siege.has(n)?Siege.style(n):Market.has(n)?Market.style(n):table.get(n).slice(9)}
+ return {plays:[...plays,...Market.plays,...Siege.plays,...Outlands.plays],sample,draw,has:n=>table.has(n)||Market.has(n)||Siege.has(n)||Outlands.has(n),style:n=>Outlands.has(n)?Outlands.style(n):Siege.has(n)?Siege.style(n):Market.has(n)?Market.style(n):table.get(n).slice(9)}
 })();
