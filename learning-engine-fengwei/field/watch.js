@@ -62,25 +62,26 @@ const Watch=(()=>{
   }
   return f
  }
- function dispatch(after=false){
+ function dispatch(after=false,fault=null){
   const o=scene();
   const slot=Drill.find(idx);
   if(slot>=0)Drill.attach(o,slot,after);
+  if(fault)o.drill.fault=fault;
   phase('dispatch');flashes=[];targets=[];steer=dest=0;
   $('name').hidden=true;$('sim').hidden=true;
-  $('label').textContent=campaigns[route(idx)]+'　·　'+(after?'战果':'两份军报已齐');
+  $('label').textContent=campaigns[route(idx)]+'　·　'+(fault?'查错':after?'战果':o.drill?.algebra?'换数演练':'两份军报已齐');
   const el=$('body');
   el.innerHTML='<h1>'+o.name+'</h1><div id="intel"></div><div class="attack"><button class="back" id="view" type="button"></button><button class="go" id="decide" type="button"></button></div>';
-  for(const msg of after?[o.drill?records[idx].choices.find(c=>c.ok).why:o.result]:reports[idx]){
+  for(const msg of fault?[fault.why]:after?[o.drill?records[idx].choices.find(c=>c.ok).why:o.result]:o.drill?.algebra?[o.drill.goal,'正式军令会换一组数。']:reports[idx]){
    const li=document.createElement('p');li.textContent=msg;$('intel').append(li)
   }
   if(o.drill&&!after)Drill.controls(o,$('intel'));
   if(after){
    const b=document.createElement('button');b.id='visitBuilt';b.textContent='入城查看 ›';
-   b.onclick=()=>City.open(o.id);$('intel').append(b);
+   b.onclick=()=>City.open(o.id);if(!fault)$('intel').append(b);
    if(o.drill){
     Drill.timeline(o,$('intel'));
-    const again=document.createElement('button');again.id='showAgain';again.textContent='重演战果';
+    const again=document.createElement('button');again.id='showAgain';again.textContent=fault?'重查这步':'重演战果';
     again.onclick=()=>{if(!paused)Drill.run(o,2)};$('intel').append(again)
    }
   }
@@ -88,7 +89,7 @@ const Watch=(()=>{
   label();
   $('view').onclick=()=>{if(!paused){o.near=!o.near;label();FieldAudio.fx('tick',o.sound)}};
   const go=$('decide');
-  go.textContent=after?'继续行军  ›':'下令 · '+o.action+'  ›';
+  go.textContent=fault?'重新下令  ›':after?'继续行军  ›':'下令 · '+o.action+'  ›';
   go.onclick=()=>{
    if(paused)return;
    if(after){const fn=o.next;o.next=null;fn()}
@@ -97,6 +98,20 @@ const Watch=(()=>{
   window.scrollTo(0,0)
  }
  function result(done,next){
+  if(!done&&Algebra.has(idx+1)){
+   const wrong=records[idx].choices.filter(v=>!v.ok);
+   const i=wrong.findIndex(v=>v.text===selected);
+   if(i>=0){
+    const btn=document.createElement('button');btn.id='outcome';btn.className='back';btn.textContent='查错';
+    btn.onclick=()=>{
+     if(paused)return;
+     const o=scene();o.next=next;o.near=false;o.full=false;o.win=0;
+     dispatch(true,{text:wrong[i].text,why:wrong[i].why,index:i})
+    };
+    $('again').after(btn)
+   }
+   return
+  }
   if(!done||review)return;
   const o=scene();
   o.full=true;o.win=0;

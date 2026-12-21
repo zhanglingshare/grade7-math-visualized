@@ -46,7 +46,7 @@ const City=(()=>{
    $('gotoSite').onclick=()=>show(last);
    if(!compare){
     const b=document.createElement('button');b.id='enterDrill';b.textContent='沙场试演　›';
-    b.onclick=()=>training(8);deck.append(b)
+    b.onclick=()=>training(Drill.find(42));deck.append(b)
    }
   }else{
    const [name,sites]=quarters[quarter],next=item.next;
@@ -80,7 +80,7 @@ const City=(()=>{
   select.value='-1';select.onchange=()=>training(Number(select.value));deck.append(select);
   Drill.controls(f,deck);
   const actions=document.createElement('div');actions.className='townActions';
-  actions.innerHTML='<button id="prevDrill">‹ 上一场</button><button id="nextDrill">下一场 ›</button><button class="townGo" id="startDrill">下令 · '+Watch.orders[key]+'</button>';
+  actions.innerHTML='<button id="prevDrill">‹ 上一场</button><button id="nextDrill">下一场 ›</button><button class="townGo" id="startDrill">'+(d.algebra?'正式下令':'下令 · '+Watch.orders[key])+'</button>';
   deck.append(actions);
   $('prevDrill').onclick=()=>training((slot+Drill.plays.length-1)%Drill.plays.length);
   $('nextDrill').onclick=()=>training((slot+1)%Drill.plays.length);

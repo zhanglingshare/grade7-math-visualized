@@ -11,11 +11,14 @@ const Drill=(()=>{
  [76,'谷口点骑','三批共 168 骑，后一批是前一批的两倍。一骑代表一队。',['每队 10 骑','每队 20 骑'],[10,20,24],0,4.8],
  [84,'行军灶台','一包两大四小。大饼每张用粉 50 克，小饼 20 克。共 45 千克怎样分粉？',['装 1 包','装 2 包'],[1,2,250],13,3.3]
  ];
- plays.push(...Routes.plays);
+ plays.push(...Routes.plays,...Algebra.plays);
  const find=key=>plays.findIndex(p=>p[0]===key+1);
  function attach(f,slot,after=false){
   const [number,title,goal,buttons,values,sound,duration]=plays[slot];
-  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:slot>=8};
+  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:slot>=8&&!Algebra.has(number),algebra:Algebra.has(number)};
+  if(f.drill.algebra&&!after&&Math.random()<.5){
+   f.drill.buttons=[buttons[1],buttons[0]];f.drill.values=[0,1,1]
+  }
   f.sound=sound;f.name=title;f.close='看近景';
   if(after)run(f,2)
  }
@@ -56,8 +59,9 @@ const Drill=(()=>{
   slider.onpointercancel=slider.onpointerup=()=>{d.dragging=false;d.update()};
   slider.oninput=()=>{
    if(paused)return;
+   const progress=Number(slider.value)/1000;
    if(d.choice<0)run(f,0);
-   d.paused=true;d.p=Number(slider.value)/1000;d.hold=0;
+   d.paused=true;d.p=progress;d.hold=0;
    if(d.route){
     const s=Routes.sample(d);
     for(const stop of s.marks)if(Math.abs(d.p-stop)<.016)d.p=stop
@@ -77,6 +81,13 @@ const Drill=(()=>{
   if(d.hold>0){d.hold-=dt;return}
   const old=d.p;
   d.time+=dt*(d.slow?.5:1);d.p=clamp((d.time-.18)/d.duration);
+  if(d.algebra){
+   if(old<.52&&d.p>=.52){
+    d.p=.52;d.time=.18+d.duration*.52;d.hold=d.duration>6?1.65:1.15;
+    FieldAudio.fx('tick',f.sound)
+   }
+   if(old<.8&&d.p>=.8)FieldAudio.fx(Algebra.state(d).ok?'seal':'slip',d.number)
+  }
   if(d.route){
    const stop=Routes.sample(d).marks.find(x=>x>old&&x<=d.p);
    if(stop>0&&old<stop&&d.p>=stop){
@@ -88,9 +99,11 @@ const Drill=(()=>{
   const beat=Math.floor(d.p*([5,d.value,4,3,4,5,3,3][d.slot]??5));
   if(d.beat===beat||!d.p)return;
   d.beat=beat;
+  if(d.algebra&&beat>=4)return;
   FieldAudio.fx('drill',d.number,beat%2?.48:-.48)
  }
  function stats(d){
+  if(d.algebra)return Algebra.state(d).lines;
   if(d.route)return Routes.sample(d).stats;
   const v=d.value||0,p=d.p,k=d.number===49?Math.max(0,Math.min(v,Math.floor(p*(v+4)-1.5))):Math.round(v*p),q=d.choice<0;
   switch(d.number){
@@ -154,6 +167,7 @@ const Drill=(()=>{
  function hud(f,c,w,h){
   const d=f.drill;if(!d)return;
   const y=f.city?$('townTop').offsetTop+$('townTop').offsetHeight+12:document.querySelector('header').offsetTop+document.querySelector('header').offsetHeight+10;
+  if(d.algebra){Algebra.draw(f,c,w,h,y);return}
   const span=Math.min(w*.95,490),left=(w-span)*.5;
   const parts=stats(d);
   if(!world)diagram(d,c,w,h,y+(d.route&&h>485?71:36));
