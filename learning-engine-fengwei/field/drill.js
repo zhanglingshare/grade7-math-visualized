@@ -11,11 +11,16 @@ const Drill=(()=>{
  [76,'谷口点骑','三批共 168 骑，后一批是前一批的两倍。一骑代表一队。',['每队 10 骑','每队 20 骑'],[10,20,24],0,4.8],
  [84,'行军灶台','一包两大四小。大饼每张用粉 50 克，小饼 20 克。共 45 千克怎样分粉？',['装 1 包','装 2 包'],[1,2,250],13,3.3]
  ];
- plays.push(...Routes.plays,...Algebra.plays);
+ plays.push(...Routes.plays,...Algebra.plays,...Frontier.plays);
  const find=key=>plays.findIndex(p=>p[0]===key+1);
  function attach(f,slot,after=false){
   const [number,title,goal,buttons,values,sound,duration]=plays[slot];
-  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:slot>=8&&!Algebra.has(number),algebra:Algebra.has(number)};
+  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:Routes.plays.some(r=>r[0]===number),front:Frontier.has(number),algebra:Algebra.has(number)};
+  if(f.drill.front&&!after){
+   const order=[0,1,2];
+   for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+   f.drill.buttons=order.map(i=>buttons[i]);f.drill.values=order.map(i=>values[i])
+  }
   if(f.drill.algebra&&!after&&Math.random()<.5){
    f.drill.buttons=[buttons[1],buttons[0]];f.drill.values=[0,1,1]
   }
@@ -32,7 +37,12 @@ const Drill=(()=>{
   const d=f.drill,bar=document.createElement('div');bar.className='drillKeys';d.controls=bar;
   for(const [i,text] of d.buttons.entries()){
    const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed','false');
-   b.onclick=()=>{if(!paused)run(f,i)};bar.append(b)
+   b.onclick=()=>{
+    if(paused)return;
+    if(d.front&&d.choice>=0&&d.choice!==i&&d.paused){
+     const p=d.p;run(f,i);d.p=p;d.time=.18+p*d.duration;d.paused=true;d.update()
+    }else run(f,i)
+   };bar.append(b)
   }
   el.append(bar);timeline(f,el)
  }
@@ -45,7 +55,7 @@ const Drill=(()=>{
    const text=d.choice<0?'试演':d.p>=1?'重播':d.paused?'继续':'暂停';
    if(b.textContent!==text)b.textContent=text;
    if(!d.dragging)slider.value=Math.round(d.p*1000);
-   const output=d.route?Routes.sample(d).clock:Math.round(100*d.p)+'%';
+   const output=d.front?(d.choice<0?'待命':Frontier.sample(d).clock):d.route?Routes.sample(d).clock:Math.round(100*d.p)+'%';
    if(label.textContent!==output)label.textContent=output;
    slider.setAttribute('aria-valuetext',label.textContent)
   };
@@ -62,8 +72,8 @@ const Drill=(()=>{
    const progress=Number(slider.value)/1000;
    if(d.choice<0)run(f,0);
    d.paused=true;d.p=progress;d.hold=0;
-   if(d.route){
-    const s=Routes.sample(d);
+   if(d.route||d.front){
+    const s=d.front?{marks:Frontier.sample(d).stops}:Routes.sample(d);
     for(const stop of s.marks)if(Math.abs(d.p-stop)<.016)d.p=stop
    }
    d.time=.18+d.duration*d.p;d.update()
@@ -81,6 +91,13 @@ const Drill=(()=>{
   if(d.hold>0){d.hold-=dt;return}
   const old=d.p;
   d.time+=dt*(d.slow?.5:1);d.p=clamp((d.time-.18)/d.duration);
+  if(d.front){
+   const s=Frontier.sample(d),stop=s.stops.find(k=>k>old&&k<=d.p);
+   if(stop){
+    d.p=stop;d.time=.18+stop*d.duration;d.hold=[50,13,63].includes(d.number)?1.42:1.08;
+    FieldAudio.fx('signal',d.number)
+   }else if(old<.9&&d.p>=.9)FieldAudio.fx(s.ok?'seal':'slip',d.number)
+  }
   if(d.algebra){
    if(old<.52&&d.p>=.52){
     d.p=.52;d.time=.18+d.duration*.52;d.hold=d.duration>6?1.65:1.15;
@@ -99,10 +116,11 @@ const Drill=(()=>{
   const beat=Math.floor(d.p*([5,d.value,4,3,4,5,3,3][d.slot]??5));
   if(d.beat===beat||!d.p)return;
   d.beat=beat;
-  if(d.algebra&&beat>=4)return;
+  if((d.front||d.algebra)&&beat>=4)return;
   FieldAudio.fx('drill',d.number,beat%2?.48:-.48)
  }
  function stats(d){
+  if(d.front)return Frontier.sample(d).lines;
   if(d.algebra)return Algebra.state(d).lines;
   if(d.route)return Routes.sample(d).stats;
   const v=d.value||0,p=d.p,k=d.number===49?Math.max(0,Math.min(v,Math.floor(p*(v+4)-1.5))):Math.round(v*p),q=d.choice<0;
@@ -167,6 +185,7 @@ const Drill=(()=>{
  function hud(f,c,w,h){
   const d=f.drill;if(!d)return;
   const y=f.city?$('townTop').offsetTop+$('townTop').offsetHeight+12:document.querySelector('header').offsetTop+document.querySelector('header').offsetHeight+10;
+  if(d.front){Frontier.draw(f,c,w,h,y);return}
   if(d.algebra){Algebra.draw(f,c,w,h,y);return}
   const span=Math.min(w*.95,490),left=(w-span)*.5;
   const parts=stats(d);

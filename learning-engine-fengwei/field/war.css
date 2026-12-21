@@ -249,3 +249,10 @@ header button{padding:9px 10px}
 
 @media(max-height:540px) and (orientation:landscape){#city.training #townDeck{background:#0b1219ed}}
 @media(max-width:349px){#townDeck:has(.drillTime) .townKicker{letter-spacing:0;font-size:11px}}
+
+.drillKeys:has(button:nth-child(3)) button{padding-inline:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.drillTime output{min-width:4.25em;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:390px){
+ .training .townKicker{font-size:11px;letter-spacing:0}
+ .training .drillKeys:has(button:nth-child(3)){gap:5px}
+}
