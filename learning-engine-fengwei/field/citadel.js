@@ -46,7 +46,7 @@ const City=(()=>{
    $('gotoSite').onclick=()=>show(last);
    if(!compare){
     const b=document.createElement('button');b.id='enterDrill';b.textContent='沙场试演　›';
-    b.onclick=()=>training(Drill.find(49));deck.append(b)
+    b.onclick=()=>training(Drill.find(33));deck.append(b)
    }
   }else{
    const [name,sites]=quarters[quarter],next=item.next;
@@ -73,7 +73,7 @@ const City=(()=>{
   $('townCompare').hidden=false;$('townCompare').setAttribute('aria-pressed','false');$('townCompare').textContent='慢放';$('townBack').textContent='‹ 全城';
   $('townLight').textContent=night?'日景':'夜景';
   pins.replaceChildren();
-  deck.innerHTML='<div class="townKicker">沙场试演　'+(slot+1)+' / '+Drill.plays.length+'　·　'+(d.front?'暂停可换方案':'不计分')+'</div><h2>'+d.title+'</h2><p>'+d.goal+'</p>';
+  deck.innerHTML='<div class="townKicker">沙场试演　'+(slot+1)+' / '+Drill.plays.length+'　·　'+(Market.range(d.number)?'滑动调数':d.front?'暂停可换方案':'不计分')+'</div><h2>'+d.title+'</h2><p>'+d.goal+'</p>';
   const select=document.createElement('select');select.id='chooseDrill';select.setAttribute('aria-label','选择试演场景');
   select.add(new Option('换场景',-1));select.options[0].disabled=true;
   Drill.plays.forEach(([n,name],i)=>select.add(new Option((i+1)+' · '+name+(data[n-1]?.done?' ✓':''),i)));
@@ -113,9 +113,33 @@ const City=(()=>{
  $('townLight').onclick=()=>{night=!night;if(f.drill){f.night=night;$('townLight').textContent=night?'日景':'夜景'}else show(view)};
  $('cityMenu').onclick=()=>open();
  $('progress').onclick=()=>open();
- $('districtTouch').onpointerdown=e=>{if(!f)return;drag={x:e.clientX,from:f.pan};e.currentTarget.setPointerCapture(e.pointerId)};
- $('districtTouch').onpointermove=e=>{if(drag&&f)f.pan=clamp(drag.from+(e.clientX-drag.x)/innerWidth*1.55,-1,1)};
- $('districtTouch').onpointerup=$('districtTouch').onpointercancel=()=>drag=null;
+ $('districtTouch').onpointerdown=e=>{
+  if(!f||paused||!e.isPrimary)return;
+  const d=f.drill,r=d&&Market.range(d.number);
+  drag={x:e.clientX,y:e.clientY,from:f.pan,id:e.pointerId,r,start:r?(d.value??Market.sample(d).pick):0};
+  e.currentTarget.setPointerCapture(e.pointerId)
+ };
+ $('districtTouch').onpointermove=e=>{
+  if(!drag||!f||drag.id!==e.pointerId||paused)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.r){f.pan=clamp(drag.from+dx/innerWidth*1.55,-1,1);return}
+  if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)drag.axis=Math.abs(dx)>=Math.abs(dy)?'value':'view';
+  if(!drag.axis)return;
+  if(drag.axis==='view'){f.pan=clamp(drag.from+dy/innerHeight*2.8,-1,1);return}
+  const [lo,hi,unit]=drag.r,d=f.drill;
+  const space=Math.max(6,Math.min(20,innerWidth/(hi-lo)*unit*.87));
+  const v=Math.min(hi,Math.max(lo,drag.start+Math.round(dx/space)*unit));
+  if(d.value===v&&d.p===1)return;
+  const previous=drag.last??drag.start;drag.last=v;
+  d.values[3]=v;d.choice=3;d.value=v;d.p=1;d.time=.18+d.duration;d.hold=0;d.paused=true;
+  for(let i=0;i<3;i++)d.controls.children[i].setAttribute('aria-pressed',String(d.values[i]===v));
+  Market.remember(d,previous);d.update();if(!drag.beep||e.timeStamp-drag.beep>86){FieldAudio.fx('tick',f.sound);drag.beep=e.timeStamp}
+ };
+ $('districtTouch').onpointerup=$('districtTouch').onpointercancel=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(e.type==='pointerup'&&drag.axis==='value'&&f?.drill)FieldAudio.fx(Market.sample(f.drill).ok?'seal':'slip',f.drill.number);
+  drag=null
+ };
  function draw(dt){
   const [c,w,h]=surface(fx);
   if($('townAudio').textContent!==$('sound').textContent)$('townAudio').textContent=$('sound').textContent;

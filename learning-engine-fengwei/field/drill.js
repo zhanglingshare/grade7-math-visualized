@@ -15,7 +15,7 @@ const Drill=(()=>{
  const find=key=>plays.findIndex(p=>p[0]===key+1);
  function attach(f,slot,after=false){
   const [number,title,goal,buttons,values,sound,duration]=plays[slot];
-  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:Routes.plays.some(r=>r[0]===number),front:Frontier.has(number),algebra:Algebra.has(number)};
+  f.drill={adjustable:!!f.city&&!!Market.range(number),number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:Routes.plays.some(r=>r[0]===number),front:Frontier.has(number),algebra:Algebra.has(number)};
   if(f.drill.front&&!after){
    const order=[0,1,2];
    for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -39,7 +39,7 @@ const Drill=(()=>{
    const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed','false');
    b.onclick=()=>{
     if(paused)return;
-    if(d.front&&d.choice>=0&&d.choice!==i&&d.paused){
+    if(d.front&&d.choice>=0&&d.choice!==i&&d.paused&&d.p<1){
      const p=d.p;run(f,i);d.p=p;d.time=.18+p*d.duration;d.paused=true;d.update()
     }else run(f,i)
    };bar.append(b)
@@ -52,6 +52,7 @@ const Drill=(()=>{
   const [b,slider,label]=bar.children;
   d.bar=bar;el.append(bar);
   d.update=()=>{
+   if(d.number===60)Market.remember(d);
    const text=d.choice<0?'试演':d.p>=1?'重播':d.paused?'继续':'暂停';
    if(b.textContent!==text)b.textContent=text;
    if(!d.dragging)slider.value=Math.round(d.p*1000);
@@ -94,7 +95,7 @@ const Drill=(()=>{
   if(d.front){
    const s=Frontier.sample(d),stop=s.stops.find(k=>k>old&&k<=d.p);
    if(stop){
-    d.p=stop;d.time=.18+stop*d.duration;d.hold=[50,13,63].includes(d.number)?1.42:1.08;
+    d.p=stop;d.time=.18+stop*d.duration;d.hold=[50,13,63,23,30,60].includes(d.number)?1.42:1.08;
     FieldAudio.fx('signal',d.number)
    }else if(old<.9&&d.p>=.9)FieldAudio.fx(s.ok?'seal':'slip',d.number)
   }

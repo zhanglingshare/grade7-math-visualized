@@ -1514,6 +1514,253 @@ function init(canvas){
    }
    d.tags=[];
    group(0,0,n===5?-4.46:-4,n===5?.88:1);
+   if(Market.has(n)){
+    const bronze='#a5612a',steel='#96afc1',wine='#94342a',ink='#36455a',sky='#37769a',silk='#f6ce8e';
+    function coins(x,z,count,color=gold,y=.11){
+     for(let j=0;j<count;j++){
+      const a=x+floor(j/8)*.53-.25,h=y+(j%8)*.099;
+      m(log,j%2?brass:color,a,h,z,.51,.093,.51);m(box,bronze,a,h+.059,z,.13,.01,.13)
+     }
+    }
+    function post(x,y,z,h){
+     m(log,wood,x,y+h/2,z,.17,h,.17);
+     m(log,brass,x,y+h-.13,z,.19,.12,.19)
+    }
+    function armor(x,y,z,col,ph){
+     group(x,y,z,1,ph);
+     m(rock,wood,0,.16,0,1.25,.31,1);
+     post(0,0,0,2.31);bar(wood,-.89,1.91,0,.89,1.91,0,.16);
+     m(rock,col,0,1.52,0,1.31,1.34,.83,PI);
+     m(rock,ink,0,.75,0,1.65,.71,1.02);
+     for(let j=0;j<5;j++){
+      for(let i=-2;i<=2;i++){
+       const k=i*.217,h=1.99-j*.214;
+       m(box,j%2?col:ink,k,h,.41-.32*k*k,.202,.197,.105,0,k*.39);
+       m(ball,gold,k,h+.042,.47-.32*k*k,.047,.047,.047)
+      }
+     }
+     for(const a of sides){
+      m(rock,col,.7*a,1.87,0,.62,.59,.84,0,0,a*.22);
+      m(log,brass,.7*a,1.64,0,.65,.052,.81,0,0,a*.22)
+     }
+     m(box,bronze,0,1.02,.46,1.23,.14,.103);m(gem,gold,0,1.02,.55,.23,.23,.15);
+     m(ball,iron,0,2.49,0,.92,.85,.94);m(log,col,0,2.42,0,1.02,.135,1.01);
+     m(tip,brass,0,2.95,0,.27,.47,.27);
+     m(gem,wine,0,3.15,-.2,.26,.32,.79,.3);pop()
+    }
+    if(n===34){
+     for(const a of sides){turret(a*3.51,0,-4.49,.56,2,true);banner(a*2.27,2.97,-3.5,1.68,a<0?red:blue,1,true)}
+     for(let j=0;j<v.total;j++){
+      const heavy=j<v.h,k=heavy?j:j-v.h,side=heavy?-1:1;
+      const arrived=heavy?k<v.sent:k<v.rest,lead=heavy?fade(0,.44):fade(.44,1);
+      const u=wait?1:limit((lead*(heavy?v.h:v.l)-k)*2.4);
+      const cols=heavy&&v.h>12||!heavy&&v.l>12?4:3;
+      const x=side*1.83+(k%cols-(cols-1)/2)*(cols===3?1.02:.81),z=1.73-floor(k/cols)*1.03-(1-u)*3.55;
+      if(!wait&&!arrived&&u===0)continue;
+      group(x,0,z,.78,.17*side,-.25*(1-u));
+      walker(heavy?red:blue,lead*18+j,'guard',1);
+      if(heavy){
+       m(box,wine,0,.72,.46,1.04,1.34,.21);
+       for(const a of sides)m(box,brass,.48*a,.72,.59,.07,1.38,.067);
+       m(box,gold,0,.79,.58,.48,.46,.06,0,0,PI/4)
+      }else{
+       m(log,sky,0,.82,.48,1.08,.17,1.08,PI/2);m(log,steel,0,.82,.59,.82,.06,.82,PI/2);m(gem,brass,0,.82,.66,.32,.32,.23)
+      }
+      pop()
+     }
+     pin(wait?'重盾':labels[0],-1.78,1.95,-1.97,hot);pin(wait?'轻盾':labels[1],1.78,1.95,-1.97,ice)
+    }else if(n===60){
+     for(let k=-2;k<=2;k++)home(k*3.37,-5.76,.84,0,true);
+     for(const a of sides){
+      const x=a*2.12,col=a<0?wine:sky;
+      m(box,wood,x,.52,.03,3.02,.92,1.12);m(box,clay,x,1.04,0,3.12,.13,1.3);
+      for(const b of sides)post(x+b*1.4,0,-.86,3.46);
+      bar(wood,x-1.63,3.27,-.86,x+1.63,3.27,-.86,.12);
+      const len=wait?1.86:.96+1.23*pace(.08,.6);
+      for(let j=0;j<12;j++){
+       const z=-.8+.36*sin(j*.24)+.082*sin(t*3-j*.32),y=3.2-j*len/12;
+       m(box,j===0||j===11?col:paper,x,y,z,2.49,.03+len/12,.062);
+       m(box,col,x,y,z+.045,.11,.03+len/12,.04)
+      }
+      for(let j=0;j<6;j++)m(box,j%2?col:silk,x+(j-2.5)*.51,3.54,-.49,.514,.12,1.55,.24);
+      person(x+.79*a,.93,a+4,-a*1.44,0,false,false,'serve');
+      coins(x,.31,Math.round((a<0?s.a:s.b)*.125*pace(.21,.87)),gold,1.17);
+      pin(a<0?(wait?'甲 · 满减':labels[0]):(wait?'乙 · 折扣':labels[1]),x,2.23,.23,a<0?hot:ice)
+     }
+     if(!wait)pin(v.cut?'减 '+v.cut+' 钱':'未满减',-2.28,1.09,1.31,v.cut?glint:snow);
+     person(-.52+1.08*pace(.3,.86),1.3,5,.44,0,q>.3&&q<.86,false)
+    }else if(n===23){
+     eaves(0,3.91,-3.67,10,2.75);m(box,'#582b22',0,1.62,-4,9,3.24,.37);
+     for(let j=-3;j<=3;j++)post(1.43*j,0,-3.28,3.74);
+     for(const a of sides){
+      const x=1.89*a,r=pace(a<0?0:.35,a<0?.38:.69);
+      m(log,slate,x,.19,-.28,2.8,.38,2.8);
+      armor(x,.38,-.28,a<0?wine:sky,a*(1-r)*.85+.11*sin(t));
+      firePit(a*3.46,1.08,-.6,.93);
+      coins(x,1.39,Math.round((a<0?s.a:s.b)/10*r));
+      pin(r>.96?labels[a<0?0:1]:a<0?'赚 '+(orig?25:20)+'%':'亏 '+(orig?25:20)+'%',x,1.05,.84,a<0?hot:ice)
+     }
+     if(q>.69)pin('实收 '+2*v.price+' 两',0,2.32,-1.94)
+    }else if(n===30){
+     for(const a of sides){
+      const x=a*2.36,size=a<0?v.last:pick;
+      home(x,-5.22,.74,a*.1);tree(x+a*1.28,-3.23,.69);
+      m(box,'#836138',x,.04,-.56,2.93,.12,5.12);
+      fence(x-1.47,2.11,2.94,5);
+      for(let j=0;j<size;j++){
+       const X=x+(j%4-1.5)*.72,Z=1.68-floor(j/4)*4.95/Math.ceil(size/4),depth=4.79/Math.ceil(size/4);
+       m(box,a<0?'#a8a151':'#dcb53c',X,.135,Z-depth*.39,.68,.092,depth*.94);
+       for(let k=0;k<8;k++){
+        const xx=X+(k%4-1.5)*.152,zz=Z-depth*.67*floor(k/4),h=.16+(a<0?.34:.51)*(wait?.94:pace(0,.55))+.05*sin(k+t*2+j);
+        bar(leaf,xx,.13,zz,xx+.046*sin(t*2+j),h,zz,.044);
+        m(gem,a<0?'#f0c864':'#ffdb39',xx,h,zz,.181,.183,.162)
+       }
+      }
+      pin(wait?(a<0?'去年':'今年'):(a<0?'去年 '+v.old:'今年 '+v.now)+'%',x,1.57,-1.58,a<0?hot:ice)
+     }
+     for(let j=0;j<2;j++){
+      const z=.63-j*1.4,amount=s.b>s.a?(j===0?1:s.a/s.b):(j===0?s.b/s.a:1);
+      m(log,wood,0,.33,z,1.18,.66,1.18);
+      const h=.04+amount*pace(.52,1)*.84;m(log,brass,0,.66+h/2,z,1.1,h,1.1)
+     }
+     if(q>.65)pin((s.b<s.a?'减产 ':'增产 ')+Math.abs(s.b-s.a)+' 千克',0,1.74,.36)
+    }else if(n===57){
+     bank(4.7,0,9.38,25,'#a89b64');
+     for(let j=-3;j<4;j++){pine(3.79,.32,j*1.91,1.68+random(j));post(.14,.32,j*1.13,1.03)}
+     m(box,sand,1.97,.36,-1,2.43,.13,14.6);
+     const move=pace(.15,.92);
+     group(-1.97,0,1.09-3.31*move,.65);boat(blue,3);pop();
+     group(1.86,.42,.52-move*3.17,.76);cart(q*8,false,red,true);
+     for(let j=0;j<Math.ceil(v.land/v.total*16);j++)pack((j%3-1)*.49,1.19+floor(j/12)*.5,(floor(j/3)%4-1.5)*.53,.46,brass);pop();
+     for(let j=0;j<Math.ceil(v.water/v.total*16);j++)pack(-1.96+(j%3-1)*.41,.78+floor(j/9)*.4,1.09-move*3.31+(floor(j/3)%3-1)*.43,.36,brass);
+     pin(q<.48?'水路 '+v.water:labels[0],-1.93,2.04,.93,ice);pin(q<.48?'陆路 '+v.land:labels[1],1.86,2.04,.93,hot)
+    }else if(n===33){
+     group(0,0,-5.57,.71);gate(0,.6);pop();
+     const size=orig?12:5;
+     for(const a of sides){
+      const count=(a<0?v.arch:v.sword)/size;
+      for(let j=0;j<count;j++){
+       const extra=j>=v.sword/size,u=pace(.08,.53);
+       const x=a*(.48+(j%4)*.71+(.82*(1-u)))+(extra?.68*pace(.53,1):0),z=-2.76+floor(j/4)*.98;
+       group(x,.03,z,.55,PI+a*(1-u)*.56);walker(a<0?red:blue,u*12+j,a<0?'bow':'guard');pop();
+       if(extra&&q>.52)m(log,gold,x,.038,z,.68,.028,.68)
+      }
+     }
+     pin(labels[0],-1.78,1.58,-2.65,hot);pin(labels[1],1.78,1.58,-2.65,ice);
+     pin('每队 '+size+' 人',.28,.78,1.67)
+    }
+    else if(n===24){
+     for(const a of sides){
+      m(rock,slate,a*3.12,.74,-1.38,1.97,1.49,1.92);
+      firePit(a*3.12,1.77,-1.38,1.26);
+      for(let j=0;j<6;j++){
+       const x=a*(.65+j*.6);
+       bar(wood,x,0,-3.2,x+a*.46,3.31,-3.2,.081);m(tip,steel,x+a*.46,3.51,-3.2,.21,.48,.19)
+      }
+     }
+     m(box,wood,0,.46,-.33,4.47,.91,1.5);
+     m(box,wine,0,.95,-.33,4.71,.14,1.66);
+     for(const a of sides)post(1.14*a,1.01,-.3,.73);
+     group(0,1.63+pace(0,.42)*.9,-.21,1,0,0,.14*sin(q*PI));
+     m(box,bronze,-1.51,0,0,1.01,.2,.22);m(box,gold,-1.03,.01,0,.14,.76,.31);
+     for(let i=0;i<7;i++)m(box,ink,-1.96+.132*i,0,0,.078,.223,.23);
+     m(box,steel,.47,.1,0,2.93,.42,.18);
+     m(box,paper,.47,-.079,.07,2.93,.083,.084);
+     m(tip,steel,2.12,.13,0,.49,.58,.16,0,0,-PI/2);pop();
+     for(let j=0;j<3;j++){
+      const val=[v.paid,v.tag,v.cost][j],show=j===0||q>=(j===1?.4:.7);
+      if(show){
+       coins((j-1)*2,1.21,Math.round(val/12));
+       pin(['成交 ','标价 ','成本 '][j]+val,(j-1)*2,1.63,1.34,j===2?ice:hot)
+      }
+     }
+    }else if(n===55){
+     for(const a of sides){
+      const x=1.96*a,num=a<0?v.m:v.k;
+      tent(x,-4.6,.94,a<0?red:blue);
+      for(let j=0;j<num;j++){
+       const z=1.48-j*1.06;
+       person(x+a*.48,z,j+1,a*1.57,0,false,false,'serve');
+       m(box,wood,x-a*.52,.34,z,1.1,.71,.88);
+       for(let k=0;k<4;k++){
+        const u=pace(.16+j*.055,.58+j*.067);
+        const h=.085+.13*(a<0?s.a:s.b)/Math.max(s.a,s.b);
+        m(box,a<0?'#a14b27':'#346f97',lerp(.23*a,x-a*.54,u),.78+k*h+.53*sin(PI*u),lerp(-3.38,z,u),.66,h*.89,.58)
+       }
+      }
+      pin(q<.48?(a<0?v.first:v.second)+' 件':labels[a<0?0:1],x,1.93,-1.46,a<0?hot:ice)
+     }
+    }else if(n===59){
+     for(const a of sides){
+      bank(a*6.05,-1,6.3,18,'#9d9c63');
+      group(a*4.28,.34,-2.68,.56);home(0,0,1,-a*.73,true);pop();
+      post(a*3.14,.37,-.85,1.9);banner(a*3.14,2.29,-.85,.97,a<0?red:blue,1,true)
+     }
+     const u=(1-cos(q*TAU*1.5))/2,X=-2.51+u*5.02;
+     bar(rope,-3.13,1.36,-.85,3.13,1.36,-.85,.068);
+     group(X,.15+.055*sin(t*2.6),-.78,.93);
+     for(let j=0;j<10;j++)m(log,clay,0,.08,j*.193-.87,.218,2.18,.218,0,0,PI/2);
+     for(const a of sides){post(a*.83,.12,0,1.31);group(a*.37,.18,.29,.64,PI/2);walker(blue,0,'foot');pop()}
+     pop();
+     for(let j=0;j<2;j++){
+      const z=1.06+j*.64,cap=j?v.k:v.m;
+      m(box,wood,0,.21,z,6.9,.24,.55);
+      for(let k=0;k<v.total;k++)m(box,k>=v.times?slate:k<cap?jade:gold,-3.22+k*6.44/(v.total-1),.39,z,5.4/v.total,.18,.36)
+     }
+     pin(labels[0],-1.96,1.48,-2.16,hot);pin(labels[1],1.96,1.48,-2.16,ice);
+     pin('金色为超额次数',0,1.14,.54)
+    }else if(n===25){
+     for(let j=-3;j<=3;j++)pine(j*1.47,0,-4.64,2.35+random(j)*1.54);
+     for(const a of sides){
+      const x=1.98*a;
+      const bundles=Math.ceil((a<0?v.before:v.after)/20);
+      for(let j=0;j<bundles;j++){
+       const u=a<0?1:pace(.06+j*.04,.36+j*.05);
+       const z=-1.94+floor(j/4)*1.16;
+       group(x+(j%4-1.5)*.72,(1-u)*1.8,z,.61,0,0,0);
+       for(let k=0;k<10;k++){
+        const b=k*.1,B=b+.1;
+        bar(wood,.54*sin(PI*b),.21+3*b,0,.54*sin(PI*B),.21+3*B,0,.096)
+       }
+       bar(silk,0,.21,0,0,3.21,0,.028);pop()
+      }
+      post(x-1.56,0,-1.58,1.85);post(x+1.55,0,-1.58,1.85);bar(wood,x-1.56,.92,-1.58,x+1.55,.92,-1.58,.16);
+      pin(a<0?'每条 5 钱':'每条 4 钱',x,2.42,-1.84,a<0?hot:ice);
+      if(q>.38)pin(labels[a<0?0:1],x,.86,1.02,a<0?hot:ice)
+     }
+     for(let j=0;j<3;j++)person((j-1)*1.22,1.38,j+4,0,0,false,true,'cart')
+    }else if(n===56){
+     bank(0,-6.2,18,4.61);group(0,.35,-5.7,.78);home(0,0,1.51,0,true);pop();
+     for(let k=0;k<2;k++){
+      const x=k?1.75:-1.89,z=k?-1.07:.05;
+      group(x,0,z+(k?pace(.48,1):pace(0,.48))*.84,k?.87:.58,k?-.41:.27);boat(k?blue:red,k);pop();
+      pin(k?labels[1]:labels[0],x,1.09,1.89,k?ice:hot);
+      pin((k?'大舟 ':'小舟 ')+(k?v.big:pick)+' 两',x,2.17,-1.16,k?ice:hot)
+     }
+    }else if(n===62){
+     for(let a of sides){tent(a*3.28,-2.55,.85,wine);pine(4.03*a,0,-.86,3.74)}
+     for(let j=-4;j<=4;j++)pine(j*1.03,0,-5.74,3+random(j)*1.83);
+     for(let j=0;j<12;j++)m(rock,slate,1.31*sin(j*PI/6),.21,1.31*cos(j*PI/6),.78,.53,.74);
+     for(const a of sides){
+      firePit(a*.63,.45,0,.96);bar(wood,1.99*a,0,0,.73*a,3.51,0,.14);
+      bar(iron,.86*a,3.21,0,1.18*a,1.4,0,.056)
+     }
+     bar(wood,-1.37,3.19,0,1.37,3.19,0,.134);
+     m(rock,iron,0,1.17,0,2.46,1.04,2.46,PI);
+     m(log,'#84afc4',0,1.68,0,2.48,.045,2.48);
+     for(let j=0;j<17;j++){
+      const u=fract(j*.38+t*.62),a=j*1.89,w=.09+.22*u;
+      m(gem,'#d8e6ea',sin(a)*.69+u*.18,1.71+u*v.temp*.035,cos(a)*.7,w,w,w)
+     }
+     const x=2.65,scale=.059;
+     post(x,0,1.12,3.48);
+     m(box,red,x,v.temp*scale/2,1.29,.22,v.temp*scale,.2);
+     for(let j=0;j<=10;j++)m(box,j*5===v.goal?gold:paper,x+.19,j*5*scale+.08,1.31,.18,.034,.04);
+     pin(labels[0],0,2.31,.54,hot);pin(labels[1],x,v.goal*scale+.26,1.32,ice)
+    }
+    pop();return
+   }
+
    if(n===50){
     // 两队共享一条路，相遇后在地面标出仍待走完的两段。
     for(const a of sides){
@@ -2730,7 +2977,7 @@ function init(canvas){
   }
   env.scroll.value=out?(out.kind==='I'?clock*5.6:0):theater<6?run:0;
   env.zone.value=out&&[3,11,17,18].includes(theater)?('ABHI'.includes(out.kind)?3:2):theater===18?3:region;
-  if(townState){env.scroll.value=0;env.zone.value=(townState.drill?.front?[28,20,58].includes(townState.drill.number):townState.drill?.algebra?[15,74].includes(townState.drill.number):[-1,5,6].includes(townState.id)||townState.drill?.number===52)?3:2}
+  if(townState){env.scroll.value=0;env.zone.value=(townState.drill?.front?[28,20,58,56,57,59].includes(townState.drill.number):townState.drill?.algebra?[15,74].includes(townState.drill.number):[-1,5,6].includes(townState.id)||townState.drill?.number===52)?3:2}
   if((townState||region!==1)&&env.shadows.value){
    plane.mesh.visible=false;scene.overrideMaterial=shadowPass;
    engine.setRenderTarget(depthRT);engine.setClearColor(0xffffff,1);

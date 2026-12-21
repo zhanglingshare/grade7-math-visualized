@@ -21,6 +21,7 @@ const Frontier=(()=>{
  const read=(x,step=1)=>Math.floor(x/step+1e-7)*step;
  const cap=(x,h=1)=>Math.max(0,Math.min(h,x)),fmt=x=>String(Math.round(x*100)/100);
  function sample(d){
+  if(Market.has(d.number))return Market.sample(d);
   const n=d.number,row=table.get(n),orig=d.after,wrong=d.fault?.index,wait=d.choice<0;
   const pick=orig?(d.fault?row[6][wrong]:row[5]):(d.value??row[4][0]);
   const p=d.p, t=cap(p/.9), A=orig?1:0;
@@ -160,11 +161,14 @@ const Frontier=(()=>{
   text(s.title,w/2,y+H*.25,small?12:14,'#eac78c');
   text(s.msg,w/2,y+H*.66,small?15:Math.min(20,Math.max(15,(width-22)/s.msg.length)),s.finish?color:d.fault?'#ffba8f':'#fff8ea');
   c.fillStyle=color;c.fillRect(x,y+H-2,width*d.p,2);
+  const ruler=!!(d.prices?.size&&s.finish&&h>=550);
+  if(ruler)Market.showPrices(d,c,x,y+H+1,width);
+  const extra=ruler?40:0;
   if(world){
    const seen=[];
    for(const mark of d.tags||[]){
     c.font='600 14px system-ui';
-    const m=c.measureText(mark.text).width+15,X=Math.max(m/2+3,Math.min(w-m/2-3,mark.x));let Y=Math.max(y+H+16,mark.y);
+    const m=c.measureText(mark.text).width+15,X=Math.max(m/2+3,Math.min(w-m/2-3,mark.x));let Y=Math.max(y+H+16+extra,mark.y);
     for(const tag of seen)if(Math.abs(tag.x-X)<(tag.w+m)/2+3&&Math.abs(tag.y-Y)<26)Y=tag.y+27;
     if(Y+12>=h)continue;
     seen.push({x:X,y:Y,w:m});
@@ -173,8 +177,8 @@ const Frontier=(()=>{
    }
   }else{
    const bottom=(f.city?$('townDeck'):$('panel')).getBoundingClientRect().top;
-   const mid=(Math.min(bottom,h)+y+H)/2;
-   if(bottom-y-H>82){
+   const mid=(Math.min(bottom,h)+y+H+extra)/2;
+   if(bottom-y-H-extra>82){
     c.fillStyle='#0b1821e8';c.fillRect(x,mid-40,width,80);
     s.bars.forEach((value,j)=>{
      const Y=mid-16+j*34,col=j?'#88cfff':'#ffbe83';
@@ -186,5 +190,5 @@ const Frontier=(()=>{
   }
   c.restore()
  }
- return {plays,sample,draw,has:n=>table.has(n),style:n=>table.get(n).slice(9)}
+ return {plays:[...plays,...Market.plays],sample,draw,has:n=>table.has(n)||Market.has(n),style:n=>Market.has(n)?Market.style(n):table.get(n).slice(9)}
 })();
