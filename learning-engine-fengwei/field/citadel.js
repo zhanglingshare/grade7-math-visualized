@@ -46,7 +46,7 @@ const City=(()=>{
    $('gotoSite').onclick=()=>show(last);
    if(!compare){
     const b=document.createElement('button');b.id='enterDrill';b.textContent='沙场试演　›';
-    b.onclick=()=>training();deck.append(b)
+    b.onclick=()=>training(8);deck.append(b)
    }
   }else{
    const [name,sites]=quarters[quarter],next=item.next;
@@ -74,6 +74,10 @@ const City=(()=>{
   $('townLight').textContent=night?'日景':'夜景';
   pins.replaceChildren();
   deck.innerHTML='<div class="townKicker">沙场试演　'+(slot+1)+' / '+Drill.plays.length+'　·　不计分</div><h2>'+d.title+'</h2><p>'+d.goal+'</p>';
+  const select=document.createElement('select');select.id='chooseDrill';select.setAttribute('aria-label','选择试演场景');
+  select.add(new Option('换场景',-1));select.options[0].disabled=true;
+  Drill.plays.forEach(([n,name],i)=>select.add(new Option((i+1)+' · '+name+(data[n-1]?.done?' ✓':''),i)));
+  select.value='-1';select.onchange=()=>training(Number(select.value));deck.append(select);
   Drill.controls(f,deck);
   const actions=document.createElement('div');actions.className='townActions';
   actions.innerHTML='<button id="prevDrill">‹ 上一场</button><button id="nextDrill">下一场 ›</button><button class="townGo" id="startDrill">下令 · '+Watch.orders[key]+'</button>';
@@ -93,7 +97,7 @@ const City=(()=>{
  }
  function close(){
   f=null;drag=null;root.hidden=true;$('game').classList.remove('visiting');
-  if(['#city','#drill'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  if(location.hash==='#city'||location.hash.startsWith('#drill'))history.replaceState(null,'',location.pathname+location.search);
   window.scrollTo(0,startY);last=0
  }
  function back(){if(view===-1)close();else show()}

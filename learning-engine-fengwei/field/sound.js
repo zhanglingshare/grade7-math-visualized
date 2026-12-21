@@ -119,7 +119,10 @@ const FieldAudio=(()=>{
   if(!enabled||!ac||blocked)return;
   const k=kinds[r],metal=['forge','chain','star'].includes(k),sea=k==='port'||k==='oar';
   if(type==='drill'){
-   if(r===27){air(3520,750,.31,.38,p);wood(.29,-p,.22)}
+   if([16,17,18].includes(r)){air(1890,470,.56,.23,p);wood(.077,-p,.11)}
+   else if([1,2,46].includes(r)){wood(.14,p);wood(.095,p,.095);note(152,81,.18,.12,p)}
+   else if([14,51,52].includes(r)){wood(.14,p);bell(507,.046,p,.06)}
+   else if(r===27){air(3520,750,.31,.38,p);wood(.29,-p,.22)}
    else if(r===92){bell(658,.12,p);bell(983,.048,-p,.12)}
    else if(r===97){air(1800,640,.23,.21,p);air(1430,490,.25,.19,p,.13)}
    else if(r===54){wood(.2,p);bell(914,.14,p,.027)}

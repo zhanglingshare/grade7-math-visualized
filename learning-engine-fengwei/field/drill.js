@@ -11,16 +11,17 @@ const Drill=(()=>{
  [76,'谷口点骑','三批共 168 骑，后一批是前一批的两倍。一骑代表一队。',['每队 10 骑','每队 20 骑'],[10,20,24],0,4.8],
  [84,'行军灶台','一包两大四小。大饼每张用粉 50 克，小饼 20 克。共 45 千克怎样分粉？',['装 1 包','装 2 包'],[1,2,250],13,3.3]
  ];
+ plays.push(...Routes.plays);
  const find=key=>plays.findIndex(p=>p[0]===key+1);
  function attach(f,slot,after=false){
   const [number,title,goal,buttons,values,sound,duration]=plays[slot];
-  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after};
+  f.drill={number,title,goal,buttons,values,slot,duration,choice:-1,time:0,p:0,after,intro:0,route:slot>=8};
   f.sound=sound;f.name=title;f.close='看近景';
   if(after)run(f,2)
  }
  function run(f,choice){
   const d=f.drill;
-  d.choice=choice;d.value=d.values[choice];d.time=0;d.p=0;d.beat=-1;
+  d.choice=choice;d.value=d.values[choice];d.time=0;d.p=0;d.beat=-1;d.paused=false;d.hold=0;d.update?.();
   if(d.controls)for(let i=0;i<d.controls.children.length;i++)d.controls.children[i].setAttribute('aria-pressed',String(choice===i));
   FieldAudio.fx('tick',f.sound)
  }
@@ -30,17 +31,67 @@ const Drill=(()=>{
    const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed','false');
    b.onclick=()=>{if(!paused)run(f,i)};bar.append(b)
   }
-  el.append(bar)
+  el.append(bar);timeline(f,el)
+ }
+ function timeline(f,el){
+  const d=f.drill,bar=document.createElement('div');
+  bar.className='drillTime';bar.innerHTML='<button type="button" aria-label="播放或暂停试演"></button><input type="range" min="0" max="1000" step="1" value="0" aria-label="拖动查看试演过程"><output></output>';
+  const [b,slider,label]=bar.children;
+  d.bar=bar;el.append(bar);
+  d.update=()=>{
+   const text=d.choice<0?'试演':d.p>=1?'重播':d.paused?'继续':'暂停';
+   if(b.textContent!==text)b.textContent=text;
+   if(!d.dragging)slider.value=Math.round(d.p*1000);
+   const output=d.route?Routes.sample(d).clock:Math.round(100*d.p)+'%';
+   if(label.textContent!==output)label.textContent=output;
+   slider.setAttribute('aria-valuetext',label.textContent)
+  };
+  b.onclick=()=>{
+   if(paused)return;
+   if(d.choice<0||d.p>=1)run(f,Math.max(0,d.choice));
+   else d.paused=!d.paused;
+   d.update()
+  };
+  slider.onpointerdown=()=>{d.paused=true;d.dragging=true;d.update()};
+  slider.onpointercancel=slider.onpointerup=()=>{d.dragging=false;d.update()};
+  slider.oninput=()=>{
+   if(paused)return;
+   if(d.choice<0)run(f,0);
+   d.paused=true;d.p=Number(slider.value)/1000;d.hold=0;
+   if(d.route){
+    const s=Routes.sample(d);
+    for(const stop of s.marks)if(Math.abs(d.p-stop)<.016)d.p=stop
+   }
+   d.time=.18+d.duration*d.p;d.update()
+  };
+  d.update()
  }
  function tick(f,dt){
-  const d=f.drill;if(!d||d.choice<0||d.p>=1)return;
+  const d=f.drill;
+  if(!d||d.paused||d.dragging)return;
+  if(d.choice<0){
+   if(d.route&&f.city&&(d.intro+=dt)>1.25)run(f,0);
+   return
+  }
+  if(d.p>=1)return;
+  if(d.hold>0){d.hold-=dt;return}
+  const old=d.p;
   d.time+=dt*(d.slow?.5:1);d.p=clamp((d.time-.18)/d.duration);
-  const beat=Math.floor(d.p*([5,d.value,4,3,4,5,3,3][d.slot]));
+  if(d.route){
+   const stop=Routes.sample(d).marks.find(x=>x>old&&x<=d.p);
+   if(stop>0&&old<stop&&d.p>=stop){
+    d.p=stop;d.time=.18+stop*d.duration;d.hold=1.05;
+    FieldAudio.fx('tick',f.sound)
+   }
+  }
+  d.update?.();
+  const beat=Math.floor(d.p*([5,d.value,4,3,4,5,3,3][d.slot]??5));
   if(d.beat===beat||!d.p)return;
   d.beat=beat;
   FieldAudio.fx('drill',d.number,beat%2?.48:-.48)
  }
  function stats(d){
+  if(d.route)return Routes.sample(d).stats;
   const v=d.value||0,p=d.p,k=d.number===49?Math.max(0,Math.min(v,Math.floor(p*(v+4)-1.5))):Math.round(v*p),q=d.choice<0;
   switch(d.number){
    case 49:return ['甲车 '+(90-k)+' 袋','乙车 '+(40+k)+' 袋','相差 '+(50-2*k)+' 袋'];
@@ -62,7 +113,7 @@ const Drill=(()=>{
   c.fillStyle='#0b171df0';c.fillRect(-173,-76,346,152);
   const jade='#73d1bd',gold='#ffc675',grey='#71685d',brick='#d46b47';
   const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
-  if(n===92){
+  if(d.route){Routes.diagram(Routes.sample(d),c)}else if(n===92){
    const count=p<.32?3:6,x=24-Math.round((24-v)*clamp((p-.43)/.57));
    const a=(count*x-72)/72*.16;
    path(c,0,-22,-14,51,gold,4);path(c,0,-22,14,51,gold,4);
@@ -105,10 +156,15 @@ const Drill=(()=>{
   const y=f.city?$('townTop').offsetTop+$('townTop').offsetHeight+12:document.querySelector('header').offsetTop+document.querySelector('header').offsetHeight+10;
   const span=Math.min(w*.95,490),left=(w-span)*.5;
   const parts=stats(d);
-  if(!world)diagram(d,c,w,h,y+36);
+  if(!world)diagram(d,c,w,h,y+(d.route&&h>485?71:36));
   c.save();c.fillStyle='#0e191ee8';c.fillRect(left,y,span,36);
   for(let j=0;j<3;j++)print(c,parts[j],left+span*(j+.5)/3,y+18,j===2?'#ffda8a':'#fff4dc',Math.min(15,span/(3.1*Math.max(7,parts[j].length))));
+  if(d.route&&h>485){
+   const msg=Routes.sample(d).cue;
+   c.font='600 14px system-ui';const a=c.measureText(msg).width+22;
+   c.fillStyle='#111a20cf';c.fillRect((w-a)/2,y+42,a,26);print(c,msg,w/2,y+55,'#ffdfa5',14)
+  }
   c.fillStyle='#efbb6b';c.fillRect(left,y+35,d.p*span,2);c.restore()
  }
- return {plays,find,attach,controls,tick,hud,stats}
+ return {plays,find,attach,run,timeline,controls,tick,hud,stats}
 })();

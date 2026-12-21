@@ -213,3 +213,39 @@ header button{padding:9px 10px}
 }
 
 #showAgain{pointer-events:auto;font-size:14px;padding:7px 4px;margin-left:18px;color:#ffdb94;border-bottom:1px solid #937245}
+
+#chooseDrill{position:absolute;right:5%;top:12px;max-width:96px;background:#101f24ed;color:#ffe1a9;font:14px system-ui;border:1px solid #b59c72;border-radius:3px;min-height:37px;padding-inline:7px}
+.drillTime{display:flex;align-items:center;gap:8px;max-width:475px;pointer-events:auto;height:39px;margin:0 0 7px}
+.drillTime input{flex:1;touch-action:none;min-width:30px;margin:0;height:36px;accent-color:#ffd187}
+.drillTime button{min-width:55px;height:37px;font-size:14px;border:1px solid #e3c28683;border-radius:4px;background:#101f24;color:#ffdfac}
+.drillTime output{font:14px system-ui;font-variant-numeric:tabular-nums;min-width:70px;text-align:right;color:#ffdd99}
+.training .drillKeys,#intel .drillKeys{margin:7px 0 2px}
+#townDeck:has(.drillTime) p{line-height:1.43}
+#game[data-phase=dispatch] #panel:has(.drillTime){padding-bottom:max(10px,env(safe-area-inset-bottom));padding-top:15px}
+#game[data-phase=dispatch] #intel:has(.drillTime){margin-bottom:3px}
+#game[data-phase=dispatch] #panel:has(.drillTime) h1{font-size:25px}
+#game[data-phase=dispatch] #panel:has(.drillTime),#city.training #townDeck:before{background:linear-gradient(transparent,#0b1016ee 20%,#081015 98%)}
+@media(max-height:665px) and (orientation:portrait){
+ .training #townDeck{padding:4px 4vw max(7px,env(safe-area-inset-bottom))}
+ .training #townDeck h2{font-size:21px}
+ .training #townDeck p,#game[data-phase=dispatch] #intel:has(.drillTime) p{font-size:12px}
+ #chooseDrill{top:4px;min-height:34px}
+ .training .drillKeys button,#intel .drillKeys button{min-height:35px;padding-block:3px}
+ .drillTime{height:34px;margin-bottom:3px}
+ #game[data-phase=dispatch] #panel:has(.drillTime) h1{font-size:20px}
+ #game[data-phase=dispatch] #panel:has(.drillTime) .attack button{min-height:39px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .training .drillTime{grid-column:2;grid-row:3;height:34px;margin:0}
+ .training .townActions{grid-row:4}
+ .training #townDeck p{grid-row:3/5}
+ #chooseDrill{right:52%;top:6px;font-size:12px;max-width:81px}
+ #game[data-phase=dispatch] #body:has(.drillTime){display:grid;grid-template-columns:1fr 43%;gap:2px}
+ #game[data-phase=dispatch] #body:has(.drillTime) #intel{grid-column:1;grid-row:2;padding-left:4px}
+ #game[data-phase=dispatch] #body:has(.drillTime) .attack{grid-column:2;grid-row:1/3;align-self:end;margin:0}
+ #game[data-phase=dispatch] #body:has(.drillTime) .drillTime{position:absolute;bottom:54px;right:0;width:43%}
+ #game[data-phase=dispatch] #body:has(.drillTime){position:relative}
+}
+
+@media(max-height:540px) and (orientation:landscape){#city.training #townDeck{background:#0b1219ed}}
+@media(max-width:349px){#townDeck:has(.drillTime) .townKicker{letter-spacing:0;font-size:11px}}

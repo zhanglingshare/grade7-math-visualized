@@ -79,8 +79,9 @@ const Watch=(()=>{
    const b=document.createElement('button');b.id='visitBuilt';b.textContent='入城查看 ›';
    b.onclick=()=>City.open(o.id);$('intel').append(b);
    if(o.drill){
+    Drill.timeline(o,$('intel'));
     const again=document.createElement('button');again.id='showAgain';again.textContent='重演战果';
-    again.onclick=()=>{if(!paused)Drill.attach(o,slot,true)};$('intel').append(again)
+    again.onclick=()=>{if(!paused)Drill.run(o,2)};$('intel').append(again)
    }
   }
   function label(){$('view').textContent=o.near?'看全景':o.close}
