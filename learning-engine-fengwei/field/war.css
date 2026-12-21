@@ -256,3 +256,15 @@ header button{padding:9px 10px}
  .training .townKicker{font-size:11px;letter-spacing:0}
  .training .drillKeys:has(button:nth-child(3)){gap:5px}
 }
+
+#proofSwitch{border:1px solid #d6b1738c;border-radius:4px;font:13px system-ui;background:#3a3022;color:#ffe3ad;padding:7px 9px}
+#sim.orderView:not(.equations) #graph{display:none}
+#sim.orderView:not(.equations){padding:5px 9px;bottom:2%;background:#08151cdc}
+#sim.orderView .bar{margin:0;gap:7px}
+#sim.orderView .bar input{width:0}
+#sim.orderView.equations .bar output{display:none}
+.btns:has(#counter){gap:6px}
+#counter{color:#ffe194}
+.btns:has(#counter) button{padding:5px 3px;font-size:14px}
+@media(max-width:360px){.btns:has(#counter) button{font-size:13px;min-width:23%}}
+@media(max-height:570px){#sim.orderView.equations #graph{height:120px}}

@@ -215,7 +215,7 @@ function loop(ms){
  const active=mode==='scout'||mode==='fight';
  roundTime+=dt*(active?(shot ? .54 : Maneuvers.speed):mode==='replay'?.34:.55);
  if(mode==='choose'&&task.turns)drawGraph();
- if(mode==='replay'&&running){t=clamp(t+dt/(task.intel?7.2:idx<5||idx===28?6:3.5));if(t>=1)running=false;drawGraph()}
+ if(mode==='replay'&&running){if(!Siege.advance(dt))t=clamp(t+dt/(task.intel?7.2:idx<5||idx===28?6:3.5));if(t>=1)running=false;drawGraph()}
  const [c,w,h]=surface(fx);
  if(!w||!h)return;
  steer+=(dest-steer)*clamp(dt*6);
@@ -244,6 +244,7 @@ function loop(ms){
   }
  }
  overlay(c,w,h,dt,visible);
+ Siege.paint(c,w,h);
  if(mode==='dispatch'&&Watch.state?.drill)Drill.hud(Watch.state,c,w,h);
  FieldAudio.tick(Watch.state?.sound??route(idx),(active&&!won)||mode==='dispatch',Watch.state?.age??roundTime);
 }
@@ -251,7 +252,7 @@ let last=0;
 initWorld();
 jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
 if(location.hash==='#city')City.open();
-if(location.hash==='#drill')City.training(Drill.find(33));
+if(location.hash==='#drill')City.training(Drill.find(79));
 else if(/^#drill-[0-9]+$/.test(location.hash))City.training(Math.max(0,Drill.find(Number(location.hash.slice(7))-1)));
 if(location.hash==='#dispatch')Watch.dispatch();
 if(location.hash==='#orders')openMenu('regions');

@@ -17,10 +17,11 @@ const multi=()=>task.turns?.length===5;
 function resume(i,rev){
  const state=data[i]||{};
  turn=(!rev&&records[i].turns?.length===5&&Number.isInteger(state.nextStep)&&state.nextStep>=0&&state.nextStep<5)?state.nextStep:0;
- clean=!(turn&&state.dirty);
+ clean=rev||!state.dirty;
 }
 function load(i,retry=false){
  if(i!==idx)resume(i,false);idx=i;area=terrain(i);task=records[i];if(task.turns)task={...task,...task.turns[turn]};phase('choose');running=false;if(Watch.state)Watch.state.full=false;
+ Siege.prepare();
  if(!retry){data.last=idx;save()}
  $('name').hidden=false;$('sim').hidden=true;$('impact').textContent='';
  $('ch').textContent='烽火山河　/　第 '+(route(i)+1)+' 战';$('title').textContent=campaigns[route(i)];
@@ -67,6 +68,7 @@ function answer(c){
  $('body').innerHTML='<h2 class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'✓　':'×　')+c.text+'</h2><p>'+c.why+'</p><p class="note">教材原型 · '+sourcePage(task)+'　·　'+task.skill+(storage?'':'　·　本机未能存档')+'</p><div class="btns"><button class="back" id="again">看原题</button><button class="go" id="continue">'+(!c.ok?'重新下令':more?'下一步 · '+commands[turn+1]:review?'下一道错题':last?'进入决战 ▸':'下一道军令 ▸')+'</button></div>';
  $('again').onclick=()=>load(idx,true);
  $('continue').onclick=()=>{if(!c.ok)load(idx,true);else if(more){turn++;load(idx,true)}else if(review){const next=records.findIndex((v,j)=>j!==idx&&data[j]?.review);if(next<0)openMenu('mistakes');else jump(next,true)}else if(last)battle();else jump(idx%5===4||data[idx+1]?.done?missing:idx+1)};
+ Siege.resolve(c);
  Watch.result(c.ok&&!more&&!review,$('continue').onclick);
  window.scrollTo(0,0);drawGraph();
 }
@@ -116,7 +118,7 @@ $('list').onclick=e=>{
  $('menu').close();if(b.dataset.fight!==undefined){jump(+b.dataset.fight*5+4);battle()}else jump(+b.dataset.j,tab==='mistakes');
 };
 $('play').onclick=()=>{if(t>=1)t=0;running=!running;drawGraph()};
-document.querySelector('#sim input').oninput=e=>{running=false;t=+e.target.value/1000;drawGraph()};
+document.querySelector('#sim input').oninput=e=>{running=false;t=+e.target.value/1000;if(Watch.state?.drill?.order)Watch.state.drill.order.hold=0;drawGraph()};
 const gold='#ffd695',blue='#8ed8fa',red='#ff9679',white='#fff1d2';
 function surface(canvas){
  let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
@@ -131,6 +133,13 @@ function flag(c,x,y,col,side=1){
  path(c,x,y,x,y-26,col,1.6);c.fillStyle=col;c.beginPath();c.moveTo(x,y-26);c.lineTo(x+side*16,y-23);c.lineTo(x+side*12,y-16);c.lineTo(x,y-17);c.fill();c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()
 }
 function drawGraph(){
+ Siege.sync();
+ if(mode==='replay'&&$('sim').classList.contains('orderView')&&!$('sim').classList.contains('equations')){
+  $('play').textContent=t>=1?'重播':running?'暂停':'继续';
+  document.querySelector('#sim input').value=Math.round(t*1000);
+  $('clock').textContent=(turn+1)+'/5';
+  return
+ }
  const [c,w,h]=surface($('graph')),v=task.trace,x=a=>19+(w-38)*a;
  const pct=clamp(t*1.6),fmt=n=>+n.toFixed(1);
  $('play').textContent=t>=1?'重播':running?'暂停':'继续';

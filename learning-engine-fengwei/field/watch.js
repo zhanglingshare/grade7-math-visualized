@@ -72,7 +72,7 @@ const Watch=(()=>{
   $('label').textContent=campaigns[route(idx)]+'　·　'+(fault?'查错':after?'战果':(o.drill?.front||o.drill?.algebra)?'换数演练':'两份军报已齐');
   const el=$('body');
   el.innerHTML='<h1>'+o.name+'</h1><div id="intel"></div><div class="attack"><button class="back" id="view" type="button"></button><button class="go" id="decide" type="button"></button></div>';
-  for(const msg of fault?[fault.why]:after?[o.drill?records[idx].choices.find(c=>c.ok).why:o.result]:(o.drill?.front||o.drill?.algebra)?[o.drill.goal,'正式军令会换一组数。']:reports[idx]){
+  for(const msg of fault?[fault.why]:after?[Siege.has(idx+1)?'五步军令全部核准，可拖动回看各步。':o.drill?records[idx].choices.find(c=>c.ok).why:o.result]:(o.drill?.front||o.drill?.algebra)?[o.drill.goal,'正式军令会换一组数。']:reports[idx]){
    const li=document.createElement('p');li.textContent=msg;$('intel').append(li)
   }
   if(o.drill&&!after)Drill.controls(o,$('intel'));
@@ -98,7 +98,7 @@ const Watch=(()=>{
   window.scrollTo(0,0)
  }
  function result(done,next){
-  if(!done&&(Algebra.has(idx+1)||Frontier.has(idx+1))){
+  if(!done&&!Siege.has(idx+1)&&(Algebra.has(idx+1)||Frontier.has(idx+1))){
    const wrong=records[idx].choices.filter(v=>!v.ok);
    const i=wrong.findIndex(v=>v.text===selected);
    if(i>=0){
@@ -115,7 +115,7 @@ const Watch=(()=>{
   if(!done||review)return;
   const o=scene();
   o.full=true;o.win=0;
-  const b=document.createElement('button');b.id='outcome';b.className='back';b.textContent='看战果';
+  const b=document.createElement('button');b.id='outcome';b.className='back';b.textContent=Siege.has(idx+1)?'回看五步':'看战果';
   b.onclick=()=>{if(paused)return;o.next=next;o.win=0;o.near=false;dispatch(true)};
   $('again').after(b)
  }

@@ -1514,6 +1514,229 @@ function init(canvas){
    }
    d.tags=[];
    group(0,0,n===5?-4.46:-4,n===5?.88:1);
+   function post(x,y,z,h){
+    m(log,wood,x,y+h/2,z,.17,h,.17);
+    m(log,brass,x,y+h-.13,z,.19,.12,.19)
+   }
+   if(Siege.has(n)){
+    const {k,u,bad,step,ok}=s;
+    const move=(start,end)=>{const x=limit((step-start)/(end-start));return x*x*(3-2*x)};
+    const win=ok?move(4,4.88):0,loss=bad?move(k,k+.72):0;
+    const bronze='#b87639',green='#4ba883',coal='#313139',teal='#247880';
+    const tint=bad||(!ok&&k===4)?red:glint;
+    function ring(x,y,z,r,g,spin,lit){
+     group(x,y,z,r,0,0,spin);
+     m(log,coal,0,0,0,2,.21,2,PI/2);m(log,lit?bronze:slate,0,0,.1,1.78,.16,1.78,PI/2);
+     m(log,iron,0,0,.17,1.28,.09,1.28,PI/2);
+     for(let i=0;i<g;i++){
+      group(0,0,0,1,0,0,TAU*i/g);
+      m(box,lit?gold:brass,0,.72,.196,.09,.31,.08);
+      if(i%2===0)m(box,bronze,0,.4,.22,.07,.75,.08);
+      pop()
+     }
+     m(log,brass,0,0,.21,.35,.26,.35,PI/2);
+     m(tip,lit?glint:red,0,.74,.29,.32,.5,.11);pop()
+    }
+    function flare(x,y,z,amount,color){
+     if(amount<=0||amount>=1)return;
+     for(let j=0;j<18;j++){
+      const a=TAU*j/18,l=amount*(1.2+random(j)),r=.105*(1-amount);
+      m(gem,color,x+l*cos(a),y+amount*(4.6-amount*4+random(j)),z+sin(a)*l,r,r*2.3,r,a)
+     }
+    }
+    if(n===80){
+     group(0,0,-5.12,.72);gate(0,win);pop();
+     for(const a of sides){tent(a*4.33,-2.3,.63,a<0?red:blue);pine(a*4.45,0,.16,2.53)}
+     const colors=[red,teal,blue],names=['前锋','中军','后卫'];
+     for(let j=0;j<3;j++){
+      const x=(j-1)*2.47,enter=j===1?move(0,.76):move(.5,1.64);
+      const size=v.groups[j],shift=win*(1.36+j*.34);
+      m(box,'#af9e67',x,.012,-.14,2.28,.088,5.02);
+      for(let r=0;r<7;r++)trace(x-1.09,-2.54+r*.7,x+1.09,-2.54+r*.7,rope,.026);
+      for(let i=0;i<size;i++){
+       const row=floor(i/4),col=i%4,arrive=wait?1:limit(enter*1.44-i/size*.44);
+       const Z=-2.12+row*.675+(1-arrive)*5.46-shift;
+       const X=x+(col-1.5)*.485;
+       group(X,.061,Z,.369,win>.1?0:PI);
+       walker(colors[j],arrive*31+win*15+i*.31,'guard',0);pop();
+       if(k>=3&&bad&&i>=size-2)m(log,red,X,.09,Z,.4,.07,.41)
+      }
+      banner(x-.86,2.19,-2.49-shift,1.17,colors[j],j,true);
+      const tag=bad&&k<2?(k===0?[null,['x＋7','x','x＋4'],['x−7','x','x＋4'],['x＋11','x','x−4']]:[null,['x＋7','漏掉','x−4'],['x＋7','x','x＋4'],['＋7','x','−4']])[bad][j]:'';
+      pin(names[j]+(tag?' '+tag:step>=2.4&&(!orig||k>=4||bad&&bad!==3)?' '+size:''),x,1.42,-1.84,j===0?hot:j===2?ice:paper)
+     }
+     if(orig&&k>=2&&k<4){
+      const remainder=65-s.a;
+      if(k===2&&bad===3)pin('68/3 不是整数',0,1.34,1.75,hot);
+      else if(!bad||k===3&&bad===3){
+       for(const a of sides){group(.34*a,.05,1.87,.49,PI);walker(red,u*8,'guard',0);pop()}
+       pin('中军按 20 人，余 2 人',0,1.24,1.97)
+      }else pin(remainder<0?'超编 '+(-remainder)+' 人':'剩 '+remainder+' 人',0,1.34,1.75,hot)
+     }
+     if(k===4)flare(0,1,-2.6,win,glint)
+    }else if(n===95){
+     const scale=.435,base=orig?12:10,top=orig?8:6;
+     const gx=orig?move(2,2.84):move(.92,2.84);
+     const A=lerp(top,v.A,gx),B=lerp(base,v.B,gx),wide=max(A,B);
+     const unit=min(scale,7.62/wide),Z=-.61,depth=orig?4.64:4.05;
+     for(const a of sides){
+      bank(0,Z+a*(depth*.5+2.67),26,5.35);
+      for(let j=0;j<4;j++)pine((j%2?1:-1)*(3.1+j*.37),.36,Z+a*(3.61+random(j)*1.62),1.27+random(j+2))
+     }
+     for(let j=0;j<24;j++){
+      const p=(j+.5)/24,len=lerp(A,B,p),old=lerp(top,base,p),z=Z+(p-.5)*depth;
+      m(box,j%2?wood:bronze,0,.51,z,old*unit,.19,depth/24-.005);
+      for(const a of sides){
+       const extra=(len-old)*unit*.5;
+       if(extra>.0001)m(box,bad&&k===3&&a>0?red:(k===4&&j/24<win?clay:brass),a*(old*unit+extra)*.5,.53,z,extra,.17,depth/24-.006);
+       if(j%4===0)post(a*len*unit*.501,.5,z,.59)
+      }
+     }
+     for(const a of sides)bar(rope,a*A*unit/2,1.01,Z-depth/2,a*B*unit/2,1.01,Z+depth/2,.058);
+     if(win>.02){group(0,.61,2.34-win*5.71,.59);cart(win*8,false);pop()}
+     else{
+      for(const a of sides)person(a*1.16,Z+1.37,4+a,-.88*a,.64,false,false,'serve')
+     }
+     const show=orig&&k<2;
+     pin(show?'上底 8 ＋ x':'上底 '+Number(A.toFixed(1))+' 米',0,1.26,Z-depth*.48,ice);
+     pin(show?'下底 12 ＋ x':'下底 '+Number(B.toFixed(1))+' 米',0,.83,Z+depth*.49,hot);
+     if(k===3&&bad)pin('分别加 '+(v.A-top)+'、'+(v.B-base)+' 米',0,1.23,Z)
+    }else if(n===70){
+     for(let i=-5;i<=5;i++){
+      const h=3.22+random(i)*3.43;
+      m(rock,i%2?'#6c7356':'#665c4d',i*1.62,h*.32,-5.83,3.56,h,3.77,.13,i);
+      pine(i*1.39,0,-3.51,1.32+random(i))
+     }
+     const unit=min(.24,6.77/v.len,4.67/v.w),L=v.len*unit,W=v.w*unit,front=-2.76+W;
+     m(box,'#c4ac6d',0,.04,front-W*.5,L,.116,W);
+     for(const a of sides){
+      trace(a*L/2,-2.76,a*L/2,front,brass,.082,.129);
+      group(a*L/2,.092,-2.76,1,-PI/2);
+      fence(0,0,W,9,wait?.22:move(.56,1.65));pop();
+      tent(a*min(L*.248,1.38),-1.57,.58,a===1?red:blue)
+     }
+     if((k===1&&bad===1)||(k===3&&bad===2))fence(-L/2,-2.69,L,14,loss);
+     const ratio=orig&&k===4?min(1,v.delivery/v.len):min(1,max(0,(v.stock-2*v.w)/v.len));
+     const built=move(1.7,3.63)*ratio;
+     for(let a of sides){
+      const wing=L*.413*built;
+      if(wing>.01)fence(a<0?-L/2:L/2-wing,front,wing,max(1,floor(wing*4)));
+      post(a*L*.086,.1,front,1.62);
+      group(a*L*.086,.13,front,1,-a*win*1.22);
+      m(box,wood,-a*L*.043,.54,0,L*.086,1.07,.132);pop()
+     }
+     if(k===4&&ok)on(0,.091,front+.96-win*2.23,0,.57,red,win*3.4);
+     else cartAt(-2.42+move(0,3)*1.42,front+.77,-PI/2,4);
+     pin('依山一侧',0,1.83,-2.77);
+     if(k>=2)pin('宽 '+v.w+' 丈',-L*.45,.94,front-W/2,ice);
+     if(k>=3)pin('长 '+v.len+' 丈',0,1.86,front,hot)
+    }else if(n===75){
+     m(box,coal,0,2.47,-3.62,13,5.04,.48);
+     for(let j=0;j<10;j++)m(box,j%2?slate:iron,0,.03,j*.63-3.46,8,.09,.596);
+     for(const a of sides){
+      const x=1.29*a+win*1.63*a;
+      m(box,'#723327',x,2.27,-1.82,2.56,4.48,.38);
+      for(let j=0;j<6;j++)m(box,bronze,x, .53+j*.68,-1.58,2.49,.074,.06);
+      for(const b of sides)post(x+.98*b,0,-1.55,4.43);
+      const angle=a<0?move(0,.92):move(1,2.23);
+      ring(x,2.35,-1.34,1.04,12,a*(angle*TAU-loss*1.85),angle>.9&&!bad);
+      firePit(3.3*a,1.48,.04,1.26)
+     }
+     eaves(0,4.94,-1.8,8.5,2.64);
+     m(box,slate,0,.45,1.06,3.2,.91,1.23);
+     for(let j=0;j<6;j++){
+      const lit=j/6<move(2,4.82);
+      m(gem,lit?(bad?red:gold):iron,(j-2.5)*.47,1.01,1.16,.36,.325,.36)
+     }
+     if(k<2){
+      const left=k===0&&bad?['','x−2/2','x/2−2','2(x−2)'][bad]:'先减再分';
+      const right=k===1&&bad?['','扣 (x−2)/3','加 x/3','扣 1/3'][bad]:'扣原数的 1/3';
+      pin(left,-1.35,1.21,-.95);pin(right,1.48,1.21,-.95)
+     }
+     else if(k===4)pin('输入 '+v.code,0,1.91,.71,tint);
+     else pin('校验目标 '+v.target,0,1.91,.71,tint);
+     if(win>.24)on(0,.12,-3.46+win*3.1,PI,.67,red,win*6)
+    }
+    else if(n===85){
+     eaves(0,3.82,-4.11,11,3.77);
+     m(box,'#552e24',0,1.71,-4.24,11,3.48,.29);
+     for(let j=-3;j<=3;j++)post(j*1.48,0,-3.48,3.61);
+     for(const a of sides){
+      firePit(a*3.54,1.34,-1.85,1.17);
+      person(a*2.65,.68,a+3,a*1.51,0,false,false,'serve');
+      const X=2.45*a;
+      for(let j=0;j<(a<0?v.x:v.total-v.x);j++){
+       const q=move(.6,1.89);
+       if(a<0)m(box,bronze,X,.18+j*.127,-1.13,1.66,.12,1.08,0,(1-q)*.17*j);
+       else m(log,wood,X+(j%5-2)*.23,.21+floor(j/5)*.3,-1.17,.19,1.79,.19,PI/2)
+      }
+     }
+     group(0,.046,.19-win*3.12,.87);
+     cart(win*12,false,red,true);
+     for(const a of sides)for(let j=0;j<2;j++){
+      const p=move(1.58+j*.35,2.67+j*.35);
+      bar(wood,a*.68,1.01,j*1.66-.84,a*(.68+(1-p)*1.32),1.02+1.54*p,j*1.66-.84,.12)
+     }
+     if(step>=2.2){
+      const y=3.79-1.78*move(2.2,3.5);
+      m(box,bad?red:teal,0,y,-.97,2.22,1.93,.22);
+      for(let j=0;j<3;j++)m(box,bronze,(j-1)*.94,y,-.84,.089,1.92,.057);
+      m(log,brass,0,y,-1.12,.59,.16,.59,PI/2)
+     }
+     pop();
+     if(k<2){pin('盾板料',-2.4,1.93,-1.16);pin('支杆料',2.39,1.93,-1.16)}
+     else {pin(labels[0],-2.47,1.97,-1.22,hot);pin(labels[1],2.41,1.97,-1.22,ice)}
+     if(k===4)pin('能装 '+v.cars+' 辆',0,1.29,.86,tint)
+    }else if(n===90){
+     bank(0,-6.58,24,5.27,'#bcaa72');
+     for(let j=-1;j<=1;j++)home(j*3.49,-5.79,.76,0,true);
+     for(let j=0;j<17;j++)m(box,j%2?bronze:wood,0,.47,-4.38+j*.36,1.15,.14,.33);
+     for(let j=0;j<6;j++)post(.54,.1,-4.39+j*1.17,1.16);
+     const high=max(s.a,s.b);
+     for(const a of sides){
+      const x=2.23*a,Z=-.17+(a<0?win*2.28:0);
+      group(x,0,Z,.615,PI+a*.09);boat(a<0?red:blue,a);pop();
+      const paid=a<0?s.a:s.b;
+      const count=Math.round(18*paid/high);
+      for(let i=0;i<count;i++)m(log,brass,x+.24*(i%3-1),.26+floor(i/3)*.128,-2.92,.246,.125,.246);
+      pin(labels[a<0?0:1]+' 钱',x,2.63,.19,a<0?hot:ice)
+     }
+     pin(v.year?'第 '+v.year+' 年':'购入时',0,1.36,1.16,tint)
+    }else if(n===100){
+     for(let j=-3;j<=3;j++){
+      m(box,slate,1.46*j,.12,-.8,1.43,.23,6.82);
+      pine(j*1.69,0,-5.16,2.36+random(j)*3.32)
+     }
+     for(const a of sides){
+      firePit(3.73*a,1.54,.35,1.21);tree(a*4.51,-2.48,.89)
+     }
+     const segments=v.spans;
+     for(let j=0;j<6;j++){
+      const x=(j-2.5)*1.19,z=-2.48+x*x*.24,rise=move(.12+j*.28,.98+j*.28),h=.66+rise*(.78+segments[j]*.037);
+      m(rock,iron,x,.37,z,1.41,.41,1.16);
+      m(box,j%2?'#60606a':'#77716b',x,.54+h/2,z,.96,h,.54);
+      m(roof,coal,x,h+.68,z,1.22,.3,.84);
+      for(let l=0;l<6;l++){
+       const lit=l/6<move(2+j*.21,2.84+j*.21);
+       m(box,lit?tint:coal,x,.68+l*(h-.31)/6,z+.286,.33+random(l+j)*.36,.053,.028)
+      }
+      const marks=orig?['1/6','1/12','1/7','5年','1/2','4年']:['1/4','1/8','1/8','6年','1/4','4年'];
+      pin(step>=3&&(!bad||k!==2)?String(segments[j]):marks[j],x,h+.93,z,tint)
+     }
+     group(-2.6+move(1.12,4.2)*5.14,.27,1.48,.82,-PI/2);
+     walker('#873323',step*7,'guard');pop();
+     if(k===4)flare(0,1,.17,win,gold)
+    }
+    if(bad&&u>.22){
+     const jolt=move(k+.22,k+.76);
+     for(let a of sides){
+      const x=a*(3.33-.32*jolt);
+      banner(x,1.61+.61*jolt,1.59,1.12,red,3,true)
+     }
+    }
+    pop();return
+   }
+
    if(Market.has(n)){
     const bronze='#a5612a',steel='#96afc1',wine='#94342a',ink='#36455a',sky='#37769a',silk='#f6ce8e';
     function coins(x,z,count,color=gold,y=.11){
@@ -1521,10 +1744,6 @@ function init(canvas){
       const a=x+floor(j/8)*.53-.25,h=y+(j%8)*.099;
       m(log,j%2?brass:color,a,h,z,.51,.093,.51);m(box,bronze,a,h+.059,z,.13,.01,.13)
      }
-    }
-    function post(x,y,z,h){
-     m(log,wood,x,y+h/2,z,.17,h,.17);
-     m(log,brass,x,y+h-.13,z,.19,.12,.19)
     }
     function armor(x,y,z,col,ph){
      group(x,y,z,1,ph);
@@ -2977,7 +3196,7 @@ function init(canvas){
   }
   env.scroll.value=out?(out.kind==='I'?clock*5.6:0):theater<6?run:0;
   env.zone.value=out&&[3,11,17,18].includes(theater)?('ABHI'.includes(out.kind)?3:2):theater===18?3:region;
-  if(townState){env.scroll.value=0;env.zone.value=(townState.drill?.front?[28,20,58,56,57,59].includes(townState.drill.number):townState.drill?.algebra?[15,74].includes(townState.drill.number):[-1,5,6].includes(townState.id)||townState.drill?.number===52)?3:2}
+  if(townState){env.scroll.value=0;env.zone.value=(townState.drill?.front?[28,20,58,56,57,59,90,95].includes(townState.drill.number):townState.drill?.algebra?[15,74].includes(townState.drill.number):[-1,5,6].includes(townState.id)||townState.drill?.number===52)?3:2}
   if((townState||region!==1)&&env.shadows.value){
    plane.mesh.visible=false;scene.overrideMaterial=shadowPass;
    engine.setRenderTarget(depthRT);engine.setClearColor(0xffffff,1);
