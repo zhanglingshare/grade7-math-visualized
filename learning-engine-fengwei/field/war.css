@@ -272,3 +272,76 @@ header button{padding:9px 10px}
 #compareFault{pointer-events:auto;margin-left:8px;color:#ffe199;font:inherit;border:1px solid #ac8951;background:#16262f;padding:5px 13px;border-radius:3px;min-height:34px}
 #chooseDrill optgroup{color:#fed188;background:#172326}
 #chooseDrill option{color:#fff4d8}
+
+#fortMenu,#directFort,#enterFort{color:#ffda86;font-weight:650}
+#fortMenu{display:block;text-align:left;border:1px solid #9c743a;background:#382b1c;width:100%;padding:10px 14px;margin:8px 0 4px}
+#directFort{font-size:13px;border-bottom:1px solid #cf9758}
+#enterFort{position:absolute;right:5%;bottom:calc(55px + env(safe-area-inset-bottom));font-size:14px;min-height:36px;border-bottom:1px solid #d49a53}
+#city.fort #townDeck{display:block;width:min(100%,570px);padding:0 17px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(105deg,#101a20fb,#121b20fb 65%,#202123fb);border-top:1px solid #bb955c9c;box-shadow:0 -6px 23px #0d141859}
+#city.fort #townDeck:before{display:none}
+#city.fort #townTop button{border-radius:3px;min-height:38px;padding:5px 10px;font-size:14px;background:#10191deb}
+.fortTabs,.fortActions,.fortOrder,.fortRow{display:flex;align-items:center;gap:9px}
+.fortTabs{border-bottom:1px solid #c6b18938}
+.fortTabs button{flex:1;font:600 15px var(--serif);color:#c1c7c3;height:40px;position:relative}
+.fortTabs i{font:12px var(--serif);display:inline-block;margin-right:7px;color:#d8b780}
+.fortTabs button[aria-pressed=true]{color:#ffd28b;background:linear-gradient(transparent,#e4af4721);box-shadow:inset 0 -2px #efbe71}
+.fortTabs b{position:absolute;right:4px;color:#90d8c1;font-size:12px}
+.fortOrder{justify-content:space-between;padding:6px 0 1px}
+#city.fort h2{font-size:22px;line-height:1.45;color:#fff7e4}
+.fortOrder span{color:#dfb972;letter-spacing:.24em;font:14px var(--serif)}
+#fortGoal{line-height:1.52;min-height:23px}
+.fortRow{min-height:44px;font-size:14px}
+.fortRow output{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ffda9c;min-width:78px}
+.fortRow button,.fortActions button:first-child{background:#182830;color:#fff0d0;border:1px solid #af9260aa;border-radius:3px}
+.fortRow button{font-size:20px;min-width:38px;height:36px}
+.fortRow button:disabled{opacity:.39}
+.fortRow input{min-width:38px;flex:1;touch-action:none;height:38px;margin:0;accent-color:#f9c77e}
+#fortInputs{margin:6px 0}
+.fortActions{margin-top:6px}
+.fortActions button{flex:1;min-height:44px;font-size:15px}
+.fortActions button:first-child{flex:0 0 34%}
+#fortReport{font:15px/1.55 system-ui;color:#ffdc9d;margin:11px 0;border-left:2px solid #bf8d56;padding-left:9px}
+@media(max-height:680px){
+ #city.fort #townDeck{padding:0 12px max(6px,env(safe-area-inset-bottom))}
+ .fortTabs button{height:33px;font-size:14px}
+ #city.fort h2{font-size:18px}
+ .fortRow{min-height:37px}
+ .fortRow input{height:31px}
+ .fortRow button{height:32px;min-width:35px}
+ #fortInputs,.fortActions{margin:3px 0}
+ .fortActions button{min-height:37px;font-size:14px}
+ .fortOrder{padding-top:3px}
+ #city.fort #fortGoal,#fortReport{font-size:13px}
+ #fortReport{margin:5px 0}
+ #city.fort #townTop button{font-size:13px;min-height:34px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #enterFort{bottom:43px}#city.fort #townDeck{width:42%;left:auto;right:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+ #city.fort #townTop{right:auto;width:58%;padding-inline:8px;top:6px}
+ #city.fort #townTop button{padding-inline:6px}
+ #city.fort .fortTabs i{display:none}
+ #city.fort .fortRow{gap:4px}
+ #city.fort .fortActions button{font-size:12px}
+ #city.fort .fortRow output{min-width:58px;font-size:12px}
+ #city.fort .fortOrder span{font-size:11px}
+}
+
+
+/* Keep all three destinations in independent hit areas. */
+#townDeck:has(#enterFort){padding-right:calc(36% + 4px);min-height:163px}
+#townDeck:has(#enterFort) p{width:auto}
+#townDeck:has(#enterFort) :is(#gotoSite,#enterDrill,#enterFort){
+ position:absolute;right:4%;width:32%;bottom:auto;min-height:38px;padding:4px 2px;font-size:13px;
+}
+#townDeck:has(#enterFort) #gotoSite{top:14px}
+#enterFort{top:57px}
+#townDeck:has(#enterFort) #enterDrill{top:101px}
+@media(min-width:690px){#townDeck:has(#enterFort){padding-right:222px}}
+@media(max-height:540px) and (orientation:landscape){
+ #townDeck:has(#enterFort){min-height:99px;padding:6px 53% 6px 12px;width:100%;max-width:none}
+ #townDeck:has(#enterFort) #gotoSite{width:45%;top:4px;min-height:36px;right:3%}
+ #townDeck:has(#enterFort) #enterFort{width:22%;top:44px;right:26%}
+ #townDeck:has(#enterFort) #enterDrill{width:22%;top:44px;right:3%}
+ #townDeck:has(#enterFort) p{width:auto}
+}
+

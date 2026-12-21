@@ -1145,6 +1145,19 @@ function init(canvas){
 
  // River garrison. The town keeps moving while the commander reads.
  function townView(f){
+  if(f.fort){
+   const s=f.fort,k=s.k,p=s.p,ratio=height/max(s.space,118);
+   const rush=sin(PI*limit((p-.38)/.62))*(s.m.ok?1:0);
+   const relief=k===1&&s.m.ok?limit((p-.51)/.32):0;
+   const a=[.143,-.22,.008][k]+.35*f.orbit+sin(f.age*.25)*.022+(.11-k*.07)*rush-.49*relief;
+   const tilt=[.772,.401,.544][k]-.16*rush+.46*relief;
+   const D=max([11.15,11.36,11.56][k]*height/s.width,[8.83,7.26,8.98][k]*ratio)*(1-.09*rush);
+   const Y=[.35,1.94,1.93][k],Z=-4+[0,-.84,.4][k]+[1.55,.42,-.84][k]*rush-.46*relief;
+   camera.fov=48;
+   camera.position.set(D*cos(tilt)*sin(a),Y+D*sin(tilt),Z+D*cos(tilt)*cos(a));
+   camera.lookAt(0,Y,Z);camera.setViewOffset(width,height,(width-s.width)/2,height/2-s.cy,width,height);
+   return
+  }
   if(f.id===-1){
    const a=.10+f.orbit*.45+sin(f.age*.18)*.025;
    camera.fov=46;
@@ -1518,6 +1531,293 @@ function init(canvas){
     m(log,wood,x,y+h/2,z,.17,h,.17);
     m(log,brass,x,y+h-.13,z,.19,.12,.19)
    }
+   if(f.fort){
+    const s=f.fort,r=s.m,play=s.phase!=='plan',p=s.p,win=r.ok&&play;
+    const ramp=(a,b)=>{const u=limit((p-a)/(b-a));return u*u*(3-2*u)};
+    const brick='#9d3121',amber='#e79535',copper='#a45b31',stone='#7c7871',beam='#793b23',blueTile='#254145';
+    function tag(text,x,y,z,col,j,step){
+     s.tags.push({...worldPoint(x,y,z),text,col,j,step})
+    }
+    function rider(x,y,z,angle,size,team,ph,detail=0){
+     group(x,y,z,size,angle);cavalry(team,ph,team===blue?0:3,true,detail);pop()
+    }
+    function patrol(x,y,z,angle,size,team,job,ph){
+     group(x,y,z,size,angle);walker(team,ph,job,1);pop()
+    }
+    function rampart(x,z,size,col=blue){
+     group(x,0,z,size);
+     gate(0,.79);for(let a of sides){
+      home(5.65*a,0,1.13,0,true);
+      banner(2.29*a,5.21,1.38,1.29,col,a+2,true);
+      for(let j=0;j<4;j++){
+       m(log,'#c62517',a*(2.57+j*1.22),3.95,1.32,.43,.54,.43);
+       m(log,glint,a*(2.57+j*1.22),3.67,1.32,.22,.12,.22)
+      }
+      firePit(a*1.97,1.15,1.66,.97)
+     }
+     pop()
+    }
+    function willow(x,z,size,seed){
+     group(x,0,z,size,seed);
+     const hues=seed%3?['#456033','#6f8638','#889443','#bd9a3f']:['#983420','#c94016','#ce6a25','#d09330'];
+     bar(wood,0,0,0,.05,1.5,0,.29);
+     for(let j=0;j<9;j++){
+      const a=j*2.4,Y=1.87+random(j+seed)*1.59,X=cos(a)*1.06,Z=sin(a)*1.06;
+      bar(wood,.05,1.1,0,X,Y,Z,.116);
+      for(let k=0;k<4;k++){
+       const u=sin(t*1.3+a)*.04,rad=.74+random(j+2*k)*.54;
+       m(gem,hues[k],X+u+.39*sin(j+k*1.6),Y+k*.22,Z+.41*cos(j+k*1.6),rad,rad*.63,rad,0,a,.09)
+      }
+     }
+     pop()
+    }
+    function watchtower(x,z,h){
+     group(x,0,z,h);
+     for(let a of sides){
+      for(let b of sides)post(a*.5,0,b*.5,2.6);
+      for(let l=0;l<3;l++)m(box,wood,.56*a,.96+.34*l,0,.12,.22,1.26);
+      bar(rope,.49*a,.02,.51,-.49*a,1.36,.51,.096)
+     }
+     m(box,copper,0,1.53,0,1.51,.18,1.51);
+     m(roof,blueTile,0,2.91,0,2.07,.66,2.07);m(roof,brass,0,2.61,0,2.08,.08,2.08);
+     banner(0,4.54,0,1.05,red,2,true);firePit(0,1.85,.34,.65);pop()
+    }
+    function blast(x,y,z,u,size=1){
+     if(u<=0||u>=1)return;
+     for(let j=0;j<21;j++){
+      const v=random(j+25),R=(.58+v*1.41)*u*size;
+      const radius=size*(j<11?.175:.093)*(1-u);
+      m(gem,j<6?'#fe6823':j<13?glint:paper,x+R*cos(j*2.4),y+size*(.06+u*(4+v*1.42-4.02*u)),z+R*sin(j*2.4),radius,2.14*radius,radius,j,0,u*5)
+     }
+    }
+    function wheelAt(x,y,z,size,spin){
+     group(x,y,z,size,0,0,spin);
+     for(let j=0;j<16;j++){
+      const a=j*TAU/16;
+      m(box,copper,.86*sin(a),.86*cos(a),0,.364,.134,.26,0,0,-a);
+      if(j%2===0)bar(wood,0,0,0,.83*cos(a),.83*sin(a),0,.115)
+     }
+     m(log,brass,0,0,0,.35,.37,.35,PI/2);pop()
+    }
+    function shore(x,z,w,d,h){
+     m(box,stone,x,h/2-.1,z,w,h+.2,d);m(box,'#b59568',x,h+.017,z,w+.12,.12,d+.1);
+     for(let j=0;j<12;j++)m(box,j%2?slate:wall,x-w/2+w*(j+.5)/12,h-.26,z+d*.5,w/12-.02,.44,.1)
+    }
+    function dust(x,y,z,ph){
+     for(let j=0;j<4;j++){
+      const a=fract(ph+j/4),size=.16*(1-a);
+      m(gem,j%2?'#d9af6d':'#bd935a',x+sin(j*5)*.32,y+.09+.23*a,z+a*.78,size,.08,size)
+     }
+    }
+    const k=s.k;
+    if(k===0){
+     // 以真实长宽比放样，短绳只铺到末桩。地上的小旗标出两个拖动点。
+     const scale=.394,W=r.x*scale,H=r.y*scale,X=W/2,Z=H/2;
+     const build=play?ramp(.01,.37):.26;
+     rampart(0,-8.55,.81);
+     for(let a of sides){
+      for(let j=0;j<3;j++){
+       const x=a*(3.76+j*.85);
+       home(x,-5.76+j*.31,.51+.15*random(j+2),a*-.4);
+       willow(a*(4.99+.52*random(j+3)),-3.81+3.36*j,.83+j*.15,j+2+(a>0?1:0))
+      }
+      for(let j=0;j<16;j++){
+       const x=a*(4.01+(j%4)*.38),z=-2.38+floor(j/4)*1.15;
+       for(let h=0;h<5;h++)m(tip,j%3?amber:'#cdaf4f',x+.14*cos(h*4),.31,z+.15*h,.32,.65+.23*random(h+j),.26,.19*sin(t+h))
+      }
+      watchtower(a*3.76,-3.53,.68);
+      for(let j=0;j<2;j++)person(a*(1.37+.43*j),-6.44+cycle(t*.64+j*2.67,3.32),j+3,PI,0,true,true)
+     }
+     for(let j=0;j<48;j++){
+      const z=j*.44-9.23;
+      for(let a of sides)m(box,j%3?'#b59062':'#b79a73',a*.56,.033,z,1.12,.069,.43,0,.024*sin(j))
+     }
+     for(let j=0;j<92;j++){
+      const x=random(j+3)*10-5,z=random(j+122)*12-6;
+      if(abs(x)>X+.11||abs(z)>Z+.11)m(rock,j%3?slate:wall,x,.074,z,.066+.22*random(j+113),.084,.21,.18,j)
+     }
+     m(box,'#bf955b',0,.089,0,W,.084,H);
+     for(let j=1;j<r.x;j++)trace(-X+j*scale,-Z,-X+j*scale,Z,'#977146',.018,.14);
+     for(let j=1;j<r.y;j++)trace(-X,-Z+j*scale,X,-Z+j*scale,'#977146',.018,.14);
+     for(let a of sides){
+      const x=a*X*.54;
+      group(x,.142,-Z*.24,min(.74,X*.366,Z*.5));
+      m(log,'#b6702d',0,.72,0,1.98,1.44,1.98);
+      for(let j=0;j<15;j++){
+       const ang=j*TAU/15;
+       m(box,'#8c4723',sin(ang)*.996,.72,cos(ang)*.996,.067,1.4,.054,0,ang)
+      }
+      for(let j=0;j<3;j++)m(log,wood,0,.24+j*.46,0,2.12,.105,2.12);
+      m(tip,'#de9a39',0,1.99,0,2.69,1.26,2.69);
+      for(let j=0;j<8;j++)bar('#965521',0,2.65,0,1.29*cos(j*.785),1.39,1.29*sin(j*.785),.068);
+      m(log,wood,0,2.6,0,.24,.48,.24);pop();
+      if(X>1.43)for(let j=0;j<5;j++)m(gem,paper,x+.32*(j%3-1),.314+floor(j/3)*.29,Z*.51,.42,.33,.39,0,j)
+     }
+     banner(0,2.13,-Z*.31,1.13,blue,2,true);
+     const pts=[[X,-Z],[-X,-Z],[-X,Z],[X,Z],[X,-Z]];
+     let remain=s.cfg[0];
+     for(let j=0;j<4;j++){
+      const [x,z]=pts[j],[x2,z2]=pts[j+1],len=j%2?r.y:r.x,laid=limit(remain,0,len);
+      const u=laid/len;
+      trace(x,z,x2,z2,u===1?brass:red,.073,.164);
+      for(let l=0;l<laid;l++){
+       const P=lerp(x,x2,l/len),Q=lerp(z,z2,l/len),raise=.21+.67*build;
+       post(P,.13,Q,raise);m(tip,rope,P,raise+.22,Q,.18,.2,.18)
+      }
+      for(let Y of [.19,.52])trace(x,z,lerp(x,x2,u),lerp(z,z2,u),Y>.2?gold:wood,.062,.16+Y*build);
+      if(u<1)for(let h=0;h<4;h++)m(gem,'#ff6941',lerp(x,x2,u+(1-u)*(h+.5)/4),.28+.069*sin(t*3.2),lerp(z,z2,u+(1-u)*(h+.5)/4),.166,.12,.166);
+      remain-=len
+     }
+     if(!play||!win){
+      tag('长 '+r.x+' 丈',0,.44,Z+.49,glint,0,2/max(14,width*.038));
+      tag('宽 '+r.y+' 丈',X+.28,.77,-.09,ice,1,2/max(11,width*.028))
+     }
+     if(r.gap===0&&!r.match&&p>.38){
+      const L=r.y*s.cfg[1]*scale/s.cfg[2];
+      trace(-X,-Z-.29,-X+L,-Z-.29,glint,.121,.27);
+      tag('按此宽应长 '+Number((L/scale).toFixed(2))+' 丈',0,1.48,-Z-.29,hot)
+     }
+     if(!play){
+      for(let j=0;j<3;j++){
+       const u=cycle(t*.41+j*2.28,6.84),x=u-3.42;
+       rider(x,0,4.35+.33*sin(j*5),-PI/2,.44,red,t*.75+.43*j)
+      }
+      for(let h of sides)person(h*(X+.32),sin(t*.72+h)*Z,3+h,cos(t*.72+h)>0?PI:0,0,true,true);
+      cartAt(-2.5+cycle(t*.86,5.9),-3.25,-PI/2,6);
+     }
+     if(play){
+      for(let j=0;j<5;j++){
+       const x=(j-2)*W*.174;
+       patrol(x,.16,Z-.39,PI,min(.49,W/9),blue,'bow',j);
+       const back=win?ramp(.69,.95):ramp(.47,.74);
+       const z=Z+1.79+abs(j-2)*.276+(1-ramp(.03,.52))*3.72+back*7.63;
+       if(z<9){
+        rider((j-2)*1.16,0,z,back*PI,.52,red,t*1.66+j*.32,1);
+        dust((j-2)*1.16,0,z,t*2.4+j)
+       }
+       if(win){
+        for(let l=0;l<3;l++){
+         const u=limit((p-.45-l*.045-j*.007)/.195);
+         if(u>0&&u<1){
+          const a=u=>[lerp(x,(j-2)*1.16+l*.16,u),.97-u*.8+7.8*u*(1-u),Z-.25+u*1.98];
+          bar(glint,...a(u),...a(max(0,u-.16)),.051);m(gem,glint,...a(u),.101,.1,.106)
+         }
+        }
+        blast((j-2)*1.16,.1,Z+1.65,limit((p-.645-.011*j)*6.1),.74)
+       }
+      }
+     }
+    }
+
+    else if(k===1){
+     // 吊桥沿北岸转动。吊梁在南岸，挂绳保持竖直。
+     shore(0,-9.4,23,10,.64);shore(0,5.04,23,10,.64);
+     group(0,.67,-8.25,.69);rampart(0,0,1);pop();
+     for(let a of sides){
+      for(let j=0;j<3;j++)pine(a*(4.16+j*.96),.56,-5.3-j*.24,2.41+random(j)*1.58);
+      group(a*3.71,.64,-5.72,.78);watchtower(0,0,1);pop();
+      for(let j=0;j<14;j++)m(rock,j%3?slate:wall,a*(2.29+random(j*7)*3.61),.21,-random(j*4)*4.13,.82,.67,.85);
+      for(let j=0;j<4;j++)m(box,'#ddc39b',a*.66,.73,.78+1.37*j,1.29,.06,1.31);
+      firePit(a*3.56,1.74,2.82,.72);
+     }
+     const down=win?ramp(.43,.735):0,angle=1.16*(1-down);
+     group(0,.78,-4.48,1,0,-angle);
+     for(let j=0;j<21;j++)m(box,j%2?rope:copper,0,.01,.11+j*.22,2.72,.16,.212);
+     for(let a of sides){
+      m(box,wood,a*1.22,-.12,2.32,.21,.27,4.66);
+      for(let j=0;j<7;j++)post(a*1.29,.07,j*.71+.18,.58);
+      bar(rope,a*1.29,.6,.1,a*1.29,.6,4.52,.076)
+     }
+     pop();
+     for(let a of sides){
+      post(a*1.61,.71,-4.72,4.91);
+      bar(rope,a*1.61,5.5,-4.72,a*1.26,.94+sin(angle)*4.25,-4.48+cos(angle)*4.25,.064);
+      wheelAt(a*1.66,1.61,-4.26,.65,a*down*TAU)
+     }
+     const tilt=limit(r.gap/r.arm,-.71,.71)*(play?.44*ramp(.06,.37):.32);
+     const Y=3.81,Z=1.75;
+     for(let h of sides){
+      post(h*2.43,.68,Z-.29,3.4);
+      bar(wood,h*2.4,2.91,Z-.3,h*1.42,Y,Z-.3,.17);
+      m(box,copper,2.43*h,1.03,Z-.29,.52,.74,.58)
+     }
+     m(box,wood,0,Y,Z-.29,5.28,.29,.26);
+     group(0,Y,Z,1,0,0,tilt);
+     m(box,wood,0,0,0,6.8,.29,.31);
+     for(let j=-r.arm;j<=r.arm;j+=5)m(box,brass,j*3.14/r.arm,0,.174,.041,j%10?.17:.29,.046);
+     m(log,brass,0,0,.161,.53,.27,.53,PI/2);pop();
+     for(let side of sides){
+      const pos=side<0?-3.14*r.x/r.arm:3.14,x=pos*cos(tilt),y=Y+pos*sin(tilt),count=side<0?r.num:1;
+      const off=play?.13*sin(p*31)*(1-p):.025*sin(t*2);
+      bar(rope,x,y,Z,x+off,y-1.27,Z,.063);
+      for(let j=0;j<count;j++){
+       m(log,side<0?blue:brick,x+off,y-1.28+j*.19,Z,.69,.18,.69);
+       m(log,brass,x+off,y-1.36+j*.19,Z,.71,.044,.71)
+      }
+      if(!win||p<.51)tag(side<0?count+' 枚 · '+r.x+' 厘米':'1 枚 · '+r.arm+' 厘米',x,y+.45,Z,side<0?hot:ice,side<0?0:undefined,-r.arm*3.5/width);
+     }
+     if(!play||!win)tag('支点',0,Y-.61,Z,glint);
+     for(let j=0;j<6;j++){
+      const z=-5.5-floor(j/2)*1.68+(win?ramp(.707,1)*7.05:0);
+      rider(j%2?.55:-.55,z<-4.52?.74:.88,z,PI,.47,blue,j*.577+down*.38+(z+5.5)*.49)
+     }
+     if(win)for(let a of sides)blast(a*1.31,.65,.08,limit((p-.713)*6),.69)
+    }else{
+     // 两水道标尺共用同一零点，水位和船身都跟随同一个时刻。
+     const [u,v,g,j]=s.cfg,hour=r.x*(play?ramp(.01,.38):1);
+     const west=(u+v*hour)/10,east=(g-j*hour)/10,waterline=m=>.29+m*.279;
+     const lift=win?ramp(.45,.726):0;
+     shore(0,-15.05,31,10,1.6);
+     for(let i=-3;i<=3;i++){
+      group(i*3.21,1.65,-11.93,.71+.24*random(i+5));
+      if(i%2)willow(0,0,1.36,i+4);else home(0,0,1.13,0,true);
+      pop()
+     }
+     for(let a of sides){
+      const z=5.08*a,y=waterline(a===1?west:east);
+      m(box,a<0?'#327780':'#2f8389',0,y/2,z,11.62,y,10.17);
+      for(let l=0;l<62;l++){
+       const x=(random(l+8)*2-1)*5.28,Z=z+4.97*sin(l*4.22+t*.17);
+       m(box,l%3?'#87babc':'#b5c9b9',x,y+.023,Z,.27+random(l)*.69,.017,.036,.04,.12*sin(t+l))
+      }
+      shore(a*6.16,-1.8,5.59,24,2.4);
+      for(let l=0;l<5;l++){
+       const X=a*(4.72+random(l)*.43),Z=-8.9+l*3.56;
+       group(X,2.48,Z,.72,-a*1.46);
+       if(l===1||l===4)willow(0,0,1.07,l+4);else home(0,0,1,0,true);
+       pop()
+      }
+      const x=2.69*a;
+      const sideWater=a===-1?west:east,z1=.57;
+      post(x,.12,z1,3.29);
+      for(let l=0;l<9;l++)m(box,brass,x,waterline(l),z1+.12,.46,.044,.072);
+      m(box,glint,x,waterline(sideWater),z1+.18,.87,.091,.1);
+      if(!win||p<.48)tag((a<0?'西 ':'东 ')+Number(sideWater.toFixed(2))+' 米',x,waterline(sideWater)+.53,z1+.31,a<0?hot:ice);
+      const X=a*(1.37+lift*2.74);
+      m(box,beam,X,1.71,0,2.73,3.39,.31);
+      for(let l=0;l<9;l++)m(box,copper,X+(l-4)*.295,1.76,.17,.258,3.16,.087);
+      for(let l=0;l<3;l++)m(box,iron,X,.48+l*1.13,.22,2.74,.115,.127);
+      wheelAt(X,2.39,.31,.52,a*lift*TAU);
+      group(3.09*a,0,0,1);
+      stoneBase(0,0,1.32,3.86);eaves(0,4.22,0,2.12,2.26);
+      banner(0,5.92,.17,1.13,red,4,true);firePit(-a*.62,3.66,.77,.71);
+      pop()
+     }
+     function stoneBase(x,z,w,h){
+      m(box,slate,x,h*.5,z,w,h,1.81);
+      for(let j=0;j<7;j++)m(box,j%2?wall:stone,x,.24+j*.5,z+.92,w-.03,.46,.117)
+     }
+     const sail=win?ramp(.67,1):0;
+     for(let l=0;l<3;l++){
+      const z=3.03+l*2.4-sail*6.02,x=(l%2?1:-1)*.74;
+      group(x,waterline(z>0?west:east)-.052+.046*sin(t*2+l),z,.443,0,.021*cos(t+l));
+      boat(blue,l);pop()
+     }
+     if(win)for(let a of sides)blast(a*1.49,waterline(west),.33,limit((p-.625)*4.4),.59)
+    }
+    pop();return
+   }
+
    if(Outlands.has(n)){
     const {a,b,ok,i}=s;
     const ease=(lo,hi)=>{const r=limit((q-lo)/(hi-lo));return r*r*(3-2*r)};
@@ -3647,7 +3947,7 @@ function init(canvas){
   if(active==='fight'||lastSortie?.key!==round)lastSortie=null;
   }
   const townState=visit||(typeof Watch!=='undefined'?Watch.state:null);
-  const out=townState?null:lastSortie,site=visit?.drill?400+visit.key+(visit.night?110:0):visit?300+visit.id+(visit.night?25:0):townState?101+round:out?round:-1;
+  const out=townState?null:lastSortie,site=visit?.fort?800+visit.fort.k+(visit.night?10:0):visit?.drill?400+visit.key+(visit.night?110:0):visit?300+visit.id+(visit.night?25:0):townState?101+round:out?round:-1;
   const changed=site!==sortie||theater!==floor(round/5);sortie=site;theater=floor(round/5);
   const redraw=changed||region!==chapter||width!==W||height!==H;
   if(changed||region!==chapter){
@@ -3671,6 +3971,10 @@ function init(canvas){
     if(townState?.drill&&!townState.night){
      const [sun,mist]=[['#ffd699','#ddb289'],['#ffefaa','#96b4ab'],['#edba84','#d5946f'],['#ffcf99','#ae917d'],['#fff1b2','#c3d5d4'],['#e37b43','#826263'],['#ffb566','#d98d62'],['#ffdc91','#cda58b']][townState.drill.slot]??({16:['#ffcd94','#e4b489'],46:['#cfedff','#a8b6c3'],14:['#ffaf67','#795c54'],2:['#ffcb76','#cd8965'],52:['#c9dbf2','#839ca2']}[townState.drill.number]||['#ffe0a6','#a5bcba']);
      fog=[...fog];fog[2]=mist;fog[3]=sun;fog[7]=110
+    }
+    if(visit?.fort){
+     const k=visit.fort.k;
+     fog=[...fog];fog[2]=['#ecc392','#9cb4be','#dcaf96'][k];fog[3]=['#ffcf8f','#ffe1ac','#ffce8c'][k];fog[7]=84
     }
     env.mist.value=col(fog[2]);env.sun.value=col(fog[3]);env.far.value=fog[7];env.night.value=visit?.night?2:!townState&&region===1?1:0
   }
@@ -3696,6 +4000,7 @@ function init(canvas){
   camera.fov=(high?53:sea?50:51)+(region===1?3:0)+dist*4;
   camera.position.set(camX,camY+swing,camZ+dist);
   camera.rotation.set(-pitch+(sea?.012*sin(clock*1.89):.004*sin(clock*2)),Math.atan2(camX-steer*.42,camZ+dist+(high?3.07:region===0?3.08:2.55)),.006*cos(angle)-lean*.021,'YXZ');
+  if(camera.view?.enabled)camera.clearViewOffset();
   if(townState)townView(townState);else if(out)fieldView(out);else if(theater>=6)campaignView(theater);
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
   scouts.length=0;
@@ -3708,6 +4013,7 @@ function init(canvas){
   env.scroll.value=out?(out.kind==='I'?clock*5.6:0):theater<6?run:0;
   env.zone.value=out&&[3,11,17,18].includes(theater)?('ABHI'.includes(out.kind)?3:2):theater===18?3:region;
   if(townState){env.scroll.value=0;env.zone.value=(townState.drill?.front?[28,20,58,56,57,59,90,95,19,9,72,89,93,99].includes(townState.drill.number):townState.drill?.algebra?[15,74].includes(townState.drill.number):[-1,5,6].includes(townState.id)||townState.drill?.number===52)?3:2}
+  if(visit?.fort?.k===1)env.zone.value=3;
   if((townState||region!==1)&&env.shadows.value){
    plane.mesh.visible=false;scene.overrideMaterial=shadowPass;
    engine.setRenderTarget(depthRT);engine.setClearColor(0xffffff,1);

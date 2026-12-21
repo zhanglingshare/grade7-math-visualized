@@ -207,7 +207,7 @@ function overlay(c,w,h,dt,visible){
 function loop(ms){
  requestAnimationFrame(loop);
  if(document.hidden||$('menu').open||paused){last=0;return}
- FieldAudio.hush(false);
+ FieldAudio.hush(!!City.state?.fort?.paused);
  if(ms-last<16&&last)return;
  const dt=last?clamp((ms-last)/1000,0,.12):.016;last=ms;
  if(City.active){City.draw(dt);return}
@@ -252,6 +252,7 @@ let last=0;
 initWorld();
 jump(Number.isInteger(direct)&&direct>=1&&direct<=records.length?direct-1:records[data.last]?data.last:0);
 if(location.hash==='#city')City.open();
+if(/^#defend(?:-(19|22|69))?$/.test(location.hash))City.defense(Math.max(0,Defense.acts.findIndex(a=>a.n===Number(location.hash.slice(8)))));
 if(location.hash==='#drill')City.training();
 else if(/^#drill-[0-9]+$/.test(location.hash))City.training(Math.max(0,Drill.find(Number(location.hash.slice(7))-1)));
 if(location.hash==='#dispatch')Watch.dispatch();

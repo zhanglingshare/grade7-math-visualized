@@ -18,6 +18,7 @@ const City=(()=>{
   });progress=nDone()
  }
  function show(id=-1){
+  root.classList.remove("fort");
   $('townCompare').hidden=false;
   root.classList.remove('training');
   const item=level[id],n=compare?0:item?.count||0;
@@ -46,7 +47,8 @@ const City=(()=>{
    $('gotoSite').onclick=()=>show(last);
    if(!compare){
     const b=document.createElement('button');b.id='enterDrill';b.textContent='沙场试演　›';
-    b.onclick=()=>training();deck.append(b)
+    b.onclick=()=>training();deck.append(b);
+    const defend=document.createElement('button');defend.id='enterFort';defend.textContent='雁回关 · 守城 ›';defend.onclick=()=>defense(0);deck.append(defend)
    }
   }else{
    const [name,sites]=quarters[quarter],next=item.next;
@@ -77,6 +79,7 @@ const City=(()=>{
   return slot
  }
  function training(slot=entrySlot()){
+  root.classList.remove("fort");
   if(!f)open();
   view=-2;compare=false;drag=null;
   const key=Drill.plays[slot][0]-1,id=Watch.byOrder[key];
@@ -105,6 +108,11 @@ const City=(()=>{
    g.append(...[...g.children].sort((a,b)=>a.dataset.mission-b.dataset.mission));select.append(g)
   }
   select.value='-1';select.onchange=()=>training(Number(select.value));deck.append(select);
+  const stage=Defense.acts.findIndex(a=>a.n===d.number);
+  if(stage>=0){
+   const b=document.createElement('button');b.id='directFort';b.textContent='亲自布防 ›';
+   b.onclick=()=>defense(stage);deck.querySelector('.townKicker').replaceChildren('第 '+d.number+' 令　',b)
+  }
   Drill.controls(f,deck);
   const actions=document.createElement('div');actions.className='townActions';
   actions.innerHTML='<button id="prevDrill">‹ 上一场</button><button id="nextDrill">下一场 ›</button><button class="townGo" id="startDrill">'+(Siege.has(d.number)?(data[key]?.nextStep?'续第 '+(data[key].nextStep+1)+' 步':'接五步令'):(d.algebra||d.front)?'正式下令':'下令 · '+Watch.orders[key])+'</button>';
@@ -113,6 +121,14 @@ const City=(()=>{
   $('nextDrill').onclick=()=>training((slot+1)%Drill.plays.length);
   $('startDrill').onclick=()=>{close();jump(key);Watch.dispatch();load(key)};
  }
+ function order(n){close();const j=n-1;jump(j);Watch.dispatch();load(j)}
+ function defense(k=0){
+
+  training(Drill.find(Defense.acts[k].n-1));
+  root.classList.add('fort');Defense.setup(f,k);
+  $('townLight').hidden=!world
+ }
+ $('fortMenu').onclick=()=>defense();
  function open(id=-1){
   if(f)return;
   refresh();Maneuvers.cancel();
@@ -123,14 +139,15 @@ const City=(()=>{
   $('townBack').focus({preventScroll:true})
  }
  function close(){
-  f=null;drag=null;root.hidden=true;$('game').classList.remove('visiting');
-  if(location.hash==='#city'||location.hash.startsWith('#drill'))history.replaceState(null,'',location.pathname+location.search);
+  f=null;drag=null;root.classList.remove('fort');root.hidden=true;$('game').classList.remove('visiting');
+  if(location.hash==='#city'||location.hash.startsWith('#drill')||location.hash.startsWith('#defend'))history.replaceState(null,'',location.pathname+location.search);
   window.scrollTo(0,startY);last=0
  }
  function back(){if(view===-1)close();else show()}
  $('townBack').onclick=back;
  $('townAudio').onclick=()=>$('sound').click();
  $('townCompare').onclick=()=>{
+  if(f.fort){drag=null;Defense.switchPlan(f);return}
   if(f.drill){
    f.drill.slow=!f.drill.slow;$('townCompare').textContent=f.drill.slow?'原速':'慢放';
    $('townCompare').setAttribute('aria-pressed',String(f.drill.slow));return
@@ -144,11 +161,13 @@ const City=(()=>{
   if(!f||paused||!e.isPrimary)return;
   const d=f.drill,r=d&&Market.range(d.number);
   drag={x:e.clientX,y:e.clientY,from:f.pan,id:e.pointerId,r,start:r?(d.value??Market.sample(d).pick):0};
+  if(f.fort)drag.handle=Defense.drag(f.fort,e);
   e.currentTarget.setPointerCapture(e.pointerId)
  };
  $('districtTouch').onpointermove=e=>{
   if(!drag||!f||drag.id!==e.pointerId||paused)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(f.fort&&drag.handle){Defense.shift(f.fort,drag.handle,dx,dy);return}
   if(!drag.r){f.pan=clamp(drag.from+dx/innerWidth*1.55,-1,1);return}
   if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)drag.axis=Math.abs(dx)>=Math.abs(dy)?'value':'view';
   if(!drag.axis)return;
@@ -170,7 +189,8 @@ const City=(()=>{
  function draw(dt){
   const [c,w,h]=surface(fx);
   if($('townAudio').textContent!==$('sound').textContent)$('townAudio').textContent=$('sound').textContent;
-  Drill.tick(f,dt);f.age+=dt*(f.drill?.slow?.5:1);f.zoom+=(Number(f.near)-f.zoom)*Math.min(1,dt*3.8);f.orbit+=(f.pan-f.orbit)*Math.min(1,dt*7);
+  if(f.fort){Defense.layout(f,w,h);Defense.tick(f,dt)}else Drill.tick(f,dt);
+  f.age+=(f.fort?.paused?0:dt)*(f.drill?.slow?.5:1);f.zoom+=(Number(f.near)-f.zoom)*Math.min(1,dt*3.8);f.orbit+=(f.pan-f.orbit)*Math.min(1,dt*7);
   if(world){
    try{world.draw(f.age,'city',0,f.key,w,h,0,0,empty,f)}
    catch(e){console.warn('切换巡城视图',e);world=null;stage.hidden=true}
@@ -179,17 +199,21 @@ const City=(()=>{
    $('townLight').hidden=true;
    if(view===-1)fallback(c,w,h);else Watch.light(c,w,h,f)
   }
-  if(f.drill)Drill.hud(f,c,w,h);
+  if(f.fort)Defense.hud(f,c,w,h);else if(f.drill)Drill.hud(f,c,w,h);
   if(view===-1){
    const y0=$('townTop').offsetHeight+$('townTop').offsetTop+26,y1=h-deck.offsetHeight+8;
    for(let i=0;i<4;i++){
     const b=pins.children[i],q=f.marks[i],margin=b.offsetWidth/2+7;
+    if(h<365&&w>h){
+     b.style.left=(i%2?.72:.28)*w+'px';
+     b.style.top=(y0+(y1-y0-17)*(i<2?.14:.83))+'px';continue
+    }
     const x=clamp(q?.x??w*(i%2?.72:.28),margin,w-margin);
     const y=clamp(q?.y??h*(.23+i*.155),y0+i*40,y1-(3-i)*40);
     b.style.left=x+'px';b.style.top=y+'px'
    }
   }
-  FieldAudio.tick(f.sound,true,f.age)
+  if(f.fort?.paused)FieldAudio.hush(true);else FieldAudio.tick(f.sound,true,f.age)
  }
  const empty=new Set();
  function fallback(c,w,h){
@@ -202,5 +226,5 @@ const City=(()=>{
    f.marks.push({x:w*(i%2?.68:.32),y:base+(i+.5)*span/4})
   })
  }
- return {open,training,back,draw,get active(){return !!f},get state(){return f}}
+ return {open,training,defense,order,back,draw,get active(){return !!f},get state(){return f}}
 })();
