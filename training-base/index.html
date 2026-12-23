@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>林老师数学训练基地 · 第五章 一元一次方程</title>
+<meta name="description" content="林老师数学训练基地：球馆热身、机库出击、赛道排位。像练球一样练出数学真功夫。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#040a14; --bg2:#071322; --panel:rgba(8,20,35,.78);
+  --line:rgba(126,190,225,.16); --line-strong:rgba(126,211,255,.38);
+  --text:#f2f7ff; --muted:#92a8bd; --dim:#657b90;
+  --cyan:#69ddff; --cyan-soft:#b9f0ff; --amber:#ffbd6b; --orange:#ff6a2a;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular","Cascadia Mono","Roboto Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+html{background:var(--bg);color-scheme:dark}
+body{
+  font-family:var(--sans); color:var(--text); background:
+    radial-gradient(1100px 700px at 12% -8%, rgba(42,137,190,.20), transparent 62%),
+    radial-gradient(900px 680px at 96% 108%, rgba(255,96,36,.15), transparent 62%),
+    linear-gradient(180deg,#050c17 0%,#040912 55%,#03070e 100%);
+  min-height:100svh; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+body::selection{background:rgba(105,221,255,.3)}
+button,a{font:inherit}
+button{color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- ambient layers ---------- */
+.fx{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+.fx-grid{
+  position:absolute; left:-25%; right:-25%; bottom:-12%; height:58%;
+  background-image:linear-gradient(rgba(105,221,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(105,221,255,.11) 1px,transparent 1px);
+  background-size:64px 64px;
+  transform:perspective(620px) rotateX(66deg); transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 88%);
+  mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 88%);
+  opacity:.55;
+}
+.fx-scan{
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(180deg,rgba(190,235,255,.038) 0 1px,transparent 1px 4px);
+  mix-blend-mode:screen; opacity:.5;
+}
+.fx-vignette{position:absolute; inset:0; background:radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(1,5,10,.72) 100%)}
+.fx-noise{
+  position:absolute; inset:0; opacity:.045; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E");
+}
+
+/* ---------- entry ---------- */
+.entry{position:relative; z-index:1; min-height:100svh; display:grid; place-items:center; padding:28px 24px 34px; isolation:isolate}
+.entry-collage{position:absolute; inset:0; overflow:hidden; z-index:-2}
+.entry-collage figure{
+  position:absolute; margin:0; width:34vw; max-width:520px; aspect-ratio:4/5; border-radius:18px;
+  background-size:cover; background-position:center; opacity:.78; filter:saturate(1.02) brightness(.9);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 44%,transparent 82%);
+  mask-image:radial-gradient(ellipse at center,#000 44%,transparent 82%);
+  box-shadow:0 40px 120px rgba(0,0,0,.7);
+}
+.entry-collage .c-ball{background-image:url("assets/ball-poster.webp"); left:-9vw; top:15vh; transform:rotate(-7deg)}
+.entry-collage .c-jet{background-image:url("assets/jet-poster.webp"); left:50%; top:4vh; transform:translateX(-50%) scale(1.06); opacity:.62; z-index:-1}
+.entry-collage .c-race{background-image:url("assets/race-poster.webp"); right:-9vw; top:16vh; transform:rotate(7deg)}
+.entry-collage::after{content:""; position:absolute; inset:0; background:
+  linear-gradient(180deg,rgba(4,10,20,.92) 0%,rgba(4,10,20,.2) 28%,rgba(4,10,20,.24) 62%,rgba(4,10,20,.96) 100%),
+  radial-gradient(ellipse at 50% 48%,rgba(4,10,20,.18) 0%,rgba(4,10,20,.58) 76%);
+}
+.entry-frame{
+  position:relative; width:min(900px,100%); padding:clamp(28px,4.6vw,58px) clamp(22px,4.8vw,64px) clamp(26px,4vw,48px);
+  background:linear-gradient(180deg,rgba(7,18,32,.62),rgba(5,13,24,.48));
+  border:1px solid rgba(129,204,240,.16); border-radius:4px;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:0 36px 110px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  text-align:center;
+}
+.entry-frame::before,.entry-frame::after{
+  content:""; position:absolute; width:26px; height:26px; border:1px solid rgba(105,221,255,.75); pointer-events:none;
+}
+.entry-frame::before{left:-1px; top:-1px; border-right:0; border-bottom:0}
+.entry-frame::after{right:-1px; bottom:-1px; border-left:0; border-top:0}
+.entry-kicker{font-family:var(--mono); font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--cyan-soft); display:inline-flex; align-items:center; gap:10px; margin-bottom:clamp(14px,2.4vw,22px)}
+.entry-kicker::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 14px var(--cyan); animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+.entry-title{
+  margin:0; font-weight:950; font-size:clamp(48px,8.2vw,108px); line-height:.98; letter-spacing:-.055em;
+  text-shadow:0 16px 50px rgba(0,0,0,.6);
+}
+.entry-title .t1{display:inline-block; color:#f8fbff}
+.entry-title .t2{
+  display:inline-block; margin-left:.06em;
+  background:linear-gradient(100deg,#ffe2a8 0%,#ffb45c 38%,#ff6a2a 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 30px rgba(255,120,45,.22));
+}
+.entry-rule{display:flex; align-items:center; gap:14px; width:min(560px,90%); margin:clamp(18px,3vw,28px) auto clamp(14px,2.2vw,20px); color:var(--dim)}
+.entry-rule::before,.entry-rule::after{content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,rgba(135,205,238,.44),transparent)}
+.entry-rule span{font-family:var(--mono); font-size:10px; letter-spacing:.3em; color:var(--cyan-soft); white-space:nowrap}
+.entry-sub{margin:0 auto; max-width:640px; color:#c7d7e6; font-size:clamp(14px,1.6vw,18px); line-height:1.8; letter-spacing:.06em; font-weight:400}
+.entry-sub b{color:#fff; font-weight:600}
+.entry-mission{
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 18px; width:fit-content; max-width:100%;
+  margin:clamp(20px,3.2vw,30px) auto clamp(20px,3vw,30px); padding:10px 18px;
+  border:1px solid rgba(129,204,240,.18); background:rgba(4,14,26,.58); border-radius:999px;
+  font-size:13px; color:#b8ccde;
+}
+.entry-mission strong{color:#fff; font-weight:700; letter-spacing:.03em}
+.entry-mission .dot{width:3px; height:3px; border-radius:50%; background:var(--cyan); opacity:.8}
+.entry-mission em{font-style:normal; color:var(--amber)}
+.swipe-btn{
+  position:relative; display:inline-flex; align-items:center; gap:16px; padding:12px 24px 12px 14px; min-width:min(330px,100%);
+  border:1px solid rgba(105,221,255,.5); border-radius:14px; cursor:pointer; overflow:hidden;
+  background:linear-gradient(110deg,rgba(17,48,76,.9),rgba(8,23,40,.94));
+  box-shadow:0 18px 55px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(105,221,255,.08);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s, box-shadow .28s;
+}
+.swipe-btn::after{
+  content:""; position:absolute; top:0; bottom:0; width:36%; left:-45%;
+  background:linear-gradient(100deg,transparent,rgba(170,235,255,.22),transparent); transform:skewX(-20deg);
+  animation:sweep 2.8s infinite;
+}
+@keyframes sweep{0%{left:-45%}55%,100%{left:125%}}
+.swipe-btn:hover{transform:translateY(-2px); border-color:var(--cyan); box-shadow:0 24px 65px rgba(0,0,0,.5), 0 0 34px rgba(105,221,255,.16), inset 0 1px 0 rgba(255,255,255,.14)}
+.swipe-btn:active{transform:translateY(0) scale(.99)}
+.swipe-btn:focus-visible{outline:2px solid var(--cyan); outline-offset:4px}
+.swipe-card{
+  position:relative; width:54px; height:40px; flex:0 0 auto; border-radius:8px;
+  background:linear-gradient(135deg,#d9f6ff,#6bcfff 46%,#2a7eb4); color:#062036;
+  display:grid; place-items:center; font-family:var(--mono); font-weight:800; font-size:10px; letter-spacing:.06em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(0,0,0,.35);
+  transition:transform .28s;
+}
+.swipe-card::before{content:""; position:absolute; left:7px; top:7px; width:15px; height:10px; border-radius:2px; background:linear-gradient(135deg,#f6f7ef 0 46%,#b7d3df 46% 54%,#f6f7ef 54%); box-shadow:inset 0 0 0 1px rgba(4,28,46,.18)}
+.swipe-card span{margin-left:18px; opacity:.85}
+.swipe-btn:hover .swipe-card{transform:translateX(4px) rotate(-2deg)}
+.swipe-copy{display:flex; flex-direction:column; align-items:flex-start; text-align:left; line-height:1.25}
+.swipe-copy strong{font-size:17px; font-weight:750; letter-spacing:.06em}
+.swipe-copy small{font-family:var(--mono); margin-top:3px; font-size:9px; letter-spacing:.18em; color:#8ab9d8}
+.entry-foot{display:flex; flex-wrap:wrap; justify-content:center; gap:8px 26px; margin-top:clamp(18px,2.6vw,24px); color:#7d95ac; font-size:12px; letter-spacing:.08em}
+.entry-foot span{display:inline-flex; align-items:center; gap:7px}
+.entry-foot i{display:inline-block; width:5px; height:5px; border-radius:50%; background:#4fd39b; box-shadow:0 0 10px #4fd39b}
+.bootlog{height:16px; margin-top:12px; font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--cyan-soft); opacity:.9}
+.entry.entering .entry-frame{animation:bootFrame .5s ease both}
+.entry.entering .entry-title{animation:bootTitle .55s ease both}
+@keyframes bootFrame{0%{filter:brightness(1)}35%{filter:brightness(1.6)}100%{filter:brightness(1.08)}}
+@keyframes bootTitle{0%{transform:scale(1)}40%{transform:scale(1.012)}100%{transform:scale(1)}}
+.entry.leaving{animation:entryOut .48s ease forwards}
+@keyframes entryOut{to{opacity:0; transform:scale(1.02); filter:blur(6px)}}
+
+/* ---------- hub ---------- */
+.hub{position:relative; z-index:1; width:min(1320px,100%); margin:0 auto; padding:0 26px 28px; min-height:100svh; display:flex; flex-direction:column; opacity:0; transform:translateY(14px); transition:opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1)}
+.hub.in{opacity:1; transform:none}
+.topbar{height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(126,190,225,.12)}
+.brand{display:flex; align-items:center; gap:11px; color:#e9f4ff; text-decoration:none; font-weight:750; letter-spacing:.06em; font-size:14px}
+.brand-mark{width:28px; height:28px; display:grid; place-items:center; border:1px solid rgba(105,221,255,.55); border-radius:7px; color:var(--cyan); font-family:var(--mono); font-size:11px; font-weight:800; box-shadow:0 0 16px rgba(105,221,255,.16), inset 0 0 12px rgba(105,221,255,.08)}
+.brand small{font-family:var(--mono); font-size:9px; letter-spacing:.16em; color:#7191ad; margin-left:5px; font-weight:500}
+.top-right{display:flex; align-items:center; gap:10px}
+.top-chip{font-size:11px; color:#a9c2d8; border:1px solid rgba(126,190,225,.18); border-radius:999px; padding:6px 11px; letter-spacing:.05em; background:rgba(6,18,32,.5)}
+.top-chip b{color:var(--amber); font-weight:650}
+.ghost-btn{appearance:none; border:1px solid rgba(126,190,225,.2); background:rgba(6,18,32,.5); color:#b9cde0; border-radius:999px; padding:6px 12px; font-size:11px; letter-spacing:.05em; cursor:pointer; transition:border-color .2s,color .2s,background .2s}
+.ghost-btn:hover{border-color:rgba(105,221,255,.55); color:#fff; background:rgba(14,39,62,.7)}
+.hub-head{display:flex; align-items:flex-end; justify-content:space-between; gap:26px; padding:24px 2px 18px}
+.kicker{font-family:var(--mono); font-size:10px; letter-spacing:.26em; color:var(--cyan); margin-bottom:9px}
+.hub-head h1{margin:0; font-size:clamp(27px,3.1vw,44px); line-height:1.14; letter-spacing:-.035em; font-weight:900; color:#f7fbff}
+.hub-head p{margin:9px 0 0; color:#8fa8be; font-size:13px; letter-spacing:.04em; line-height:1.6}
+.mission{
+  flex:0 0 auto; width:330px; padding:13px 16px 13px; border:1px solid rgba(129,204,240,.2); border-radius:12px;
+  background:linear-gradient(145deg,rgba(11,31,52,.84),rgba(5,15,27,.72));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 16px 40px rgba(0,0,0,.22);
+}
+.mission-top{display:flex; justify-content:space-between; gap:10px; align-items:center; font-family:var(--mono); font-size:9px; letter-spacing:.16em; color:#7da0bb; text-transform:uppercase}
+.mission-top span:last-child{color:#58d49f}
+.mission-main{display:flex; align-items:baseline; gap:10px; margin-top:5px}
+.mission-main b{font-size:17px; letter-spacing:.01em; color:#fff}
+.mission-main em{font-style:normal; color:var(--amber); font-weight:650; font-size:15px}
+.mission-foot{display:flex; justify-content:space-between; gap:10px; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(126,190,225,.14); font-size:10px; color:#7f97ad}
+.mission-foot b{color:#ffd196; font-weight:550}
+.gates{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; flex:1; align-items:stretch}
+.gate{
+  --accent:var(--cyan); --accent-rgb:105,221,255;
+  position:relative; display:block; width:100%; height:clamp(470px,59vh,640px); padding:0; border:1px solid rgba(150,205,235,.18); border-radius:18px;
+  overflow:hidden; text-align:left; cursor:pointer; color:#fff; isolation:isolate; background:#07111d;
+  box-shadow:0 22px 55px rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,255,255,.025);
+  transition:transform .36s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .36s;
+  opacity:0; transform:translateY(22px);
+}
+.hub.in .gate{animation:gateIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+.hub.in .gate:nth-child(2){animation-delay:.08s}
+.hub.in .gate:nth-child(3){animation-delay:.16s}
+@keyframes gateIn{to{opacity:1; transform:none}}
+.gate::before{
+  content:""; position:absolute; inset:0; z-index:-2; background-image:var(--poster); background-size:cover; background-position:center 44%;
+  transform:scale(1.015); transition:transform 1s cubic-bezier(.2,.7,.2,1), filter .5s;
+}
+.gate::after{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,9,17,.42) 0%,rgba(3,9,17,.02) 29%,rgba(3,9,17,.16) 48%,rgba(3,9,17,.82) 73%,rgba(3,9,17,.98) 100%);
+  transition:opacity .4s;
+}
+.gate[data-mode="ball"]{--poster:url("assets/ball-poster.webp"); --accent:#ffc06e; --accent-rgb:255,192,110}
+.gate[data-mode="jet"]{--poster:url("assets/jet-poster.webp"); --accent:#69ddff; --accent-rgb:105,221,255}
+.gate[data-mode="race"]{--poster:url("assets/race-poster.webp"); --accent:#ff7a3a; --accent-rgb:255,122,58}
+.gate:hover,.gate:focus-visible{transform:translateY(-6px); border-color:rgba(var(--accent-rgb),.72); box-shadow:0 30px 70px rgba(0,0,0,.48), 0 0 38px rgba(var(--accent-rgb),.14), inset 0 0 0 1px rgba(var(--accent-rgb),.22); outline:none}
+.gate:hover::before,.gate:focus-visible::before{transform:scale(1.065); filter:saturate(1.06) brightness(1.04)}
+.gate:active{transform:translateY(-2px) scale(.995)}
+.gate-top{position:absolute; left:20px; right:20px; top:18px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; z-index:2}
+.gate-idx{font-family:var(--mono); font-size:clamp(34px,4vw,54px); font-weight:800; line-height:.9; letter-spacing:-.07em; color:rgba(255,255,255,.86); text-shadow:0 4px 22px rgba(0,0,0,.55)}
+.gate-axis{display:flex; flex-direction:column; align-items:flex-end; gap:6px}
+.gate-tag{font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.84); background:rgba(3,10,18,.54); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:6px 9px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); white-space:nowrap}
+.gate-badge{display:none; font-size:10px; letter-spacing:.08em; color:#052012; background:#5fe0a4; border-radius:999px; padding:4px 8px; font-weight:700; box-shadow:0 0 18px rgba(95,224,164,.3)}
+.gate.done .gate-badge{display:inline-block}
+.gate-record{font-family:var(--mono); font-size:9px; letter-spacing:.08em; color:rgba(255,255,255,.7); text-align:right; text-shadow:0 2px 8px #000; min-height:12px}
+.gate-body{position:absolute; left:22px; right:22px; bottom:22px; z-index:2}
+.gate-kicker{font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:7px; text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.gate h2{margin:0; font-size:clamp(25px,2.5vw,34px); line-height:1.12; letter-spacing:-.035em; font-weight:850; text-shadow:0 4px 20px rgba(0,0,0,.55)}
+.gate p{margin:9px 0 15px; min-height:44px; color:#c3d2df; font-size:13px; line-height:1.68; letter-spacing:.02em; max-width:31em}
+.gate-cta{display:inline-flex; align-items:center; gap:9px; min-height:38px; padding:0 14px; border-radius:10px; border:1px solid rgba(var(--accent-rgb),.5); background:rgba(5,15,25,.62); color:#fff; font-size:13px; font-weight:650; letter-spacing:.05em; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:background .25s,border-color .25s,gap .25s}
+.gate-cta i{font-style:normal; color:var(--accent); font-size:16px; line-height:1; transition:transform .25s}
+.gate:hover .gate-cta,.gate:focus-visible .gate-cta{background:rgba(var(--accent-rgb),.16); border-color:var(--accent); gap:13px}
+.gate:hover .gate-cta i{transform:translateX(2px)}
+.gate-edge{position:absolute; left:0; right:0; bottom:0; height:3px; background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:0; transform:scaleX(.65); transition:opacity .3s, transform .4s}
+.gate:hover .gate-edge,.gate:focus-visible .gate-edge{opacity:1; transform:scaleX(1)}
+.hub-foot{display:flex; align-items:center; justify-content:space-between; gap:18px; padding:16px 2px 0; flex-wrap:wrap}
+.teacher-line{display:flex; align-items:center; gap:11px; color:#a6bdd1; font-size:12px; letter-spacing:.02em; line-height:1.5}
+.teacher-line img{width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,192,110,.6); box-shadow:0 0 0 3px rgba(255,192,110,.08), 0 5px 16px rgba(0,0,0,.35)}
+.teacher-line b{color:#ffcf8c; font-weight:600}
+.chain{display:flex; align-items:center; gap:9px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:#7894ad; text-transform:uppercase}
+.chain span{color:#4e6c86}
+.chain b{color:#bed7e9; font-weight:600}
+
+/* ---------- ritual ---------- */
+.ritual{
+  position:fixed; inset:0; z-index:100; background:#02060c; display:flex; flex-direction:column; justify-content:space-between;
+  opacity:0; visibility:hidden; pointer-events:none; transition:opacity .38s ease, visibility .38s;
+  isolation:isolate; overflow:hidden;
+}
+.ritual.open{opacity:1; visibility:visible; pointer-events:auto}
+.ritual-bg{position:absolute; inset:-3%; z-index:-3; background-image:var(--poster); background-size:cover; background-position:center; filter:brightness(.55) saturate(1.05); transform:scale(1.04); transition:transform 5s linear, filter .5s}
+.ritual.open .ritual-bg{transform:scale(1.11); filter:brightness(.66) saturate(1.08)}
+.ritual.mode-ball{--poster:url("assets/ball-poster.webp"); --accent:#ffc06e; --accent-rgb:255,192,110}
+.ritual.mode-jet{--poster:url("assets/jet-poster.webp"); --accent:#69ddff; --accent-rgb:105,221,255}
+.ritual.mode-race{--poster:url("assets/race-poster.webp"); --accent:#ff7a3a; --accent-rgb:255,122,58}
+.ritual-bg::after{content:""; position:absolute; inset:0; background:
+  linear-gradient(180deg,rgba(2,7,13,.86) 0%,rgba(2,7,13,.08) 24%,rgba(2,7,13,.1) 48%,rgba(2,7,13,.84) 78%,rgba(2,7,13,.98) 100%),
+  radial-gradient(ellipse at 60% 42%,transparent 30%,rgba(2,7,13,.58) 100%);
+}
+.ritual-scan{position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(210,240,255,.055) 0 1px,transparent 1px 5px); mix-blend-mode:screen; opacity:.55}
+.ritual-scan::after{content:""; position:absolute; left:0; right:0; height:150px; top:-160px; background:linear-gradient(180deg,transparent,rgba(var(--accent-rgb),.14) 58%,rgba(255,255,255,.25) 50%,transparent); animation:scanMove 3.4s linear infinite; filter:blur(.2px); mix-blend-mode:screen}
+@keyframes scanMove{to{top:110%}}
+.ritual-reticle{position:absolute; z-index:-1; left:50%; top:42%; width:min(38vw,410px); aspect-ratio:1; transform:translate(-50%,-50%); opacity:.0; pointer-events:none; transition:opacity .6s .2s}
+.ritual.open .ritual-reticle{opacity:.62}
+.ritual.mode-jet .ritual-reticle{display:block}
+.ritual-reticle::before,.ritual-reticle::after{content:""; position:absolute; inset:0; border-radius:50%; border:1px solid rgba(var(--accent-rgb),.42)}
+.ritual-reticle::before{clip-path:polygon(0 0,42% 0,42% 1px,58% 1px,58% 0,100% 0,100% 38%,calc(100% - 1px) 38%,calc(100% - 1px) 62%,100% 62%,100% 100%,60% 100%,60% calc(100% - 1px),40% calc(100% - 1px),40% 100%,0 100%,0 62%,1px 62%,1px 38%,0 38%)}
+.ritual-reticle::after{inset:19%; border-style:dashed; opacity:.55; animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ritual-cross{position:absolute; left:50%; top:42%; width:16px; height:16px; transform:translate(-50%,-50%); z-index:-1; opacity:0; pointer-events:none}
+.ritual.mode-jet .ritual-cross{opacity:.8}
+.ritual-cross::before,.ritual-cross::after{content:""; position:absolute; background:var(--accent); box-shadow:0 0 12px var(--accent)}
+.ritual-cross::before{left:7px; top:0; width:1px; height:16px}
+.ritual-cross::after{top:7px; left:0; height:1px; width:16px}
+.pingball{position:absolute; z-index:-1; left:63%; top:33%; width:clamp(26px,3vw,42px); aspect-ratio:1; border-radius:50%; opacity:0;
+  background:radial-gradient(circle at 32% 28%,#fff 0 14%,#ffd27a 44%,#ff8a35 100%);
+  box-shadow:0 0 28px rgba(255,150,60,.7), 0 12px 28px rgba(0,0,0,.42);}
+.ritual.mode-ball.open .pingball{opacity:1; animation:ping 1.35s cubic-bezier(.35,0,.65,1) infinite alternate}
+.ritual.mode-ball.open .ritual-reticle{display:block; left:66%; top:60%; width:min(46vw,530px); border-radius:50%; opacity:.34}
+@keyframes ping{0%{transform:translate(0,-42px) scale(.94)}100%{transform:translate(28px,40px) scale(1.06)}}
+.start-lights{position:absolute; z-index:1; left:50%; top:12%; transform:translateX(-50%); display:none; gap:12px; padding:12px 18px; border-radius:16px; background:rgba(3,8,14,.82); border:1px solid rgba(255,255,255,.14); box-shadow:0 16px 40px rgba(0,0,0,.45); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+.ritual.mode-race .start-lights{display:flex}
+.start-lights i{width:clamp(18px,2vw,26px); aspect-ratio:1; border-radius:50%; background:#2a1110; box-shadow:inset 0 2px 5px rgba(0,0,0,.7); opacity:.5}
+.ritual.mode-race.open .start-lights i{animation:lightOn .5s forwards}
+.ritual.mode-race.open .start-lights i:nth-child(1){animation-delay:.15s}
+.ritual.mode-race.open .start-lights i:nth-child(2){animation-delay:.5s}
+.ritual.mode-race.open .start-lights i:nth-child(3){animation-delay:.85s}
+.ritual.mode-race.open .start-lights i:nth-child(4){animation-delay:1.2s}
+.ritual.mode-race.open .start-lights i:nth-child(5){animation-delay:1.55s; animation-name:lightGo}
+@keyframes lightOn{0%{opacity:.5;background:#2a1110;box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}35%{opacity:1;background:#ff3b30;box-shadow:0 0 22px #ff3b30,0 0 45px rgba(255,59,48,.5)}100%{opacity:1;background:#ff3b30;box-shadow:0 0 18px #ff3b30,0 0 36px rgba(255,59,48,.4)}}
+@keyframes lightGo{0%{opacity:1;background:#ff3b30;box-shadow:0 0 18px #ff3b30}36%{opacity:1;background:#ff3b30;box-shadow:0 0 18px #ff3b30}60%{opacity:1;background:#52ff99;box-shadow:0 0 32px #52ff99,0 0 64px rgba(82,255,153,.55)}100%{opacity:1;background:#52ff99;box-shadow:0 0 26px #52ff99,0 0 50px rgba(82,255,153,.44)}}
+.ritual-top{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:22px clamp(20px,4vw,48px); font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(220,240,255,.75); text-transform:uppercase}
+.ritual-top .bay{display:flex; align-items:center; gap:10px}
+.ritual-top .bay::before{content:""; width:6px; height:6px; background:var(--accent); border-radius:50%; box-shadow:0 0 12px var(--accent)}
+.ritual-skip{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;appearance:none; border:1px solid rgba(255,255,255,.22); background:rgba(4,12,22,.48); color:#cfe0ee; border-radius:999px; padding:7px 12px; font-size:10px; letter-spacing:.1em; cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:border-color .2s,color .2s,background .2s}
+.ritual-skip:hover{border-color:var(--accent); color:#fff; background:rgba(var(--accent-rgb),.12)}
+.ritual-main{position:relative; z-index:2; padding:0 clamp(20px,4.5vw,58px) clamp(26px,5vh,52px); max-width:1040px}
+.ritual-kicker{font-family:var(--mono); font-size:10px; letter-spacing:.25em; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:10px}
+.ritual-kicker::before{content:""; width:24px; height:1px; background:var(--accent)}
+.ritual h2{margin:0; font-size:clamp(38px,5.6vw,78px); line-height:1.04; letter-spacing:-.05em; font-weight:950; color:#f9fcff; text-shadow:0 12px 45px rgba(0,0,0,.65)}
+.ritual h2 em{font-style:normal; color:var(--accent)}
+.ritual-desc{margin:15px 0 0; max-width:640px; color:#c2d4e3; font-size:clamp(13px,1.3vw,16px); line-height:1.82; letter-spacing:.03em}
+.ritual-actions{display:flex; align-items:center; flex-wrap:wrap; gap:12px 16px; margin-top:clamp(20px,3.4vh,30px)}
+.ritual-cta{position:relative; display:inline-flex; align-items:center; gap:11px; min-height:50px; padding:0 22px; border-radius:12px; border:1px solid rgba(var(--accent-rgb),.75); background:linear-gradient(120deg,rgba(var(--accent-rgb),.24),rgba(6,19,33,.86)); color:#fff; text-decoration:none; font-size:15px; font-weight:700; letter-spacing:.06em; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.36), 0 0 30px rgba(var(--accent-rgb),.08); transition:transform .25s,border-color .25s,box-shadow .25s,opacity .25s}
+.ritual-cta i{font-style:normal; color:var(--accent); font-size:19px; line-height:1}
+.ritual-cta:hover{transform:translateY(-2px); border-color:var(--accent); box-shadow:0 20px 48px rgba(0,0,0,.42), 0 0 34px rgba(var(--accent-rgb),.2)}
+.ritual-cta.waiting{opacity:.56; cursor:progress; pointer-events:none}
+.ritual-status{display:flex; align-items:center; gap:9px; color:#8fa7bc; font-family:var(--mono); font-size:10px; letter-spacing:.09em}
+.ritual-status .bar{width:120px; height:2px; background:rgba(255,255,255,.16); overflow:hidden; border-radius:2px}
+.ritual-status .bar::after{content:""; display:block; width:100%; height:100%; background:var(--accent); transform-origin:left; transform:scaleX(0); box-shadow:0 0 8px var(--accent)}
+.ritual.mode-race .ritual-status .bar::after{animation:loadBar 1.8s linear forwards}
+.ritual.mode-jet .ritual-status .bar::after{animation:loadBar 1.7s linear forwards}
+.ritual.mode-ball .ritual-status .bar::after{animation:loadBar 1.65s linear forwards}
+@keyframes loadBar{to{transform:scaleX(1)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hub{padding:0 18px 24px}
+  .hub-head{align-items:flex-start; flex-direction:column; gap:14px; padding:20px 2px 15px}
+  .mission{width:100%; max-width:520px}
+  .gates{grid-template-columns:1fr; gap:14px}
+  .gate{height:clamp(330px,43vh,430px); background-position:center}
+  .gate::before{background-position:center 42%}
+  .gate p{min-height:0; max-width:36em}
+  .gate-body{bottom:17px; left:18px; right:18px}
+  .gate-top{left:17px; right:17px; top:15px}
+  .gate h2{font-size:26px}
+  .hub-foot{align-items:flex-start; flex-direction:column; gap:12px; padding-top:14px}
+  .entry-collage figure{width:58vw; opacity:.36}
+  .entry-collage .c-ball{left:-22vw}
+  .entry-collage .c-race{right:-22vw}
+  .ritual-reticle{top:36%; width:52vw}
+  .ritual-cross{top:36%}
+  .pingball{left:66%; top:28%}
+  .ritual-main{padding-bottom:24px}
+}
+@media (max-width:620px){
+  .entry{padding:18px 14px 24px}
+  .entry-frame{padding:26px 16px 24px}
+  .entry-kicker{font-size:9px;letter-spacing:.17em;gap:8px}
+  .entry-title{font-size:clamp(42px,14vw,62px); line-height:1.04}
+  .entry-title .t1,.entry-title .t2{display:block; margin:0}
+  .entry-sub{font-size:13px; line-height:1.75; letter-spacing:.02em}
+  .entry-mission{gap:6px 10px; padding:9px 12px; font-size:11px; border-radius:14px}
+  .entry-mission .dot{display:none}
+  .entry-foot{font-size:10px; gap:6px 12px; margin-top:14px}
+  .topbar{height:56px}
+  .brand small{display:none}
+  .top-chip{display:none}
+  .hub-head h1{font-size:25px;letter-spacing:-.045em}
+  .hub-head p{font-size:12px}
+  .gate{height:380px}
+  .gate p{font-size:12px; margin:7px 0 11px}
+  .gate-cta{min-height:34px; font-size:12px}
+  .ritual-top{padding:15px 14px;gap:8px}
+  .ritual-top .bay{font-size:8px;letter-spacing:.06em;line-height:1.35;max-width:54%}
+  .ritual-skip{font-size:9px;letter-spacing:.03em;padding:6px 10px;white-space:nowrap;flex:0 0 auto}
+  .ritual-main{padding:0 18px 20px}
+  .ritual h2{font-size:38px}
+  .ritual-desc{font-size:13px; margin-top:10px}
+  .ritual-actions{margin-top:16px}
+  .ritual-cta{min-height:46px; padding:0 17px; font-size:14px}
+  .ritual-status{font-size:9px}
+  .ritual-status .bar{width:84px}
+  .start-lights{top:9%; gap:8px; padding:9px 12px}
+}
+@media (max-height:720px) and (min-width:981px){
+  .gate{height:440px}
+  .hub-head{padding:15px 2px 12px}
+  .topbar{height:54px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true">
+  <div class="fx-grid"></div>
+  <div class="fx-scan"></div>
+  <div class="fx-vignette"></div>
+  <div class="fx-noise"></div>
+</div>
+
+<!-- 入场大门 -->
+<section class="entry" id="entry" aria-labelledby="entryTitle">
+  <div class="entry-collage" aria-hidden="true">
+    <figure class="c-ball"></figure>
+    <figure class="c-jet"></figure>
+    <figure class="c-race"></figure>
+  </div>
+  <div class="entry-frame">
+    <div class="entry-kicker">Lin Teacher · Math Training Base</div>
+    <h1 class="entry-title" id="entryTitle"><span class="t1">数学</span><span class="t2">训练基地</span></h1>
+    <div class="entry-rule"><span>BALL HALL · HANGAR · CIRCUIT</span></div>
+    <p class="entry-sub"><b>像练球一样练基本功</b>，像出击一样打硬仗，像排位一样测真功夫。</p>
+    <div class="entry-mission">
+      <span>今日任务 <strong>第 05 章 · 一元一次方程</strong></span>
+      <span class="dot"></span>
+      <span><em>3</em> 个训练舱已解锁</span>
+    </div>
+    <button class="swipe-btn" id="enterBtn" type="button" aria-label="刷卡进入训练基地">
+      <span class="swipe-card" aria-hidden="true"><span>07</span></span>
+      <span class="swipe-copy"><strong>刷卡进入基地</strong><small>SWIPE TO START TODAY'S TRAINING</small></span>
+    </button>
+    <div class="bootlog" id="bootLog" aria-live="polite"></div>
+    <div class="entry-foot">
+      <span>学员 07 · 待命</span>
+      <span><i></i> 训练系统在线</span>
+      <span>建议横屏或桌面体验</span>
+    </div>
+  </div>
+</section>
+
+<!-- 基地大厅 -->
+<main class="hub" id="hub" hidden>
+  <header class="topbar">
+    <a class="brand" href="#entry" id="brandHome"><span class="brand-mark">LT</span>林老师数学训练基地<small>TRAINING BASE / 05</small></a>
+    <div class="top-right">
+      <span class="top-chip">今日任务 <b>第五章 · 一元一次方程</b></span>
+      <button class="ghost-btn" id="backEntry" type="button">回大门</button>
+    </div>
+  </header>
+
+  <div class="hub-head">
+    <div>
+      <div class="kicker">TODAY'S TRAINING // CHAPTER 05</div>
+      <h1>今天，用哪种方式拿下第五章？</h1>
+      <p>三种训练方式，一个目标：把一元一次方程，练成你的本能。</p>
+    </div>
+    <div class="mission" aria-label="今日任务">
+      <div class="mission-top"><span>Today's Mission</span><span>● READY</span></div>
+      <div class="mission-main"><b>第五章</b><em>一元一次方程</em></div>
+      <div class="mission-foot"><span>今日记录</span><b id="todayRecord">尚未出战</b></div>
+    </div>
+  </div>
+
+  <div class="gates" id="gates">
+    <button class="gate" data-mode="ball" type="button" aria-label="进入球馆：林老师基本功训练">
+      <span class="gate-edge"></span>
+      <span class="gate-top">
+        <span class="gate-idx">01</span>
+        <span class="gate-axis"><span class="gate-tag">球馆 · 热身</span><span class="gate-badge">今日已出战</span></span>
+      </span>
+      <span class="gate-body">
+        <span class="gate-kicker">Ball Hall / 基本功</span>
+        <h2>先热身，再出手</h2>
+        <p>教材同步、错题回看、林老师陪练。把每一步练成肌肉记忆。</p>
+        <span class="gate-cta">发球开局 <i>→</i></span>
+      </span>
+    </button>
+
+    <button class="gate" data-mode="jet" type="button" aria-label="进入机库：歼-20 苍穹破阵">
+      <span class="gate-edge"></span>
+      <span class="gate-top">
+        <span class="gate-idx">02</span>
+        <span class="gate-axis"><span class="gate-tag">机库 · 出击</span><span class="gate-badge">今日已出战</span></span>
+      </span>
+      <span class="gate-body">
+        <span class="gate-kicker">J-20 Hangar / 综合实战</span>
+        <h2>驾驶歼-20，<br>破阵苍穹</h2>
+        <p>30 关方程空战，五波难度递进。看准方程，锁定目标，开火。</p>
+        <span class="gate-cta">启动战机 <i>→</i></span>
+      </span>
+    </button>
+
+    <button class="gate" data-mode="race" type="button" aria-label="进入赛道：F1 疾速方程与夜间进站">
+      <span class="gate-edge"></span>
+      <span class="gate-top">
+        <span class="gate-idx">03</span>
+        <span class="gate-axis"><span class="gate-tag">赛道 · 排位</span><span class="gate-badge">今日已出战</span><span class="gate-record" id="raceRecord">8 检查点 · 等待首次排位</span></span>
+      </span>
+      <span class="gate-body">
+        <span class="gate-kicker">Apex 07 / 熟练度排位</span>
+        <h2>进站换胎，<br>上赛道见真章</h2>
+        <p>先看夜间进站仪式，再跑 8 个方程检查点。答对补氮气，答错看提示。</p>
+        <span class="gate-cta">进入排位 <i>→</i></span>
+      </span>
+    </button>
+  </div>
+
+  <footer class="hub-foot">
+    <div class="teacher-line">
+      <img src="assets/teacher-avatar.webp" alt="林老师" width="38" height="38">
+      <span><b>林老师：</b>先选一个训练舱。卡住了就换一种方式，再来一次。</span>
+    </div>
+    <div class="chain" aria-label="建议训练顺序"><b>球馆热身</b><span>→</span><b>机库实战</b><span>→</span><b>赛道排位</b></div>
+  </footer>
+</main>
+
+<!-- 训练舱启动仪式 -->
+<div class="ritual" id="ritual" role="dialog" aria-modal="true" aria-labelledby="ritualTitle" aria-hidden="true">
+  <div class="ritual-bg" aria-hidden="true"></div>
+  <div class="ritual-scan" aria-hidden="true"></div>
+  <div class="ritual-reticle" aria-hidden="true"></div>
+  <div class="ritual-cross" aria-hidden="true"></div>
+  <div class="pingball" aria-hidden="true"></div>
+  <div class="start-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ritual-top">
+    <div class="bay" id="ritualBay">TRAINING BAY 01 // BALL HALL</div>
+    <a class="ritual-skip" id="ritualSkip" href="#">跳过仪式，直接进入 →</a>
+  </div>
+  <div class="ritual-main">
+    <div class="ritual-kicker" id="ritualKicker">01 / 球馆 · 基本功</div>
+    <h2 id="ritualTitle">先热身，<br><em>再出手</em></h2>
+    <p class="ritual-desc" id="ritualDesc"></p>
+    <div class="ritual-actions">
+      <a class="ritual-cta waiting" id="ritualCta" href="#"><span id="ritualCtaText">进入球馆</span><i>→</i></a>
+      <div class="ritual-status"><span class="bar"></span><span id="ritualStatus">训练舱解锁中</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s)=>document.querySelector(s);
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const entry = $('#entry'), hub = $('#hub'), ritual = $('#ritual');
+  const enterBtn = $('#enterBtn'), bootLog = $('#bootLog'), backEntry = $('#backEntry');
+  const gates = Array.from(document.querySelectorAll('.gate'));
+  const rBay = $('#ritualBay'), rKicker = $('#ritualKicker'), rTitle = $('#ritualTitle'), rDesc = $('#ritualDesc');
+  const rCta = $('#ritualCta'), rCtaText = $('#ritualCtaText'), rStatus = $('#ritualStatus');
+  const rSkip = $('#ritualSkip');
+
+  const MODES = {
+    ball: {
+      bay:'TRAINING BAY 01 // BALL HALL',
+      kicker:'01 / 球馆 · 基本功',
+      title:'先热身，<br><em>再出手</em>',
+      desc:'回到球馆，跟林老师把教材同步和错题回看练一遍。打球要研究来球，数学要研究问题——卡住了就换种思路，再试一次。',
+      cta:'进入球馆',
+      status:'球馆灯光就位 · 球拍已就绪',
+      href:'../math-home/'
+    },
+    jet: {
+      bay:'TRAINING BAY 02 // J-20 HANGAR',
+      kicker:'02 / 机库 · 综合实战',
+      title:'座舱锁定，<br><em>准备起飞</em>',
+      desc:'进入歼-20《苍穹破阵》第五章方程空战。30 关、5 波难度：方程入门、解方程、去分母、应用题、压轴题。用方程锁定目标。',
+      cta:'进入机库',
+      status:'反应堆预热 · 航电自检',
+      href:'../lin-classroom/ct1128-chapter5-delta/'
+    },
+    race: {
+      bay:'TRAINING BAY 03 // APEX 07 CIRCUIT',
+      kicker:'03 / 赛道 · 熟练度排位',
+      title:'灯灭起跑，<br><em>方程见真章</em>',
+      desc:'先看 APEX 07 夜间进站换胎，再上赛道挑战 8 个一元一次方程检查点。答对补充氮气，答错会给你提示——答题时计时暂停，想清楚再出手。',
+      cta:'进入赛道',
+      status:'进站换胎完成 · 五灯即将熄灭',
+      href:'apex07/pit-intro.html'
+    }
+  };
+
+  /* ---------- tiny WebAudio synth ---------- */
+  let AC = null;
+  function tone(freq, start, dur, vol, type){
+    try{
+      if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return; AC = new C(); }
+      const t0 = AC.currentTime + start;
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || .035, t0 + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + .03);
+    }catch(e){}
+  }
+  function soundEnter(){ tone(392,.00,.18,.03,'sine'); tone(587,.10,.22,.03,'sine'); tone(880,.22,.34,.028,'sine'); }
+  function soundOpen(){ tone(110,.00,.22,.045,'sine'); tone(330,.08,.16,.025,'triangle'); }
+  function soundReady(){ tone(784,.00,.15,.028,'sine'); tone(1175,.09,.22,.025,'sine'); }
+  function soundHop(){ tone(660,.00,.08,.022,'triangle'); tone(990,.06,.12,.018,'sine'); }
+
+  /* ---------- today log ---------- */
+  function dayKey(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function getLog(){
+    try{ return JSON.parse(localStorage.getItem('tb_log_' + dayKey()) || '[]'); }catch(e){ return []; }
+  }
+  function logMode(mode){
+    try{
+      const log = getLog().filter(x=>x && x.mode !== mode);
+      log.push({mode:mode, at:Date.now()});
+      localStorage.setItem('tb_log_' + dayKey(), JSON.stringify(log));
+    }catch(e){}
+  }
+  function fmtTime(sec){
+    if(!(sec > 0)) return '--:--.-';
+    const m = Math.floor(sec/60), s = (sec % 60);
+    return String(m).padStart(2,'0') + ':' + s.toFixed(1).padStart(4,'0');
+  }
+  function refreshHub(){
+    const log = getLog();
+    const modes = new Set(log.map(x=>x.mode));
+    gates.forEach(g=>g.classList.toggle('done', modes.has(g.dataset.mode)));
+    const rec = $('#todayRecord');
+    if(log.length){
+      const last = log.reduce((a,b)=> (b.at||0) >= (a.at||0) ? b : a, log[0]);
+      const names = {ball:'球馆', jet:'机库', race:'赛道'};
+      const d = new Date(last.at || Date.now());
+      const hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
+      rec.textContent = '已在' + (names[last.mode] || '基地') + '出战 · ' + hh + ':' + mm;
+    } else rec.textContent = '尚未出战';
+
+    const rr = $('#raceRecord');
+    try{
+      const best = JSON.parse(localStorage.getItem('f1eq_best') || 'null');
+      if(best && typeof best.t === 'number'){
+        const stars = Math.max(0, Math.min(3, best.stars || 0));
+        rr.textContent = 'RT 最佳 ' + fmtTime(best.t) + (stars ? ' · ' + '★'.repeat(stars) : '');
+      }
+    }catch(e){}
+  }
+
+  /* ---------- entry / hub transitions ---------- */
+  let booting = false;
+  const bootLines = [
+    '> 读取学员卡 07 ...',
+    '> 校验今日任务：第 05 章 一元一次方程 ...',
+    '> 球馆 / 机库 / 赛道 三舱解锁 ...',
+    '> 欢迎归队，学员 07。'
+  ];
+  enterBtn.addEventListener('click', ()=>{
+    if(booting) return;
+    booting = true; soundEnter();
+    entry.classList.add('entering');
+    enterBtn.disabled = true;
+    const delays = reduced ? [0,20,40,60] : [0,340,720,1080];
+    bootLines.forEach((line,i)=>{
+      setTimeout(()=>{ bootLog.textContent = line; if(i===1) soundHop(); }, delays[i]);
+    });
+    const total = reduced ? 80 : 1580;
+    setTimeout(()=>{
+      entry.classList.add('leaving');
+      setTimeout(()=>{
+        entry.hidden = true;
+        entry.classList.remove('entering','leaving');
+        hub.hidden = false; refreshHub();
+        requestAnimationFrame(()=>requestAnimationFrame(()=>hub.classList.add('in')));
+        window.scrollTo(0,0);
+        booting = false; enterBtn.disabled = false;
+      }, reduced ? 20 : 430);
+    }, total);
+  });
+
+  function backToEntry(){
+    hub.hidden = true; hub.classList.remove('in');
+    entry.hidden = false; entry.classList.remove('entering','leaving');
+    bootLog.textContent = ''; enterBtn.disabled = false;
+    window.scrollTo(0,0);
+    setTimeout(()=>enterBtn.focus({preventScroll:true}),50);
+  }
+  backEntry.addEventListener('click', backToEntry);
+  $('#brandHome').addEventListener('click', (e)=>{ e.preventDefault(); backToEntry(); });
+
+  /* ---------- ritual ---------- */
+  let currentMode = null, readyTimer = null, lastFocus = null;
+  function setRitual(mode){
+    const m = MODES[mode];
+    ritual.classList.remove('mode-ball','mode-jet','mode-race');
+    ritual.classList.add('mode-' + mode);
+    rBay.textContent = m.bay; rKicker.textContent = m.kicker; rTitle.innerHTML = m.title;
+    rDesc.textContent = m.desc; rCtaText.textContent = m.cta; rStatus.textContent = m.status;
+    rCta.href = m.href;
+    rSkip.href = m.href;
+  }
+  function openRitual(mode){
+    if(!MODES[mode]) return;
+    currentMode = mode; lastFocus = document.activeElement;
+    setRitual(mode);
+    rCta.classList.add('waiting'); rCta.setAttribute('aria-disabled','true');
+    rStatus.textContent = MODES[mode].status;
+    // 强制复位再打开，避免快速关闭后重开时停在过渡中间态
+    ritual.style.transition = 'none';
+    ritual.classList.remove('open');
+    void ritual.offsetWidth;
+    ritual.style.transition = '';
+    ritual.classList.add('open'); ritual.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    soundOpen();
+    clearTimeout(readyTimer);
+    readyTimer = setTimeout(()=>{
+      if(currentMode !== mode) return;
+      rCta.classList.remove('waiting'); rCta.removeAttribute('aria-disabled');
+      rStatus.textContent = '训练舱已解锁 · 可以进入';
+      soundReady();
+      rCta.focus({preventScroll:true});
+    }, reduced ? 120 : 1800);
+    setTimeout(()=>{ if(currentMode===mode) rSkip.focus({preventScroll:true}); }, 60);
+  }
+  function closeRitual(){
+    clearTimeout(readyTimer); currentMode = null;
+    ritual.classList.remove('open'); ritual.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
+  }
+  function launch(){
+    if(!currentMode) return;
+    logMode(currentMode);
+  }
+  gates.forEach(g=>g.addEventListener('click', ()=>openRitual(g.dataset.mode)));
+  rSkip.addEventListener('click', ()=>{ launch(); });
+  rCta.addEventListener('click', (e)=>{
+    if(rCta.classList.contains('waiting')){ e.preventDefault(); return; }
+    launch();
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape' && ritual.classList.contains('open')) closeRitual();
+  });
+  // close if browser back/forward cache restores page with overlay open
+  window.addEventListener('pageshow', ()=>{
+    if(ritual.classList.contains('open')){
+      ritual.classList.remove('open'); ritual.setAttribute('aria-hidden','true');
+      document.body.style.overflow = ''; currentMode = null;
+    }
+    refreshHub();
+  });
+
+  refreshHub();
+})();
+</script>
+</body>
+</html>

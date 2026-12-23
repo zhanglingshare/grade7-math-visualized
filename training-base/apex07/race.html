@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>F1 疾速方程 · 3D 竞速 | 林老师数学训练基地</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#05070d;--acc:#5b8cff;--cy:#00e5ff;--ink:#eaf0ff;--sub:#9fb0d4;--gold:#ffcf6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden;touch-action:none}
+  #stage{position:fixed;inset:0}canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 42%,rgba(0,0,0,.6) 100%)}
+  .scanlines{position:fixed;inset:0;pointer-events:none;opacity:.04;background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+  .hud{position:fixed;z-index:10;pointer-events:none}
+
+  /* 品牌 */
+  .brand{top:20px;left:24px}
+  .brand .k{font-size:10px;letter-spacing:4px;color:var(--cy);font-weight:800}
+  .brand h1{font-size:26px;margin-top:6px;letter-spacing:3px;text-shadow:0 2px 18px rgba(0,0,0,.8);font-style:italic}
+  .brand p{font-size:11px;color:var(--sub);margin-top:5px;letter-spacing:2px}
+
+  /* 顶部状态 */
+  .topstat{top:20px;right:24px;text-align:right;font-variant-numeric:tabular-nums}
+  .topstat .lap{font-size:11px;letter-spacing:3px;color:var(--sub)}
+  .topstat .lap b{color:var(--ink);font-size:14px}
+  .topstat .time{font-size:13px;color:var(--gold);margin-top:5px;letter-spacing:1px}
+
+  /* 赛段指示牌 */
+  .zonecard{top:132px;left:24px;padding:8px 14px 9px;border-left:3px solid var(--cy);
+    background:linear-gradient(90deg,rgba(0,229,255,.12),rgba(0,229,255,0));border-radius:0 8px 8px 0}
+  .zonecard .zn{font-size:16px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .zonecard .ze{font-size:9px;letter-spacing:3px;color:var(--cy);margin-top:2px;font-weight:700}
+  .zonecard.pop .zn,.zonecard.pop .ze{animation:zoneIn .5s ease-out}
+  @keyframes zoneIn{0%{opacity:0;transform:translateX(-14px)}60%{opacity:1;transform:translateX(3px)}100%{transform:translateX(0)}}
+
+  /* 检查点进度 */
+  .cpbar{top:106px;left:24px;display:flex;gap:5px;align-items:center}
+  .cpbar .d{width:20px;height:5px;border-radius:3px;background:rgba(255,255,255,.16);transition:.3s}
+  .cpbar .d.done{background:linear-gradient(90deg,#22c55e,#7ee2a8);box-shadow:0 0 8px #22c55e}
+  .cpbar .d.cur{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  .cpbar .lab{font-size:10px;color:var(--sub);letter-spacing:2px;margin-right:6px}
+
+  /* 速度表 */
+  .speedo{bottom:26px;right:28px;text-align:right;font-variant-numeric:tabular-nums}
+  .speedo .v{font-size:58px;font-style:italic;font-weight:800;line-height:1;letter-spacing:-2px;text-shadow:0 0 24px rgba(0,229,255,.35)}
+  .speedo .u{font-size:12px;color:var(--cy);letter-spacing:4px;margin-top:2px}
+  .speedo .gear{font-size:13px;color:var(--gold);letter-spacing:2px;margin-top:6px}
+
+  /* 氮气条 */
+  .nitro{bottom:30px;left:24px;width:190px}
+  .nitro .lab{font-size:10px;letter-spacing:3px;color:var(--cy);font-weight:700;margin-bottom:6px}
+  .nitro .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(0,229,255,.25)}
+  .nitro .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#0099ff,#00e5ff,#a8f0ff);box-shadow:0 0 12px #00e5ff;transition:width .08s}
+  .nitro .hint{font-size:10px;color:var(--sub);margin-top:6px;letter-spacing:1px}
+
+  /* 幕布/开始 */
+  #curtain{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,rgba(20,40,80,.4),rgba(3,5,10,.96));z-index:40;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .5s}
+  #curtain.hide{opacity:0;pointer-events:none}
+  #curtain .tag{font-size:11px;letter-spacing:7px;color:var(--cy);font-weight:800}
+  #curtain h1{font-size:44px;font-style:italic;letter-spacing:4px;text-shadow:0 0 40px rgba(91,140,255,.5)}
+  #curtain .desc{font-size:13px;color:var(--sub);letter-spacing:2px;max-width:520px;text-align:center;line-height:1.9}
+  #launch{padding:15px 46px;font-size:16px;letter-spacing:3px;font-weight:800;border:1px solid var(--cy);background:rgba(0,229,255,.12);color:#fff;border-radius:12px;cursor:pointer;transition:.2s;box-shadow:0 0 30px rgba(0,229,255,.25)}
+  #launch:hover{background:var(--cy);color:#04121f;box-shadow:0 0 48px rgba(0,229,255,.6)}
+  #launch .p{font-size:10px;color:var(--sub);letter-spacing:1px;margin-top:8px;font-weight:400}
+  #curtain .ctrlhelp{font-size:11px;color:var(--sub);letter-spacing:1px;line-height:2;text-align:center;margin-top:6px}
+
+  /* 题目卡 */
+  .task{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);width:min(560px,calc(100vw - 28px));
+    background:linear-gradient(155deg,rgba(16,28,52,.97),rgba(8,14,28,.98));border:1px solid rgba(91,140,255,.5);
+    border-radius:18px;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 50px rgba(91,140,255,.18);
+    opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;backdrop-filter:blur(14px);display:none}
+  .task.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;display:block}
+  .task .th{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .task .th .tt{font-size:12px;letter-spacing:2px;color:var(--cy);font-weight:800}
+  .task .th .no{font-size:11px;color:var(--sub)}
+  .task .kp{display:inline-block;font-size:10px;letter-spacing:1px;color:var(--gold);border:1px solid rgba(255,207,107,.4);padding:3px 9px;border-radius:20px;margin-bottom:12px}
+  .task .q{font-size:15px;line-height:1.7;color:#dbe6ff;margin-bottom:6px}
+  .task .eq{font-size:27px;line-height:1.3;color:#fff;margin-bottom:16px;letter-spacing:1px;font-weight:700}
+  .task .eq b{color:var(--gold)}
+  .task .ask{font-size:13px;color:var(--sub);margin-bottom:12px}
+  .task .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .task .opt{padding:13px 4px;border-radius:10px;border:1px solid rgba(91,140,255,.42);background:rgba(20,34,60,.7);
+    color:#dbe8ff;font-size:17px;font-weight:800;cursor:pointer;transition:.15s;font-variant-numeric:tabular-nums}
+  .task .opt:hover{background:rgba(91,140,255,.3);border-color:var(--acc)}
+  .task .opt.right{background:#22c55e;border-color:#22c55e;color:#04120a;box-shadow:0 0 22px rgba(34,197,94,.6)}
+  .task .opt.wrong{background:#dc2626;border-color:#dc2626;color:#fff;animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .task .fb{margin-top:13px;font-size:12.5px;line-height:1.65;color:var(--sub);min-height:20px}
+  .task .fb.good{color:#7ee2a8}.task .fb.bad{color:#ff9a9a}
+
+  /* 过检查点飞行提示 */
+  .flash{position:fixed;z-index:20;left:50%;top:24%;transform:translateX(-50%);font-size:20px;font-weight:800;letter-spacing:3px;
+    color:#7ee2a8;text-shadow:0 0 20px rgba(34,197,94,.7);opacity:0;pointer-events:none;transition:opacity .25s}
+  .flash.show{opacity:1}
+
+  /* 通关 */
+  .win{position:fixed;inset:0;z-index:35;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(10,24,48,.4),rgba(3,6,12,.8))}
+  .win.show{display:grid}
+  .win .card{width:min(520px,calc(100vw - 30px));text-align:center;padding:32px 26px;border-radius:20px;
+    background:linear-gradient(160deg,rgba(18,30,54,.97),rgba(8,14,28,.98));border:1px solid rgba(0,229,255,.45);box-shadow:0 24px 80px rgba(0,0,0,.75),0 0 60px rgba(0,229,255,.2)}
+  .win .badge{font-size:11px;letter-spacing:5px;color:var(--cy);font-weight:800}
+  .win h2{font-size:32px;margin:10px 0 6px;letter-spacing:3px;font-style:italic}
+  .win .sub{font-size:13px;color:var(--sub);margin-bottom:22px}
+  .win .stars{font-size:44px;letter-spacing:8px;color:var(--gold);text-shadow:0 0 24px rgba(255,207,107,.6);margin:2px 0 6px}
+  .win .stars .off{color:rgba(255,255,255,.14);text-shadow:none}
+  .win .newrec{display:none;font-size:13px;letter-spacing:2px;color:#7ee2a8;font-weight:800;margin-bottom:12px;animation:recPulse 1.2s ease-in-out infinite}
+  .win .newrec.show{display:block}
+  @keyframes recPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+  .win .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .win .stats div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 6px}
+  .win .stats b{display:block;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .win .stats span{font-size:10.5px;color:var(--sub)}
+  .win .kp{font-size:12px;color:#cfe0ff;line-height:1.8;text-align:left;background:rgba(91,140,255,.08);border-left:3px solid var(--acc);padding:12px 14px;border-radius:0 8px 8px 0;margin-bottom:18px}
+  .win .again{padding:12px 32px;font-size:14px;font-weight:800;letter-spacing:2px;background:var(--cy);color:#04121f;border:none;border-radius:10px;cursor:pointer}
+  .win .again:hover{filter:brightness(1.15)}
+  .win .tipnext{font-size:11px;color:var(--sub);margin-top:14px;letter-spacing:.5px}
+
+
+  /* 返回训练基地 */
+  .backbase{position:fixed;z-index:50;left:50%;top:16px;bottom:auto;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;
+    border:1px solid rgba(105,221,255,.26);background:rgba(4,12,24,.66);color:#bfe6f7;text-decoration:none;font-size:12px;letter-spacing:1px;
+    backdrop-filter:blur(8px);transition:.2s}
+  .backbase:hover{border-color:rgba(105,221,255,.8);color:#fff;background:rgba(10,32,52,.85)}
+  .win .base-link{display:inline-block;margin-top:14px;color:#9fe9ff;font-size:12.5px;letter-spacing:1px;text-decoration:none;border-bottom:1px dashed rgba(159,233,255,.45);padding-bottom:2px}
+  .win .base-link:hover{color:#fff;border-color:#fff}
+  
+
+  /* 手机控制 */
+  .mobile-ctrl{position:fixed;inset:0;z-index:12;pointer-events:none;display:none}
+  .mobile-ctrl.show{display:block}
+  /* 仅窄屏显示手机控制，桌面宽屏隐藏 */
+  @media (min-width:641px){.mobile-ctrl.show{display:none}}
+  .mzone{position:absolute;top:22%;bottom:24%;width:38%;pointer-events:auto}
+  .mzone.l{left:0}.mzone.r{right:0}
+  .mzone .ar{position:absolute;top:50%;transform:translateY(-50%);font-size:40px;color:rgba(255,255,255,.28);width:70px;height:70px;display:grid;place-items:center;user-select:none}
+  .mzone.l .ar{left:16px}.mzone.r .ar{right:16px}
+  .mzone.act .ar{color:var(--cy);text-shadow:0 0 20px var(--cy)}
+  .mbtns{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;pointer-events:auto}
+  .mbtn{width:74px;height:74px;border-radius:50%;border:1px solid rgba(0,229,255,.5);background:rgba(8,18,34,.7);color:#cfe0ff;font-size:12px;font-weight:700;letter-spacing:1px;display:grid;place-items:center;backdrop-filter:blur(6px);user-select:none}
+  .mbtn.nitro{border-color:rgba(255,207,107,.6);color:var(--gold)}
+  .mbtn.act{background:var(--cy);color:#04121f;box-shadow:0 0 26px var(--cy)}
+  .mbtn.nitro.act{background:var(--gold);color:#2a1a00;box-shadow:0 0 26px var(--gold)}
+
+  @media(max-width:640px){
+    .brand{top:12px;left:12px;max-width:63%}.brand .k{font-size:7.5px;letter-spacing:1.05px;white-space:nowrap}.brand h1{font-size:20px}.brand p{display:none}
+    .topstat{top:11px;right:12px}.topstat .lap{font-size:9px;letter-spacing:1px}.topstat .lap b{font-size:11px}.topstat .time{font-size:11px;margin-top:3px}
+    .zonecard{top:86px;left:12px;padding:5px 10px 6px}.zonecard .zn{font-size:12px}.zonecard .ze{font-size:8px}
+    .cpbar{top:62px;left:12px}.cpbar .lab{display:none}.cpbar .d{width:15px}
+    .speedo{bottom:118px;right:16px}.speedo .v{font-size:42px}
+    .nitro{bottom:auto;top:132px;left:12px;width:170px}.nitro .hint{display:none}
+    .backbase{left:auto;right:10px;top:58px;bottom:auto;transform:none;padding:5px 9px;font-size:10px}
+    .task{top:47%;padding:16px 15px}.task .q{font-size:13px}.task .eq{font-size:21px}
+    .task .opts{grid-template-columns:repeat(2,1fr);gap:7px}.task .opt{padding:10px 4px;font-size:15px}
+    .win h2{font-size:25px}.win .stats b{font-size:19px}
+    #curtain h1{font-size:30px}#curtain .desc{font-size:11px;padding:0 18px}
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+<a class="backbase" href="../index.html">← 返回训练基地</a>
+
+<div class="hud brand">
+  <div class="k">CHAPTER 05 · 一元一次方程 · 排位</div>
+  <h1>F1 疾速方程</h1>
+  <p>3D 竞速 · 一元一次方程检查点</p>
+</div>
+<div class="hud topstat">
+  <div class="lap">LAP <b id="lap">1</b> / 1 · CP <b id="cpno">0</b>/8</div>
+  <div class="time" id="time">00:00.0</div>
+</div>
+<div class="hud zonecard" id="zoneCard"><div class="zn" id="zoneName">霓虹都市</div><div class="ze" id="zoneEn">NEON CITY</div></div>
+<div class="hud cpbar" id="cpbar"><span class="lab">CHECKPOINTS</span></div>
+<div class="hud nitro">
+  <div class="lab">◆ NITRO 氮气</div>
+  <div class="bar"><i id="nitroBar"></i></div>
+  <div class="hint">按住空格 / 氮气键爆发加速</div>
+</div>
+<div class="hud speedo">
+  <div class="v" id="spd">0</div>
+  <div class="u">KM / H</div>
+  <div class="gear" id="gear">N</div>
+</div>
+
+<div class="flash" id="flash"></div>
+
+<div id="curtain">
+  <div class="tag">REAL-TIME 3D RACING</div>
+  <h1>F1 疾速方程</h1>
+  <div class="desc">驾驶写实 F1 赛车驰骋霓虹赛道。冲过 8 个检查点，解出一道道一元一次方程才能继续加速——答对获得氮气助推，答错给出解题思路。用最快速度冲过终点线！</div>
+  <button id="launch">▶ 发动引擎<div class="p">点击开始（方向键转向 · ↑油门 · ↓刹车 · 空格氮气）</div></button>
+  <div class="ctrlhelp">键盘：← → 转向 · ↑ 油门 · ↓ 刹车 · 空格 氮气<br>手机：左右半屏转向 · 下方按钮油门/刹车/氮气</div>
+</div>
+
+<div class="task" id="task">
+  <div class="th"><span class="tt" id="taskTitle">检查点 · 方程校准</span><span class="no" id="taskNo"></span></div>
+  <div class="kp" id="taskKp"></div>
+  <div class="q" id="taskQ"></div>
+  <div class="eq" id="taskEq"></div>
+  <div class="ask" id="taskAsk">求出 x 的值，选择正确答案以继续加速 →</div>
+  <div class="opts" id="taskOpts"></div>
+  <div class="fb" id="taskFb"></div>
+</div>
+
+<div class="win" id="win">
+  <div class="card">
+    <div class="badge">CHECKERED FLAG · 冲线完成</div>
+    <h2>冲线成功！</h2>
+    <div class="sub">8 道方程全部攻克，赛车状态：全力就绪 🏁</div>
+    <div class="stars" id="wStars">★★★</div>
+    <div class="newrec" id="wNewRec">🏆 新纪录！</div>
+    <div class="stats">
+      <div><b id="wTime">00:00.0</b><span>本圈用时</span></div>
+      <div><b id="wBest">--:--</b><span>最佳纪录</span></div>
+      <div><b id="wAcc">100%</b><span>正确率</span></div>
+      <div><b id="wTop">0</b><span>最高时速</span></div>
+      <div><b id="wWrong">0</b><span>答错次数</span></div>
+      <div><b id="wZones">4</b><span>穿越赛段</span></div>
+    </div>
+    <div class="kp" id="wKp"></div>
+    <button class="again" id="wAgain">▶ 再跑一圈 · 挑战新纪录</button>
+    <div><a class="base-link" href="../index.html">返校 · 回到训练基地</a></div>
+    <div class="tipnext">💡 每次赛道都会变换 4 个场景，试着零失误跑出三星！</div>
+  </div>
+</div>
+
+<div class="mobile-ctrl" id="mctrl">
+  <div class="mzone l" id="mzl"><div class="ar">◀</div></div>
+  <div class="mzone r" id="mzr"><div class="ar">▶</div></div>
+  <div class="mbtns">
+    <div class="mbtn" id="mBrake">刹车</div>
+    <div class="mbtn nitro" id="mNitro">氮气</div>
+    <div class="mbtn" id="mGas">油门</div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from './lib/RoomEnvironment.js';
+
+/* ============ 题库：8 道一元一次方程（已逐题验算） ============ */
+const STAGES=[
+ {name:'极速校准',kp:'系数化为1',story:'赛车最高时速 x km/h 的 3 倍是 945 km/h。',eq:'3x = 945',av:'315',opts:['315','285','335','945'],hint:'两边同时除以 3：x = 945 ÷ 3 = 315。'},
+ {name:'标准圈速',kp:'移项',story:'本圈用时比标准 90 秒多出 12 秒，设本圈用时 x 秒。',eq:'x − 90 = 12',av:'102',opts:['102','78','92','112'],hint:'把 −90 移到右边变 +90：x = 12 + 90 = 102。'},
+ {name:'双车超车',kp:'合并同类项',story:'领先车时速 x，追赶车比它快 40，两车时速和为 360。',eq:'x + (x + 40) = 360',av:'160',opts:['160','200','140','180'],hint:'合并：2x + 40 = 360 → 2x = 320 → x = 160。'},
+ {name:'燃油余量',kp:'去分母',story:'满油 x 升，用去三分之一后还剩 40 升。',eq:'x − x/3 = 40',av:'60',opts:['60','80','120','45'],hint:'两边乘 3：3x − x = 120 → 2x = 120 → x = 60。'},
+ {name:'进站维修',kp:'去括号',story:'进站 x 秒，加上 2 倍(x−6)秒的检修，共用 45 秒。',eq:'x + 2(x − 6) = 45',av:'19',opts:['19','17','21','25'],hint:'去括号：x + 2x − 12 = 45 → 3x = 57 → x = 19。'},
+ {name:'氮气充能',kp:'移项·系数化1',story:'氮气值 3 倍减去 120 等于 180，求当前充能 x。',eq:'3x − 120 = 180',av:'100',opts:['100','60','80','120'],hint:'移项：3x = 300 → x = 100。'},
+ {name:'弯道半径',kp:'合并同类项',story:'弯道半径 x 米，2 倍半径减 50 再减 x 等于 250。',eq:'2x − 50 − x = 250',av:'300',opts:['300','200','400','350'],hint:'合并：x − 50 = 250 → x = 300。'},
+ {name:'车队积分',kp:'去括号·综合',story:'车手积分 x，加上 2 倍(x+5)等于 130。',eq:'x + 2(x + 5) = 130',av:'40',opts:['40','45','35','50'],hint:'去括号：x + 2x + 10 = 130 → 3x = 120 → x = 40。'},
+];
+
+/* ============ 渲染基础（复用写实赛车样板） ============ */
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.25;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+const BG=new THREE.Color(0x070c1a);
+scene.background=BG;
+scene.fog=new THREE.FogExp2(0x0a1226,0.0055);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,1200);
+function applyFov(){const a=innerWidth/innerHeight;camera.fov=a<1?80:62;camera.aspect=a;camera.updateProjectionMatrix()}
+applyFov();addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);applyFov()});
+
+/* ============ 灯光 ============ */
+const key=new THREE.DirectionalLight(0xcfe0ff,2.2);key.position.set(40,70,30);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+const sc=key.shadow.camera;sc.near=1;sc.far=260;sc.left=-90;sc.right=90;sc.top=90;sc.bottom=-90;
+key.shadow.bias=-0.0006;scene.add(key);
+const hemi=new THREE.HemisphereLight(0x5a7ab0,0x0a0e18,0.85);scene.add(hemi);
+const amb=new THREE.AmbientLight(0x334466,0.35);scene.add(amb);
+
+/* ============ 赛道曲线 ============ */
+const CTRL=[
+ [0,0,0],[34,0,6],[62,0,24],[66,0,56],[48,0,82],[16,0,92],
+ [-20,0,86],[-50,0,64],[-62,0,32],[-50,0,4],[-22,0,-12]
+];
+const curve=new THREE.CatmullRomCurve3(CTRL.map(p=>new THREE.Vector3(p[0],p[1],p[2])),true,'catmullrom',0.5);
+const TRACK_LEN=curve.getLength();
+const HW=7.2; // 半路宽
+const N=560;
+const RP=[]; // road points
+const up=new THREE.Vector3(0,1,0);
+for(let i=0;i<=N;i++){
+  const u=i/N;
+  const p=curve.getPointAt(u);
+  const t=curve.getTangentAt(u).normalize();
+  const n=new THREE.Vector3().crossVectors(t,up).normalize();
+  RP.push({p,t,n,u});
+}
+// 曲率→限速系数
+const spdCap=[];
+for(let i=0;i<=N;i++){
+  const a=RP[i].t,b=RP[(i+1)%N].t;
+  const ang=Math.acos(Math.max(-1,Math.min(1,a.dot(b))));
+  spdCap[i]=ang;
+}
+
+/* ============ 路面几何 ============ */
+function ribbon(offsetA,offsetB,colorA,colorB,useColor){
+  const pos=[],col=[],idx=[];
+  const cA=new THREE.Color(colorA),cB=new THREE.Color(colorB);
+  for(let i=0;i<=N;i++){
+    const r=RP[i];
+    const l=r.p.clone().addScaledVector(r.n,offsetA);
+    const rt=r.p.clone().addScaledVector(r.n,offsetB);
+    pos.push(l.x,l.y+0.02,l.z, rt.x,rt.y+0.02,rt.z);
+    if(useColor){col.push(cA.r,cA.g,cA.b,cB.r,cB.g,cB.b)}
+  }
+  for(let i=0;i<N;i++){
+    const a=i*2,b=i*2+1,c=(i+1)*2,d=(i+1)*2+1;
+    idx.push(a,c,b, b,c,d);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  if(useColor)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.MeshStandardMaterial({color:useColor?0xffffff:colorA,vertexColors:useColor,roughness:0.92,metalness:0.05,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
+// 主路面
+const roadMat=new THREE.MeshStandardMaterial({color:0x1b2130,roughness:0.92,metalness:0.05,side:THREE.DoubleSide});
+{
+  const pos=[],idx=[];
+  for(let i=0;i<=N;i++){const r=RP[i];const l=r.p.clone().addScaledVector(r.n,-HW),rt=r.p.clone().addScaledVector(r.n,HW);pos.push(l.x,l.y+0.02,l.z,rt.x,rt.y+0.02,rt.z)}
+  for(let i=0;i<N;i++){const a=i*2,b=i*2+1,c=(i+1)*2,d=(i+1)*2+1;idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const mesh=new THREE.Mesh(g,roadMat);mesh.receiveShadow=true;scene.add(mesh);
+}
+// 中央虚线
+for(let i=0;i<N;i+=8){
+  const seg=[];
+  for(let j=0;j<5&&i+j<N;j++)seg.push(i+j);
+  if(seg.length<2)continue;
+  const pos=[],idx=[];
+  seg.forEach(k=>{
+    const r=RP[k];
+    const l=r.p.clone().addScaledVector(r.n,-0.16),rt=r.p.clone().addScaledVector(r.n,0.16);
+    pos.push(l.x,l.y+0.045,l.z, rt.x,rt.y+0.045,rt.z);
+  });
+  for(let k=0;k<seg.length-1;k++){const a=k*2,b=k*2+1,c=(k+1)*2,d=(k+1)*2+1;idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xf2f4ff,emissive:0x8899bb,emissiveIntensity:0.3,roughness:0.6,side:THREE.DoubleSide})));
+}
+// 路肩（红白交替）逐段
+{
+  const posL=[],colL=[],idxL=[];
+  for(let i=0;i<=N;i++){
+    const r=RP[i];
+    const a=r.p.clone().addScaledVector(r.n,-HW),b=r.p.clone().addScaledVector(r.n,-HW-1.4);
+    posL.push(a.x,a.y+0.03,a.z,b.x,b.y+0.03,b.z);
+    const red=Math.floor(i/7)%2===0;
+    const c=red?new THREE.Color(0xff2d3a):new THREE.Color(0xf5f7ff);
+    colL.push(c.r,c.g,c.b,c.r,c.g,c.b);
+  }
+  for(let i=0;i<N;i++){const a=i*2,b=i*2+1,c=(i+1)*2,d=(i+1)*2+1;idxL.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(posL,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colL,3));g.setIndex(idxL);g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,side:THREE.DoubleSide})));
+  // 右路肩
+  const posR=[],colR=[],idxR=[];
+  for(let i=0;i<=N;i++){
+    const r=RP[i];
+    const a=r.p.clone().addScaledVector(r.n,HW),b=r.p.clone().addScaledVector(r.n,HW+1.4);
+    posR.push(a.x,a.y+0.03,a.z,b.x,b.y+0.03,b.z);
+    const red=Math.floor(i/7)%2===0;
+    const c=red?new THREE.Color(0xff2d3a):new THREE.Color(0xf5f7ff);
+    colR.push(c.r,c.g,c.b,c.r,c.g,c.b);
+  }
+  for(let i=0;i<N;i++){const a=i*2,b=i*2+1,c=(i+1)*2,d=(i+1)*2+1;idxR.push(a,c,b,b,c,d)}
+  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(posR,3));g2.setAttribute('color',new THREE.Float32BufferAttribute(colR,3));g2.setIndex(idxR);g2.computeVertexNormals();
+  scene.add(new THREE.Mesh(g2,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,side:THREE.DoubleSide})));
+}
+// 地面
+const groundMat=new THREE.MeshStandardMaterial({color:0x0a1020,roughness:1,metalness:0});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),groundMat);
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.06;ground.receiveShadow=true;scene.add(ground);
+
+/* ============ 护栏灯柱（实例化） ============ */
+const postMat=new THREE.MeshStandardMaterial({color:0x14203a,emissive:0x00e5ff,emissiveIntensity:0.5,roughness:0.4,metalness:0.5});
+{
+  const postGeo=new THREE.BoxGeometry(0.16,1.5,0.16);
+  const count=Math.floor(N/10)*2;
+  const inst=new THREE.InstancedMesh(postGeo,postMat,count);
+  const dummy=new THREE.Object3D();let k=0;
+  for(let i=0;i<N;i+=10){
+    const r=RP[i];
+    [-1,1].forEach(s=>{
+      const p=r.p.clone().addScaledVector(r.n,s*(HW+2.2));
+      dummy.position.set(p.x,p.y+0.75,p.z);dummy.rotation.set(0,Math.atan2(r.t.x,r.t.z),0);dummy.updateMatrix();
+      inst.setMatrixAt(k++,dummy.matrix);
+    });
+  }
+  inst.count=k;scene.add(inst);
+}
+// 远景城市方块（实例化）
+const cityMat=new THREE.MeshStandardMaterial({color:0x101a30,emissive:0x1a3a6a,emissiveIntensity:0.35,roughness:0.8,metalness:0.3});
+{
+  const geo=new THREE.BoxGeometry(1,1,1);
+  const mat=cityMat;
+  const cnt=70;const inst=new THREE.InstancedMesh(geo,mat,cnt);const d=new THREE.Object3D();
+  for(let i=0;i<cnt;i++){
+    const a=i/cnt*Math.PI*2;
+    const rad=150+Math.random()*120;
+    const h=8+Math.random()*46;
+    const w=8+Math.random()*16;
+    d.position.set(Math.cos(a)*rad,h/2-1,Math.sin(a)*rad);
+    d.scale.set(w,h,w);d.rotation.y=Math.random()*Math.PI;d.updateMatrix();inst.setMatrixAt(i,d.matrix);
+  }
+  scene.add(inst);
+}
+// 星空（日间赛段会淡出）
+const starMat=new THREE.PointsMaterial({color:0x9fc4ff,size:1.6,transparent:true,opacity:0.75,sizeAttenuation:true});
+const starField=(()=>{
+  const n=600,pos=[];
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,y=Math.random()*0.8+0.05,r=500;
+    pos.push(Math.cos(a)*r*Math.sqrt(1-y*y),y*r,Math.sin(a)*r*Math.sqrt(1-y*y));
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,starMat);scene.add(pts);return pts;
+})();
+// 太阳/月亮圆盘（赛段切换时换色换位置）
+const orbMat=new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0.9,fog:false,depthWrite:false});
+const orb=new THREE.Mesh(new THREE.CircleGeometry(26,48),orbMat);
+orb.position.set(-180,70,-320);scene.add(orb);
+const orbHalo=new THREE.Mesh(new THREE.CircleGeometry(46,48),new THREE.MeshBasicMaterial({color:0xffb96b,transparent:true,opacity:0.18,fog:false,depthWrite:false}));
+orbHalo.position.copy(orb.position);orbHalo.position.z+=0.1;scene.add(orbHalo);
+
+/* ============ 四大主题赛段（一圈内依次穿越） ============ */
+const BIOMES=[
+  {name:'霓虹都市',en:'NEON CITY',r0:0.00,r1:0.25,
+   sky:0x060a24,fog:0x0a1232,gnd:0x050915,road:0x1b2130,
+   key:0x8fb4ff,keyI:2.2,hemiSky:0x3a5aa0,hemiGnd:0x080c18,amb:0x2a3a5e,
+   post:0x00e5ff,city:0x1a3a6a,star:0.85,orb:0xa8ccff,orbPos:[-170,86,-320],halo:0x5a82d8,haloOp:0.14},
+  {name:'落日海岸',en:'SUNSET COAST',r0:0.25,r1:0.50,
+   sky:0x7a2a3a,fog:0xa8455a,gnd:0x4a1e2c,road:0x3a2430,
+   key:0xffa068,keyI:2.8,hemiSky:0xff8a5a,hemiGnd:0x4a1c28,amb:0x9a4a52,
+   post:0xff7043,city:0x8a3248,star:0.0,orb:0xffd070,orbPos:[-140,30,-320],halo:0xff7040,haloOp:0.5},
+  {name:'极地冰川',en:'POLAR GLACIER',r0:0.50,r1:0.75,
+   sky:0x3a6a86,fog:0x6aa6bf,gnd:0x4a7c92,road:0x2a4250,
+   key:0xf0faff,keyI:2.7,hemiSky:0xcaf0ff,hemiGnd:0x3a6a80,amb:0x7ab0c8,
+   post:0x9fffff,city:0x4a8aa8,star:0.15,orb:0xffffff,orbPos:[-160,104,-320],halo:0xaae8ff,haloOp:0.3},
+  {name:'金色沙漠',en:'GOLDEN DESERT',r0:0.75,r1:1.00,
+   sky:0x8a4a1e,fog:0xb8763a,gnd:0x6a4220,road:0x3a2c1c,
+   key:0xffc872,keyI:2.9,hemiSky:0xffb060,hemiGnd:0x5a3818,amb:0xa87038,
+   post:0xffb840,city:0x8a5a20,star:0.1,orb:0xffd060,orbPos:[-150,44,-320],halo:0xffa030,haloOp:0.45},
+];
+const BIOME_C={};
+BIOMES.forEach((b,i)=>{BIOME_C[i]={
+  sky:new THREE.Color(b.sky),fog:new THREE.Color(b.fog),gnd:new THREE.Color(b.gnd),road:new THREE.Color(b.road),
+  key:new THREE.Color(b.key),hemiSky:new THREE.Color(b.hemiSky),hemiGnd:new THREE.Color(b.hemiGnd),amb:new THREE.Color(b.amb),
+  post:new THREE.Color(b.post),city:new THREE.Color(b.city),orb:new THREE.Color(b.orb),halo:new THREE.Color(b.halo)
+}});
+// 当前显示色（平滑逼近目标）
+const CV={
+  sky:new THREE.Color(0x060a24),fog:new THREE.Color(0x0a1232),gnd:new THREE.Color(0x050915),road:new THREE.Color(0x1b2130),
+  key:new THREE.Color(0x8fb4ff),hemiSky:new THREE.Color(0x3a5aa0),hemiGnd:new THREE.Color(0x080c18),amb:new THREE.Color(0x2a3a5e),
+  post:new THREE.Color(0x00e5ff),city:new THREE.Color(0x1a3a6a),orb:new THREE.Color(0xa8ccff),halo:new THREE.Color(0x5a82d8),
+  keyI:2.2,star:0.85,haloOp:0.14,orbX:-170,orbY:86
+};
+let curBiome=-1;
+function biomeAt(u){for(let i=0;i<BIOMES.length;i++)if(u<BIOMES[i].r1)return i;return BIOMES.length-1}
+function updateBiome(u,dt){
+  const bi=biomeAt(u),b=BIOMES[bi],c=BIOME_C[bi],k=Math.min(1,dt*3.5);
+  CV.sky.lerp(c.sky,k);CV.fog.lerp(c.fog,k);CV.gnd.lerp(c.gnd,k);CV.road.lerp(c.road,k);
+  CV.key.lerp(c.key,k);CV.hemiSky.lerp(c.hemiSky,k);CV.hemiGnd.lerp(c.hemiGnd,k);CV.amb.lerp(c.amb,k);
+  CV.post.lerp(c.post,k);CV.city.lerp(c.city,k);CV.orb.lerp(c.orb,k);CV.halo.lerp(c.halo,k);
+  CV.keyI+=(b.keyI-CV.keyI)*k;CV.star+=(b.star-CV.star)*k;CV.haloOp+=(b.haloOp-CV.haloOp)*k;
+  CV.orbX+=(b.orbPos[0]-CV.orbX)*k;CV.orbY+=(b.orbPos[1]-CV.orbY)*k;
+  BG.copy(CV.sky);scene.fog.color.copy(CV.fog);
+  groundMat.color.copy(CV.gnd);roadMat.color.copy(CV.road);
+  key.color.copy(CV.key);key.intensity=CV.keyI;
+  hemi.color.copy(CV.hemiSky);hemi.groundColor.copy(CV.hemiGnd);
+  amb.color.copy(CV.amb);
+  postMat.emissive.copy(CV.post);cityMat.emissive.copy(CV.city);
+  starMat.opacity=CV.star;starField.visible=CV.star>0.02;
+  orbMat.color.copy(CV.orb);orb.position.set(CV.orbX,CV.orbY,-320);orb.lookAt(camera.position);
+  orbHalo.material.color.copy(CV.halo);orbHalo.material.opacity=CV.haloOp;orbHalo.position.set(CV.orbX,CV.orbY,-319.9);orbHalo.lookAt(camera.position);
+  orbMat.opacity=0.9;orb.visible=true;orbHalo.visible=true;
+  // 赛段切换播报
+  if(bi!==curBiome){
+    curBiome=bi;
+    if(G.phase==='drive'||G.phase==='start'){
+      const zn=document.getElementById('zoneName');const ze=document.getElementById('zoneEn');
+      if(zn){zn.textContent=b.name;ze.textContent=b.en;document.getElementById('zoneCard').classList.remove('pop');void document.getElementById('zoneCard').offsetWidth;document.getElementById('zoneCard').classList.add('pop')}
+      flash('◆ 进入 '+b.name+' · '+b.en);
+    }
+  }
+}
+
+/* ============ 检查点拱门 ============ */
+const CP_S=[0.10,0.22,0.34,0.46,0.58,0.70,0.82,0.94];
+const gates=[];
+CP_S.forEach((s,i)=>{
+  const idx=Math.min(N,Math.round(s*N));
+  const r=RP[idx];
+  const grp=new THREE.Group();
+  const pillarMat=new THREE.MeshStandardMaterial({color:0x0c1424,emissive:0x00e5ff,emissiveIntensity:0.7,roughness:0.3,metalness:0.6});
+  [-1,1].forEach(sg=>{
+    const pil=new THREE.Mesh(new THREE.BoxGeometry(0.5,6,0.5),pillarMat);
+    pil.position.copy(r.p).addScaledVector(r.n,sg*(HW+0.6));pil.position.y+=3;pil.castShadow=true;grp.add(pil);
+  });
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(HW*2+2.2,0.7,0.7),pillarMat);
+  beam.position.copy(r.p);beam.position.y+=6;
+  beam.rotation.y=Math.atan2(r.t.x,r.t.z)+Math.PI/2;grp.add(beam);
+  // 地面光带
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,1.1),new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));
+  gl.rotation.x=-Math.PI/2;gl.rotation.z=-Math.atan2(r.t.x,r.t.z);gl.position.copy(r.p);gl.position.y+=0.06;grp.add(gl);
+  scene.add(grp);
+  gates.push({grp,beam,gl,pillarMat,idx});
+});
+
+/* ============ 车 ============ */
+const carGroup=new THREE.Group();scene.add(carGroup);
+let car=null,carLen=4.64;
+
+/* 程序化生成 APEX 07 赛车（本地无外部模型依赖） */
+function buildF1Car(){
+  const g=new THREE.Group();
+  const orange=new THREE.MeshStandardMaterial({color:0xff5a1f,metalness:.62,roughness:.28,envMapIntensity:1.5});
+  const orangeHot=new THREE.MeshStandardMaterial({color:0xff7a2e,metalness:.55,roughness:.3,envMapIntensity:1.5});
+  const orangeDark=new THREE.MeshStandardMaterial({color:0xb8330d,metalness:.55,roughness:.42});
+  const carbon=new THREE.MeshStandardMaterial({color:0x090b10,metalness:.55,roughness:.42,envMapIntensity:1.1});
+  const tire=new THREE.MeshStandardMaterial({color:0x060606,metalness:.02,roughness:.9});
+  const rim=new THREE.MeshStandardMaterial({color:0xb9c2cd,metalness:.95,roughness:.22,envMapIntensity:1.7});
+  const rimGlow=new THREE.MeshBasicMaterial({color:0xff6a2a});
+  const white=new THREE.MeshStandardMaterial({color:0xf2f6fb,metalness:.35,roughness:.32});
+  const glass=new THREE.MeshStandardMaterial({color:0x07131d,metalness:.85,roughness:.12});
+  const lamp=new THREE.MeshBasicMaterial({color:0xf4fbff});
+  const add=(geo,mat,x,y,z,rx,ry,rz)=>{
+    const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z);
+    if(rx)m.rotation.x=rx; if(ry)m.rotation.y=ry; if(rz)m.rotation.z=rz;
+    m.castShadow=true; m.receiveShadow=true; g.add(m); return m;
+  };
+  const B=(w,h,d,x,y,z,mat,rx,ry,rz)=>add(new THREE.BoxGeometry(w,h,d),mat,x,y,z,rx,ry,rz);
+  // 底板 + 主车身
+  B(1.34,.07,4.02,0,.23,-.02,carbon);
+  B(1.02,.36,2.55,0,.55,-.18,orange);
+  B(.9,.16,.55,0,.78,-.6,orangeDark);
+  // 鼻锥（四棱台）
+  const noseGeo=new THREE.CylinderGeometry(.135,.37,2.0,4,1);
+  noseGeo.rotateZ(Math.PI/4); noseGeo.rotateX(Math.PI/2);
+  add(noseGeo,orange,0,.48,1.36);
+  B(.2,.07,.45,0,.36,2.38,white);
+  // 座舱 / 车手 / 光环
+  B(.66,.2,1.02,0,.85,-.18,carbon);
+  B(.54,.08,.66,0,.94,-.2,glass);
+  const helmet=add(new THREE.SphereGeometry(.19,18,12),white,0,.98,-.26);
+  helmet.scale.set(1,.96,1.05);
+  B(.29,.11,.06,0,.99,-.085,glass);
+  const halo=new THREE.TorusGeometry(.33,.032,8,28,Math.PI*1.45);
+  halo.rotateX(Math.PI/2); halo.rotateZ(-Math.PI*.225);
+  add(halo,carbon,0,1.09,-.24);
+  B(.05,.24,.05,0,1.0,.07,carbon);
+  B(.06,.215,.05,0,1.0,-.52,carbon);
+  // 侧箱
+  [-1,1].forEach(sx=>{
+    B(.35,.34,1.55,sx*.61,.55,-.48,orangeHot);
+    B(.33,.17,.42,sx*.61,.72,-.98,orangeDark);
+    B(.39,.07,.52,sx*.61,.76,.03,white);
+    B(.34,.24,.16,sx*.61,.58,.32,glass);
+    // 侧箱散热口
+    B(.24,.035,.035,sx*.61,.67,-.12,carbon,0,0,0);
+    B(.24,.035,.035,sx*.61,.67,-.2,carbon,0,0,0);
+    B(.24,.035,.035,sx*.61,.67,-.28,carbon,0,0,0);
+  });
+  // 引擎盖 / 进气箱
+  const coverGeo=new THREE.CylinderGeometry(.1,.34,1.62,8,1);
+  coverGeo.rotateX(Math.PI/2);
+  add(coverGeo,orange,0,.86,-1.15);
+  B(.34,.27,.48,0,1.085,-.7,orangeHot);
+  B(.24,.16,.09,0,1.11,-.45,glass);
+  B(.18,.035,1.3,0,1.13,-1.25,white, -.11);
+  // 前翼
+  B(1.9,.045,.42,0,.185,2.27,carbon);
+  B(1.72,.04,.2,0,.27,2.12,orangeHot,-.28);
+  B(.05,.36,.56,-.94,.34,2.2,orange);
+  B(.05,.36,.56,.94,.34,2.2,orange);
+  B(.06,.3,.16,-.46,.25,2.24,carbon);
+  B(.06,.3,.16,.46,.25,2.24,carbon);
+  // 尾部扩散器
+  B(1.35,.1,.42,0,.29,-2.02,carbon);
+  [-.56,-.3,0,.3,.56].forEach(x=>B(.035,.23,.38,x,.25,-2.03,carbon));
+  // 尾翼
+  B(1.62,.055,.44,0,1.07,-2.08,carbon);
+  B(1.56,.045,.22,0,1.24,-2.18,orangeHot,-.22);
+  B(.055,.68,.52,-.82,1.0,-2.08,orange);
+  B(.055,.68,.52,.82,1.0,-2.08,orange);
+  B(.05,.22,.34,-.82,1.36,-2.16,orangeDark);
+  B(.05,.22,.34,.82,1.36,-2.16,orangeDark);
+  B(.055,.78,.12,-.34,1.05,-2.06,carbon);
+  B(.055,.78,.12,.34,1.05,-2.06,carbon);
+  B(.14,.14,.07,0,.77,-2.25,lamp);
+  // 车灯
+  B(.09,.06,.03,-.24,.44,2.42,lamp);
+  B(.09,.06,.03,.24,.44,2.42,lamp);
+  // 悬挂 + 车轮
+  const wheels=[];
+  function strut(a,b,r){
+    const va=new THREE.Vector3(...a), vb=new THREE.Vector3(...b);
+    const d=vb.clone().sub(va), len=d.length();
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,6),carbon);
+    m.position.copy(va).addScaledVector(d,.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+    m.castShadow=true; g.add(m);
+  }
+  const tireGeo=new THREE.CylinderGeometry(.36,.36,.39,28,1);
+  const rimGeo=new THREE.CylinderGeometry(.225,.225,.4,20,1);
+  const hubGeo=new THREE.CylinderGeometry(.09,.09,.42,12,1);
+  const ringGeo=new THREE.TorusGeometry(.26,.018,8,26);
+  [[-1,1.46],[1,1.46],[-1,-1.42],[1,-1.42]].forEach(([sx,z])=>{
+    const wg=new THREE.Group(); wg.position.set(sx*.85,.36,z);
+    const t=new THREE.Mesh(tireGeo,tire); t.rotation.z=Math.PI/2; t.castShadow=true; wg.add(t);
+    const rm=new THREE.Mesh(rimGeo,rim); rm.rotation.z=Math.PI/2; wg.add(rm);
+    const hb=new THREE.Mesh(hubGeo,rimGlow); hb.rotation.z=Math.PI/2; wg.add(hb);
+    const ring=new THREE.Mesh(ringGeo,rimGlow); ring.position.x=sx*.203; ring.rotation.y=Math.PI/2; wg.add(ring);
+    g.add(wg); wheels.push(wg);
+    // 上下摆臂
+    strut([sx*.5,.42,z], [sx*.82,.42,z],.027);
+    strut([sx*.5,.64,z], [sx*.82,.58,z],.027);
+    strut([sx*.55,.55,z+.18], [sx*.82,.38,z],.022);
+    strut([sx*.55,.55,z-.18], [sx*.82,.38,z],.022);
+  });
+  // 后视镜
+  B(.15,.07,.16,-.55,.94,.08,orangeHot,0,0,.15);
+  B(.15,.07,.16,.55,.94,.08,orangeHot,0,0,-.15);
+  g.userData.wheels=wheels;
+  return g;
+}
+car=buildF1Car();
+carLen=4.64;
+carGroup.userData.wheels=car.userData.wheels;
+carGroup.add(car);
+// 车头灯/尾灯
+const headL=new THREE.SpotLight(0xeaf4ff,40,60,0.3,0.7,1.4);
+const headR=new THREE.SpotLight(0xeaf4ff,40,60,0.3,0.7,1.4);
+scene.add(headL,headL.target,headR,headR.target);
+const tailMat=new THREE.MeshBasicMaterial({color:0xff2a2a});
+const tailL=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.16,0.12),tailMat);
+const tailR=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.16,0.12),tailMat.clone());
+carGroup.add(tailL,tailR);
+
+/* ============ 音频（复用写实赛车样板） ============ */
+const AU={
+  ctx:null,master:null,engineGain:null,filt:null,turb:null,turbGain:null,osc:[],noiseBuf:null,noiseGain:null,noiseFilt:null,
+  init(){
+    if(this.ctx)return;
+    const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();const c=this.ctx;
+    this.master=c.createGain();this.master.gain.value=1;this.master.connect(c.destination);
+    this.engineGain=c.createGain();this.engineGain.gain.value=0;
+    this.filt=c.createBiquadFilter();this.filt.type='lowpass';this.filt.frequency.value=700;this.filt.Q.value=1.2;
+    this.filt.connect(this.engineGain);this.engineGain.connect(this.master);
+    [['sawtooth',1],['square',0.5],['triangle',0.28]].forEach(([type,mul])=>{
+      const o=c.createOscillator();o.type=type;o.frequency.value=60*mul;
+      const g=c.createGain();g.gain.value=mul;o.connect(g);g.connect(this.filt);o.start();this.osc.push({o,mul});
+    });
+    this.turb=c.createOscillator();this.turb.type='sine';this.turb.frequency.value=900;
+    this.turbGain=c.createGain();this.turbGain.gain.value=0;this.turb.connect(this.turbGain);this.turbGain.connect(this.master);this.turb.start();
+    const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const ch=buf.getChannelData(0);
+    for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;this.noiseBuf=buf;
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+    this.noiseFilt=c.createBiquadFilter();this.noiseFilt.type='bandpass';this.noiseFilt.frequency.value=1600;this.noiseFilt.Q.value=0.7;
+    this.noiseGain=c.createGain();this.noiseGain.gain.value=0;src.connect(this.noiseFilt);this.noiseFilt.connect(this.noiseGain);this.noiseGain.connect(this.master);src.start();
+  },
+  setEngine(rev,vol){if(!this.ctx)return;const t=this.ctx.currentTime;
+    this.osc.forEach(({o,mul})=>o.frequency.setTargetAtTime((46+rev*170)*mul,t,.05));
+    this.filt.frequency.setTargetAtTime(400+rev*2400,t,.08);
+    this.engineGain.gain.setTargetAtTime(vol,t,.08);
+    this.turb.frequency.setTargetAtTime(700+rev*2800,t,.06);
+    this.turbGain.gain.setTargetAtTime(vol*0.14*rev,t,.1);
+  },
+  beep(f=880,d=0.5){if(!this.ctx)return;const t=this.ctx.currentTime,c=this.ctx;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d)},
+  chord(freqs){if(!this.ctx)return;const t=this.ctx.currentTime,c=this.ctx;freqs.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;const s=t+i*0.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.11,s+.04);g.gain.exponentialRampToValueAtTime(.0001,s+1.1);o.connect(g);g.connect(this.master);o.start(s);o.stop(s+1.2)})},
+  screech(vol){if(!this.ctx)return;const t=this.ctx.currentTime;this.noiseFilt.frequency.setValueAtTime(2400,t);this.noiseFilt.frequency.exponentialRampToValueAtTime(1100,t+.5);this.noiseGain.gain.setTargetAtTime(vol,t,.03);this.noiseGain.gain.setTargetAtTime(0,t+.5,.25)},
+  mute(v){if(!this.ctx)return;this.master.gain.setTargetAtTime(v?1:0,this.ctx.currentTime,.05)}
+};
+
+/* ============ 游戏状态 ============ */
+const G={
+  phase:'start', // start drive quiz finish win
+  s:0,lat:0,speed:0,nitro:100,cp:0,right:0,tries:0,
+  t0:0,elapsed:0,top:0,boost:0,locked:false,quizIdx:-1,
+  approaching:false,approachT:0,grace:0
+};
+const MAXSPD=62; // 单位/秒（显示 ×4.3 ≈ km/h）
+const APPROACH_TIME=3.6; // 到达检查点后减速驶入的观赏时长（秒）
+const CRUISE=0.26; // 赛道推进系数：越小，赛车飞驰画面越持久（速度表读数不变）。0.26≈3秒飞驰/检查点
+const inp={l:false,r:false,gas:false,brake:false,nitro:false};
+
+function reset(){
+  G.phase='drive';G.s=0;G.lat=0;G.speed=0;G.nitro=100;G.cp=0;G.right=0;G.tries=0;
+  G.elapsed=0;G.top=0;G.boost=0;G.locked=false;G.quizIdx=-1;
+  G.approaching=false;G.approachT=0;G.grace=3.2; // 开场先纯驾驶观赏 3.2 秒
+  G.t0=performance.now();
+  gates.forEach(g=>{g.beam.material.emissiveIntensity=0.7;g.gl.material.opacity=0.55});
+  document.getElementById('curtain').classList.add('hide');
+  document.getElementById('win').classList.remove('show');
+  document.getElementById('task').classList.remove('show');
+  document.getElementById('mctrl').classList.add('show');
+  // 相机立即就位到车后，避免起步瞬间的错误构图
+  const r=RP[0];
+  camera.position.set(r.p.x-r.t.x*10.5,r.p.y+4.2,r.p.z-r.t.z*10.5);
+  const lk=r.p.clone().addScaledVector(r.t,8);lk.y+=1.2;camera.lookAt(lk);
+  updateCpBar();
+  // 重置赛段环境到第一个主题
+  curBiome=-1;
+  const b0=BIOMES[0],c0=BIOME_C[0];
+  CV.sky.copy(c0.sky);CV.fog.copy(c0.fog);CV.gnd.copy(c0.gnd);CV.road.copy(c0.road);CV.key.copy(c0.key);
+  CV.hemiSky.copy(c0.hemiSky);CV.hemiGnd.copy(c0.hemiGnd);CV.amb.copy(c0.amb);
+  CV.post.copy(c0.post);CV.city.copy(c0.city);CV.orb.copy(c0.orb);CV.halo.copy(c0.halo);
+  CV.keyI=b0.keyI;CV.star=b0.star;CV.haloOp=b0.haloOp;CV.orbX=b0.orbPos[0];CV.orbY=b0.orbPos[1];
+  document.getElementById('zoneName').textContent=b0.name;
+  document.getElementById('zoneEn').textContent=b0.en;
+}
+
+/* ============ 检查点/答题 ============ */
+function updateCpBar(){
+  const bar=document.getElementById('cpbar');
+  bar.querySelectorAll('.d').forEach((d,i)=>{
+    d.className='d'+(i<G.cp?' done':(i===G.cp?' cur':''));
+  });
+}
+function openQuiz(i){
+  G.phase='quiz';G.quizIdx=i;G.locked=false;
+  const s=STAGES[i];
+  document.getElementById('taskNo').textContent=(i+1)+' / 8';
+  document.getElementById('taskKp').textContent='知识点：'+s.kp;
+  document.getElementById('taskQ').textContent=s.story;
+  document.getElementById('taskEq').innerHTML=s.eq.replace('x','<b>x</b>');
+  const fb=document.getElementById('taskFb');fb.textContent='';fb.className='fb';
+  const box=document.getElementById('taskOpts');box.innerHTML='';
+  s.opts.forEach(o=>{const b=document.createElement('div');b.className='opt';b.textContent=o;b.onclick=()=>answer(o,b);box.appendChild(b)});
+  const t=document.getElementById('task');t.classList.add('show');
+  AU.beep(660,0.3);
+}
+function answer(v,btn){
+  if(G.locked)return;
+  const s=STAGES[G.quizIdx];
+  if(v===s.av){
+    G.locked=true;G.right++;btn.classList.add('right');
+    const fb=document.getElementById('taskFb');fb.textContent='✓ '+s.hint;fb.className='fb good';
+    AU.chord([523,659,784]);
+    setTimeout(()=>{
+      document.getElementById('task').classList.remove('show');
+      G.cp++;G.boost=2.6;G.grace=2.4;G.nitro=Math.min(100,G.nitro+28);
+      updateCpBar();flash('✓ CHECKPOINT '+G.cp+' CLEARED · 氮气 +28');
+      gates[G.quizIdx-1>=0?G.quizIdx-1:0].beam.material.emissiveIntensity=2.2;
+      if(G.cp>=8){setTimeout(finish,1500);G.phase='finish'}
+      else G.phase='drive';
+      G.quizIdx=-1;
+    },900);
+  }else{
+    G.tries++;btn.classList.add('wrong');AU.beep(180,0.22);
+    const fb=document.getElementById('taskFb');fb.textContent='✗ 再想想：'+s.hint;fb.className='fb bad';
+    setTimeout(()=>btn.classList.remove('wrong'),380);
+  }
+}
+function flash(t){const el=document.getElementById('flash');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1300)}
+function finish(){
+  G.phase='win';AU.chord([523,659,784,1047]);
+  document.getElementById('wTime').textContent=fmtTime(G.elapsed);
+  const acc=Math.round(G.right/(G.right+G.tries)*100);
+  document.getElementById('wAcc').textContent=acc+'%';
+  document.getElementById('wTop').textContent=Math.round(G.top*4.3);
+  document.getElementById('wWrong').textContent=G.tries;
+  document.getElementById('wZones').textContent=BIOMES.length;
+  // 星级：零错 3 星，1~2 错 2 星，3+ 错 1 星
+  const stars=G.tries===0?3:(G.tries<=2?2:1);
+  const sw=document.getElementById('wStars');
+  sw.innerHTML=[0,1,2].map(i=>i<stars?'★':'<span class="off">★</span>').join('');
+  // 最佳纪录（本地持久化）
+  let best=null,isNew=false;
+  try{best=JSON.parse(localStorage.getItem('f1eq_best')||'null')}catch(e){}
+  if(!best||G.elapsed<best.t||G.tries<best.tries){
+    isNew=true;best={t:G.elapsed,tries:G.tries,stars:stars};
+    try{localStorage.setItem('f1eq_best',JSON.stringify(best))}catch(e){}
+  }
+  document.getElementById('wBest').textContent=fmtTime(best.t);
+  document.getElementById('wNewRec').classList.toggle('show',isNew);
+  if(isNew)setTimeout(()=>AU.chord([784,988,1175,1568]),350);
+  const kps=[...new Set(STAGES.map(s=>s.kp))].join(' · ');
+  document.getElementById('wKp').textContent='本题库覆盖：'+kps;
+  document.getElementById('win').classList.add('show');
+  document.getElementById('mctrl').classList.remove('show');
+}
+function fmtTime(s){const m=Math.floor(s/60),ss=(s%60).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+ss}
+
+/* ============ 输入 ============ */
+addEventListener('keydown',e=>{
+  if(e.code==='ArrowLeft'||e.code==='KeyA')inp.l=true;
+  if(e.code==='ArrowRight'||e.code==='KeyD')inp.r=true;
+  if(e.code==='ArrowUp'||e.code==='KeyW')inp.gas=true;
+  if(e.code==='ArrowDown'||e.code==='KeyS')inp.brake=true;
+  if(e.code==='Space'){inp.nitro=true;e.preventDefault()}
+});
+addEventListener('keyup',e=>{
+  if(e.code==='ArrowLeft'||e.code==='KeyA')inp.l=false;
+  if(e.code==='ArrowRight'||e.code==='KeyD')inp.r=false;
+  if(e.code==='ArrowUp'||e.code==='KeyW')inp.gas=false;
+  if(e.code==='ArrowDown'||e.code==='KeyS')inp.brake=false;
+  if(e.code==='Space')inp.nitro=false;
+});
+// 手机转向区
+function bindHold(el,on,off){
+  const down=e=>{e.preventDefault();el.classList.add('act');on()};
+  const up=e=>{e.preventDefault();el.classList.remove('act');off()};
+  el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);
+}
+bindHold(document.getElementById('mzl'),()=>inp.l=true,()=>inp.l=false);
+bindHold(document.getElementById('mzr'),()=>inp.r=true,()=>inp.r=false);
+bindHold(document.getElementById('mGas'),()=>inp.gas=true,()=>inp.gas=false);
+bindHold(document.getElementById('mBrake'),()=>inp.brake=true,()=>inp.brake=false);
+bindHold(document.getElementById('mNitro'),()=>inp.nitro=true,()=>inp.nitro=false);
+
+/* ============ 驾驶物理 ============ */
+function updateDrive(dt){
+  if(G.phase!=='drive'&&G.phase!=='finish')return;
+  if(G.phase==='finish'){ // 冲线后自动缓行
+    G.speed+= (0-G.speed)*Math.min(1,dt*1.2);
+  }else if(G.approaching){
+    // 减速驶入检查点：缓缓滑行一段，给足观赏赛车的时间，再弹题
+    G.approachT+=dt;
+    const cap=MAXSPD*0.22;
+    G.speed+=(cap-G.speed)*Math.min(1,dt*1.6);
+    // 轻微转向修正仍可用
+    const steer=(inp.l?-1:0)+(inp.r?1:0);
+    G.lat+=steer*5*dt;
+    if(steer===0)G.lat*=Math.max(0,1-dt*0.6);
+    G.lat=Math.max(-HW+0.4,Math.min(HW-0.4,G.lat));
+    G.s+=G.speed*dt/TRACK_LEN*CRUISE;
+    if(G.s>=1)G.s-=1;
+    G.elapsed+=dt;
+    AU.setEngine(Math.min(1,G.speed/MAXSPD),0.05+0.06*Math.min(1,G.speed/MAXSPD));
+    if(G.approachT>=APPROACH_TIME){
+      G.approaching=false;
+      openQuiz(G.cp);
+    }
+  }else{
+    // 弯道限速
+    const idx=Math.min(N,Math.round(G.s*N));
+    const curv=spdCap[idx];
+    let cap=MAXSPD*(1-Math.min(0.55,curv*7));
+    if(G.boost>0){G.boost-=dt;cap*=1.35}
+    const boosting=inp.nitro&&G.nitro>0;
+    if(boosting){cap*=1.6;G.nitro=Math.max(0,G.nitro-dt*26);AU.setEngine(0.95,0.2)}
+    else G.nitro=Math.min(100,G.nitro+dt*7);
+    // 油门/刹车
+    if(inp.brake)G.speed-=48*dt;
+    else G.speed+= (inp.gas?34:16)*dt;
+    // 阻力 + 限速
+    G.speed-=G.speed*0.25*dt;
+    if(G.speed>cap)G.speed+=(cap-G.speed)*Math.min(1,dt*2.5);
+    G.speed=Math.max(0,G.speed);
+    G.top=Math.max(G.top,G.speed);
+    // 转向
+    const steer=(inp.l?-1:0)+(inp.r?1:0);
+    G.lat+=steer*9*dt;
+    if(steer===0)G.lat*=Math.max(0,1-dt*0.6);
+    // 出界惩罚
+    if(Math.abs(G.lat)>HW-0.4){G.lat=Math.sign(G.lat)*(HW-0.4);G.speed*=Math.max(0.85,1-dt*2.2);AU.screech(0.05)}
+    G.lat=Math.max(-HW+0.4,Math.min(HW-0.4,G.lat));
+    // 前进（飞驰观赏系数 CRUISE 让赛车画面更持久）
+    G.s+=G.speed*dt/TRACK_LEN*CRUISE;
+    if(G.s>=1)G.s-=1;
+    G.elapsed+=dt;
+    // 开场/答对后的 grace 飞驰观赏期内不触发检查点，让赛车充分驰骋
+    if(G.grace>0)G.grace=Math.max(0,G.grace-dt);
+    // 到达检查点 → 进入"减速驶入"观赏阶段，不立即弹题
+    if(G.grace<=0&&G.cp<8&&G.s>=CP_S[G.cp]){
+      G.s=CP_S[G.cp];
+      G.approaching=true;G.approachT=0;
+      flash('◆ CHECKPOINT '+(G.cp+1)+' · 减速驶入');
+    }
+    // 引擎声
+    if(!boosting)AU.setEngine(Math.min(1,G.speed/MAXSPD),0.06+0.12*Math.min(1,G.speed/MAXSPD));
+  }
+  // 更新车世界位置
+  const idx=Math.min(N,Math.round(G.s*N));
+  const r=RP[idx];
+  const pos=r.p.clone().addScaledVector(r.n,G.lat);
+  carGroup.position.set(pos.x,pos.y,pos.z);
+  const steerVis=(inp.l?-1:0)+(inp.r?1:0);
+  const yaw=Math.atan2(r.t.x,r.t.z)-steerVis*0.06;
+  carGroup.rotation.set(0,yaw,steerVis*0.035);
+  if(carGroup.userData.wheels){const spin=G.speed*dt*0.55;carGroup.userData.wheels.forEach(w=>{w.rotation.x-=spin;});}
+  // 头灯
+  [headL,headR].forEach((L,i)=>{
+    const off=(i?0.45:-0.45);
+    const hp=pos.clone().addScaledVector(r.n,off).addScaledVector(r.t,carLen/2);
+    L.position.set(hp.x,hp.y+0.6,hp.z);
+    const tp=hp.clone().addScaledVector(r.t,30);L.target.position.set(tp.x,tp.y-0.6,tp.z);
+  });
+  tailL.position.copy(new THREE.Vector3(-0.62,0.55,-carLen/2));
+  tailR.position.copy(new THREE.Vector3(0.62,0.55,-carLen/2));
+  const brakeOn=inp.brake?1:0.35;
+  tailMat.color.setRGB(brakeOn,0.05*brakeOn,0.05*brakeOn);
+  tailR.material.color.setRGB(brakeOn,0.05*brakeOn,0.05*brakeOn);
+}
+function updateCamera(dt){
+  const idx=Math.min(N,Math.round(G.s*N));
+  const r=RP[idx];
+  const pos=r.p.clone().addScaledVector(r.n,G.lat);
+  const back=pos.clone().addScaledVector(r.t,-10.5);
+  const desired=new THREE.Vector3(back.x,pos.y+4.2,back.z);
+  camera.position.lerp(desired,Math.min(1,dt*3.5));
+  const look=pos.clone().addScaledVector(r.t,8);look.y+=1.2;
+  camera.lookAt(look);
+}
+
+/* ============ HUD ============ */
+function updateHUD(){
+  const kmh=Math.round(G.speed*4.3);
+  document.getElementById('spd').textContent=kmh;
+  document.getElementById('gear').textContent=G.speed<1?'N':(G.boost>0||inp.nitro&&G.nitro>0?'N₂O':'D'+Math.min(6,1+Math.floor(G.speed/11)));
+  document.getElementById('nitroBar').style.width=G.nitro+'%';
+  document.getElementById('lap').textContent='1';
+  document.getElementById('cpno').textContent=G.cp;
+  document.getElementById('time').textContent=fmtTime(G.elapsed);
+}
+
+/* ============ 主循环 ============ */
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(G.phase!=='start'){
+    updateDrive(dt);
+    updateCamera(dt);
+    updateBiome(G.s,dt);
+    updateHUD();
+    // 检查点拱门呼吸
+    gates.forEach((g,i)=>{
+      if(i<G.cp){g.gl.material.opacity=0.2;g.pillarMat.emissiveIntensity=0.3}
+      else if(i===G.cp){g.pillarMat.emissiveIntensity=0.7+0.4*Math.sin(now*0.004)}
+    });
+  }else{
+    // 开始前的缓慢环绕展示
+    const t=now*0.0002;
+    camera.position.set(Math.sin(t)*18,7,Math.cos(t)*18);camera.lookAt(0,1,0);
+    orb.lookAt(camera.position);orbHalo.lookAt(camera.position);
+  }
+  renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ============ 启动 ============ */
+document.getElementById('launch').onclick=()=>{AU.init();if(AU.ctx.state==='suspended')AU.ctx.resume();reset()};
+document.getElementById('wAgain').onclick=()=>reset();
+
+/* ============ 验收接口 ============ */
+window.__RACE__={
+  get state(){return {phase:G.phase,s:G.s,lat:G.lat,speed:G.speed,nitro:G.nitro,cp:G.cp,right:G.right,tries:G.tries,quiz:G.quizIdx,elapsed:G.elapsed,top:G.top,win:G.phase==='win',biome:curBiome,zone:BIOMES[curBiome<0?0:curBiome].name}},
+  start(){AU.init();reset()},
+  answerVal(i,v){if(G.phase==='quiz'&&G.quizIdx===i){const b=[...document.querySelectorAll('#taskOpts .opt')].find(x=>x.textContent===v);if(b)b.click()}},
+  warp(i){G.s=CP_S[i]*1.0001;G.phase='drive';G.grace=0;G.approaching=true;G.approachT=APPROACH_TIME-0.15;document.getElementById('task').classList.remove('show')},
+  setSpeed(v){G.speed=v},
+  setS(u){G.s=u;G.phase='drive';G.grace=999;G.approaching=false;G.speed=40;document.getElementById('task').classList.remove('show')},
+  stages:STAGES,
+  cpS:CP_S,
+  biomes:BIOMES.map(b=>({name:b.name,en:b.en,r0:b.r0,r1:b.r1}))
+};
+</script>
+</body>
+</html>

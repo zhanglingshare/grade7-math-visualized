@@ -208,6 +208,12 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
   .hangar{max-width:560px}
   .radar{width:130px;height:130px;flex-basis:130px}
 }
+
+/* 返回训练基地 */
+.base-back{position:absolute;left:14px;top:14px;z-index:14;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;
+  border:1px solid rgba(105,221,255,.32);background:rgba(4,12,24,.72);color:#bfe9fb;text-decoration:none;font:700 11px/1.2 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  letter-spacing:1px;backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.3);transition:.2s}
+.base-back:hover{border-color:#69ddff;color:#fff;background:rgba(10,32,52,.88)}
 </style>
 </head>
 <body>
@@ -275,6 +281,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
 
     <!-- 选机库 -->
     <div class="ov on" id="ovTitle">
+      <a class="base-back" href="../../training-base/index.html">← 返回训练基地</a>
       <div class="tt" style="font-size:30px">苍 穹 破 阵</div>
       <div class="tt2">选 择 你 的 座 机</div>
       <div class="hangar" id="hangar"></div>
@@ -284,6 +291,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
 
     <!-- 失败 -->
     <div class="ov" id="ovDead">
+      <a class="base-back" href="../../training-base/index.html">← 返回训练基地</a>
       <div class="tt" style="font-size:28px;color:#ff6b74">战机坠毁</div>
       <div class="tt3">MISSION FAILED</div>
       <div class="btn" id="btnRetry">重新起飞</div>
@@ -291,6 +299,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
 
     <!-- 通关 -->
     <div class="ov" id="ovClear">
+      <a class="base-back" href="../../training-base/index.html">← 返回训练基地</a>
       <div class="resbox">
         <div class="tt" style="font-size:26px">任务完成</div>
         <div class="tt3">30 关全破 · 全章核心 · 满分返航</div>
