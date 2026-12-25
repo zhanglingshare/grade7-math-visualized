@@ -37,10 +37,6 @@
     /* 旧的「苍穹行动」世界已废，大厅只留世界 06 空间工程 */
     '#worldList .world-item:nth-child(1){display:none!important}',
     '#btnSpace{margin-top:0}',
-    /* 001 页 = 角色中心：保留角色中心全部功能（多角色切换/立绘/信息/已装备/出击），只去掉顶栏/底栏等页面外框 */
-    'body[data-view="role"] .topbar{display:none!important}',
-    'body[data-view="role"] .dock{display:none!important}',
-    'body[data-view="role"] .r-hint{display:none!important}',
     '@media(max-width:640px){#btnSpace .tt span{font-size:11px}}',
     /* 首页两个战役按钮：小屏收紧一点，别压住标题 */
     '@media(max-width:820px){',
@@ -171,7 +167,6 @@
     }
     fixHallLabel();
 
-    /* 角色中心（门户 001 页）：只负责选角色，不放任何出击按钮/学习任务链接；所选角色由页面自己记住 */
 
     /* 旧的 25 战场「苍穹行动」视图（无论从哪进）→ 空间工程战役；进大厅自动选中空间工程世界 */
     if (!CAMPAIGN && window.__fwShowView && !window.__fwShowView.__spWrap) {

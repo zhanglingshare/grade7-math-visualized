@@ -89,7 +89,7 @@ body.run #gate{opacity:0;pointer-events:none}
 <script>
 (function(){
   'use strict';
-  var DEST='./learning-engine-fengwei/index.html#role';
+  var DEST='./hub.html';
   var T_IGN=0.70, T_ROT=3.40, T_LIFT=4.00, T_BOOM=5.55, T_END=6.50;
 
   var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
@@ -432,7 +432,9 @@ body.run #gate{opacity:0;pointer-events:none}
   function finish(){
     if(finished) return; finished=true;
     try{ if(audioCtx){ audioCtx.close(); } }catch(e){}
-    window.location.replace(DEST);
+    /* 落 001 入口页（第五章/第六章/第一章到第四章/两类游戏）；带时间戳绕过手机/GitHub Pages 的 10 分钟缓存 */
+    var base=DEST.split('#')[0], hash=DEST.indexOf('#')>=0?DEST.slice(DEST.indexOf('#')):'';
+    window.location.replace(base+(base.indexOf('?')>=0?'&':'?')+'v='+Date.now()+hash);
   }
 
   /* ================= 音效（WebAudio 纯合成 · 加强版） ================= */
