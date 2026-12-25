@@ -184,15 +184,7 @@
         }
       }, true);
     }
-    if (!window.__spRoleObs) {
-      window.__spRoleObs = true;
-      try {
-        new MutationObserver(function () {
-          if (document.body.dataset.view === 'role') setTimeout(selectPilotRole, 20);
-        }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
-      } catch (e) {}
-    }
-    if (document.body.dataset.view === 'role') selectPilotRole();
+    /* 角色中心只负责选角色：页面自己恢复上次所选角色（默认飞行员），这里不再强行改选 */
 
     /* 旧的 25 战场「苍穹行动」视图（无论从哪进）→ 空间工程战役；进大厅自动选中空间工程世界 */
     if (!CAMPAIGN && window.__fwShowView && !window.__fwShowView.__spWrap) {
@@ -211,12 +203,6 @@
   function selectSpaceWorld() {
     var wl = document.getElementById('worldList');
     if (wl && wl.children[1]) wl.children[1].click();
-  }
-
-  function selectPilotRole() {
-    var rs = document.getElementById('rSwitch');
-    if (!rs || !rs.children[1]) return;
-    if (!rs.children[1].classList.contains('active')) rs.children[1].click();
   }
 
   function refreshHomeSub() {
