@@ -41,7 +41,8 @@ function skyMisses(){try{return Object.values(JSON.parse(localStorage.getItem('f
 function writtenMisses(){try{return Object.keys(JSON.parse(localStorage.getItem('fw5_practice_v2')||'{}')).length}catch{return 0}}
 function refresh(){
  last=get('last',last);
- el('reviewButton').toggleAttribute('data-has',misses.length>0||writtenMisses()>0||skyMisses()>0);
+ const rb=el('reviewButton');
+ if(rb)rb.toggleAttribute('data-has',misses.length>0||writtenMisses()>0||skyMisses()>0);
  const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
  daySeed=EQUATION_BASE+day-20806;
  const q=discovery(daySeed);
@@ -69,43 +70,55 @@ function row(badge,name,action,note=''){
  const title=item.children[1];title.textContent=name;
  if(note){let small=document.createElement('small');small.textContent=note;title.append(small)}
  content.append(item);
+ return item;
+}
+function group(title,list){
+ const box=document.createElement('details');box.className='fold';
+ const sum=document.createElement('summary');
+ const label=document.createElement('span');label.textContent=title;
+ const count=document.createElement('small');count.textContent=list.length+' 个入口';
+ sum.append(label,count);box.append(sum);
+ list.forEach(args=>box.append(row(...args)));
+ content.append(box);
+ return box;
 }
 function panel(id){
- if(sets[id]){
-  const main=document.querySelector('main');
-  main.dataset.place=id;
-  document.querySelector('.map').style.transformOrigin=matchMedia('(max-aspect-ratio: 9/10)').matches?
-   {school:'26% 24%',lab:'70% 50%',quest:'30% 78%'}[id]:
-   {school:'17% 52%',lab:'50% 52%',quest:'83% 52%'}[id];
+ if(id==='menu'){
+  openSheet('全部工具');
+  content.style.setProperty('--paper','#dcf4f6');content.style.setProperty('--tone','#14677e');
+  const prev=jump(last);
+  if(prev)row('上次',prev[1],prev[2],'回到上次打开的页面');
+  group('林老师的教室',sets.school[1]);
+  group('数学造物工坊',sets.lab[1]);
+  group('数学冒险岛',sets.quest[1]);
+  row('求助','拍照求助','./lin-classroom/help-me/','拍照或上传题目');
+  row('复习','错题复习',()=>panel('review'),misses.length||writtenMisses()||skyMisses()?'本机有需要复习的题':'看看做错的题');
+  row('地图',playMotion?'暂停场景动画':'开启场景动画',()=>{playMotion=!playMotion;save('motion',playMotion);sheet.close();animateMap()});
+  row('旧版','原学习站','./legacy.html');
+  return;
  }
- const [title,list,paper,tone]=sets[id]||[id==='review'?'错题复习':'更多工具'];
- openSheet(title);
- content.style.setProperty('--paper',paper||'#dcf4f6');content.style.setProperty('--tone',tone||'#14677e');
- if(list){
-  list.forEach(args=>row(...args));
-  content.firstElementChild.classList.add('featured');
- }
- else if(id==='review'){
+ if(id==='review'){
+  openSheet('错题复习');
+  content.style.setProperty('--paper','#dcf4f6');content.style.setProperty('--tone','#14677e');
   content.innerHTML='<p>'+(misses.length?'这里收着在本机答错的每日题。独立答对一次，题目就会移出。':'本机还没有待复习的每日题。')+'</p>';
   row('第五章','烽火山河 · 错题重战','./learning-engine-fengwei/field/?v=fh100#review','查看本机待复核的军令');
   if(skyMisses())row('第五章','苍穹行动 · 重飞 '+skyMisses()+' 段','./learning-engine-fengwei/?v=air25b&flight=retry#game','独立完成计算和航门判断后移出');
   if(writtenMisses())row('第五章','方程错题重练 · '+writtenMisses()+' 题','./learning-engine-fengwei/?action=review#train','独立通过后移出');
   misses.forEach(seed=>row('复习',discovery(seed).short,()=>challenge(seed,true)));
   if(!misses.length)row('今天',discovery(daySeed).short,()=>challenge(daySeed));
- }else{
-  const previous=jump(last);
-  if(previous)row('上次',previous[1],previous[2],'回到上次打开的页面');
-  row('复习','每日错题',()=>panel('review'));
-  row('难题','压轴题精选',chapter+'ct1128-capstone-hub/');
-  row('地图',playMotion?'暂停场景动画':'开启场景动画',()=>{playMotion=!playMotion;save('motion',playMotion);sheet.close();animateMap()});
-  row('旧版','原学习站','./legacy.html');
+  return;
+ }
+ const [title,list,paper,tone]=sets[id]||['全部工具'];
+ openSheet(title);
+ content.style.setProperty('--paper',paper||'#dcf4f6');content.style.setProperty('--tone',tone||'#14677e');
+ if(list){
+  list.forEach(args=>row(...args));
+  if(content.firstElementChild)content.firstElementChild.classList.add('featured');
  }
 }
 document.querySelectorAll('[data-panel]').forEach(btn=>btn.onclick=()=>panel(btn.dataset.panel));
-el('resume').onclick=()=>{last=fifth;save('last',last)};
 el('exit').onclick=()=>sheet.close();
 sheet.addEventListener('click',e=>{if(e.target===sheet){let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}});
-sheet.addEventListener('close',()=>{delete document.querySelector('main').dataset.place});
 let daySeed;
 el('today').onclick=()=>challenge(daySeed);
 addEventListener('pageshow',refresh);
