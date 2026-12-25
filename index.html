@@ -87,20 +87,16 @@ body.run #gate{opacity:0;pointer-events:none}
   <div>
     <div class="eyebrow">峰玮的数学世界</div>
     <h1>歼-20 <em>起飞</em><small>空间工程 · 七行动一条线</small></h1>
-    <p class="sub">点一下发动机点火，4 秒后进入角色中心，点「出击」开打</p>
+    <p class="sub">点一下发动机点火，6 秒后自动进入角色中心</p>
     <button id="go" type="button">点击起飞</button>
     <p class="hint">🔊 打开声音，引擎声才够猛</p>
-    <nav>
-      <a href="./lin-classroom/math-home/">林老师的教室</a>
-      <a href="./learning-engine-fengwei/field/index.html">烽火山河</a>
-    </nav>
   </div>
 </div>
 <script>
 (function(){
   'use strict';
   var DEST='./learning-engine-fengwei/index.html#role';
-  var T_IGN=0.50, T_ROT=2.30, T_LIFT=2.70, T_BOOM=3.66, T_END=4.45;
+  var T_IGN=0.70, T_ROT=3.40, T_LIFT=4.00, T_BOOM=5.55, T_END=6.50;
 
   var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
   var W=0,H=0,DPR=1;
@@ -461,6 +457,7 @@ body.run #gate{opacity:0;pointer-events:none}
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
     var c=new AC(); if(c.state==='suspended') c.resume();
     var now=c.currentTime+0.03;
+    var tI=T_IGN, tR=T_ROT, tL=T_LIFT, tB=T_BOOM, tE=T_END, fade=tE-0.03, end=tE+0.12;
 
     /* —— 总线：汇总 → 压缩 → 提升 → 软削波（响度拉满不出破音）→ 分析器 → 输出 —— */
     var sum=c.createGain(); sum.gain.value=1.0;
@@ -475,7 +472,7 @@ body.run #gate{opacity:0;pointer-events:none}
     analyser=c.createAnalyser(); analyser.fftSize=1024;
     sum.connect(comp); comp.connect(make); make.connect(shaper); shaper.connect(out); out.connect(analyser); analyser.connect(c.destination);
 
-    var white=noiseBuf(c,4.0,false), brown=noiseBuf(c,4.0,true);
+    var white=noiseBuf(c,6.5,false), brown=noiseBuf(c,6.5,true);
 
     /* 1) 涡轮啸叫：中频嗡鸣 + 高频尖啸（喷气机特有的“嘶——”） */
     var wh=c.createOscillator(); wh.type='sawtooth';
@@ -483,99 +480,99 @@ body.run #gate{opacity:0;pointer-events:none}
     var whF=c.createBiquadFilter(); whF.type='bandpass'; whF.Q.value=2.6; whF.frequency.value=760;
     var whG=c.createGain(); whG.gain.value=0;
     wh.frequency.setValueAtTime(110,now);
-    wh.frequency.exponentialRampToValueAtTime(520,now+2.3);
-    wh.frequency.exponentialRampToValueAtTime(900,now+3.85);
+    wh.frequency.exponentialRampToValueAtTime(520,now+tR);
+    wh.frequency.exponentialRampToValueAtTime(900,now+tB+0.25);
     wh2.frequency.setValueAtTime(55,now);
-    wh2.frequency.exponentialRampToValueAtTime(250,now+2.3);
-    wh2.frequency.exponentialRampToValueAtTime(370,now+3.85);
+    wh2.frequency.exponentialRampToValueAtTime(250,now+tR);
+    wh2.frequency.exponentialRampToValueAtTime(370,now+tB+0.25);
     whF.frequency.setValueAtTime(500,now);
-    whF.frequency.exponentialRampToValueAtTime(1900,now+2.4);
-    whF.frequency.exponentialRampToValueAtTime(1400,now+4.3);
+    whF.frequency.exponentialRampToValueAtTime(1900,now+tR+0.1);
+    whF.frequency.exponentialRampToValueAtTime(1400,now+tE-0.15);
     whG.gain.setValueAtTime(0.0001,now);
     whG.gain.linearRampToValueAtTime(0.30,now+0.35);
-    whG.gain.linearRampToValueAtTime(0.46,now+2.3);
-    whG.gain.linearRampToValueAtTime(0.30,now+3.85);
-    whG.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    whG.gain.linearRampToValueAtTime(0.46,now+tR);
+    whG.gain.linearRampToValueAtTime(0.30,now+tB+0.25);
+    whG.gain.linearRampToValueAtTime(0.0001,now+fade);
     wh.connect(whF); wh2.connect(whF); whF.connect(whG); whG.connect(sum);
-    wh.start(now); wh2.start(now); wh.stop(now+4.5); wh2.stop(now+4.5);
+    wh.start(now); wh2.start(now); wh.stop(now+end); wh2.stop(now+end);
 
     var scr=c.createOscillator(); scr.type='sawtooth';
     var scrF=c.createBiquadFilter(); scrF.type='bandpass'; scrF.Q.value=6; scrF.frequency.value=2600;
     var scrG=c.createGain(); scrG.gain.value=0;
     scr.frequency.setValueAtTime(1500,now+0.15);
-    scr.frequency.exponentialRampToValueAtTime(3300,now+2.3);
-    scr.frequency.exponentialRampToValueAtTime(4100,now+3.85);
+    scr.frequency.exponentialRampToValueAtTime(3300,now+tR);
+    scr.frequency.exponentialRampToValueAtTime(4100,now+tB+0.25);
     scrG.gain.setValueAtTime(0.0001,now+0.15);
     scrG.gain.linearRampToValueAtTime(0.10,now+0.7);
-    scrG.gain.linearRampToValueAtTime(0.17,now+2.4);
-    scrG.gain.linearRampToValueAtTime(0.12,now+3.85);
-    scrG.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    scrG.gain.linearRampToValueAtTime(0.17,now+tR+0.1);
+    scrG.gain.linearRampToValueAtTime(0.12,now+tB+0.25);
+    scrG.gain.linearRampToValueAtTime(0.0001,now+fade);
     scr.connect(scrF); scrF.connect(scrG); scrG.connect(sum);
-    scr.start(now+0.15); scr.stop(now+4.5);
+    scr.start(now+0.15); scr.stop(now+end);
 
     /* 2) 主喷流轰声（棕噪 + 低通扫频）—— 加力全开最猛 */
     var roar=c.createBufferSource(); roar.buffer=brown; roar.loop=true;
     var roarF=c.createBiquadFilter(); roarF.type='lowpass'; roarF.Q.value=1.1;
     roarF.frequency.setValueAtTime(170,now);
     roarF.frequency.exponentialRampToValueAtTime(1300,now+0.5);
-    roarF.frequency.exponentialRampToValueAtTime(2600,now+2.3);
-    roarF.frequency.exponentialRampToValueAtTime(900,now+4.4);
+    roarF.frequency.exponentialRampToValueAtTime(2600,now+tR);
+    roarF.frequency.exponentialRampToValueAtTime(900,now+tE-0.1);
     var roarG=c.createGain(); roarG.gain.value=0.0001;
     roarG.gain.setValueAtTime(0.0001,now);
     roarG.gain.exponentialRampToValueAtTime(0.85,now+0.40);
     roarG.gain.linearRampToValueAtTime(1.20,now+0.62);
-    roarG.gain.linearRampToValueAtTime(1.30,now+2.30);
-    roarG.gain.linearRampToValueAtTime(1.45,now+2.74);
-    roarG.gain.linearRampToValueAtTime(0.95,now+3.90);
-    roarG.gain.linearRampToValueAtTime(0.0001,now+4.45);
+    roarG.gain.linearRampToValueAtTime(1.30,now+tR);
+    roarG.gain.linearRampToValueAtTime(1.45,now+tL+0.04);
+    roarG.gain.linearRampToValueAtTime(0.95,now+tB+0.24);
+    roarG.gain.linearRampToValueAtTime(0.0001,now+tE);
     roar.connect(roarF); roarF.connect(roarG); roarG.connect(sum);
-    roar.start(now); roar.stop(now+4.6);
+    roar.start(now); roar.stop(now+end+0.1);
 
     /* 2b) 中频“低吼”带通层（让手机小喇叭也能听到力量感） */
     var growl=c.createBufferSource(); growl.buffer=brown; growl.loop=true;
     var growlF=c.createBiquadFilter(); growlF.type='bandpass'; growlF.Q.value=0.9; growlF.frequency.value=260;
     growlF.frequency.setValueAtTime(180,now);
-    growlF.frequency.exponentialRampToValueAtTime(520,now+2.3);
-    growlF.frequency.exponentialRampToValueAtTime(360,now+4.3);
+    growlF.frequency.exponentialRampToValueAtTime(520,now+tR);
+    growlF.frequency.exponentialRampToValueAtTime(360,now+tE-0.15);
     var growlG=c.createGain(); growlG.gain.value=0.0001;
     growlG.gain.setValueAtTime(0.0001,now);
     growlG.gain.linearRampToValueAtTime(0.55,now+0.45);
-    growlG.gain.linearRampToValueAtTime(0.95,now+2.3);
-    growlG.gain.linearRampToValueAtTime(0.70,now+3.85);
-    growlG.gain.linearRampToValueAtTime(0.0001,now+4.42);
-    var grLfo=c.createOscillator(); grLfo.type='sine'; grLfo.frequency.setValueAtTime(2.4,now); grLfo.frequency.linearRampToValueAtTime(7.5,now+3.8);
+    growlG.gain.linearRampToValueAtTime(0.95,now+tR);
+    growlG.gain.linearRampToValueAtTime(0.70,now+tB+0.19);
+    growlG.gain.linearRampToValueAtTime(0.0001,now+fade);
+    var grLfo=c.createOscillator(); grLfo.type='sine'; grLfo.frequency.setValueAtTime(2.4,now); grLfo.frequency.linearRampToValueAtTime(7.5,now+tB+0.15);
     var grLfoG=c.createGain(); grLfoG.gain.value=0.22;
     grLfo.connect(grLfoG); grLfoG.connect(growlG.gain);
     growl.connect(growlF); growlF.connect(growlG); growlG.connect(sum);
-    growl.start(now); growl.stop(now+4.55); grLfo.start(now); grLfo.stop(now+4.4);
+    growl.start(now); growl.stop(now+end); grLfo.start(now); grLfo.stop(now+tE-0.1);
 
-    /* 3) 低频震颤（42Hz+63Hz+扫频落地感） */
+    /* 3) 低频震颤（42Hz+63Hz） */
     var sub=c.createOscillator(); sub.type='sine'; sub.frequency.value=42;
     var sub2=c.createOscillator(); sub2.type='sine'; sub2.frequency.value=63;
     var subG=c.createGain(); subG.gain.value=0;
     subG.gain.setValueAtTime(0.0001,now);
     subG.gain.linearRampToValueAtTime(0.55,now+0.6);
-    subG.gain.linearRampToValueAtTime(0.85,now+2.4);
-    subG.gain.linearRampToValueAtTime(0.45,now+3.9);
-    subG.gain.linearRampToValueAtTime(0.0001,now+4.4);
+    subG.gain.linearRampToValueAtTime(0.85,now+tR+0.1);
+    subG.gain.linearRampToValueAtTime(0.45,now+tB+0.24);
+    subG.gain.linearRampToValueAtTime(0.0001,now+tE-0.1);
     sub.connect(subG); sub2.connect(subG); subG.connect(sum);
-    sub.start(now); sub2.start(now); sub.stop(now+4.5); sub2.stop(now+4.5);
+    sub.start(now); sub2.start(now); sub.stop(now+end); sub2.stop(now+end);
 
-    /* 4) 加力爆裂声（白噪高通 × 方波调幅 → 噼里啪啦的加力燃烧室味） */
+    /* 4) 加力爆裂声（白噪高通 × 方波调幅） */
     var crack=c.createBufferSource(); crack.buffer=white; crack.loop=true;
     var crackF=c.createBiquadFilter(); crackF.type='highpass'; crackF.frequency.value=1400;
     var crackEnv=c.createGain(); crackEnv.gain.value=0.0001;
     crackEnv.gain.setValueAtTime(0.0001,now);
     crackEnv.gain.linearRampToValueAtTime(0.55,now+0.33);
-    crackEnv.gain.linearRampToValueAtTime(0.80,now+2.3);
-    crackEnv.gain.linearRampToValueAtTime(0.35,now+3.85);
-    crackEnv.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    crackEnv.gain.linearRampToValueAtTime(0.80,now+tR);
+    crackEnv.gain.linearRampToValueAtTime(0.35,now+tB+0.19);
+    crackEnv.gain.linearRampToValueAtTime(0.0001,now+fade);
     var crackAM=c.createGain(); crackAM.gain.value=0.55;
-    var lfo=c.createOscillator(); lfo.type='square'; lfo.frequency.setValueAtTime(16,now); lfo.frequency.linearRampToValueAtTime(36,now+3.8);
+    var lfo=c.createOscillator(); lfo.type='square'; lfo.frequency.setValueAtTime(16,now); lfo.frequency.linearRampToValueAtTime(36,now+tB+0.15);
     var lfoG=c.createGain(); lfoG.gain.value=0.55;
     lfo.connect(lfoG); lfoG.connect(crackAM.gain);
     crack.connect(crackF); crackF.connect(crackEnv); crackEnv.connect(crackAM); crackAM.connect(sum);
-    crack.start(now); crack.stop(now+4.6); lfo.start(now); lfo.stop(now+4.5);
+    crack.start(now); crack.stop(now+end); lfo.start(now); lfo.stop(now+tE-0.1);
 
     /* 辅助：噪声脉冲 */
     function burst(buf,when,dur,peak,freq,type,q,fEnd,off){
@@ -606,20 +603,21 @@ body.run #gate{opacity:0;pointer-events:none}
     tone('square', 190, 60, now+0.01, 0.14, 0.55, 0.006);
     burst(brown, now+0.10, 0.60, 1.05, 130, 'lowpass', 0.7, 900);
     tone('sine', 95, 36, now+0.10, 0.55, 0.75, 0.02);
-    /* 加力点火“轰”一下（0.5s T_IGN） */
-    burst(brown, now+0.48, 0.55, 1.25, 900, 'lowpass', 0.8, 240);
-    tone('sine', 120, 44, now+0.48, 0.50, 0.95, 0.015);
-    burst(white, now+0.48, 0.12, 0.75, 2600, 'bandpass', 1.4, 700);
-    /* 滑跑：引擎抖动脉冲（每 0.22s 一记闷响，越来越重） */
-    for(var i=0;i<8;i++){ burst(brown, now+0.66+i*0.21, 0.17, 0.42+0.05*i, 210, 'lowpass', 0.7); }
-    /* 拉起（2.30s）：迎面风啸 + 液压“嘶” + 升力托举低音 */
-    burst(white, now+2.26, 0.85, 0.85, 380, 'bandpass', 1.2, 3200);
-    burst(white, now+2.24, 0.22, 0.5, 4200, 'bandpass', 2.0, 1400);
-    tone('sine', 70, 140, now+2.30, 0.45, 0.55, 0.05);
-    /* 爬升（2.70s）：持续风噪 + 发动机远去 */
-    burst(white, now+2.66, 1.6, 0.62, 650, 'bandpass', 0.8, 2500);
+    /* 加力点火“轰”一下（T_IGN） */
+    burst(brown, now+tI-0.02, 0.55, 1.25, 900, 'lowpass', 0.8, 240);
+    tone('sine', 120, 44, now+tI-0.02, 0.50, 0.95, 0.015);
+    burst(white, now+tI-0.02, 0.12, 0.75, 2600, 'bandpass', 1.4, 700);
+    /* 滑跑：引擎抖动脉冲（每 0.21s 一记闷响，越来越重） */
+    var steps=Math.max(6, Math.floor((tR-0.2-(tI+0.16))/0.21));
+    for(var i=0;i<steps;i++){ burst(brown, now+tI+0.16+i*0.21, 0.17, 0.42+0.04*i, 210, 'lowpass', 0.7); }
+    /* 拉起（T_ROT）：迎面风啸 + 液压“嘶” + 升力托举低音 */
+    burst(white, now+tR-0.04, 0.85, 0.85, 380, 'bandpass', 1.2, 3200);
+    burst(white, now+tR-0.06, 0.22, 0.5, 4200, 'bandpass', 2.0, 1400);
+    tone('sine', 70, 140, now+tR, 0.45, 0.55, 0.05);
+    /* 爬升（T_LIFT）：持续风噪 + 发动机远去 */
+    burst(white, now+tL-0.04, Math.max(0.8, tE-tL-0.02), 0.62, 650, 'bandpass', 0.8, 2500);
     /* 音爆（T_BOOM）：预裂 + 爆裂 + 长尾低频 */
-    var bt=now+T_BOOM;
+    var bt=now+tB;
     burst(white, bt-0.02, 0.025, 0.9, 3600, 'highpass', 0.7, 0, 0.2);
     tone('sine', 190, 24, bt, 0.75, 1.9, 0.008);
     burst(white, bt, 0.10, 1.45, 1100, 'lowpass', 0.6);
@@ -629,8 +627,8 @@ body.run #gate{opacity:0;pointer-events:none}
     burst(white, bt+0.18, 0.11, 0.78, 850, 'lowpass', 0.6);
     tone('sine', 125, 30, bt+0.18, 0.52, 0.95, 0.012);
     burst(brown, bt+0.18, 0.60, 0.75, 110, 'lowpass', 0.6);
-    /* 收尾：掠过的风声（4.1→4.45s） */
-    burst(white, now+4.08, 0.42, 0.5, 500, 'bandpass', 0.9, 2600);
+    /* 收尾：掠过的风声 */
+    burst(white, now+tE-0.37, 0.42, 0.5, 500, 'bandpass', 0.9, 2600);
 
     /* 手机：音爆时震一下（支持才震） */
     try{ if(navigator.vibrate){ setTimeout(function(){ try{ navigator.vibrate([18,35,150]); }catch(e){} }, Math.round(T_BOOM*1000)); } }catch(e){}

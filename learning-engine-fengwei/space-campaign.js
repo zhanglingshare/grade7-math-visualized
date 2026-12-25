@@ -37,6 +37,10 @@
     /* 旧的「苍穹行动」世界已废，大厅只留世界 06 空间工程 */
     '#worldList .world-item:nth-child(1){display:none!important}',
     '#btnSpace{margin-top:0}',
+    /* 001 页 = 角色中心：只要角色中心，不摆其它入口 */
+    'body[data-view="role"] .dock{display:none!important}',
+    'body[data-view="role"] #ch5Chip{display:none!important}',
+    'body[data-view="role"] .r-hint{display:none!important}',
     '@media(max-width:640px){#btnSpace .tt span{font-size:11px}}',
     /* 首页两个战役按钮：小屏收紧一点，别压住标题 */
     '@media(max-width:820px){',
