@@ -3,82 +3,671 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#109dce">
-<title>峰玮的数学世界 · 初一数学</title>
-<meta name="description" content="跟着林老师学数学，每天只做一件事：继续第五章，做完今日一题。">
+<meta name="theme-color" content="#04070f">
+<title>峰玮的数学世界 · 歼-20 起飞</title>
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./world/map.css?v=ch5f">
-<script>if(new URLSearchParams(location.search).get('legacy')==='1')location.replace('./legacy.html')</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#02040b;overflow:hidden;color:#eaf2ff;user-select:none;-webkit-user-select:none;
+  font-family:system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,rgba(0,0,0,.6) 100%)}
+#bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:6;transition:height .65s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#bars i.t{top:0}#bars i.b{bottom:0}
+body.run #bars i{height:5.4vh}
+#hud{position:fixed;z-index:7;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(1.6vh + env(safe-area-inset-top,0px)) 16px 0;opacity:0;transition:opacity .45s;pointer-events:none}
+body.run #hud{opacity:1;pointer-events:auto}
+#hud .hl{display:flex;align-items:center;gap:8px;color:#9fc6e8;font-size:12px;letter-spacing:.16em}
+#hud .hl b{color:#fff;font-size:15px;letter-spacing:.06em}
+#hud .hl i{width:7px;height:7px;border-radius:50%;background:#4fe3ff;box-shadow:0 0 10px #4fe3ff;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+#skip{appearance:none;background:rgba(8,18,34,.55);color:#cfe4f7;border:1px solid rgba(140,190,235,.4);border-radius:999px;
+  padding:7px 15px;font-size:12px;letter-spacing:.12em;cursor:pointer}
+#skip:active{background:rgba(40,90,140,.6)}
+#phase{position:fixed;z-index:7;left:0;right:0;top:10vh;text-align:center;font-weight:900;font-size:clamp(31px,8.4vw,60px);
+  letter-spacing:.16em;color:#fff;text-shadow:0 0 28px rgba(80,190,255,.8),0 4px 0 rgba(0,0,0,.35);opacity:0;pointer-events:none}
+#phase.on{animation:ph .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes ph{0%{opacity:0;transform:scale(1.5);filter:blur(8px)}26%{opacity:1;transform:scale(1);filter:blur(0)}100%{opacity:.95;transform:scale(1)}}
+#dash{position:fixed;z-index:7;left:0;right:0;bottom:calc(5.4vh + 12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;
+  gap:clamp(18px,8vw,70px);opacity:0;transition:opacity .4s;pointer-events:none;padding:0 14px}
+body.run #dash{opacity:1}
+.gauge{min-width:104px;text-align:left}
+.gauge small{display:block;font-size:11px;letter-spacing:.3em;color:#7fb4dc;margin-bottom:2px}
+.gauge b{font-variant-numeric:tabular-nums;font-weight:900;font-size:clamp(30px,7.8vw,48px);letter-spacing:.02em;color:#fff;
+  text-shadow:0 0 20px rgba(70,170,255,.65)}
+.gauge span{font-size:11px;color:#8fc0e4;margin-left:4px;letter-spacing:.1em}
+.gauge i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:4px}
+.gauge u{display:block;height:100%;width:0;background:linear-gradient(90deg,#37c9ff,#ffb057);border-radius:2px}
+#flash{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+#gate{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;text-align:center;padding:9.5vh 22px 0;
+  background:radial-gradient(ellipse at 50% 30%,rgba(4,10,22,.18) 0%,rgba(2,5,12,.7) 70%,rgba(1,3,8,.9) 100%);
+  transition:opacity .45s ease}
+body.run #gate{opacity:0;pointer-events:none}
+#gate .eyebrow{font-size:13px;letter-spacing:.46em;color:#7fd4ff;margin-bottom:12px;padding-left:.46em}
+#gate h1{margin:0;font-size:clamp(38px,10.5vw,74px);font-weight:900;letter-spacing:.06em;color:#fff;line-height:1.14;
+  text-shadow:0 0 36px rgba(60,170,255,.85),0 6px 0 rgba(0,0,0,.4)}
+#gate h1 em{font-style:normal;color:#ffb45e;text-shadow:0 0 32px rgba(255,140,50,.85)}
+#gate h1 small{display:block;font-size:.42em;letter-spacing:.3em;color:#9fd0f2;font-weight:800;margin-top:6px;text-shadow:0 0 18px rgba(60,170,255,.6)}
+#gate .sub{margin:10px 0 22px;color:#a9c6de;font-size:13px;letter-spacing:.14em}
+#go{position:relative;appearance:none;border:0;cursor:pointer;color:#04121f;font-weight:900;font-size:clamp(20px,5.6vw,25px);
+  font-family:inherit;letter-spacing:.3em;padding:17px 40px 17px 48px;border-radius:999px;
+  background:linear-gradient(180deg,#a8ecff,#45c0ff 55%,#1f90e8);
+  box-shadow:0 0 0 2px rgba(160,230,255,.4),0 0 46px rgba(60,170,255,.8),0 12px 34px rgba(0,0,0,.55);
+  animation:pulse 1.6s ease-in-out infinite}
+#go:active{transform:scale(.96)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#gate .hint{margin:14px 0 0;font-size:12px;color:#7c9dba;letter-spacing:.08em}
+#gate nav{margin-top:20px;display:flex;gap:24px;justify-content:center}
+@media (min-width:820px){
+ #gate{align-items:center;justify-content:flex-start;text-align:left;padding:0 6vw;
+   background:linear-gradient(90deg,rgba(2,5,12,.94) 0%,rgba(2,5,12,.72) 36%,rgba(2,5,12,.06) 70%)}
+ #gate>div{max-width:540px}
+ #gate .eyebrow{padding-left:0}
+ #gate nav{justify-content:flex-start}
+}
+#gate nav a{color:#8fb4d2;font-size:13px;text-decoration:none;border-bottom:1px dashed rgba(140,180,215,.4);padding-bottom:2px}
+</style>
 </head>
 <body>
-<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
-<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14M6 9l2 .4M6 13l2 .4"/></symbol>
-<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5m-4.5-7.5 9 5"/></symbol>
-<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V4q4-3 8 0t8 0v10q-4 3-8 0t-8 0"/></symbol>
-<symbol id="camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
-<symbol id="review" viewBox="0 0 24 24"><path d="M4 6v5h5M4 11a8.5 8.5 0 1 1 1 6M12 8v5l3 2"/></symbol>
-<symbol id="go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
-<symbol id="more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-</svg>
-<main>
- <section class="map" aria-label="数学世界地图">
-  <picture><source media="(max-aspect-ratio: 9/10)" srcset="./world/lagoon-tall.webp"><img src="./world/lagoon.webp" alt="" fetchpriority="high"></picture>
-  <canvas id="life" aria-hidden="true"></canvas>
-  <span class="zone learn">学习区 · 林老师的数学课</span>
-  <span class="zone play">游戏区 · 数学冒险岛</span>
-  <div class="place school">
-   <div class="door">
-    <a class="sign" id="todaySchool" href="./lin-classroom/ct1128-chapter5/">
-     <i><svg><use href="#book"/></svg></i>
-     <span>林老师的教室<small>今天 · 第五章 一元一次方程</small></span>
-     <svg><use href="#go"/></svg>
-    </a>
-    <button class="all" data-panel="school" aria-label="林老师的教室 全部 7 个"><span>全部 7</span><svg><use href="#go"/></svg></button>
-   </div>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="vig"></div>
+<div id="bars"><i class="t"></i><i class="b"></i></div>
+<div id="hud">
+  <div class="hl"><i></i><b>J-20</b><span>威龙 · 空间工程</span></div>
+  <button id="skip" type="button">跳过 ▸</button>
+</div>
+<div id="phase" aria-live="polite"></div>
+<div id="dash">
+  <div class="gauge"><small>空速 SP</small><b id="spd">000</b><span>km/h</span><i><u id="spdBar"></u></i></div>
+  <div class="gauge"><small>高度 ALT</small><b id="alt">0</b><span>m</span><i><u id="altBar"></u></i></div>
+</div>
+<div id="flash"></div>
+<div id="gate">
+  <div>
+    <div class="eyebrow">峰玮的数学世界</div>
+    <h1>歼-20 <em>起飞</em><small>空间工程 · 七行动一条线</small></h1>
+    <p class="sub">点一下发动机点火，4 秒后直接进战役</p>
+    <button id="go" type="button">点击起飞</button>
+    <p class="hint">🔊 打开声音，引擎声才够猛</p>
+    <nav>
+      <a href="./lin-classroom/math-home/">林老师的教室</a>
+      <a href="./learning-engine-fengwei/field/index.html">烽火山河</a>
+    </nav>
   </div>
-  <div class="place lab">
-   <div class="door">
-    <a class="sign" id="todayLab" href="./lin-classroom/ct1217-chapter6-3d/">
-     <i><svg><use href="#cube"/></svg></i>
-     <span>数学造物工坊<small>今天 · 3D 几何互动实验室</small></span>
-     <svg><use href="#go"/></svg>
-    </a>
-    <button class="all" data-panel="lab" aria-label="数学造物工坊 全部 9 个"><span>全部 9</span><svg><use href="#go"/></svg></button>
-   </div>
-  </div>
-  <div class="place quest">
-   <div class="door">
-    <a class="sign" id="todayQuest" href="./lin-classroom/math-home/">
-     <i><svg><use href="#flag"/></svg></i>
-     <span>数学冒险岛<small>两大战役 · 苍穹远征 / 烽火山河</small></span>
-     <svg><use href="#go"/></svg>
-    </a>
-    <button class="all" data-panel="quest" aria-label="数学冒险岛 全部 5 个"><span>全部 5</span><svg><use href="#go"/></svg></button>
-   </div>
-  </div>
- </section>
- <header>
-  <h1><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fff8de" stroke="#e5992a" stroke-width="2"/><circle cx="24" cy="24" r="16" fill="#157390" stroke="#f4c456"/><path d="M24 10v28M10 24h28" stroke="#9de8e0"/><path fill="#ffad22" d="M35 11 28 28 13 37 20 20Z"/><path d="m20 20 8 8-15 9Z" fill="#fff"/><circle cx="24" cy="24" r="2.6" fill="#174965"/></svg>峰玮的数学世界</h1>
-  <nav aria-label="学习工具">
-   <button data-panel="menu" id="menuButton"><svg><use href="#more"/></svg>全部工具</button>
-  </nav>
- </header>
- <aside>
-  <button class="daily" id="today">
-   <canvas width="196" height="142" id="mini" aria-hidden="true"></canvas>
-   <span><small id="tag">第五章 · 每日一题</small><b id="teaser"></b></span>
-   <strong><span>试一试</span><svg><use href="#go"/></svg></strong>
-  </button>
- </aside>
-</main>
-<dialog aria-labelledby="panelTitle" id="sheet">
- <header><h2 id="panelTitle"></h2><button aria-label="关闭" id="exit"><svg><use href="#close"/></svg></button></header>
- <section id="content"></section>
-</dialog>
-<noscript><a href="./lin-classroom/ct1128-chapter5/">打开第五章同步学习</a></noscript>
-<script src="./world/discover.js?v=ch5a"></script>
-<script src="./world/portal.js?v=ch5f"></script>
-<script src="./world/life.js"></script>
-</body></html>
+</div>
+<script>
+(function(){
+  'use strict';
+  var DEST='./learning-engine-fengwei/index.html?space=1';
+  var T_IGN=0.50, T_ROT=2.30, T_LIFT=2.70, T_BOOM=3.66, T_END=4.45;
+
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var W=0,H=0,DPR=1;
+  function resize(){
+    DPR=Math.min(2.5, window.devicePixelRatio||1);
+    W=window.innerWidth; H=window.innerHeight;
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var jet=new Image(); jet.src='./portal/j20.png';
+
+  function rng(seed){ return function(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
+  var R=rng(20261226);
+  var STARS=[], CLOUDS=[], LIGHTS=[];
+  (function(){
+    for(var i=0;i<150;i++) STARS.push({x:R(), y:R()*0.92, r:0.5+R()*1.3, ph:R()*6.28, sp:0.6+R()*1.8});
+    for(var j=0;j<16;j++) CLOUDS.push({x:-0.15+R()*1.3, y:R()*1.5, s:0.22+R()*0.42, a:0.22+R()*0.42});
+    for(var k=0;k<44;k++) LIGHTS.push({z:1.2+R()*38, side:R()<0.5?-1:1, lf:1.25+R()*1.5, c:R()<0.35?0:1});
+  })();
+
+  function clamp01(x){ return x<0?0:x>1?1:x; }
+  function seg(t,a,b){ return clamp01((t-a)/(b-a)); }
+  function easeIn(x){ return x*x; }
+  function easeOut(x){ return 1-(1-x)*(1-x); }
+  function easeInOut(x){ return x<0.5?2*x*x:1-Math.pow(-2*x+2,2)/2; }
+  function pad3(n){ n=String(n); while(n.length<3) n='0'+n; return n; }
+
+  /* ================= 时间轴参数 ================= */
+  function kmh(t){
+    if(t<=0) return 0;
+    if(t<T_IGN) return Math.round(26*easeIn(t/T_IGN));
+    if(t<T_ROT){ var p=(t-T_IGN)/(T_ROT-T_IGN); return Math.round(26+300*Math.pow(p,1.45)); }
+    if(t<T_LIFT) return Math.round(326+46*((t-T_ROT)/(T_LIFT-T_ROT)));
+    var q=(t-T_LIFT)/(T_END-T_LIFT); return Math.round(372+640*Math.pow(q,1.2));
+  }
+  function altM(t){
+    if(t<T_ROT-0.06) return 0;
+    var q=seg(t,T_ROT-0.06,T_END); return Math.round(1600*Math.pow(q,2.1));
+  }
+  function travelRate(t){ var v=kmh(t)/320; return v<0.02?0:(0.05+Math.pow(v,2)*8); }
+
+  /* ================= 画面 ================= */
+  var travel=0, climbDist=0, lastJet={x:0,y:0,r:0};
+
+  function skyGrad(hy){
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#01030a');
+    g.addColorStop(0.5,'#05112a');
+    g.addColorStop(1,'#0a1c38');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+  var duskGlobal=1;
+  function paintStars(climbP, now){
+    var base=(0.22+0.78*climbP)*(1-0.9*duskGlobal);
+    for(var i=0;i<STARS.length;i++){
+      var s=STARS[i];
+      var tw=0.55+0.45*Math.sin(now*0.001*s.sp+s.ph);
+      var a=base*tw;
+      if(a<0.03) continue;
+      ctx.fillStyle='rgba(214,232,255,'+a.toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, 6.2832); ctx.fill();
+    }
+  }
+  function paintDusk(hy, dusk){
+    if(hy>H+30 || dusk<=0.01) return;
+    var g=ctx.createLinearGradient(0,hy-H*0.34,0,hy+2);
+    g.addColorStop(0,'rgba(255,110,50,0)');
+    g.addColorStop(0.62,'rgba(255,116,58,'+(0.5*dusk).toFixed(3)+')');
+    g.addColorStop(0.86,'rgba(255,150,80,'+(0.85*dusk).toFixed(3)+')');
+    g.addColorStop(1,'rgba(255,204,140,'+(0.98*dusk).toFixed(3)+')');
+    ctx.fillStyle=g; ctx.fillRect(0,hy-H*0.34,W,H*0.34+2);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0,0,W,Math.max(0,hy)); ctx.clip();
+    var sx=W*0.64, sr=Math.max(W*0.42,H*0.3);
+    var sg=ctx.createRadialGradient(sx,hy,0,sx,hy,sr);
+    sg.addColorStop(0,'rgba(255,236,190,'+(0.95*dusk).toFixed(3)+')');
+    sg.addColorStop(0.22,'rgba(255,170,86,'+(0.62*dusk).toFixed(3)+')');
+    sg.addColorStop(1,'rgba(255,110,40,0)');
+    ctx.fillStyle=sg; ctx.fillRect(Math.max(0,sx-sr),hy-sr,sr*2,sr);
+    ctx.restore();
+  }
+  function glowDot(x,y,r,rgb,coreRgb){
+    if(r<=0.2) return;
+    var g=ctx.createRadialGradient(x,y,0,x,y,r*3.4);
+    g.addColorStop(0,'rgba('+rgb+',0.9)');
+    g.addColorStop(0.35,'rgba('+rgb+',0.35)');
+    g.addColorStop(1,'rgba('+rgb+',0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*3.4,0,6.2832); ctx.fill();
+    ctx.fillStyle=coreRgb||'#fff'; ctx.beginPath(); ctx.arc(x,y,Math.max(0.6,r*0.62),0,6.2832); ctx.fill();
+  }
+  function paintGround(hy, dusk, speed, spdP){
+    if(hy>=H) return;
+    var yB=H*1.04, cx=W/2, laneW=W*0.56;
+    function sy(tt){ return hy+(yB-hy)*tt; }
+    var gg=ctx.createLinearGradient(0,hy,0,H);
+    gg.addColorStop(0,'#0f1d2b'); gg.addColorStop(0.3,'#0a141f'); gg.addColorStop(1,'#04080e');
+    ctx.fillStyle=gg; ctx.fillRect(0,hy,W,H-hy);
+    ctx.fillStyle='rgba(255,176,104,'+(0.62*dusk).toFixed(3)+')'; ctx.fillRect(0,hy-1,W,2);
+
+    /* 远处地面灯火 */
+    for(var i=0;i<LIGHTS.length;i++){
+      var L=LIGHTS[i];
+      var z=((L.z-travel)%40+40)%40; if(z<0.7) continue;
+      var tt=1/z, y=sy(tt); if(y>H+10||y<hy) continue;
+      var x=cx+L.side*(laneW+L.lf*W*0.34)*tt;
+      if(x<-20||x>W+20) continue;
+      glowDot(x,y,Math.max(0.5,1.5*tt), L.c? '150,215,255':'255,186,110');
+    }
+
+    /* 跑道 */
+    var tf=0.016;
+    ctx.beginPath();
+    ctx.moveTo(cx-laneW,yB); ctx.lineTo(cx-laneW*tf,sy(tf));
+    ctx.lineTo(cx+laneW*tf,sy(tf)); ctx.lineTo(cx+laneW,yB); ctx.closePath();
+    var rg=ctx.createLinearGradient(0,sy(tf),0,yB);
+    rg.addColorStop(0,'#1c2a39'); rg.addColorStop(0.4,'#172432'); rg.addColorStop(1,'#0a1018');
+    ctx.fillStyle=rg; ctx.fill();
+    ctx.strokeStyle='rgba(206,224,242,.5)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(cx-laneW,yB); ctx.lineTo(cx-laneW*tf,sy(tf)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+laneW,yB); ctx.lineTo(cx+laneW*tf,sy(tf)); ctx.stroke();
+
+    /* 中线虚线 */
+    var f=travel%1;
+    ctx.fillStyle='rgba(240,245,252,.9)';
+    for(var k=0;k<70;k++){
+      var zd=k+1-f;
+      if(zd<0.42){ continue; }
+      if(zd>58) break;
+      var tN=1/zd, tF=1/(zd+0.5);
+      var yN=sy(tN), yF=sy(tF);
+      if(yF>H) continue;
+      var wN=Math.max(0.5,0.015*W*tN), wF=Math.max(0.25,0.015*W*tF);
+      ctx.beginPath();
+      ctx.moveTo(cx-wN,yN); ctx.lineTo(cx-wF,yF); ctx.lineTo(cx+wF,yF); ctx.lineTo(cx+wN,yN); ctx.closePath(); ctx.fill();
+    }
+
+    /* 跑道边灯 */
+    var sp=2.2, fs=travel%sp;
+    for(var m=0;m<34;m++){
+      var ze=(m+1)*sp-fs; if(ze<0.5) continue;
+      var te=1/ze, ye=sy(te); if(ye>H+20||ye<hy) continue;
+      var xo=(laneW+0.05*W)*te, rr=Math.max(0.7,3.2*te);
+      glowDot(cx-xo,ye,rr,'255,190,104'); glowDot(cx+xo,ye,rr,'150,222,255');
+      if(m%3===0) glowDot(cx,ye,rr*0.55,'120,255,190');
+    }
+
+    /* 速度线 */
+    if(spdP>0.28){
+      ctx.strokeStyle='rgba(188,224,255,'+(0.05+0.22*spdP).toFixed(3)+')'; ctx.lineWidth=1;
+      for(var q=0;q<24;q++){
+        var lf=(q%2?1:-1)*(0.55+((q*37)%100)/100*1.7);
+        var ph=((q*0.137+travel*0.11)%1);
+        var t1=0.08+ph*0.86, t2=t1+0.07+0.11*spdP;
+        ctx.beginPath(); ctx.moveTo(cx+lf*laneW*t1,sy(t1)); ctx.lineTo(cx+lf*laneW*t2,sy(t2)); ctx.stroke();
+      }
+    }
+  }
+  function paintClouds(climbP){
+    if(climbP<=0.01) return;
+    var vis=clamp01(climbP*5);
+    for(var i=0;i<CLOUDS.length;i++){
+      var c=CLOUDS[i];
+      var cy=((c.y+climbDist)%1.5-0.25)*H;
+      var cx0=c.x*W, rx=c.s*W*1.5, ry=rx*0.5;
+      var a=c.a*vis;
+      var g=ctx.createRadialGradient(0,0,0,0,0,rx);
+      g.addColorStop(0,'rgba(226,238,255,'+a.toFixed(3)+')');
+      g.addColorStop(0.55,'rgba(190,214,244,'+(a*0.42).toFixed(3)+')');
+      g.addColorStop(1,'rgba(190,214,244,0)');
+      ctx.save(); ctx.translate(cx0,cy); ctx.scale(1,ry/rx); ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(0,0,rx,0,6.2832); ctx.fill(); ctx.restore();
+    }
+  }
+
+  function paintJet(t, hy, climbP, rotP, rollP, now){
+    if(!jet.complete||!jet.naturalWidth) return;
+    var baseH=(W>=820?H*0.46:H*0.36);
+    var jetH=baseH*(1+0.08*easeIn(rollP))*(1-0.66*easeInOut(climbP));
+    var jw=jetH*(480/611), jh=jetH;
+    var jy=H*(0.66-0.02*easeIn(rollP)-0.06*easeInOut(rotP)-0.35*Math.pow(climbP,0.9));
+    var jx=W/2;
+    lastJet={x:jx,y:jy,r:jw*0.5};
+
+    /* 阴影（贴地阶段） */
+    if(hy<H && climbP<0.22){
+      var sa=0.55*(1-climbP/0.22);
+      ctx.save(); ctx.translate(jx+jw*0.05,jy+jh*0.10); ctx.scale(1,1.02);
+      var sg=ctx.createRadialGradient(0,0,jw*0.1,0,0,jw*0.52);
+      sg.addColorStop(0,'rgba(0,0,0,'+sa.toFixed(3)+')');
+      sg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(0,0,jw*0.52,0,6.2832); ctx.fill(); ctx.restore();
+    }
+
+    /* 尾焰强度 */
+    var flame=0.36;
+    if(t>0){
+      flame=0.36+0.40*seg(t,0,T_IGN)+0.24*rollP+0.10*rotP;
+      if(seg(t,0,T_IGN)<1) flame*=0.55+0.45*seg(t,0,T_IGN);
+      if(t>T_BOOM-0.05) flame*=1-0.55*seg(t,T_BOOM-0.05,T_END);
+    }
+    flame*=0.92+0.08*Math.sin(now*0.031)+0.06*(Math.random()-0.5);
+
+    /* 机翼拉烟 */
+    if(rotP>0.02||climbP>0.01){
+      var vp=clamp01(rotP*0.7+climbP);
+      for(var s=-1;s<=1;s+=2){
+        var wx=jx+s*jw*0.42, wy=jy+jh*0.10;
+        var len=jh*(0.26+0.52*vp);
+        var vg=ctx.createLinearGradient(0,wy,0,wy+len);
+        vg.addColorStop(0,'rgba(206,236,255,'+(0.34*vp*(1-0.5*climbP)).toFixed(3)+')');
+        vg.addColorStop(0.5,'rgba(206,236,255,'+(0.14*vp).toFixed(3)+')');
+        vg.addColorStop(1,'rgba(206,236,255,0)');
+        ctx.fillStyle=vg;
+        ctx.beginPath(); ctx.moveTo(wx-1.2,wy); ctx.lineTo(wx+1.2,wy);
+        ctx.lineTo(wx+s*jw*0.055,wy+len); ctx.lineTo(wx-s*jw*0.012,wy+len); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    /* 尾焰（加色混合） */
+    var prev=ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation='lighter';
+    for(var side=-1;side<=1;side+=2){
+      var nx=jx+side*jw*0.068, ny=jy+jh*0.355;
+      var fl=jh*0.62*flame, fw=jw*0.062;
+      var fg=ctx.createLinearGradient(0,ny,0,ny+fl);
+      fg.addColorStop(0,'rgba(255,205,130,.95)');
+      fg.addColorStop(0.28,'rgba(255,140,62,.78)');
+      fg.addColorStop(0.7,'rgba(255,86,30,.32)');
+      fg.addColorStop(1,'rgba(255,60,10,0)');
+      ctx.fillStyle=fg;
+      ctx.beginPath(); ctx.moveTo(nx-fw,ny); ctx.lineTo(nx+fw,ny); ctx.lineTo(nx,ny+fl); ctx.closePath(); ctx.fill();
+      /* 蓝白焰心 */
+      var cg=ctx.createLinearGradient(0,ny,0,ny+fl*0.6);
+      cg.addColorStop(0,'rgba(214,238,255,.98)');
+      cg.addColorStop(0.5,'rgba(120,190,255,.8)');
+      cg.addColorStop(1,'rgba(90,150,255,0)');
+      ctx.fillStyle=cg;
+      ctx.beginPath(); ctx.moveTo(nx-fw*0.52,ny); ctx.lineTo(nx+fw*0.52,ny); ctx.lineTo(nx,ny+fl*0.6); ctx.closePath(); ctx.fill();
+      /* 激波环 */
+      for(var d=0;d<3;d++){
+        var dy=ny+fl*(0.14+d*0.14), dw=fw*(0.5-d*0.1);
+        ctx.fillStyle='rgba(255,240,210,'+(0.6-d*0.15)+')';
+        ctx.beginPath(); ctx.ellipse(nx,dy,dw,dw*0.5,0,0,6.2832); ctx.fill();
+      }
+      /* 光晕 */
+      var hg=ctx.createRadialGradient(nx,ny+fl*0.18,0,nx,ny+fl*0.18,fw*6.5);
+      hg.addColorStop(0,'rgba(255,150,70,.42)');
+      hg.addColorStop(1,'rgba(255,120,40,0)');
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(nx,ny+fl*0.18,fw*6.5,0,6.2832); ctx.fill();
+    }
+    ctx.globalCompositeOperation=prev;
+
+    /* 机身 */
+    ctx.drawImage(jet, jx-jw/2, jy-jh/2, jw, jh);
+  }
+
+  function paintBoom(boomP){
+    if(boomP<=0) return;
+    var e=clamp01(boomP);
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    var rr=lastJet.r*(1.2+4.2*e);
+    ctx.strokeStyle='rgba(210,238,255,'+(0.75*(1-e)).toFixed(3)+')';
+    ctx.lineWidth=Math.max(1,5*(1-e));
+    ctx.beginPath(); ctx.ellipse(lastJet.x,lastJet.y,rr,rr*0.82,0,0,6.2832); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ================= 状态机 / HUD ================= */
+  var state='idle', t0=0, lastNow=0, raf=0, finished=false, curPhase='';
+  var phaseEl=document.getElementById('phase'), spdEl=document.getElementById('spd'), altEl=document.getElementById('alt');
+  var spdBar=document.getElementById('spdBar'), altBar=document.getElementById('altBar'), flashEl=document.getElementById('flash');
+
+  function updateHud(t){
+    var v=kmh(t), a=altM(t);
+    spdEl.textContent=pad3(v);
+    altEl.textContent=String(a);
+    spdBar.style.width=Math.min(100,v/1020*100).toFixed(1)+'%';
+    altBar.style.width=Math.min(100,a/1600*100).toFixed(1)+'%';
+    var ph=t<T_IGN?'点火':t<T_ROT?'加力全开':t<T_LIFT?'拉起！':t<T_BOOM?'离地 · 爬升':'突破音障';
+    if(ph!==curPhase){
+      curPhase=ph; phaseEl.textContent=ph;
+      phaseEl.classList.remove('on'); void phaseEl.offsetWidth; phaseEl.classList.add('on');
+    }
+    var fp=0;
+    if(t>T_BOOM-0.06){
+      var q=seg(t,T_BOOM-0.06,T_BOOM+0.30);
+      fp=q<0.4?q/0.4:1-(q-0.4)/0.6;
+      fp=Math.max(0,fp)*0.96;
+    }
+    flashEl.style.opacity=fp.toFixed(3);
+  }
+
+  function frame(now){
+    if(!lastNow) lastNow=now;
+    var dt=Math.min(0.05,(now-lastNow)/1000); lastNow=now;
+    var t=0;
+    if(state==='run'){ if(!t0) t0=now; t=(now-t0)/1000; }
+
+    if(state==='run'){
+      travel+=dt*travelRate(t);
+      var cp=seg(t,T_LIFT,T_END);
+      if(cp>0) climbDist+=dt*(0.4+1.9*cp);
+    }
+
+    var ign=seg(t,0,T_IGN), rollP=seg(t,T_IGN,T_ROT), rotP=seg(t,T_ROT,T_LIFT), climbP=seg(t,T_LIFT,T_END);
+    var hy=H*(0.34+1.02*Math.pow(climbP,1.35));
+    var dusk=1-0.92*climbP;
+    var speed=kmh(t), spdP=clamp01((speed-40)/900);
+
+    var amp=0;
+    if(state==='run'){
+      amp=0.5+4.2*rollP+1.8*Math.sin(Math.PI*rotP)+ (climbP>0? 4.6*(1-climbP)+1.1 : 0);
+    }
+    var shx=(Math.random()*2-1)*amp, shy=(Math.random()*2-1)*amp;
+
+    skyGrad(hy);
+    duskGlobal=dusk;
+    paintStars(climbP, now);
+    paintDusk(hy, dusk);
+
+    ctx.save(); ctx.translate(shx, shy);
+    paintGround(hy, dusk, speed, spdP);
+    paintClouds(climbP);
+    paintJet(t, hy, climbP, rotP, rollP, now);
+    ctx.restore();
+    paintBoom(seg(t,T_BOOM-0.04,T_BOOM+0.42));
+
+    if(state==='run'){
+      updateHud(t);
+      if(t>=T_END){ finish(); return; }
+    }
+    raf=requestAnimationFrame(frame);
+  }
+
+  function finish(){
+    if(finished) return; finished=true;
+    try{ if(audioCtx){ audioCtx.close(); } }catch(e){}
+    window.location.replace(DEST);
+  }
+
+  /* ================= 音效（WebAudio 纯合成 · 加强版） ================= */
+  var audioCtx=null, analyser=null;
+  function noiseBuf(c,dur,brown){
+    var sr=c.sampleRate, n=Math.floor(sr*dur), b=c.createBuffer(1,n,sr), d=b.getChannelData(0), last=0, i;
+    for(i=0;i<n;i++){
+      var w=Math.random()*2-1;
+      if(brown){ last=(last+0.02*w)/1.02; d[i]=last*3.4; } else d[i]=w;
+    }
+    var f=Math.floor(sr*0.03);
+    for(i=0;i<f;i++){ var q=i/f; d[i]*=q; d[n-1-i]*=q; }
+    return b;
+  }
+  function startAudio(){
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    var c=new AC(); if(c.state==='suspended') c.resume();
+    var now=c.currentTime+0.03;
+
+    /* —— 总线：汇总 → 压缩 → 提升 → 软削波（响度拉满不出破音）→ 分析器 → 输出 —— */
+    var sum=c.createGain(); sum.gain.value=1.0;
+    var comp=c.createDynamicsCompressor();
+    comp.threshold.value=-20; comp.knee.value=14; comp.ratio.value=10; comp.attack.value=0.002; comp.release.value=0.24;
+    var make=c.createGain(); make.gain.value=1.6;
+    var shaper=c.createWaveShaper();
+    (function(){ var n=2049, cv=new Float32Array(n), k=2.5;
+      for(var i=0;i<n;i++){ var x=i/(n-1)*2-1; cv[i]=Math.tanh(k*x)/Math.tanh(k); }
+      shaper.curve=cv; shaper.oversample='2x'; })();
+    var out=c.createGain(); out.gain.value=0.80;
+    analyser=c.createAnalyser(); analyser.fftSize=1024;
+    sum.connect(comp); comp.connect(make); make.connect(shaper); shaper.connect(out); out.connect(analyser); analyser.connect(c.destination);
+
+    var white=noiseBuf(c,4.0,false), brown=noiseBuf(c,4.0,true);
+
+    /* 1) 涡轮啸叫：中频嗡鸣 + 高频尖啸（喷气机特有的“嘶——”） */
+    var wh=c.createOscillator(); wh.type='sawtooth';
+    var wh2=c.createOscillator(); wh2.type='triangle';
+    var whF=c.createBiquadFilter(); whF.type='bandpass'; whF.Q.value=2.6; whF.frequency.value=760;
+    var whG=c.createGain(); whG.gain.value=0;
+    wh.frequency.setValueAtTime(110,now);
+    wh.frequency.exponentialRampToValueAtTime(520,now+2.3);
+    wh.frequency.exponentialRampToValueAtTime(900,now+3.85);
+    wh2.frequency.setValueAtTime(55,now);
+    wh2.frequency.exponentialRampToValueAtTime(250,now+2.3);
+    wh2.frequency.exponentialRampToValueAtTime(370,now+3.85);
+    whF.frequency.setValueAtTime(500,now);
+    whF.frequency.exponentialRampToValueAtTime(1900,now+2.4);
+    whF.frequency.exponentialRampToValueAtTime(1400,now+4.3);
+    whG.gain.setValueAtTime(0.0001,now);
+    whG.gain.linearRampToValueAtTime(0.30,now+0.35);
+    whG.gain.linearRampToValueAtTime(0.46,now+2.3);
+    whG.gain.linearRampToValueAtTime(0.30,now+3.85);
+    whG.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    wh.connect(whF); wh2.connect(whF); whF.connect(whG); whG.connect(sum);
+    wh.start(now); wh2.start(now); wh.stop(now+4.5); wh2.stop(now+4.5);
+
+    var scr=c.createOscillator(); scr.type='sawtooth';
+    var scrF=c.createBiquadFilter(); scrF.type='bandpass'; scrF.Q.value=6; scrF.frequency.value=2600;
+    var scrG=c.createGain(); scrG.gain.value=0;
+    scr.frequency.setValueAtTime(1500,now+0.15);
+    scr.frequency.exponentialRampToValueAtTime(3300,now+2.3);
+    scr.frequency.exponentialRampToValueAtTime(4100,now+3.85);
+    scrG.gain.setValueAtTime(0.0001,now+0.15);
+    scrG.gain.linearRampToValueAtTime(0.10,now+0.7);
+    scrG.gain.linearRampToValueAtTime(0.17,now+2.4);
+    scrG.gain.linearRampToValueAtTime(0.12,now+3.85);
+    scrG.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    scr.connect(scrF); scrF.connect(scrG); scrG.connect(sum);
+    scr.start(now+0.15); scr.stop(now+4.5);
+
+    /* 2) 主喷流轰声（棕噪 + 低通扫频）—— 加力全开最猛 */
+    var roar=c.createBufferSource(); roar.buffer=brown; roar.loop=true;
+    var roarF=c.createBiquadFilter(); roarF.type='lowpass'; roarF.Q.value=1.1;
+    roarF.frequency.setValueAtTime(170,now);
+    roarF.frequency.exponentialRampToValueAtTime(1300,now+0.5);
+    roarF.frequency.exponentialRampToValueAtTime(2600,now+2.3);
+    roarF.frequency.exponentialRampToValueAtTime(900,now+4.4);
+    var roarG=c.createGain(); roarG.gain.value=0.0001;
+    roarG.gain.setValueAtTime(0.0001,now);
+    roarG.gain.exponentialRampToValueAtTime(0.85,now+0.40);
+    roarG.gain.linearRampToValueAtTime(1.20,now+0.62);
+    roarG.gain.linearRampToValueAtTime(1.30,now+2.30);
+    roarG.gain.linearRampToValueAtTime(1.45,now+2.74);
+    roarG.gain.linearRampToValueAtTime(0.95,now+3.90);
+    roarG.gain.linearRampToValueAtTime(0.0001,now+4.45);
+    roar.connect(roarF); roarF.connect(roarG); roarG.connect(sum);
+    roar.start(now); roar.stop(now+4.6);
+
+    /* 2b) 中频“低吼”带通层（让手机小喇叭也能听到力量感） */
+    var growl=c.createBufferSource(); growl.buffer=brown; growl.loop=true;
+    var growlF=c.createBiquadFilter(); growlF.type='bandpass'; growlF.Q.value=0.9; growlF.frequency.value=260;
+    growlF.frequency.setValueAtTime(180,now);
+    growlF.frequency.exponentialRampToValueAtTime(520,now+2.3);
+    growlF.frequency.exponentialRampToValueAtTime(360,now+4.3);
+    var growlG=c.createGain(); growlG.gain.value=0.0001;
+    growlG.gain.setValueAtTime(0.0001,now);
+    growlG.gain.linearRampToValueAtTime(0.55,now+0.45);
+    growlG.gain.linearRampToValueAtTime(0.95,now+2.3);
+    growlG.gain.linearRampToValueAtTime(0.70,now+3.85);
+    growlG.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    var grLfo=c.createOscillator(); grLfo.type='sine'; grLfo.frequency.setValueAtTime(2.4,now); grLfo.frequency.linearRampToValueAtTime(7.5,now+3.8);
+    var grLfoG=c.createGain(); grLfoG.gain.value=0.22;
+    grLfo.connect(grLfoG); grLfoG.connect(growlG.gain);
+    growl.connect(growlF); growlF.connect(growlG); growlG.connect(sum);
+    growl.start(now); growl.stop(now+4.55); grLfo.start(now); grLfo.stop(now+4.4);
+
+    /* 3) 低频震颤（42Hz+63Hz+扫频落地感） */
+    var sub=c.createOscillator(); sub.type='sine'; sub.frequency.value=42;
+    var sub2=c.createOscillator(); sub2.type='sine'; sub2.frequency.value=63;
+    var subG=c.createGain(); subG.gain.value=0;
+    subG.gain.setValueAtTime(0.0001,now);
+    subG.gain.linearRampToValueAtTime(0.55,now+0.6);
+    subG.gain.linearRampToValueAtTime(0.85,now+2.4);
+    subG.gain.linearRampToValueAtTime(0.45,now+3.9);
+    subG.gain.linearRampToValueAtTime(0.0001,now+4.4);
+    sub.connect(subG); sub2.connect(subG); subG.connect(sum);
+    sub.start(now); sub2.start(now); sub.stop(now+4.5); sub2.stop(now+4.5);
+
+    /* 4) 加力爆裂声（白噪高通 × 方波调幅 → 噼里啪啦的加力燃烧室味） */
+    var crack=c.createBufferSource(); crack.buffer=white; crack.loop=true;
+    var crackF=c.createBiquadFilter(); crackF.type='highpass'; crackF.frequency.value=1400;
+    var crackEnv=c.createGain(); crackEnv.gain.value=0.0001;
+    crackEnv.gain.setValueAtTime(0.0001,now);
+    crackEnv.gain.linearRampToValueAtTime(0.55,now+0.33);
+    crackEnv.gain.linearRampToValueAtTime(0.80,now+2.3);
+    crackEnv.gain.linearRampToValueAtTime(0.35,now+3.85);
+    crackEnv.gain.linearRampToValueAtTime(0.0001,now+4.42);
+    var crackAM=c.createGain(); crackAM.gain.value=0.55;
+    var lfo=c.createOscillator(); lfo.type='square'; lfo.frequency.setValueAtTime(16,now); lfo.frequency.linearRampToValueAtTime(36,now+3.8);
+    var lfoG=c.createGain(); lfoG.gain.value=0.55;
+    lfo.connect(lfoG); lfoG.connect(crackAM.gain);
+    crack.connect(crackF); crackF.connect(crackEnv); crackEnv.connect(crackAM); crackAM.connect(sum);
+    crack.start(now); crack.stop(now+4.6); lfo.start(now); lfo.stop(now+4.5);
+
+    /* 辅助：噪声脉冲 */
+    function burst(buf,when,dur,peak,freq,type,q,fEnd,off){
+      var s=c.createBufferSource(); s.buffer=buf;
+      var f=c.createBiquadFilter(); f.type=type||'bandpass'; f.frequency.setValueAtTime(freq||1000,when); f.Q.value=q||1;
+      if(fEnd) f.frequency.exponentialRampToValueAtTime(fEnd,when+dur);
+      var g=c.createGain();
+      g.gain.setValueAtTime(0.0001,when);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak),when+dur*0.15);
+      g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+      s.connect(f); f.connect(g); g.connect(sum);
+      s.start(when, (off===undefined? Math.random()*0.6 : off)); s.stop(when+dur+0.06);
+    }
+    /* 辅助：单音（可下扫） */
+    function tone(type,f0,f1,when,dur,peak,attack){
+      var o=c.createOscillator(); o.type=type||'sine';
+      o.frequency.setValueAtTime(f0,when);
+      if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,when+dur);
+      var g=c.createGain();
+      g.gain.setValueAtTime(0.0001,when);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak),when+(attack||0.012));
+      g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+      o.connect(g); g.connect(sum); o.start(when); o.stop(when+dur+0.05);
+    }
+
+    /* 5) 点火：金属“咔哒”+ 闷爆 + 起动机转起来 */
+    burst(white, now+0.005, 0.06, 1.1, 2800, 'highpass', 0.7);
+    tone('square', 190, 60, now+0.01, 0.14, 0.55, 0.006);
+    burst(brown, now+0.10, 0.60, 1.05, 130, 'lowpass', 0.7, 900);
+    tone('sine', 95, 36, now+0.10, 0.55, 0.75, 0.02);
+    /* 加力点火“轰”一下（0.5s T_IGN） */
+    burst(brown, now+0.48, 0.55, 1.25, 900, 'lowpass', 0.8, 240);
+    tone('sine', 120, 44, now+0.48, 0.50, 0.95, 0.015);
+    burst(white, now+0.48, 0.12, 0.75, 2600, 'bandpass', 1.4, 700);
+    /* 滑跑：引擎抖动脉冲（每 0.22s 一记闷响，越来越重） */
+    for(var i=0;i<8;i++){ burst(brown, now+0.66+i*0.21, 0.17, 0.42+0.05*i, 210, 'lowpass', 0.7); }
+    /* 拉起（2.30s）：迎面风啸 + 液压“嘶” + 升力托举低音 */
+    burst(white, now+2.26, 0.85, 0.85, 380, 'bandpass', 1.2, 3200);
+    burst(white, now+2.24, 0.22, 0.5, 4200, 'bandpass', 2.0, 1400);
+    tone('sine', 70, 140, now+2.30, 0.45, 0.55, 0.05);
+    /* 爬升（2.70s）：持续风噪 + 发动机远去 */
+    burst(white, now+2.66, 1.6, 0.62, 650, 'bandpass', 0.8, 2500);
+    /* 音爆（T_BOOM）：预裂 + 爆裂 + 长尾低频 */
+    var bt=now+T_BOOM;
+    burst(white, bt-0.02, 0.025, 0.9, 3600, 'highpass', 0.7, 0, 0.2);
+    tone('sine', 190, 24, bt, 0.75, 1.9, 0.008);
+    burst(white, bt, 0.10, 1.45, 1100, 'lowpass', 0.6);
+    burst(brown, bt, 0.95, 1.35, 150, 'lowpass', 0.7);
+    burst(brown, bt+0.06, 0.50, 0.6, 65, 'lowpass', 0.5, 40);
+    /* 音爆回声（约 0.18s 后，像在跑道尽头回荡） */
+    burst(white, bt+0.18, 0.11, 0.78, 850, 'lowpass', 0.6);
+    tone('sine', 125, 30, bt+0.18, 0.52, 0.95, 0.012);
+    burst(brown, bt+0.18, 0.60, 0.75, 110, 'lowpass', 0.6);
+    /* 收尾：掠过的风声（4.1→4.45s） */
+    burst(white, now+4.08, 0.42, 0.5, 500, 'bandpass', 0.9, 2600);
+
+    /* 手机：音爆时震一下（支持才震） */
+    try{ if(navigator.vibrate){ setTimeout(function(){ try{ navigator.vibrate([18,35,150]); }catch(e){} }, Math.round(T_BOOM*1000)); } }catch(e){}
+
+    audioCtx=c;
+    return c;
+  }
+  /* ================= 启动 / 跳过 ================= */
+  var unlockEl=null;
+  function iosUnlock(){
+    /* iOS 静音键下 WebAudio 会没声：借一个静音 audio 元素把会话切到“播放”模式 */
+    if(unlockEl) return;
+    unlockEl=new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+    unlockEl.setAttribute('playsinline',''); unlockEl.volume=0.01;
+    try{ unlockEl.play().catch(function(){}); }catch(e){}
+  }
+  function start(withSound){
+    if(state!=='idle') return;
+    state='run'; t0=0; lastNow=0; travel=0; climbDist=0;
+    document.body.classList.add('run');
+    if(withSound){ try{ iosUnlock(); }catch(e){} try{ startAudio(); }catch(e){} }
+  }
+  document.getElementById('go').addEventListener('click', function(e){ e.preventDefault(); start(true); });
+  document.getElementById('gate').addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('a')) return;
+    start(true);
+  });
+  document.getElementById('skip').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); finish(); });
+  window.addEventListener('keydown', function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); start(true); } });
+
+  /* 8 秒没人点：静音自动起飞，别卡在门口 */
+  setTimeout(function(){ if(state==='idle') start(false); }, 8000);
+
+  raf=requestAnimationFrame(frame);
+
+  window.__portal={ start:start, skip:finish, get state(){return state;}, get audio(){return audioCtx;}, get analyser(){return analyser;}, DEST:DEST };
+})();
+</script>
+</body>
+</html>

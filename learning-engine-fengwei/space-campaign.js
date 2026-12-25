@@ -1,8 +1,9 @@
 /*!
  * 峰玮学习引擎 · 战役内核（space-campaign.js）
- * 1) ?space=1 —— 第六章《几何图形初步》「空间工程」7 个行动串成一条连续战役：
- *    自动进下一个行动 / 失败自动重来 / 行动 12 全通后回到「苍穹远征」第 1 关，一直玩。
- * 2) 大厅入口收拢 —— 「苍穹行动」「空间工程」两个世界和首页入口，全部指向统一战役（不再有选题、选关菜单）。
+ * 第六章《几何图形初步》「空间工程」7 个行动串成一条连续战役：
+ *   自动进下一个行动 / 失败自动重来 / 行动 12 全通后回到行动 06 再来一轮（一直玩）。
+ * 入口：?space=1（门户 / 大厅 / 首页按钮都从这里进，页面内直接开局不用刷新）。
+ * 大厅里旧的「苍穹行动」世界、角色中心「出击·苍穹行动」已收拢到本战役。
  */
 (function () {
   'use strict';
@@ -26,12 +27,18 @@
   var SKEY = 'fw_space_v1';
   function loadState() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } }
   function saveState(o) { try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) {} }
+  function resumeAct() {
+    var st = loadState();
+    return (typeof st.act === 'number') ? st.act : 0;
+  }
 
   var BASE_CSS = [
     '#hallEnter7,#hallEnter8,#hallEnter9,#hallEnter10,#hallEnter11,#hallEnter12,#hallPreview{display:none!important}',
-    '#btnSky{margin-top:0}',
-    '@media(max-width:640px){#btnSky .tt span{font-size:11px}}',
-    /* 首页两个大战役按钮：小屏收紧一点，别压住标题 */
+    /* 旧的「苍穹行动」世界已废，大厅只留世界 06 空间工程 */
+    '#worldList .world-item:nth-child(1){display:none!important}',
+    '#btnSpace{margin-top:0}',
+    '@media(max-width:640px){#btnSpace .tt span{font-size:11px}}',
+    /* 首页两个战役按钮：小屏收紧一点，别压住标题 */
     '@media(max-width:820px){',
     '  .v-home .actions{gap:10px}',
     '  .v-home .greet .kicker{display:none}',
@@ -109,49 +116,49 @@
   function wireLobby() {
     injectCss('spBaseStyle', BASE_CSS);
 
-    /* 首页：加一个「苍穹远征」入口，和「烽火山河」并列 */
+    /* 首页：空间工程（第六章）与烽火山河（第五章）两大入口 */
     var actions = document.querySelector('.v-home .actions');
     var ref = actions && actions.querySelector('a.btn-primary[data-act="sky"]');
-    if (actions && ref && !document.getElementById('btnSky')) {
+    if (actions && ref && !document.getElementById('btnSpace')) {
       var a = document.createElement('a');
-      a.id = 'btnSky';
-      a.href = '../lin-classroom/sky-campaign/index.html';
+      a.id = 'btnSpace';
+      a.href = './index.html?space=1';
       a.className = 'btn-primary';
       a.style.textDecoration = 'none';
       a.innerHTML =
         '<span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">' +
-        '<path d="M2.2 15.6l19.4-9.4-5.6 12.2-4.4-4.1-2.6 3.2-.5-5.4z"/></svg></span>' +
-        '<span class="tt"><b>苍穹远征</b><span id="skyBtnSub">第五章 73 关空战 + 第六章 空间工程 7 行动</span></span>' +
+        '<circle cx="12" cy="12" r="4.6"/>' +
+        '<path d="M3.2 15.9c-.5-1.1 1.6-3.8 5.6-6.2 4-2.3 7.6-3.3 8.1-2.2.5 1.1-1.6 3.8-5.6 6.2-4 2.4-7.6 3.3-8.1 2.2z" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+        '</svg></span>' +
+        '<span class="tt"><b>空间工程</b><span id="spaceBtnSub">7 个行动一条线 · 自动下一行动 · 通关闭环绕圈</span></span>' +
         '<span class="arrow">›</span>';
       ref.parentNode.insertBefore(a, ref);
+      a.addEventListener('click', function (e) { e.preventDefault(); startCampaign(resumeAct()); });
       var kicker = document.querySelector('.v-home .greet .kicker');
-      if (kicker) kicker.textContent = 'Mission Control · 两大战役 · 第五章 × 第六章';
-      refreshHomeSub();
+      if (kicker) kicker.textContent = 'Mission Control · 两大战役 · 第六章 空间工程 × 第五章 烽火山河';
     }
+    refreshHomeSub();
 
-    /* 大厅：世界 05 / 06 都走统一战役，拦掉旧的游戏/关卡选择 */
+    /* 大厅：只剩世界 06 空间工程 → 进入就是空间工程战役 */
     var he = document.getElementById('hallEnter');
     if (he && !he.__spWired) {
       he.__spWired = true;
       he.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        var w = (document.getElementById('featNum') || {}).textContent || '05';
-        if (w.trim() === '06') location.href = './index.html?space=1&fresh=1';
-        else location.href = '../lin-classroom/sky-campaign/index.html';
+        startCampaign(resumeAct());
       }, true);
     }
     function fixHallLabel() {
-      var w = ((document.getElementById('featNum') || {}).textContent || '').trim();
-      var is06 = w === '06';
       var sub = document.getElementById('hallEnterSub');
       var tt = document.querySelector('#hallEnter .tt b');
       var desc = document.getElementById('featDesc');
-      if (sub) sub.textContent = is06 ? '第六章 空间工程 · 7 行动一条线' : '第五章 苍穹远征 · 73 关空战';
-      if (tt) tt.textContent = is06 ? '进入空间工程战役' : '进入苍穹远征';
-      if (desc) desc.textContent = is06
-        ? '一条线一直玩：平分航向 → 余补破盾 → 中点空降 → 分秒必锁 → 折叠封锁 → 维度造物 → 光刃定界 · 打完自动进下一行动，7 个行动全通后回到苍穹远征'
-        : '一条线一直玩：73 关空战 · 破阵 → 破云 → 逆风 → 压轴 · 通关后自动进入第六章「空间工程」';
+      var fn = document.getElementById('featNum'), ft = document.getElementById('featTitle');
+      if (fn && fn.textContent !== '06') fn.textContent = '06';
+      if (ft && ft.textContent !== '空间工程') ft.textContent = '空间工程';
+      if (sub) sub.textContent = '第六章 空间工程 · 7 行动一条线';
+      if (tt) tt.textContent = '进入空间工程战役';
+      if (desc) desc.textContent = '一条线一直玩：平分航向 → 余补破盾 → 中点空降 → 分秒必锁 → 折叠封锁 → 维度造物 → 光刃定界 · 打完自动进下一行动，7 个行动全通后回到行动 06 再来一轮';
     }
     var fn = document.getElementById('featNum');
     if (fn && !fn.__spObs) {
@@ -160,7 +167,7 @@
     }
     fixHallLabel();
 
-    /* 角色中心：「出击 · 苍穹行动」→ 直接进统一后的苍穹远征 */
+    /* 角色中心：「出击 · 苍穹行动」→ 直接进空间工程战役 */
     var rd = document.getElementById('rDeploy');
     if (rd && !rd.__spWired) {
       rd.__spWired = true;
@@ -168,40 +175,47 @@
         if ((rd.textContent || '').indexOf('苍穹行动') >= 0) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          location.href = '../lin-classroom/sky-campaign/index.html';
+          startCampaign(0);
         }
       }, true);
     }
-    /* 旧的 25 战场「苍穹行动」视图（无论从哪进）也直接转去苍穹远征 */
+
+    /* 旧的 25 战场「苍穹行动」视图（无论从哪进）→ 空间工程战役；进大厅自动选中空间工程世界 */
     if (!CAMPAIGN && window.__fwShowView && !window.__fwShowView.__spWrap) {
       var baseShow = window.__fwShowView;
       var wrapped = function (name) {
-        if (name === 'game') { location.href = '../lin-classroom/sky-campaign/index.html'; return; }
-        return baseShow(name);
+        if (name === 'game') { startCampaign(0); return; }
+        var r = baseShow(name);
+        if (name === 'hall') setTimeout(selectSpaceWorld, 30);
+        return r;
       };
       wrapped.__spWrap = true;
       window.__fwShowView = wrapped;
     }
   }
 
+  function selectSpaceWorld() {
+    var wl = document.getElementById('worldList');
+    if (wl && wl.children[1]) wl.children[1].click();
+  }
+
   function refreshHomeSub() {
-    var el = document.getElementById('skyBtnSub');
+    var el = document.getElementById('spaceBtnSub');
     if (!el) return;
-    var sky = {}; try { sky = JSON.parse(localStorage.getItem('skyc-v1') || '{}') || {}; } catch (e) {}
     var sp = loadState();
+    var k = Math.max(0, Math.min(ACTS.length - 1, sp.act | 0));
+    var cl = sp.cleared | 0;
     if (sp.started) {
-      var k = Math.max(0, Math.min(6, sp.act | 0));
-      el.textContent = '空战 73 关已通 · 空间工程 行动 ' + ACTS[k].no + '（第 ' + (k + 1) + ' / 7）· ' + ACTS[k].name;
+      el.textContent = '行动 ' + ACTS[k].no + ' · ' + ACTS[k].name + '（第 ' + (k + 1) + ' / 7）' + (cl > 0 ? ' · 已通 ' + cl + ' 轮' : '');
     } else {
-      var mi = Math.max(0, Math.min(73, sky.mi | 0));
-      el.textContent = '第 ' + (mi + 1) + ' / 73 关 · 打完自动进空间工程';
+      el.textContent = '7 个行动一条线 · 自动下一行动 · 通关闭环绕圈';
     }
   }
 
   /* ============================================================
-   * 二、空间工程 · 连续战役（?space=1）
+   * 二、空间工程 · 连续战役
    * ============================================================ */
-  var origShow = null, busy = false, cur = -1, toastT = 0;
+  var origShow = null, busy = false, cur = -1, toastT = 0, campOn = false, tickT = 0;
 
   function buildUI() {
     if (document.getElementById('spUI')) return;
@@ -282,12 +296,12 @@
     var a = ACTS[cur], n = a.n;
     if (cur === ACTS.length - 1) {
       var st = loadState();
-      st.cleared = (st.cleared || 0) + 1; st.act = 0; st.started = false; saveState(st);
-      note(n, '空间工程 · <b>7 个行动全部通关！</b><br>即将回到 <b>苍穹远征</b> 第 1 关，再打一轮', 7);
+      st.cleared = (st.cleared || 0) + 1; st.act = 0; st.started = true; saveState(st);
+      note(n, '空间工程 · <b>7 个行动全部通关！</b>（第 ' + st.cleared + ' 轮）<br>3 秒后回到 <b>行动 06 · 平分航向</b>，再来一轮', 6);
       setTimeout(function () {
         if (!stillOnResult(n)) { busy = false; return; }
-        location.href = '../lin-classroom/sky-campaign/index.html?from=space';
-      }, 7200);
+        transition(0);
+      }, 6200);
     } else {
       var nx = ACTS[cur + 1];
       note(n, '下一行动：<b>行动 ' + nx.no + ' · ' + nx.name + '</b>（' + nx.sub + '）', 4.2);
@@ -329,7 +343,16 @@
     }
   }
 
-  function bootCampaign() {
+  function onRotClick(e) {
+    var b = e.target && e.target.closest && e.target.closest('.g6-rotate button');
+    if (b) { try { sessionStorage.setItem('fw_space_rot', '1'); } catch (err) {} }
+  }
+
+  function startCampaign(startIdx) {
+    if (campOn) return;
+    campOn = true; CAMPAIGN = true;
+    /* 地址变成 ?space=1#gameN —— 刷新、退出再进来都从存下的行动继续 */
+    try { history.replaceState(null, '', location.pathname + '?space=1' + (location.hash || '')); } catch (e) {}
     document.body.classList.add('sp-camp');
     injectCss('spCampStyle', CAMP_CSS);
     buildUI();
@@ -339,25 +362,10 @@
       if (!/^game(6|7|8|9|10|11|12)$/.test(String(name))) return;
       return origShow(name);
     };
-    /* 记住孩子有没有选过“竖屏仍然继续” */
-    document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('.g6-rotate button');
-      if (b) { try { sessionStorage.setItem('fw_space_rot', '1'); } catch (err) {} }
-    }, true);
+    document.addEventListener('click', onRotClick, true);
 
-    var st = loadState(), start = 0;
-    if (qp('fresh') === '1') {
-      start = 0;
-      /* 去掉 fresh，之后再刷新页面就能从存下的行动续玩 */
-      try { history.replaceState(null, '', location.pathname + '?space=1' + (location.hash || '')); } catch (e) {}
-    } else {
-      var ap = qp('act');
-      if (/^\d+$/.test(ap)) { var v = parseInt(ap, 10); start = v >= 6 ? v - 6 : v; }
-      else if (typeof st.act === 'number') start = st.act;
-    }
-    start = Math.max(0, Math.min(ACTS.length - 1, start));
-    go(start);
-    setInterval(tick, 250);
+    go(Math.max(0, Math.min(ACTS.length - 1, startIdx | 0)));
+    if (!tickT) tickT = setInterval(tick, 260);
   }
 
   function ready(fn) {
@@ -372,6 +380,15 @@
   ready(function () {
     origShow = window.__fwShowView;
     wireLobby();
-    if (CAMPAIGN) bootCampaign();
+    if (CAMPAIGN) {
+      var start = 0;
+      if (qp('fresh') === '1') start = 0;
+      else {
+        var ap = qp('act');
+        if (/^\d+$/.test(ap)) { var v = parseInt(ap, 10); start = v >= 6 ? v - 6 : v; }
+        else { var st = loadState(); if (typeof st.act === 'number') start = st.act; }
+      }
+      startCampaign(start);
+    }
   });
 })();

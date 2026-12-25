@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#040810">
-<title>第五章·两大战役</title>
+<title>两大战役 · 空间工程 / 烽火山河</title>
 <style>
 :root{
   --bg:#040810; --text:#eaf6ff; --muted:#7e96a8;
@@ -56,6 +56,11 @@ h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 28px rgba(251,191,36,.
   animation:float 4.6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-9px)}}
 .card.air .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,24,.9) 8%,rgba(5,11,24,.15) 55%,transparent)}
+/* 空间工程：整幅空间站实景铺满卡头 */
+.card.air .art.full{background:#050b18}
+.card.air .art.full img{position:absolute;inset:0;right:0;bottom:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 42%;
+  filter:saturate(1.06) contrast(1.04);animation:none}
+.card.air .art.full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,11,24,.12) 0%,rgba(5,11,24,.42) 55%,rgba(5,11,24,.96) 100%)}
 .card.air .art::before{content:"";position:absolute;left:-20%;top:0;width:140%;height:2px;background:linear-gradient(90deg,transparent,rgba(125,211,252,.75),transparent);
   animation:scan 3.4s linear infinite}
 @keyframes scan{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
@@ -106,20 +111,20 @@ h2{font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px rgba
 <div class="floor"></div>
 
 <main class="wrap">
-  <div class="eyebrow">峰玮的数学世界 · 第五章 一元一次方程 × 第六章 几何图形初步</div>
+  <div class="eyebrow">峰玮的数学世界 · 第六章 几何图形初步 × 第五章 一元一次方程</div>
   <h1>两大战役<br><em>点开就打到底</em></h1>
-  <p class="sub">不选题 · 不选机 · 不回菜单 · 死了本关重来 · 打完自动下一轮</p>
+  <p class="sub">不选题 · 不回菜单 · 死了本行动重来 · 打完自动下一轮</p>
 
   <div class="cards">
-    <a class="card air" id="cardAir" href="../sky-campaign/index.html">
-      <div class="art"><img src="../sky-campaign/assets/sky_j20.png" alt="歼-20"></div>
-      <span class="badge">飞机空战 × 空间工程 · 苍穹远征</span>
+    <a class="card air" id="cardSpace" href="../../learning-engine-fengwei/index.html?space=1">
+      <div class="art full"><img src="../../learning-engine-fengwei/assets-ch5/art-13aac471919b.jpg" alt="空间工程"></div>
+      <span class="badge">第六章 几何图形初步 · 空间工程</span>
       <div class="body">
-        <h2>苍穹远征</h2>
-        <p class="desc">第五章 73 关空战 → 第六章 空间工程 7 行动 → 自动循环 · 一条线打到底</p>
-        <div class="bar"><i id="airBar"></i></div>
-        <div class="meta"><span id="airNow">第 1 / 73 关</span><span id="airCleared">尚未通关</span></div>
-        <div class="cta" id="airCta">起飞 ▸</div>
+        <h2>空间工程</h2>
+        <p class="desc">7 个行动一条线：平分航向 → 余补破盾 → 中点空降 → 分秒必锁 → 折叠封锁 → 维度造物 → 光刃定界 · 自动下一行动，通关闭环绕圈</p>
+        <div class="bar"><i id="spaceBar"></i></div>
+        <div class="meta"><span id="spaceNow">行动 06 · 第 1 / 7</span><span id="spaceCleared">待开打</span></div>
+        <div class="cta" id="spaceCta">起飞 ▸</div>
       </div>
     </a>
 
@@ -155,28 +160,18 @@ h2{font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px rgba
     x.globalAlpha=1;requestAnimationFrame(draw);}
   fit();addEventListener('resize',fit);draw();
 
-  var AIR_TOTAL=73, WAR_TOTAL=100, SPACE_TOTAL=7, ALL_TOTAL=AIR_TOTAL+SPACE_TOTAL;
+  var SPACE_TOTAL=7, WAR_TOTAL=100;
   var SPACE_NAMES=['平分航向','余补破盾','中点空降','分秒必锁','折叠封锁','维度造物','光刃定界'];
+  var SPACE_NOS=['06','07','08','09','10','11','12'];
 
-  /* —— 苍穹远征 = 第五章 73 关空战 + 第六章 空间工程 7 行动（一条线） —— */
-  var air={};try{air=JSON.parse(localStorage.getItem('skyc-v1'))||{};}catch(e){}
+  /* —— 空间工程：第六章 7 个行动一条线（fw_space_v1） —— */
   var sp={};try{sp=JSON.parse(localStorage.getItem('fw_space_v1'))||{};}catch(e){}
-  var cleared=air.cleared|0;
-  var cardAir=document.getElementById('cardAir');
-  if(sp.started){
-    var sk=Math.max(0,Math.min(SPACE_TOTAL-1,sp.act|0));
-    document.getElementById('airNow').textContent='空间工程 · 行动 0'+(6+sk)+' · 第 '+(sk+1)+' / '+SPACE_TOTAL;
-    document.getElementById('airBar').style.width=((AIR_TOTAL+sk)/ALL_TOTAL*100).toFixed(1)+'%';
-    document.getElementById('airCleared').textContent=cleared>0?('空战已通 '+cleared+' 轮'):'空战 73 关已过';
-    document.getElementById('airCta').textContent='继续 · 行动 0'+(6+sk)+' '+SPACE_NAMES[sk]+' ▸';
-    if(cardAir) cardAir.href='../../learning-engine-fengwei/index.html?space=1';
-  }else{
-    var mi=Math.max(0,Math.min(AIR_TOTAL,air.mi|0));
-    document.getElementById('airNow').textContent='第 '+(mi>=AIR_TOTAL?1:mi+1)+' / '+AIR_TOTAL+' 关';
-    document.getElementById('airBar').style.width=(mi/ALL_TOTAL*100).toFixed(1)+'%';
-    document.getElementById('airCleared').textContent=cleared>0?('空战已通关 '+cleared+' 轮'):'尚未通关';
-    document.getElementById('airCta').textContent=mi>0?('继续 · 第 '+(mi+1)+' 关 ▸'):'起飞 ▸';
-  }
+  var sk=Math.max(0,Math.min(SPACE_TOTAL-1,sp.act|0));
+  var scl=sp.cleared|0;
+  document.getElementById('spaceNow').textContent='行动 '+SPACE_NOS[sk]+' · 第 '+(sk+1)+' / '+SPACE_TOTAL;
+  document.getElementById('spaceBar').style.width=(sk/SPACE_TOTAL*100).toFixed(1)+'%';
+  document.getElementById('spaceCleared').textContent=scl>0?('已通关 '+scl+' 轮'):(sp.started?'进行中':'待开打');
+  document.getElementById('spaceCta').textContent=sp.started?('继续 · 行动 '+SPACE_NOS[sk]+' '+SPACE_NAMES[sk]+' ▸'):'起飞 ▸';
 
   /* —— 古代战争：烽火山河 fw_fenghuo_1 —— */
   var war={};try{war=JSON.parse(localStorage.getItem('fw_fenghuo_1'))||{};}catch(e){}
