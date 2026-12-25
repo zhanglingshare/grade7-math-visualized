@@ -328,7 +328,7 @@ function home(){
    g.ids.map(function(i){return node(i,g.color)}).join("")+"</div></section>";}).join("")+
   "</div>"+
   '<div class="map-guide"><img alt="林老师" src="'+portrait+'"><div><b>林老师</b><p>先看见关系，再动手推理，几何其实很有意思。</p></div></div>'+
-  '<button id="lin-start" class="lin-primary">开始同步训练 · 认识几何体</button>'+
+  '<button id="lin-start" class="lin-primary">开始同步训练 · 认识几何体</button>'+'<button id="lin-final" class="lin-primary" style="margin-left:10px">★ 章末压轴 · 4 题</button>'+
   "</article>";
  $("home").innerHTML=html;
  updateFormProgress();
@@ -339,7 +339,7 @@ function home(){
       sessionStorage.setItem("lin6-form-muted",voice?"0":"1");
     }catch(_){}
  };
- $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};
+ $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};$("lin-final").onclick=function(){location.href="../ct1217-chapter6-3d/index.html?chapter=4"};
  $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){idx=+b.dataset.i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
 }
 function textFor(l){return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚图形关系，再选答案。",l[5]+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}

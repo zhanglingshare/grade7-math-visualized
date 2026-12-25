@@ -559,14 +559,9 @@ body.motion-off .avatar::after{display:none}
           <span><span class="qt">空中支援</span><div class="qs">拍照上传 · 老师读题纠错</div></span>
           <span class="qa">›</span>
         </a>
-        <a class="qbtn" href="../cat-director/">
-          <span class="qi">📘</span>
-          <span><span class="qt">战术复盘</span><div class="qs">错题本 · 期中重点</div></span>
-          <span class="qa">›</span>
-        </a>
-        <a class="qbtn gold" href="../ct1128-capstone-hub/">
+        <a class="qbtn gold" href="../ct1128-capstone-chapters/index.html">
           <span class="qi">🏅</span>
-          <span><span class="qt">精英任务</span><div class="qs">压轴高手区 · 全部难题</div></span>
+          <span><span class="qt">章末压轴</span><div class="qs">学完一章打一章 · 每章 6 题</div></span>
           <span class="qa">›</span>
         </a>
       </div>
@@ -606,19 +601,19 @@ body.motion-off .avatar::after{display:none}
 <script>
 /* ===== 章节数据（链接与原门户一致） ===== */
 const CHAPTERS=[
-  {num:1,title:'有理数',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/#ch1',status:'done',sub:'已通关 · 这一章拿下了'},
-  {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/#ch2',status:'current',sub:'第 12 关 · 继续往前走'},
-  {num:3,title:'代数式',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/#ch3',status:'open',sub:'待命 · 随时可进入挑战'},
-  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/#ch4',status:'open',sub:'待命 · 随时可进入挑战'},
-  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/#ch5',status:'open',sub:'待命 · 随时可进入挑战'},
-  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:null,status:'open',sub:'待命 · 随时可进入挑战'}
+  {num:1,title:'有理数',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/index.html?chapter=1',status:'done',sub:'已通关 · 这一章拿下了'},
+  {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/index.html?chapter=2',status:'current',sub:'第 12 关 · 继续往前走'},
+  {num:3,title:'代数式',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/index.html?chapter=3',status:'open',sub:'待命 · 随时可进入挑战'},
+  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/index.html?chapter=4',status:'open',sub:'待命 · 随时可进入挑战'},
+  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/index.html?chapter=5',status:'open',sub:'待命 · 随时可进入挑战'},
+  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:'../ct1217-chapter6-3d/index.html?chapter=4',status:'open',sub:'待命 · 随时可进入挑战'}
 ];
 const TAG={done:['目标清除','done'],current:['任务进行中','current'],open:['待命','open']};
 const ICON={done:'✓',current:'▶',open:'▸'};
 const list=document.getElementById('missionList');
 list.innerHTML=CHAPTERS.map((c,i)=>{
   const [tlabel,tc]=TAG[c.status];
-  const cap=c.cap?`<a class="caplink" href="${c.cap}">精英挑战</a>`:'';
+  const cap=c.cap?`<a class="caplink" href="${c.cap}">章末压轴</a>`:'';
   return `<div class="mission ${c.status}" data-i="${i}" style="animation-delay:${i*70}ms">
     <div class="micon">${ICON[c.status]}</div>
     <div class="mbody">

@@ -530,8 +530,8 @@ function header(s){$('head').textContent=s;$('voice').textContent=muted?'语音 
 function teacher(s=''){return '<div class="teacher"><img src="'+portrait.base+'" alt="林老师"><div class="teacher-copy"><b>林老师</b><p id="narr">'+esc(s)+'</p></div></div>'}
 function home(){
  cancel();state={page:'home',lesson:0,index:0,phase:0,playing:false,finished:false};header('第四章 · 整式的加减');
- root.innerHTML='<article class="home"><div class="hero"><div><small>人教版七年级上册 · 第四章</small><h1>看见整式的秘密</h1><p>从乒乓球到数学式子，跟林老师把每一个关系弄明白。</p></div><img src="'+portrait.base+'" alt="林老师"></div><div class="scene hero-art">'+scene(1,.65,false)+'</div><button class="primary big" id="intro-start">从生活开始 →</button><button id="directory" class="big secondary">课程目录</button><small class="revision">讲透版 · '+BUILD+'</small></article>';
- $('intro-start').onclick=()=>openIntro(0);$('directory').onclick=directory;
+ root.innerHTML='<article class="home"><div class="hero"><div><small>人教版七年级上册 · 第四章</small><h1>看见整式的秘密</h1><p>从乒乓球到数学式子，跟林老师把每一个关系弄明白。</p></div><img src="'+portrait.base+'" alt="林老师"></div><div class="scene hero-art">'+scene(1,.65,false)+'</div><button class="primary big" id="intro-start">从生活开始 →</button><button id="directory" class="big secondary">课程目录</button><button id="finalcap" class="big secondary">★ 章末压轴 · 6 题</button><small class="revision">讲透版 · '+BUILD+'</small></article>';
+ $('intro-start').onclick=()=>openIntro(0);$('directory').onclick=directory;$('finalcap').onclick=()=>location.href='../ct1128-capstone-chapters/index.html?chapter=4';
 }
 function directory(){
  cancel();state.page='directory';header('第四章 · 课程目录');
