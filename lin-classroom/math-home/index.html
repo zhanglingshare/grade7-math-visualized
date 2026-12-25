@@ -240,6 +240,11 @@ body{
 .mtag.current{color:var(--cyan);background:rgba(94,234,212,.12)}
 .mtag.open{color:var(--muted);background:rgba(255,255,255,.06)}
 .msub{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:700}
+.mnum{float:right;font-family:monospace;font-size:11px;color:var(--cyan);opacity:.85;font-weight:800}
+.mbar{height:4px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+.mbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5eead4,#22d3ee)}
+.mission.done .mbar i{background:linear-gradient(90deg,#4ade80,#a3e635)}
+.start-btn .badge{white-space:nowrap}
 .mgo{color:var(--muted);font-size:18px}
 .caplink{font-size:11px;font-weight:900;color:var(--gold);text-decoration:none}
 .caplink::before{content:"🏅 "}
@@ -422,13 +427,13 @@ body.motion-off .avatar::after{display:none}
         <span class="chip c2">连续出击 <span class="v" id="chipCombo">5</span> 天</span>
         <span class="chip c3">战机能量 <span class="v" id="chipPct">38%</span></span>
       </div>
-      <a class="start-btn" href="../ct1128-chapter5-delta/">
+      <a class="start-btn" id="startBtn" href="../ct1128-chapter5/">
         <span class="play">▶</span>
         <span>
           <span class="st-main">进入战场</span>
-          <span class="st-sub">苍穹破阵 · 歼-20 已待命</span>
+          <span class="st-sub" id="startSub">进入同步训练</span>
         </span>
-        <span class="badge">30关</span>
+        <span class="badge" id="startBadge">--</span>
       </a>
       <a class="enter3d" href="./airbase3d.html">
         <span class="e3d-ico">🛰</span>
@@ -568,9 +573,9 @@ body.motion-off .avatar::after{display:none}
 
       <div class="panel">
         <div class="panel-title">实践探索</div>
-        <a class="qbtn" href="../ct1128-chapter2/">
+        <a class="qbtn" id="resumeBtn" href="../ct1128-chapter2/">
           <span class="qi">▶</span>
-          <span><span class="qt">接着上次继续</span><div class="qs">第二章 · 有理数的运算</div></span>
+          <span><span class="qt">接着上次继续</span><div class="qs" id="resumeSub">第二章 · 有理数的运算</div></span>
           <span class="qa">›</span>
         </a>
         <a class="qbtn" href="../ct1128-number-bases/">
@@ -599,33 +604,58 @@ body.motion-off .avatar::after{display:none}
 </div>
 
 <script>
-/* ===== 章节数据（链接与原门户一致） ===== */
+/* ===== 章节数据：进度实时读取各章 localStorage ===== */
 const CHAPTERS=[
-  {num:1,title:'有理数',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/index.html?chapter=1',status:'done',sub:'已通关 · 这一章拿下了'},
-  {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/index.html?chapter=2',status:'current',sub:'第 12 关 · 继续往前走'},
-  {num:3,title:'代数式',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/index.html?chapter=3',status:'open',sub:'待命 · 随时可进入挑战'},
-  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/index.html?chapter=4',status:'open',sub:'待命 · 随时可进入挑战'},
-  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',cap:'../ct1128-capstone-chapters/index.html?chapter=5',status:'open',sub:'待命 · 随时可进入挑战'},
-  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',cap:'../ct1217-chapter6-3d/index.html?chapter=4',status:'open',sub:'待命 · 随时可进入挑战'}
+  {num:1,title:'有理数',name:'有理数世界',url:'../ct1128-chapter1/',cap:'../ct1128-capstone-chapters/index.html?chapter=1',key:'lin1-done-v1',total:12},
+  {num:2,title:'有理数的运算',name:'有理数运算',url:'../ct1128-chapter2/',cap:'../ct1128-capstone-chapters/index.html?chapter=2',key:'lin2-done-v1',total:15},
+  {num:3,title:'代数式',name:'代数式世界',url:'../ct1128-chapter3/',cap:'../ct1128-capstone-chapters/index.html?chapter=3',key:'lin3-done-v1',total:7},
+  {num:4,title:'整式的加减',name:'整式加减',url:'../ct1128-chapter4/',cap:'../ct1128-capstone-chapters/index.html?chapter=4',key:'lin4-done-v1',total:11},
+  {num:5,title:'一元一次方程',name:'方程世界',url:'../ct1128-chapter5/',cap:'../ct1128-chapter5/challenge.html',key:'lin5-done-v1',total:37},
+  {num:6,title:'几何图形初步',name:'几何世界',url:'../ct1212-chapter6/',cap:'../ct1217-chapter6-3d/index.html?chapter=4',key:'lin6-done-v2',total:17}
 ];
+function chDone(c){try{const d=JSON.parse(localStorage.getItem(c.key)||'{}');let n=0;for(let i=0;i<c.total;i++)if(d[i])n++;return n}catch(e){return 0}}
+function chAll(){return CHAPTERS.map(c=>({c,n:chDone(c)}))}
+function curChapter(){const u=chAll().find(x=>x.n<x.c.total);return u?u.c:null}
+function totalClear(){return chAll().reduce((s,x)=>s+x.n,0)}
 const TAG={done:['目标清除','done'],current:['任务进行中','current'],open:['待命','open']};
 const ICON={done:'✓',current:'▶',open:'▸'};
-const list=document.getElementById('missionList');
-list.innerHTML=CHAPTERS.map((c,i)=>{
-  const [tlabel,tc]=TAG[c.status];
-  const cap=c.cap?`<a class="caplink" href="${c.cap}">章末压轴</a>`:'';
-  return `<div class="mission ${c.status}" data-i="${i}" style="animation-delay:${i*70}ms">
-    <div class="micon">${ICON[c.status]}</div>
-    <div class="mbody">
-      <div class="mtitle">第${c.num}章 · ${c.title}<span class="mtag ${tc}">${tlabel}</span>${cap}</div>
-      <div class="msub">${c.sub}</div>
-    </div><span class="mgo">›</span></div>`;
-}).join('');
-list.addEventListener('click',e=>{
+function renderMissions(){
+  const a=chAll(),cur=curChapter();
+  document.getElementById('missionList').innerHTML=a.map(({c,n},i)=>{
+    const st=n>=c.total?'done':(cur===c?'current':'open');
+    const [tlabel,tc]=TAG[st];
+    const pct=Math.round(n/c.total*100);
+    const sub=st==='done'?`已通关 · ${c.total} 关全清`
+      :st==='current'?(n>0?`已过 ${n} / ${c.total} 关 · 继续往前走`:'待命 · 从第 1 关开始')
+      :(n>0?`已过 ${n} / ${c.total} 关`:'待命 · 随时可进入挑战');
+    return `<div class="mission ${st}" data-i="${i}" style="animation-delay:${i*70}ms">
+      <div class="micon">${ICON[st]}</div>
+      <div class="mbody">
+        <div class="mtitle">第${c.num}章 · ${c.title}<span class="mtag ${tc}">${tlabel}</span><a class="caplink" href="${c.cap}">章末压轴</a></div>
+        <div class="msub">${sub}<span class="mnum">${n}/${c.total} 关</span></div>
+        <div class="mbar"><i style="width:${pct}%"></i></div>
+      </div><span class="mgo">›</span></div>`;
+  }).join('');
+}
+document.getElementById('missionList').addEventListener('click',e=>{
   if(e.target.closest('.caplink')){e.stopPropagation();return}
   const m=e.target.closest('.mission');if(!m)return;
   location.href=CHAPTERS[m.dataset.i].url;
 });
+function refreshEntry(){
+  const cur=curChapter(),c=cur||CHAPTERS[0],n=chDone(c);
+  const left=CHAPTERS.reduce((s,x)=>s+(x.total-chDone(x)),0);
+  document.getElementById('startBtn').href=c.url;
+  document.getElementById('startSub').textContent=left>0
+    ?(n>0?`第${c.num}章 · 已过 ${n}/${c.total} 关`:`第${c.num}章 · 从第 1 关开始`)
+    :'六章全部通关 · 自由复习';
+  document.getElementById('startBadge').textContent=left>0?`剩${left}关`:'全通';
+  document.getElementById('resumeBtn').href=c.url;
+  document.getElementById('resumeSub').textContent=left>0
+    ?`第${c.num}章 · ${c.title} · ${n}/${c.total} 关`
+    :'全部通关 · 从第一章重温';
+}
+renderMissions();refreshEntry();
 
 /* toast */
 function toast(t){
@@ -793,12 +823,12 @@ function initBox(){
 
 /* ===== 战绩卡 ===== */
 function badgeCount(){return pilot.owned.filter(id=>id.startsWith('badge')).length}
-function calcPower(){return pilot.level*100+pilot.clear*10+badgeCount()*80+pilot.combo*20}
+function calcPower(){return pilot.level*100+totalClear()*10+badgeCount()*80+pilot.combo*20}
 function calcGrade(p){return p>=1350?'S':p>=1000?'A':p>=800?'B':'C'}
 function winRate(){return pilot.total?Math.round(pilot.correct/pilot.total*100)+'%':'—'}
 function renderBcard(){
   document.getElementById('bcLetter').textContent=calcGrade(calcPower());
-  document.getElementById('bcClear').textContent=pilot.clear;
+  document.getElementById('bcClear').textContent=totalClear();
   document.getElementById('bcCombo').textContent=pilot.combo;
   document.getElementById('bcBadge').textContent=badgeCount();
   document.getElementById('bcWin').textContent=winRate();
@@ -811,7 +841,7 @@ function bcardInner(){
   </div>
   <div class="bc-power"><span class="pw-lab">战力</span><span class="pw-num">${calcPower()}</span></div>
   <div class="bc-grid">
-    <div class="bc-stat"><div class="bs-n">${pilot.clear}</div><div class="bs-l">累计通关</div></div>
+    <div class="bc-stat"><div class="bs-n">${totalClear()}</div><div class="bs-l">累计通关</div></div>
     <div class="bc-stat"><div class="bs-n">${pilot.combo}</div><div class="bs-l">连续出击(天)</div></div>
     <div class="bc-stat"><div class="bs-n">${badgeCount()}</div><div class="bs-l">收藏徽章</div></div>
     <div class="bc-stat"><div class="bs-n">${winRate()}</div><div class="bs-l">答题正确率</div></div>
