@@ -17,13 +17,11 @@ const sets={
   ['01','进位制实验室',chapter+'ct1128-number-bases/','二进制、八进制与编码']
  ]],
  quest:['数学冒险岛',[
-  ['第五章','苍穹行动','./learning-engine-fengwei/?v=air25b#game','25 个战场 · 峡谷突围、航母防线、日蚀要塞'],
-  ['第五章','烽火山河','./learning-engine-fengwei/field/?v=fh100','六个战场 · 20 组战役，100 道军令'],
-  ['训练','第五章方程训练','./learning-engine-fengwei/?v=air25b#train','列式、计算和验算 · 跟林老师练习'],
-  ['闯关','苍穹破阵',chapter+'ct1128-chapter5-delta/','一元一次方程 · 闯关练习'],
+  ['01','苍穹远征',chapter+'sky-campaign/','飞机战役 · 破阵+远征 73 关连续战役 · 一直打'],
+  ['02','烽火山河','./learning-engine-fengwei/field/?v=solo1','古代战争 · 100 道军令一条线 · 一直打'],
+  ['03','两大战役',chapter+'math-home/','只放两个完整游戏的总入口'],
   ['02','田径运动场',chapter+'ct1128-sports-field/','设计跑道与起跑线'],
-  ['03','猫咪数学冒险',chapter+'cat-director/'],
-  ['05','苍穹作战基地',chapter+'math-home/','进入原来的游戏大厅']
+  ['03','猫咪数学冒险',chapter+'cat-director/']
  ],'#ede7ff','#6234a4']
 };
 const links=Object.values(sets).flatMap(s=>s[1]);

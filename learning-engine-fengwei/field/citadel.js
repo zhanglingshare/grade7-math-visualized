@@ -156,7 +156,7 @@ const City=(()=>{
  };
  $('townLight').onclick=()=>{night=!night;if(f.drill){f.night=night;$('townLight').textContent=night?'日景':'夜景'}else show(view)};
  $('cityMenu').onclick=()=>open();
- $('progress').onclick=()=>open();
+ $('progress').onclick=null;
  $('districtTouch').onpointerdown=e=>{
   if(!f||paused||!e.isPrimary)return;
   const d=f.drill,r=d&&Market.range(d.number);

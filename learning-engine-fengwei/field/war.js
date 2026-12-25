@@ -9,7 +9,7 @@ const url=new URL(location.href),direct=Number(url.searchParams.get('q'));
 const nDone=()=>records.filter((r,j)=>data[j]?.done).length;
 const stageNames=['截住信使','锁定巡灯','弩箭破阵','截断航道','检验车队','封锁关隘'];
 function paintHeader(){
- $('progress').textContent='第五章 · 巡城 '+nDone()+'/'+records.length+' ›';
+ $('progress').textContent='巡城 '+nDone()+'/'+records.length;
  $('dots').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(data[5*route(idx)+i]?.done?'won ':'')+(idx%5===i?'here':'')+'"></i>').join('');
 }
 let turn=0;
@@ -68,15 +68,15 @@ function answer(c){
  $('body').innerHTML='<h2 class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'✓　':'×　')+c.text+'</h2><p>'+c.why+'</p><p class="note">教材原型 · '+sourcePage(task)+'　·　'+task.skill+(storage?'':'　·　本机未能存档')+'</p><div class="btns"><button class="back" id="again">看原题</button><button class="go" id="continue">'+(!c.ok?'重新下令':more?'下一步 · '+commands[turn+1]:review?'下一道错题':last?'进入决战 ▸':'下一道军令 ▸')+'</button></div>';
  $('again').onclick=()=>load(idx,true);
  $('continue').onclick=()=>{if(!c.ok)load(idx,true);else if(more){turn++;load(idx,true)}else if(review){const next=records.findIndex((v,j)=>j!==idx&&data[j]?.review);if(next<0)openMenu('mistakes');else jump(next,true)}else if(last)battle();else jump(idx%5===4||data[idx+1]?.done?missing:idx+1)};
+ clearTimeout(window._autoGo);
+ if(c.ok){var _b=$('continue');if(_b)_b.textContent+=' · 自动';window._autoGo=setTimeout(function(){var b=$('continue');if(b&&document.body.contains(b))b.click();},6500);} else {$('continue').textContent='重新下令（看讲解再试）';}
  Siege.resolve(c);
  Watch.result(c.ok&&!more&&!review,$('continue').onclick);
  window.scrollTo(0,0);drawGraph();
 }
 let clean=true,selected;
 function jump(n,rev=false){ready(n,rev)}
-function openMenu(page){Maneuvers.cancel();if(paused)pause();
- FieldAudio.hush(true);$('menu').showModal();showList(page);
-}
+function openMenu(page){return;} /* 一直玩：不开放选题菜单 */
 let filter=4;
 function unitOf(j){
  if(j>=65)return [0,1,1,2,2,2,3][route(j)-13];

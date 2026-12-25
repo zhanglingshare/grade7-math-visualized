@@ -78,7 +78,7 @@ function patrol(boss){Watch.clear();
  if(!boss&&task.intel)$('label').textContent=fronts[route(idx)][1]+'　／　'+task.skill+'　'+(idx%5+1)+'/5';
  if(!boss&&multi())$('label').textContent='五步军令　／　'+task.skill+(turn?' · 续'+commands[turn]:'');
  Maneuvers.begin();
- $('skip').onclick=()=>boss?openMenu('regions'):load(idx);
+ $('skip').onclick=()=>boss?victory():load(idx);
 
  window.scrollTo(0,0)
 }
@@ -87,8 +87,9 @@ function victory(){
  const end=5*(route(idx)+1);
  let next=records.findIndex((r,j)=>j>=end&&!data[j]?.done);
  if(next<0)next=records.findIndex((r,j)=>!data[j]?.done);
- $('body').innerHTML='<h1>'+campaigns[route(idx)]+' · 破阵</h1><p>军令核准 '+nDone()+' / '+records.length+'　·　待复核 '+records.filter((v,j)=>data[j]?.review).length+' 道</p><div class="btns"><button class="back" id="return">战役图</button><button class="go" id="next">'+(next===-1?'查看错题':'下一战 · '+campaigns[route(next)])+'</button></div>';
- $('return').onclick=()=>openMenu('regions');$('next').onclick=()=>{if(next<0)openMenu('mistakes');else jump(next)}
+ $('body').innerHTML='<h1>'+campaigns[route(idx)]+' · 破阵</h1><p>军令核准 '+nDone()+' / '+records.length+'</p><div class="btns"><button class="go" id="next">'+(next===-1?'再来一轮 ▸':'下一战 · '+campaigns[route(next)]+' ▸')+'</button></div>';
+ $('next').onclick=()=>{jump(next<0?0:next)};
+ clearTimeout(window._autoNext);window._autoNext=setTimeout(function(){var b=$('next');if(b&&document.body.contains(b))b.click();},6000);
 }
 function hot(){return !City.active&&(mode==='scout'||mode==='fight')&&!won&&!pending&&!paused&&!$('menu').open}
 function shoot(p){
