@@ -87,7 +87,7 @@ body.run #gate{opacity:0;pointer-events:none}
   <div>
     <div class="eyebrow">峰玮的数学世界</div>
     <h1>歼-20 <em>起飞</em><small>空间工程 · 七行动一条线</small></h1>
-    <p class="sub">点一下发动机点火，4 秒后直接进战役</p>
+    <p class="sub">点一下发动机点火，4 秒后进入角色中心，点「出击」开打</p>
     <button id="go" type="button">点击起飞</button>
     <p class="hint">🔊 打开声音，引擎声才够猛</p>
     <nav>
@@ -99,7 +99,7 @@ body.run #gate{opacity:0;pointer-events:none}
 <script>
 (function(){
   'use strict';
-  var DEST='./learning-engine-fengwei/index.html?space=1';
+  var DEST='./learning-engine-fengwei/index.html#role';
   var T_IGN=0.50, T_ROT=2.30, T_LIFT=2.70, T_BOOM=3.66, T_END=4.45;
 
   var cv=document.getElementById('cv'), ctx=cv.getContext('2d');

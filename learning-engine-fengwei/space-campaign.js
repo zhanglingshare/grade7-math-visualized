@@ -167,24 +167,34 @@
     }
     fixHallLabel();
 
-    /* 角色中心：「出击 · 苍穹行动」→ 直接进空间工程战役 */
+    /* 角色中心（门户 001 页）：默认选中飞行员，点「出击 · 空间工程」直接进战役 */
     var rd = document.getElementById('rDeploy');
     if (rd && !rd.__spWired) {
       rd.__spWired = true;
       rd.addEventListener('click', function (e) {
-        if ((rd.textContent || '').indexOf('苍穹行动') >= 0) {
+        var txt = rd.textContent || '';
+        if (txt.indexOf('苍穹行动') >= 0 || txt.indexOf('空间工程') >= 0) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          startCampaign(0);
+          startCampaign(resumeAct());
         }
       }, true);
     }
+    if (!window.__spRoleObs) {
+      window.__spRoleObs = true;
+      try {
+        new MutationObserver(function () {
+          if (document.body.dataset.view === 'role') setTimeout(selectPilotRole, 20);
+        }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+      } catch (e) {}
+    }
+    if (document.body.dataset.view === 'role') selectPilotRole();
 
     /* 旧的 25 战场「苍穹行动」视图（无论从哪进）→ 空间工程战役；进大厅自动选中空间工程世界 */
     if (!CAMPAIGN && window.__fwShowView && !window.__fwShowView.__spWrap) {
       var baseShow = window.__fwShowView;
       var wrapped = function (name) {
-        if (name === 'game') { startCampaign(0); return; }
+        if (name === 'game') { startCampaign(resumeAct()); return; }
         var r = baseShow(name);
         if (name === 'hall') setTimeout(selectSpaceWorld, 30);
         return r;
@@ -197,6 +207,12 @@
   function selectSpaceWorld() {
     var wl = document.getElementById('worldList');
     if (wl && wl.children[1]) wl.children[1].click();
+  }
+
+  function selectPilotRole() {
+    var rs = document.getElementById('rSwitch');
+    if (!rs || !rs.children[1]) return;
+    if (!rs.children[1].classList.contains('active')) rs.children[1].click();
   }
 
   function refreshHomeSub() {

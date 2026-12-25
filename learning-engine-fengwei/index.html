@@ -21925,7 +21925,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   /* ================= 角色中心 ================= */
   var ROLES=[
     {id:'engineer', name:'工程师', tag:'ENGINEER · 工程师', roleLine:'空间工程 · 结构设计师', desc:'把几何图形展开、折叠、拼装成真正的空间结构。', traits:['空间建造','折叠展开','结构思维'], img:'./assets-ch5/art-cd7ce17ea0f0.webp', gear:[['星尘头盔','稀有'],['轨道飞行服','史诗'],['工程机械臂','传说'],['远征背包','稀有']]},
-    {id:'pilot', name:'飞行员', tag:'PILOT · 飞行员', roleLine:'苍穹行动 · 编队领航', desc:'驾驶战机编队远航，用方程算出未知的航程与补给。', traits:['飞行操控','航程规划','方程建模'], img:'./assets-ch5/art-25e500ed1d7f.webp', gear:[['星尘头盔','稀有'],['轨道飞行服','史诗'],['星图导航仪','稀有']]},
+    {id:'pilot', name:'飞行员', tag:'PILOT · 飞行员', roleLine:'空间工程 · 编队领航', desc:'驾驶歼-20编队领航：角平分线、余角补角、中点、折叠——用几何把空间站一块块拼起来。', traits:['飞行操控','几何建模','空间建构'], img:'./assets-ch5/art-25e500ed1d7f.webp', gear:[['星尘头盔','稀有'],['轨道飞行服','史诗'],['星图导航仪','稀有']]},
     {id:'racer', name:'赛车手', tag:'RACER · 赛车手', roleLine:'极限赛道 · 走线专家', desc:'在高速中读懂数据，用最短的路线拿到最好的成绩。', traits:['极限操控','走线判断','数据复盘'], img:'./assets-ch5/art-ebf5c630ffdf.webp', gear:[['星尘头盔','稀有'],['轨道飞行服','史诗'],['光谱扫描仪','史诗']]},
     {id:'explorer', name:'探险家', tag:'EXPLORER · 探险家', roleLine:'极地探索 · 未知边界', desc:'在冰雪与风暴里辨认方向，收集第一手的地形数据。', traits:['极地生存','路线判断','地形观测'], img:'./assets-ch5/art-7cc892156d75.webp', gear:[['远征背包','稀有'],['星图导航仪','稀有'],['光谱扫描仪','史诗']]}
   ];
@@ -21936,7 +21936,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   // 角色 = 战斗范式（总纲第一环）
   var DEPLOY=[
     {btn:'出击 · 轨道炮配平战', note:'工程师专属战斗范式 · 5.1 等式性质', view:'battle', ok:true},
-    {btn:'出击 · 苍穹行动', note:'飞行员专属战斗范式 · 5.2/5.3 方程解法与应用', view:'game', ok:true},
+    {btn:'出击 · 空间工程', note:'飞行员专属战斗范式 · 第六章 几何图形初步 · 7 个行动一条线', view:'game', ok:true},
     {btn:'出击 · 极限赛道解方程追击战', note:'赛车手专属战斗范式 · 5.2 解一元一次方程', view:'racer', ok:true},
     {btn:'出击 · 极地前线冰原突围战', note:'探险家专属战斗范式 · 5.3 实际问题与一元一次方程', view:'explorer', ok:true}
   ];
