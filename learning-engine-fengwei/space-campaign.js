@@ -191,7 +191,7 @@
     var sp = loadState();
     if (sp.started) {
       var k = Math.max(0, Math.min(6, sp.act | 0));
-      el.textContent = '空战 73 关已通 · 空间工程 行动 ' + ACTS[k].no + ' / 07 · ' + ACTS[k].name;
+      el.textContent = '空战 73 关已通 · 空间工程 行动 ' + ACTS[k].no + '（第 ' + (k + 1) + ' / 7）· ' + ACTS[k].name;
     } else {
       var mi = Math.max(0, Math.min(73, sky.mi | 0));
       el.textContent = '第 ' + (mi + 1) + ' / 73 关 · 打完自动进空间工程';
