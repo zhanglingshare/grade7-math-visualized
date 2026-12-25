@@ -1,0 +1,101 @@
+/* Chapter 6.1 opening. Shared by the voice classroom and the experiment list. */
+.form-entry{--tone:#70efdf;display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;text-decoration:none;color:#f4fbff;min-height:142px;border:1px solid #5299ad;border-radius:18px;background:radial-gradient(ellipse at 79% 50%,#167594,#0c4162 28%,#0b273e 70%),#092b45;padding:17px clamp(16px,3vw,29px);box-shadow:0 6px 20px #020d1b1c;touch-action:manipulation}
+.form-entry:before,.form-entry:after{content:"";position:absolute;z-index:-1}
+.form-entry:before{inset:0;background:repeating-linear-gradient(113deg,transparent 0 15px,#51ceeb20 15px 16px),linear-gradient(115deg,transparent 69%,#69effc26 69% 73%,transparent 73% 84%,#69effc20 84% 86%,transparent 86%);mask-image:linear-gradient(90deg,transparent 29%,#000)}
+.form-entry:after{border:1.5px solid #93faea80;width:33%;height:34%;border-radius:50%;transform:rotate(15deg);right:7%;top:33%;box-shadow:0 0 12px #90e8f321}
+.form-info{display:flex;align-items:flex-start;flex-direction:column;gap:6px}
+.form-entry small{color:#a9e7f6;font-size:13px;font-weight:550;letter-spacing:.035em}
+.form-entry b{font-size:clamp(20px,3vw,28px);line-height:1.36;letter-spacing:.03em}
+.form-entry img{position:absolute;top:5%;right:23%;height:90%;width:auto;transform:translateX(50%) rotate(9deg);filter:drop-shadow(0 6px 7px #0216246a);transition:transform .35s}
+.form-launch{color:var(--tone);font-size:14px;font-weight:650;margin-top:3px}
+.form-entry:focus-visible{outline:3px solid #ffc35b;outline-offset:3px}
+#screen>.form-entry{margin-bottom:14px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.form-entry:hover img{transform:translateX(50%) rotate(-4deg) scale(1.03)}}
+@media(max-width:520px){.form-entry{min-height:121px;padding:14px 16px}.form-entry img{right:18%}.form-entry:after{right:2%}.form-entry small{font-size:11px}.form-launch{font-size:13px}.form-entry b{font-size:20px}}
+@media(max-width:350px){.form-entry small{letter-spacing:0;font-size:10px}.form-entry b{font-size:18px}}
+/* Textbook activities stay separate from the numbered practice set. */
+.book-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#screen>.book-pair{margin-bottom:14px}
+.book-pair .form-entry{min-width:0;min-height:136px;padding:18px 20px}
+.book-pair .form-entry b{font-size:clamp(19px,2.35vw,24px);letter-spacing:.015em;white-space:nowrap}
+.book-pair .form-entry small{font-size:12px;letter-spacing:.015em}
+.book-pair .form-entry img{right:19%;height:82%}
+.book-pair .plane-entry{--tone:#ffce89;border-color:#9d805e;background:radial-gradient(ellipse at 84% 48%,#c77d4d,#603f45 31%,#282637 69%,#172334)}
+.book-pair .plane-entry small{color:#ffe0b7}
+.book-pair .plane-entry:before{background:repeating-linear-gradient(0deg,transparent 0 14px,#ffd7a515 14px 15px),linear-gradient(128deg,transparent 57%,#ffd48815 57% 64%,transparent 64%)}
+.book-pair .plane-entry:after{display:none}
+.book-pair .plane-entry img{width:38%;height:auto;right:2%;top:51%;transform:translateY(-50%);max-width:184px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.book-pair .plane-entry:hover img{transform:translateY(-56%) scale(1.034)}}
+@media(max-width:766px){
+ .book-pair{grid-template-columns:1fr;gap:8px}
+ .book-pair .form-entry{min-height:111px;padding:12px 15px}
+ .book-pair .form-entry b{font-size:clamp(18px,5.1vw,22px)}
+ .book-pair .form-entry small{font-size:11px}
+ .book-pair .form-entry .form-info{gap:4px}
+ .book-pair .form-entry:not(.plane-entry) img{right:20%}
+ .book-pair .plane-entry img{max-width:144px;right:1%}
+}
+@media(max-width:355px){
+ .book-pair .form-entry{padding:10px 12px;min-height:103px}
+ .book-pair .form-entry b{font-size:17px}.book-pair .form-entry small{font-size:10px}
+ .book-pair .plane-entry img{width:35%}
+}
+/* 6.1.1 · p.151, figures 2–3 */
+.book-pair .solid-entry{--tone:#b5ffde;border-color:#548e8a;background:radial-gradient(ellipse at 84% 60%,#3a927d,#164d4c 40%,#0c2e3c 82%)}
+.book-pair .solid-entry small{color:#c5efeb}
+.book-pair .solid-entry:before{background:repeating-linear-gradient(60deg,transparent 0 23px,#9dfce614 23px 24px),repeating-linear-gradient(-60deg,transparent 0 23px,#9dfce617 23px 24px)}
+.book-pair .solid-entry:after{display:none}
+.book-pair .form-entry.solid-entry img{width:38%;height:auto;max-width:146px;right:3%;top:51%;transform:translateY(-50%) rotate(-4deg);filter:drop-shadow(0 5px 5px #0005)}
+/* Textbook figures, in reading order. Each lesson keeps its own progress. */
+.textbook .pattern-entry{--tone:#ffc8a8;border-color:#907497;background:radial-gradient(ellipse at 50% 55%,#65466e,#352d51 50%,#19243d)}
+.textbook .pattern-entry small{color:#f4d4ea}
+.textbook .pattern-entry:before{mask-image:none;background:repeating-linear-gradient(135deg,transparent 0 23px,#ffd5cc0a 23px 24px)}
+.textbook .pattern-entry:after{display:none}
+.book-pair.textbook{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.textbook a.form-entry{min-height:182px;padding:14px 3px 11px;justify-content:center;align-items:stretch;text-align:center}
+.textbook .form-entry .form-info{position:relative;z-index:1;align-items:center;pointer-events:none;gap:4px}
+.textbook .form-entry b{font-size:clamp(17px,1.86vw,19px);letter-spacing:0}
+.textbook .form-entry small{font-size:11px;letter-spacing:0}
+.textbook .form-launch{font-size:13px;line-height:1.5;margin-top:auto;white-space:nowrap}
+.textbook .form-entry:after{left:28%;top:46%;width:44%;height:24%}
+.book-pair.textbook .form-entry img,.book-pair.textbook .form-entry.solid-entry img{position:absolute;top:58%;height:77px;width:75%;right:50%;object-fit:contain;transform:translate(50%,-50%);transition:transform .3s}
+.book-pair.textbook #formLesson img{transform:translate(50%,-50%) rotate(10deg)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .book-pair.textbook a.form-entry:hover img,.book-pair.textbook #formLesson:hover img{transform:translate(50%,-54%) rotate(-4deg) scale(1.04)}
+}
+@media(max-width:827px){
+ .book-pair.textbook{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .textbook a.form-entry{min-height:149px;padding:10px 3px 9px}
+ .textbook .form-entry .form-info{gap:3px}
+ .textbook .form-entry b{font-size:clamp(13px,3.96vw,18px)}
+ .textbook .form-entry small{font-size:11px}
+ .textbook .form-launch{font-size:12px}
+ .book-pair.textbook .form-entry img,.book-pair.textbook .form-entry.solid-entry img{height:63px;top:57%}
+}
+@media(max-width:459px){
+ .textbook .form-entry small span{display:none}
+ .textbook .form-entry small{font-size:10.5px}
+ .textbook .form-entry b{font-size:clamp(12px,3.98vw,17px)}
+ .textbook .form-launch{font-size:11.5px}
+}
+
+/* 6.1.1 · p.152, Exercise 2 and p.153, Fig.6.1-5. */
+.textbook .surfaces-entry{--tone:#ffdc9e;border-color:#6c94bd;background:radial-gradient(ellipse at 64% 57%,#326e97,#164169 48%,#122540)}
+.textbook .surfaces-entry:before{background:linear-gradient(120deg,transparent 35%,#84cdef0b 35% 44%,transparent 44% 77%,#86e3ff0e 77% 82%,transparent 82%)}
+.textbook .surfaces-entry:after,.textbook .views-entry:after{display:none}
+.textbook .surfaces-entry small{color:#c1e6ff;white-space:nowrap}
+.textbook .views-entry{--tone:#a4ffea;border-color:#62b6be;background:radial-gradient(ellipse at 50% 65%,#26798a,#0c495e 44%,#0f2844)}
+.textbook .views-entry small{color:#bde8f4}
+.textbook .views-entry:before{background:linear-gradient(90deg,#6ceaf618 1px,transparent 1px),linear-gradient(#6ceaf618 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(120deg,#000,transparent 51%,#000)}
+@media(min-width:828px){
+ .book-pair.textbook{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .textbook a.form-entry{min-height:164px;padding:10px 4px 8px}
+ .textbook .form-entry .form-info{gap:3px}
+ .textbook .form-entry b{font-size:clamp(16px,1.58vw,19px)}
+ .textbook .form-launch{font-size:12px}
+ .book-pair.textbook .form-entry img,.book-pair.textbook .form-entry.solid-entry img{height:68px;top:58%}
+}
+@media(max-width:356px){
+ .textbook .form-entry small{font-size:9.5px}
+ .textbook .form-entry .form-launch{font-size:10.5px}
+}
