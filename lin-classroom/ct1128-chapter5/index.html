@@ -23,9 +23,6 @@
 
 /* ---- 第五章 ---- */
 .book-pair.textbook a.form-entry{cursor:pointer}
-.ch5-extra{display:flex;gap:10px;margin-top:10px}
-.ch5-extra .lin-primary{flex:1;min-width:0}
-@media(max-width:420px){.ch5-extra{gap:8px}.ch5-extra .lin-primary{font-size:14px}}
 .book-pair.textbook .form-entry img{border-radius:12px;box-shadow:0 5px 12px #01101e66}
 
 </style></head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
@@ -394,9 +391,11 @@ function home(){
   {name:"认识方程",color:"#397ca2",ids:[0,1,2]},
   {name:"解方程",color:"#287b65",ids:[3,4,5,6,7,8]},
   {name:"生活建模",color:"#a76b2b",ids:[9,10,11,12,13,14]},
-  {name:"进阶探索",color:"#7656a8",ids:[15,16,17,18]}
+  {name:"进阶探索",color:"#7656a8",ids:[15,16,17,18]},
+  {name:"章末压轴",color:"#b44958",ids:[19,20,21,22,23,24]},
+  {name:"动点动角",color:"#1f7a8c",ids:[25,26,27,28,29,30,31,32,33,34,35,36]}
  ];
- const short={0:"列方程",1:"认识方程",2:"方程的解",3:"等式性质",4:"合并同类项",5:"移项",6:"去括号",7:"去分母",8:"综合求解",9:"顺水逆水",10:"配套",11:"工程",12:"盈亏",13:"积分",14:"方案",15:"循环小数",16:"阶梯水费",17:"杠杆",18:"模型检验"};
+ const short={0:"列方程",1:"认识方程",2:"方程的解",3:"等式性质",4:"合并同类项",5:"移项",6:"去括号",7:"去分母",8:"综合求解",9:"顺水逆水",10:"配套",11:"工程",12:"盈亏",13:"积分",14:"方案",15:"循环小数",16:"阶梯水费",17:"杠杆",18:"模型检验",19:"折返追及",20:"工程接力",21:"阶梯电费",22:"预算临界",23:"浓度变化",24:"杠杆挂点",25:"相遇前后",26:"延迟出发",27:"端点折返",28:"变速反向",29:"中点联动",30:"坐标倍数",31:"双射线",32:"延迟启动",33:"射线折返",34:"角平分线",35:"倍角约束",36:"两次变向"};
  const all=islands.flatMap(function(g){return g.ids});
  const completed=all.filter(function(i){return done[i]}).length;
  function node(i,c){return '<button class="map-node" style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
@@ -411,13 +410,10 @@ function home(){
   '</div>'+
   '<div class="map-guide"><img alt="林老师" src="'+portrait.base+'"><div><b>林老师</b><p>从熟悉的生活出发，一步一步发现数学关系。</p></div></div>'+
   '<button id="lin-start" class="lin-primary">开始同步训练 · 列方程</button>'+
-  '<div class="ch5-extra"><button id="finalcap" class="lin-primary">★ 章末压轴</button><button id="motionlab" class="lin-primary">★ 动点动角 12 题</button></div>'+
   '</article>';
  $("home").innerHTML=html;
  $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};
- $("finalcap").onclick=function(){location.href="../ct1128-capstone-chapters/index.html?chapter=5"};
- $("motionlab").onclick=function(){location.href="../ct1128-motion-lab/index.html"};
- $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){idx=+b.dataset.i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
+ $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i>=19){location.href="./challenge.html?q="+(i-19);return;}idx=i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
  $("home").querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(e){e.preventDefault();idx=+b.dataset.k;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
 }
 function textFor(l){const s=String(l[5]).replace(/[。！？\s]+$/,'');return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚数量关系，再选答案。",s+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
@@ -460,7 +456,7 @@ function render(){stop();answered=false;const l=L[idx];
  }
  draw();say(textFor(l));}
 $("avatar").src=portrait.base;
-$("mode").textContent="方程 · 19关";
+$("mode").textContent="方程 · 37关";
 $("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin5-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};
 $("back").onclick=home;
 $("replay").onclick=()=>say(textFor(L[idx]),true);
