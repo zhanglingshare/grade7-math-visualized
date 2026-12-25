@@ -2285,10 +2285,6 @@ body.tr-playing .tr-brief{top:51%}
     <p class="r-desc" id="rDesc"></p>
     <ul class="r-traits" id="rTraits"></ul>
     <div class="r-gear"><h4>已装备</h4><ul id="rGear"></ul></div>
-    <div class="r-action">
-      <button class="r-deploy" id="rDeploy" type="button">出击 · 轨道炮配平战</button>
-      <p class="r-deploy-note" id="rDeployNote">工程师专属战斗范式 · 5.1 等式性质</p>
-    </div>
   </div>
 </section>
 
@@ -21933,13 +21929,7 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   var rImg=document.getElementById('rImg'), rTag=document.getElementById('rTag'), rName=document.getElementById('rName'), rRoleLine=document.getElementById('rRoleLine'), rDesc=document.getElementById('rDesc'), rTraits=document.getElementById('rTraits'), rGear=document.getElementById('rGear');
   var rStage=document.getElementById('rStage'), rChar=document.getElementById('rChar'), rRing=document.getElementById('rRing');
   var curRole=0, ang=0, drag=null;
-  // 角色中心 = 只选角色：四个角色只是外观与身份，不各自绑定别的学习任务；出击统一进「空间工程」一条线
-  var DEPLOY=[
-    {btn:'出击 · 空间工程', note:'第六章 几何图形初步 · 7 个行动一条线', view:'game', ok:true},
-    {btn:'出击 · 空间工程', note:'第六章 几何图形初步 · 7 个行动一条线', view:'game', ok:true},
-    {btn:'出击 · 空间工程', note:'第六章 几何图形初步 · 7 个行动一条线', view:'game', ok:true},
-    {btn:'出击 · 空间工程', note:'第六章 几何图形初步 · 7 个行动一条线', view:'game', ok:true}
-  ];
+  // 角色中心 = 只选角色：不链接任何学习任务、不设出击按钮
   function applyAng(){
     rChar.style.transform='rotateY('+ang.toFixed(2)+'deg)';
     rRing.style.setProperty('--rot',(ang*3).toFixed(1)+'deg');
@@ -21950,9 +21940,6 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     rTraits.innerHTML=''; r.traits.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; rTraits.appendChild(li); });
     rGear.innerHTML=''; r.gear.forEach(function(g){ var li=document.createElement('li'); li.innerHTML='<span style="color:rgba(233,237,242,.8)">'+g[0]+'</span><span>'+g[1]+'</span>'; rGear.appendChild(li); });
     var opts=rSwitch.querySelectorAll('.r-opt'); for(var k=0;k<opts.length;k++) opts[k].classList.toggle('active', k===i);
-    var d=DEPLOY[i], rDeploy=document.getElementById('rDeploy'), rDeployNote=document.getElementById('rDeployNote');
-    if(rDeploy){ rDeploy.textContent=d.btn; rDeploy.disabled=!d.ok; }
-    if(rDeployNote) rDeployNote.textContent=d.note;
   }
   ROLES.forEach(function(r,i){
     var b=document.createElement('button'); b.className='r-opt'; b.type='button'; b.setAttribute('aria-label',r.name);
@@ -21965,10 +21952,6 @@ if(!rafId) rafId=requestAnimationFrame(loop);
     var idx=1; for(var i=0;i<ROLES.length;i++){ if(ROLES[i].id===saved){ idx=i; break; } }
     setRole(idx);
   })();
-  document.getElementById('rDeploy').addEventListener('click',function(){
-    var d=DEPLOY[curRole];
-    if(d.ok && d.view){ showView(d.view); }
-  });
   rStage.addEventListener('pointerdown',function(ev){ drag={x:ev.clientX, a:ang}; try{ rStage.setPointerCapture(ev.pointerId); }catch(e){} });
   rStage.addEventListener('pointermove',function(ev){ if(!drag) return; ang=Math.max(-32,Math.min(32, drag.a+(ev.clientX-drag.x)*0.28)); applyAng(); });
   ['pointerup','pointercancel','pointerleave'].forEach(function(t){ rStage.addEventListener(t,function(){ drag=null; }); });

@@ -171,20 +171,7 @@
     }
     fixHallLabel();
 
-    /* 角色中心（门户 001 页）：默认选中飞行员，点「出击 · 空间工程」直接进战役 */
-    var rd = document.getElementById('rDeploy');
-    if (rd && !rd.__spWired) {
-      rd.__spWired = true;
-      rd.addEventListener('click', function (e) {
-        var txt = rd.textContent || '';
-        if (txt.indexOf('苍穹行动') >= 0 || txt.indexOf('空间工程') >= 0) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          startCampaign(resumeAct());
-        }
-      }, true);
-    }
-    /* 角色中心只负责选角色：页面自己恢复上次所选角色（默认飞行员），这里不再强行改选 */
+    /* 角色中心（门户 001 页）：只负责选角色，不放任何出击按钮/学习任务链接；所选角色由页面自己记住 */
 
     /* 旧的 25 战场「苍穹行动」视图（无论从哪进）→ 空间工程战役；进大厅自动选中空间工程世界 */
     if (!CAMPAIGN && window.__fwShowView && !window.__fwShowView.__spWrap) {
