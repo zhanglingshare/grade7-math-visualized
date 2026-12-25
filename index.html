@@ -67,6 +67,8 @@ body.run #gate{opacity:0;pointer-events:none}
  #gate nav{justify-content:flex-start}
 }
 #gate nav a{color:#8fb4d2;font-size:13px;text-decoration:none;border-bottom:1px dashed rgba(140,180,215,.4);padding-bottom:2px}
+#sndHint{position:fixed;z-index:9;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;letter-spacing:.14em;color:#bfe0fa;opacity:0;pointer-events:none;transition:opacity .35s;text-shadow:0 0 14px rgba(60,170,255,.7)}
+#sndHint.on{opacity:.92}
 </style>
 </head>
 <body>
@@ -83,15 +85,7 @@ body.run #gate{opacity:0;pointer-events:none}
   <div class="gauge"><small>高度 ALT</small><b id="alt">0</b><span>m</span><i><u id="altBar"></u></i></div>
 </div>
 <div id="flash"></div>
-<div id="gate">
-  <div>
-    <div class="eyebrow">峰玮的数学世界</div>
-    <h1>歼-20 <em>起飞</em><small>空间工程 · 七行动一条线</small></h1>
-    <p class="sub">点一下发动机点火，6 秒后自动进入角色中心</p>
-    <button id="go" type="button">点击起飞</button>
-    <p class="hint">🔊 打开声音，引擎声才够猛</p>
-  </div>
-</div>
+<div id="sndHint">🔊 点一下屏幕 · 带声音重飞一遍</div>
 <script>
 (function(){
   'use strict';
@@ -651,18 +645,41 @@ body.run #gate{opacity:0;pointer-events:none}
     document.body.classList.add('run');
     if(withSound){ try{ iosUnlock(); }catch(e){} try{ startAudio(); }catch(e){} }
   }
-  document.getElementById('go').addEventListener('click', function(e){ e.preventDefault(); start(true); });
-  document.getElementById('gate').addEventListener('click', function(e){
-    if(e.target && e.target.closest && e.target.closest('a')) return;
-    start(true);
-  });
+  var hintEl=document.getElementById('sndHint');
+  function hideHint(){ if(hintEl) hintEl.classList.remove('on'); }
+  function restartWithSound(){
+    if(state!=='run') return;
+    try{ if(audioCtx){ audioCtx.close(); audioCtx=null; } }catch(e){}
+    t0=0; lastNow=0; travel=0; climbDist=0; curPhase=''; finished=false;
+    try{ iosUnlock(); startAudio(); }catch(e){}
+    hideHint();
+  }
+  var tapArmed=false;
+  function armTap(){
+    if(tapArmed) return; tapArmed=true;
+    var fn=function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('#skip')) return;
+      window.removeEventListener('pointerdown', fn, true);
+      tapArmed=false;
+      restartWithSound();
+    };
+    window.addEventListener('pointerdown', fn, true);
+  }
+  function autoStart(){
+    if(state==='run') return;
+    state='run'; t0=0; lastNow=0; travel=0; climbDist=0;
+    document.body.classList.add('run');
+    raf=requestAnimationFrame(frame);
+    var ac=null; try{ iosUnlock(); ac=startAudio(); }catch(e){}
+    setTimeout(function(){
+      if(state!=='run') return;
+      var live=!!(ac && ac.state==='running');
+      if(!live){ if(hintEl) hintEl.classList.add('on'); armTap(); }
+    }, 420);
+  }
   document.getElementById('skip').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); finish(); });
-  window.addEventListener('keydown', function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); start(true); } });
-
-  /* 8 秒没人点：静音自动起飞，别卡在门口 */
-  setTimeout(function(){ if(state==='idle') start(false); }, 8000);
-
-  raf=requestAnimationFrame(frame);
+  window.addEventListener('keydown', function(e){ if(e.key==='Escape'){ finish(); } });
+  autoStart();
 
   window.__portal={ start:start, skip:finish, get state(){return state;}, get audio(){return audioCtx;}, get analyser(){return analyser;}, DEST:DEST };
 })();
