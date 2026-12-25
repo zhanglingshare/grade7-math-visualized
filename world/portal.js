@@ -36,6 +36,16 @@ let misses=get('misses',[]), last=get('last',''), playMotion=get('motion',true);
 if(!Array.isArray(misses))misses=[];
 misses=misses.filter(Number.isSafeInteger);
 const chevron='<svg aria-hidden="true"><use href="#go"/></svg>';
+// 每天只端一件：工坊的小实验按天轮换，冒险岛的游戏按周轮换（都不出第五章）。
+const labCycle=[
+ ['隧道追光','./learning-engine-fengwei/?action=32#train'],
+ ['实验记录站','./learning-engine-fengwei/?action=36#train']
+];
+const questCycle=[
+ ['烽火山河','./learning-engine-fengwei/field/?v=fh100'],
+ ['苍穹行动','./learning-engine-fengwei/?v=air25b#game'],
+ ['苍穹破阵','./lin-classroom/ct1128-chapter5-delta/']
+];
 function jump(target){return links.find(item=>item[2]===target)}
 function skyMisses(){try{return Object.values(JSON.parse(localStorage.getItem('fw_sky_math_v1')||'{}')).filter(v=>v?.review).length}catch{return 0}}
 function writtenMisses(){try{return Object.keys(JSON.parse(localStorage.getItem('fw5_practice_v2')||'{}')).length}catch{return 0}}
@@ -45,6 +55,11 @@ function refresh(){
  if(rb)rb.toggleAttribute('data-has',misses.length>0||writtenMisses()>0||skyMisses()>0);
  const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
  daySeed=EQUATION_BASE+day-20806;
+ const labPick=labCycle[((day%labCycle.length)+labCycle.length)%labCycle.length];
+ const questPick=questCycle[((Math.floor(day/7)%questCycle.length)+questCycle.length)%questCycle.length];
+ const labLink=el('todayLab'), questLink=el('todayQuest');
+ if(labLink){labLink.href=labPick[1];el('todayLabText').textContent='今天 · '+labPick[0]}
+ if(questLink){questLink.href=questPick[1];el('todayQuestText').textContent='本周 · '+questPick[0]}
  const q=discovery(daySeed);
  el('teaser').textContent=q.short;
  const solved=get('solved',null)===daySeed;
@@ -121,6 +136,7 @@ el('exit').onclick=()=>sheet.close();
 sheet.addEventListener('click',e=>{if(e.target===sheet){let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}});
 let daySeed;
 el('today').onclick=()=>challenge(daySeed);
+['todaySchool','todayLab','todayQuest'].forEach(id=>{const a=el(id);if(a)a.addEventListener('click',()=>{last=a.getAttribute('href');save('last',last)})});
 addEventListener('pageshow',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(refresh,60000);
