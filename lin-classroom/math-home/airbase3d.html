@@ -3179,13 +3179,14 @@ function savePilot(){localStorage.setItem(SAVE_KEY,JSON.stringify(pilot))}
 const pilot=loadPilot();
 
 const CHAPTERS=[
-  {num:1,title:'有理数',url:'../ct1128-chapter1/',done:true,sub:'已通关'},
-  {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',done:false,sub:'第12关进行中'},
-  {num:3,title:'代数式',url:'../ct1128-chapter3/',done:false,sub:'待命'},
-  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',done:false,sub:'待命'},
-  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',done:false,sub:'待命'},
-  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',done:false,sub:'待命'}
+  {num:1,title:'有理数',url:'../ct1128-chapter1/',key:'lin1-done-v1',total:12},
+  {num:2,title:'有理数的运算',url:'../ct1128-chapter2/',key:'lin2-done-v1',total:15},
+  {num:3,title:'代数式',url:'../ct1128-chapter3/',key:'lin3-done-v1',total:7},
+  {num:4,title:'整式的加减',url:'../ct1128-chapter4/',key:'lin4-done-v1',total:11},
+  {num:5,title:'一元一次方程',url:'../ct1128-chapter5/',key:'lin5-done-v1',total:37},
+  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',key:'lin6-done-v2',total:17}
 ];
+function chDone(c){try{const d=JSON.parse(localStorage.getItem(c.key)||'{}');let n=0;for(let i=0;i<c.total;i++)if(d[i])n++;return n}catch(e){return 0}}
 const BADGES=[
   {id:'badge_first',icon:'🎖',name:'首战告捷'},
   {id:'badge_combo',icon:'🔥',name:'连续出击'},
@@ -3205,11 +3206,15 @@ function openModal(id){$(id).classList.add('show')}
 function closeAll(){document.querySelectorAll('.pmodal').forEach(m=>m.classList.remove('show'))}
 
 function renderMissions(){
-  $('chList').innerHTML=CHAPTERS.map(c=>`
-    <a class="ch-row ${c.done?'done':''}" href="${c.url}">
+  $('chList').innerHTML=CHAPTERS.map(c=>{
+    const n=chDone(c),done=n>=c.total;
+    const sub=done?`已通关 · ${c.total}/${c.total} 关`:(n>0?`第 ${n+1} 关进行中 · ${n}/${c.total}`:`待命 · 0/${c.total} 关`);
+    return `
+    <a class="ch-row ${done?'done':''}" href="${c.url}">
       <span class="cr-num">${c.num}</span>
-      <span><span class="cr-t">第${c.num}章 · ${c.title}</span><div class="cr-s">${c.sub}</div></span>
-      <span class="cr-go">›</span></a>`).join('');
+      <span><span class="cr-t">第${c.num}章 · ${c.title}</span><div class="cr-s">${sub}</div></span>
+      <span class="cr-go">›</span></a>`;
+  }).join('');
 }
 function renderBadges(){
   $('badgeGrid').innerHTML=BADGES.map(b=>{
