@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030512">
-<title>苍穹远征 · 第五章 一元一次方程</title>
+<title>苍穹远征 · 第五章 一元一次方程 → 第六章 空间工程</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -287,8 +287,8 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
         <div class="tt3" id="clearSub">全程通关 · 满分返航</div>
         <div class="math" id="mathBox"></div>
         <div class="praise" id="praise"></div>
-        <div class="btn" id="btnAgain">再 战 一 轮</div>
-        <div class="meta">苍穹远征 · 破阵 → 破云 → 逆风 → 压轴 · 一直打到底</div>
+        <div class="btn" id="btnAgain">再 打 一 轮</div>
+        <div class="meta">苍穹远征 · 破阵 → 破云 → 逆风 → 压轴 → 空间工程 · 一直打到底</div>
       </div>
     </div>
   </div>
@@ -906,12 +906,12 @@ function clearGame(){
  else if(S.hp>=2){grade='B';gt='优秀飞行员';}
  else{grade='C';gt='勇敢飞行员';}
  document.querySelector('#ovClear .tt').innerHTML='评级 <b style="color:'+(grade==='S'?'#ffd271':'#8be6ff')+';font-size:34px">'+grade+'</b> · '+gt;
- document.getElementById('praise').innerHTML=''+TOTAL+' 关一口气打完了：<b>破阵（解方程）→ 破云（变形）→ 逆风（建模）→ 压轴（反常识）</b>。<br><br>剩 <b>'+S.hp+'</b> 条命 · 连击 <b>×'+S.maxCombo+'</b> · 得分 <b>'+S.score+'</b>　·　9 秒后自动再开一轮';
- document.getElementById('clearSub').textContent=TOTAL+' 关全破 · 满分返航';
+ document.getElementById('praise').innerHTML='第五章 '+TOTAL+' 关一口气打完了：<b>破阵（解方程）→ 破云（变形）→ 逆风（建模）→ 压轴（反常识）</b>。<br><br>剩 <b>'+S.hp+'</b> 条命 · 连击 <b>×'+S.maxCombo+'</b> · 得分 <b>'+S.score+'</b>　·　下一幕：<b>第六章 空间工程 · 7 个行动</b>（7 秒后自动进入，不用点）';
+ document.getElementById('clearSub').textContent=TOTAL+' 关全破 · 即将进入空间工程';
  document.getElementById('ovClear').classList.add('on');
  stopBGM();
  clearTimeout(window._againT);
- window._againT=setTimeout(function(){startFrom(0);},9000);
+ window._againT=setTimeout(function(){location.href='../../learning-engine-fengwei/index.html?space=1&fresh=1';},7000);
 }
 
 /* ================= 存档（一直玩：记住打到第几关） ================= */

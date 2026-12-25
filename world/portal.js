@@ -17,7 +17,7 @@ const sets={
   ['01','进位制实验室',chapter+'ct1128-number-bases/','二进制、八进制与编码']
  ]],
  quest:['数学冒险岛',[
-  ['01','苍穹远征',chapter+'sky-campaign/','飞机战役 · 破阵+远征 73 关连续战役 · 一直打'],
+  ['01','苍穹远征',chapter+'sky-campaign/','空战 73 关 + 空间工程 7 行动 · 一条线一直打'],
   ['02','烽火山河','./learning-engine-fengwei/field/?v=solo1','古代战争 · 100 道军令一条线 · 一直打'],
   ['03','两大战役',chapter+'math-home/','只放两个完整游戏的总入口'],
   ['02','田径运动场',chapter+'ct1128-sports-field/','设计跑道与起跑线'],

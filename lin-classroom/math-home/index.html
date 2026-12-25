@@ -106,19 +106,19 @@ h2{font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px rgba
 <div class="floor"></div>
 
 <main class="wrap">
-  <div class="eyebrow">峰玮的数学世界 · 第五章 一元一次方程</div>
+  <div class="eyebrow">峰玮的数学世界 · 第五章 一元一次方程 × 第六章 几何图形初步</div>
   <h1>两大战役<br><em>点开就打到底</em></h1>
   <p class="sub">不选题 · 不选机 · 不回菜单 · 死了本关重来 · 打完自动下一轮</p>
 
   <div class="cards">
     <a class="card air" id="cardAir" href="../sky-campaign/index.html">
       <div class="art"><img src="../sky-campaign/assets/sky_j20.png" alt="歼-20"></div>
-      <span class="badge">飞机战役 · 苍穹远征</span>
+      <span class="badge">飞机空战 × 空间工程 · 苍穹远征</span>
       <div class="body">
         <h2>苍穹远征</h2>
-        <p class="desc">73 关连续战役：破阵 → 破云 → 逆风 → 压轴 · 全部是解方程硬题</p>
+        <p class="desc">第五章 73 关空战 → 第六章 空间工程 7 行动 → 自动循环 · 一条线打到底</p>
         <div class="bar"><i id="airBar"></i></div>
-        <div class="meta"><span>第 <b id="airNow">1</b> / 73 关</span><span id="airCleared">尚未通关</span></div>
+        <div class="meta"><span id="airNow">第 1 / 73 关</span><span id="airCleared">尚未通关</span></div>
         <div class="cta" id="airCta">起飞 ▸</div>
       </div>
     </a>
@@ -155,16 +155,28 @@ h2{font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px rgba
     x.globalAlpha=1;requestAnimationFrame(draw);}
   fit();addEventListener('resize',fit);draw();
 
-  var AIR_TOTAL=73, WAR_TOTAL=100;
+  var AIR_TOTAL=73, WAR_TOTAL=100, SPACE_TOTAL=7, ALL_TOTAL=AIR_TOTAL+SPACE_TOTAL;
+  var SPACE_NAMES=['平分航向','余补破盾','中点空降','分秒必锁','折叠封锁','维度造物','光刃定界'];
 
-  /* —— 飞机：苍穹远征 skyc-v1 —— */
+  /* —— 苍穹远征 = 第五章 73 关空战 + 第六章 空间工程 7 行动（一条线） —— */
   var air={};try{air=JSON.parse(localStorage.getItem('skyc-v1'))||{};}catch(e){}
-  var mi=Math.max(0,Math.min(AIR_TOTAL,air.mi|0));
+  var sp={};try{sp=JSON.parse(localStorage.getItem('fw_space_v1'))||{};}catch(e){}
   var cleared=air.cleared|0;
-  document.getElementById('airNow').textContent=mi>=AIR_TOTAL?AIR_TOTAL:mi+1;
-  document.getElementById('airBar').style.width=(mi/AIR_TOTAL*100).toFixed(1)+'%';
-  document.getElementById('airCleared').textContent=cleared>0?('已通关 '+cleared+' 轮'):'尚未通关';
-  document.getElementById('airCta').textContent=mi>0?('继续 · 第 '+(mi+1)+' 关 ▸'):'起飞 ▸';
+  var cardAir=document.getElementById('cardAir');
+  if(sp.started){
+    var sk=Math.max(0,Math.min(SPACE_TOTAL-1,sp.act|0));
+    document.getElementById('airNow').textContent='空间工程 · 行动 0'+(6+sk)+' · 第 '+(sk+1)+' / '+SPACE_TOTAL;
+    document.getElementById('airBar').style.width=((AIR_TOTAL+sk)/ALL_TOTAL*100).toFixed(1)+'%';
+    document.getElementById('airCleared').textContent=cleared>0?('空战已通 '+cleared+' 轮'):'空战 73 关已过';
+    document.getElementById('airCta').textContent='继续 · 行动 0'+(6+sk)+' '+SPACE_NAMES[sk]+' ▸';
+    if(cardAir) cardAir.href='../../learning-engine-fengwei/index.html?space=1';
+  }else{
+    var mi=Math.max(0,Math.min(AIR_TOTAL,air.mi|0));
+    document.getElementById('airNow').textContent='第 '+(mi>=AIR_TOTAL?1:mi+1)+' / '+AIR_TOTAL+' 关';
+    document.getElementById('airBar').style.width=(mi/ALL_TOTAL*100).toFixed(1)+'%';
+    document.getElementById('airCleared').textContent=cleared>0?('空战已通关 '+cleared+' 轮'):'尚未通关';
+    document.getElementById('airCta').textContent=mi>0?('继续 · 第 '+(mi+1)+' 关 ▸'):'起飞 ▸';
+  }
 
   /* —— 古代战争：烽火山河 fw_fenghuo_1 —— */
   var war={};try{war=JSON.parse(localStorage.getItem('fw_fenghuo_1'))||{};}catch(e){}
