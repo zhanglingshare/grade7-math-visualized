@@ -7,7 +7,7 @@
      · 方程与等式、代数式的区别：方程一定是等式，等式不一定是方程
      · 识别伪装式：x = 5、x² = 9、2x + 3y = 8、2x + 1 = 2x + 3 等
    玩法：
-     24 张档案 / 3 批（初筛 · 复检 · 终审），每张档案限时审查。
+     8 张档案 / 2 批（复检 · 终审），每张档案限时审查。
      把档案送进「代数式 / 等式 / 方程」三条通道；3 格信誉，错 1 次扣 1 格。
      连击加分；新装备（夜视战术头盔 / 战术作训手套 / 军籍识别镜 /
      陶瓷防弹插板 / 特战臂章）与原有装备都会改变这一科的玩法。
@@ -28,48 +28,60 @@
     { name: '方程', sub: '有等号 · 含未知数', c: GR }
   ];
 
-  /* ---------------- 24 张档案（3 批 × 8） ---------------- */
+  /* ---------------- 8 张档案（2 批：4 + 4） ---------------- */
   var WAVES = [
     {
-      name: '初筛', desc: '一眼辨形：代数式、等式、方程',
-      time: 16000,
-      cards: [
-        { expr: '3x + 5', ans: 0, why: '没有等号 → 只是代数式。' },
-        { expr: 'x + 2 = 7', ans: 2, why: '有等号，又含未知数 x → 方程。' },
-        { expr: '4 + 6 = 10', ans: 1, why: '有等号，但没有未知数 → 只是等式。' },
-        { expr: '2a − 1', ans: 0, why: '没有等号 → 只是代数式。' },
-        { expr: '5y = 20', ans: 2, why: '有等号，又含未知数 y → 方程。' },
-        { expr: '12 ÷ 3 = 4', ans: 1, why: '有等号，但没有未知数 → 只是等式。' },
-        { expr: 'x / 3', ans: 0, why: '没有等号 → 只是代数式。' },
-        { expr: '3(x − 1) = 6', ans: 2, why: '有等号，又含未知数 x → 方程。' }
+      "name": "复检",
+      "desc": "伪装式：先看有没有等号，再找未知数",
+      "time": 14000,
+      "cards": [
+        {
+          "expr": "x = 5",
+          "ans": 2,
+          "why": "左边含未知数 x，是方程（虽然右边是数字）。"
+        },
+        {
+          "expr": "2(x + 1)",
+          "ans": 0,
+          "why": "没有等号 → 只是代数式。"
+        },
+        {
+          "expr": "3 + 5 = 9 − 1",
+          "ans": 1,
+          "why": "两边都是数、没有未知数 → 只是等式。"
+        },
+        {
+          "expr": "2x + 5 = 2x + 5",
+          "ans": 2,
+          "why": "两边恒等，但它是含未知数的等式 → 方程。"
+        }
       ]
     },
     {
-      name: '复检', desc: '伪装式出现：x = 5、x² = 9 ……',
-      time: 14000,
-      cards: [
-        { expr: 'x = 5', ans: 2, why: '左边含未知数 x，是方程（虽然右边是数字）。' },
-        { expr: '2x + 3y = 8', ans: 2, why: '含两个未知数，但仍是方程（以后会学二元方程）。' },
-        { expr: 'x² = 9', ans: 2, why: '未知数次数是 2，仍是方程（不是一元一次方程）。' },
-        { expr: '2(x + 1)', ans: 0, why: '没有等号 → 只是代数式。' },
-        { expr: '3 + 5 = 9 − 1', ans: 1, why: '两边都是数、没有未知数 → 只是等式。' },
-        { expr: '2x + 5 = 2x + 5', ans: 2, why: '两边恒等，但它是含未知数的等式 → 方程。' },
-        { expr: 'x / 2 = 4', ans: 2, why: 'x 在分子里，是含未知数的等式 → 方程。' },
-        { expr: '5(x − 2) + 1', ans: 0, why: '没有等号 → 只是代数式。' }
-      ]
-    },
-    {
-      name: '终审', desc: '终审加时赛：先看等号，再找未知数',
-      time: 12000,
-      cards: [
-        { expr: '2x + 1 = 2x + 3', ans: 2, why: '方程不一定有解；定义只看「含未知数的等式」。' },
-        { expr: '0.5x = 4', ans: 2, why: '有等号，又含未知数 x → 方程。' },
-        { expr: 'a + b', ans: 0, why: '没有等号 → 只是代数式。' },
-        { expr: '6 ÷ 2 = 3', ans: 1, why: '有等号，但没有未知数 → 只是等式。' },
-        { expr: '1 / x = 2', ans: 2, why: '分母含未知数 x，仍是方程（以后学分式方程）。' },
-        { expr: '8 = 8', ans: 1, why: '有等号，但没有未知数 → 只是等式。' },
-        { expr: '3x + 2 = 11 − x', ans: 2, why: '有等号，又含未知数 x → 方程。' },
-        { expr: '(x + 1) / 2', ans: 0, why: '没有等号 → 只是代数式。' }
+      "name": "终审",
+      "desc": "终审加时赛：x = 5、x² = 9、2x+3y = 8 都可能还是方程",
+      "time": 12000,
+      "cards": [
+        {
+          "expr": "2x + 1 = 2x + 3",
+          "ans": 2,
+          "why": "方程不一定有解；定义只看「含未知数的等式」。"
+        },
+        {
+          "expr": "x² = 9",
+          "ans": 2,
+          "why": "未知数次数是 2，仍是方程（不是一元一次方程）。"
+        },
+        {
+          "expr": "2x + 3y = 8",
+          "ans": 2,
+          "why": "含两个未知数，但仍是方程（以后会学二元方程）。"
+        },
+        {
+          "expr": "1 / x = 2",
+          "ans": 2,
+          "why": "分母含未知数 x，仍是方程（以后学分式方程）。"
+        }
       ]
     }
   ];
@@ -345,14 +357,14 @@
       '<div class="sf-stage" id="sfStage">' +
         '<div class="sf-btnrow"><button class="sf-btn" id="sfExit" type="button">‹ 返回行动列表</button></div>' +
         '<div class="sf-hud">' +
-          '<div><div class="sf-tag">SPECIAL FORCES // 特种兵选拔营</div><div class="sf-wave" id="sfWave">第 1 / 3 批 · 初筛</div></div>' +
+          '<div><div class="sf-tag">SPECIAL FORCES // 特种兵选拔营</div><div class="sf-wave" id="sfWave">第 1 批</div></div>' +
           '<div class="sf-kp" id="sfKp">5.1 方程 · 方程的概念</div>' +
           '<div class="sf-stat"><span>得分</span><b id="sfScore">0</b></div>' +
           '<div class="sf-stat"><span>连击</span><b id="sfCombo">×0</b></div>' +
           '<div class="sf-trust"><span>信誉</span><b id="sfTrust">3</b></div>' +
         '</div>' +
         '<div class="sf-card" id="sfCard">' +
-          '<div class="sf-cardtop"><span id="sfNo">档案 01 / 24</span><span class="sf-clear" id="sfClear">待审查</span></div>' +
+          '<div class="sf-cardtop"><span id="sfNo">档案</span><span class="sf-clear" id="sfClear">待审查</span></div>' +
           '<div class="sf-expr" id="sfExpr"></div>' +
           '<div class="sf-timebar"><i id="sfTimeBar"></i></div>' +
           '<div class="sf-stamp" id="sfStamp"></div>' +

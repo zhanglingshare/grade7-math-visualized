@@ -218,7 +218,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
       <canvas id="cv" width="540" height="960"></canvas>
       <div class="hud">
         <div class="hp"><span id="hp"></span></div>
-        <div class="mid"><b id="wave">WAVE 1/5</b><span id="dist">ALT 0000</span><span id="pwr">火力 Lv.1</span></div>
+        <div class="mid"><b id="wave">WAVE 1/3</b><span id="dist">ALT 0000</span><span id="pwr">火力 Lv.1</span></div>
         <div class="msl" id="msl">导弹 0</div>
       </div>
       <div id="j20btn" class="off"><span class="ic">J20</span><span id="j20pct">0%</span></div>
@@ -293,7 +293,7 @@ html,body{height:100%;margin:0;padding:0;background:#030512;color:#dbe7ff;
     <div class="ov" id="ovClear">
       <div class="resbox">
         <div class="tt" style="font-size:26px">任务完成</div>
-        <div class="tt3">30 关全破 · 全章核心 · 满分返航</div>
+        <div class="tt3">15 关全破 · 全章核心 · 满分返航</div>
         <div class="math" id="mathBox"></div>
         <div class="praise" id="praise"></div>
         <div class="btn" id="btnAgain">再 来 一 次</div>
@@ -357,110 +357,10 @@ var FOE_KIND={
  carrier:{img:'carrier',wid:400, hp:10, score:150, sMin:62, sMax:78,  hitW:250,hitH:130,flip:0}
 };
 
-/* ================= 30 关（5 波 × 6，易→难） ================= */
-var WAVE_NAMES=['方程入门','解方程','去分母','应用题','压轴题'];
-var LEVELS=[
- /* WAVE 1 方程入门 */
- {q:'下面哪个是<b>一元一次方程</b>？（只含一个未知数、次数为 1）',
-  opts:[{t:'2x+3=7',sub:'一个未知数'},{t:'x²+1=5',sub:'次数为 2'},{t:'3+4=7',sub:'没有未知数'}],ans:0,
-  math:'一元一次方程：含 1 个未知数且未知数次数为 1', key:'x² 是二次；3+4=7 没有未知数。', hint:'看两点：有没有未知数、次数是不是 1。'},
- {q:'若 <b>x = y</b>，下列哪个一定成立？（等式两边同时加同一个数）',
-  opts:[{t:'x+5=y+5',sub:'同加 5'},{t:'x+5=y−5',sub:'一加一减'},{t:'5x=y÷5',sub:'一乘一除'}],ans:0,
-  math:'等式性质：两边同时加（或减）同一个数，等式仍成立', key:'两边必须做完全相同的操作。', hint:'等式像天平，两边同时加同样的重量才平衡。'},
- {q:'解方程 <b>x+6=14</b>。两边同时 −6。',
-  opts:[{t:'8',sub:'14−6'},{t:'20',sub:'14+6'},{t:'6',sub:'只看左边'}],ans:0,
-  math:'x+6=14 → x=14−6 → x=8', key:'加 6 就减 6，两边同时做。', hint:'两边同时减 6。'},
- {q:'解方程 <b>3x=21</b>。两边同时 ÷3。',
-  opts:[{t:'7',sub:'21÷3'},{t:'18',sub:'21−3'},{t:'63',sub:'21×3'}],ans:0,
-  math:'3x=21 → x=21÷3 → x=7', key:'乘 3 就除以 3。', hint:'两边同时除以 3。'},
- {q:'解方程 <b>x−5=9</b>。两边同时 +5。',
-  opts:[{t:'14',sub:'9+5'},{t:'4',sub:'9−5'},{t:'13',sub:'算错一个'}],ans:0,
-  math:'x−5=9 → x=9+5 → x=14', key:'减 5 就加 5。', hint:'两边同时加 5。'},
- {q:'解方程 <b>x÷4=3</b>。两边同时 ×4。',
-  opts:[{t:'12',sub:'3×4'},{t:'3/4',sub:'倒过来除'},{t:'7',sub:'3+4'}],ans:0,
-  math:'x/4=3 → x=3×4 → x=12', key:'除以 4 就乘 4。', hint:'两边同时乘 4。'},
-
- /* WAVE 2 解方程 */
- {q:'合并同类项：<b>3x+2x=25</b>。',
-  opts:[{t:'5',sub:'25÷5'},{t:'25',sub:'忘记除'},{t:'10',sub:'3x+2x 算错'}],ans:0,
-  math:'3x+2x=25 → 5x=25 → x=5', key:'3x+2x=5x，别把系数相加后忘了 x。', hint:'先合并成 5x，再除以 5。'},
- {q:'解方程 <b>4x+3=19</b>。先 −3，再 ÷4。',
-  opts:[{t:'4',sub:'16÷4'},{t:'11/2',sub:'19−3 后除错'},{t:'16',sub:'忘记 ÷4'}],ans:0,
-  math:'4x+3=19 → 4x=16 → x=4', key:'先移常数项，再处理系数。', hint:'先减 3 得 4x=16。'},
- {q:'解方程 <b>6x−8=4x+6</b>。移项要变号。',
-  opts:[{t:'7',sub:'2x=14'},{t:'1',sub:'移项没变号'},{t:'−1',sub:'符号反了'}],ans:0,
-  math:'6x−8=4x+6 → 6x−4x=6+8 → 2x=14 → x=7', key:'−8 移到右边变 +8，4x 移到左边变 −4x。', hint:'含 x 的移左边，常数移右边，过等号要变号。'},
- {q:'去括号：<b>3(x+2)=18</b>。3 要乘进括号里每一项。',
-  opts:[{t:'4',sub:'3x=12'},{t:'16/3',sub:'3 没乘 2'},{t:'8',sub:'符号错'}],ans:0,
-  math:'3(x+2)=18 → 3x+6=18 → 3x=12 → x=4', key:'分配律：3·x+3·2，别漏乘第二项。', hint:'展开成 3x+6=18。'},
- {q:'解方程 <b>2(x−4)=x+3</b>。先去括号，再移项。',
-  opts:[{t:'11',sub:'2x−x=11'},{t:'5',sub:'−8 没变号'},{t:'7',sub:'移项算错'}],ans:0,
-  math:'2(x−4)=x+3 → 2x−8=x+3 → 2x−x=3+8 → x=11', key:'−8 移到右边变 +8。', hint:'展开是 2x−8，再把 x 移到左边。'},
- {q:'括号前是减号：<b>5x−2(x−1)=11</b>。',
-  opts:[{t:'3',sub:'3x=9'},{t:'13/3',sub:'−2 没变号'},{t:'9/7',sub:'展开错'}],ans:0,
-  math:'5x−2(x−1)=11 → 5x−2x+2=11 → 3x=9 → x=3', key:'−2(x−1)=−2x+2，负号要乘进每一项。', hint:'−2 乘进去：−2x+2。'},
-
- /* WAVE 3 去分母 */
- {q:'解方程 <b>x/2 + 1 = 4</b>。先 −1，再 ×2。',
-  opts:[{t:'6',sub:'3×2'},{t:'10',sub:'先乘后减错'},{t:'7/2',sub:'顺序错'}],ans:0,
-  math:'x/2+1=4 → x/2=3 → x=6', key:'先移常数，再去分母。', hint:'先减 1 得 x/2=3。'},
- {q:'解方程 <b>(x+1)/3 = 2</b>。两边 ×3。',
-  opts:[{t:'5',sub:'6−1'},{t:'7',sub:'6+1'},{t:'6',sub:'忘记 −1'}],ans:0,
-  math:'(x+1)/3=2 → x+1=6 → x=5', key:'乘 3 后还要减 1。', hint:'两边乘 3 得 x+1=6。'},
- {q:'两个分母：<b>x/2 + x/3 = 10</b>。两边乘 6。',
-  opts:[{t:'12',sub:'5x=60'},{t:'25',sub:'通分错'},{t:'6',sub:'忘记乘 10'}],ans:0,
-  math:'x/2+x/3=10 → 3x+2x=60 → 5x=60 → x=12', key:'最小公倍数是 6，右边的 10 也要乘 6。', hint:'每一项都乘 6，别漏。'},
- {q:'分母带括号：<b>(x−1)/2 + (x+2)/3 = 2</b>。乘 6。',
-  opts:[{t:'11/5',sub:'5x=11'},{t:'5/11',sub:'分子反了'},{t:'2',sub:'去括号错'}],ans:0,
-  math:'3(x−1)+2(x+2)=12 → 3x−3+2x+4=12 → 5x=11 → x=11/5', key:'整数 2 也要乘 6；−3+4=+1。', hint:'乘 6 后展开，注意符号。'},
- {q:'小数分母：<b>(0.2x−0.1)/0.3 = 1</b>。分子分母同乘 10。',
-  opts:[{t:'2',sub:'2x=4'},{t:'1',sub:'化整错'},{t:'1/2',sub:'移项错'}],ans:0,
-  math:'(0.2x−0.1)/0.3=1 → (2x−1)/3=1 → 2x−1=3 → x=2', key:'用分数基本性质把小数化成整数，等式两边不变。', hint:'同乘 10 得 (2x−1)/3=1。'},
- {q:'两边都是分数：<b>(2x−1)/3 = (x+1)/2</b>。交叉相乘。',
-  opts:[{t:'5',sub:'4x−3x=5'},{t:'1',sub:'移项错'},{t:'−1',sub:'符号错'}],ans:0,
-  math:'2(2x−1)=3(x+1) → 4x−2=3x+3 → x=5', key:'交叉相乘：分母分别乘到对面。', hint:'左边乘 2、右边乘 3。'},
-
- /* WAVE 4 应用题 */
- {q:'部件打 <b>8 折</b>（×0.8）后售价 <b>96 元</b>。设标价 x：<b>0.8x=96</b>。',
-  opts:[{t:'120 元',sub:'96÷0.8'},{t:'76.8 元',sub:'96×0.8'},{t:'108 元',sub:'加回去错'}],ans:0,
-  math:'0.8x=96 → x=96÷0.8 → x=120', key:'打折是乘 0.8，求原价要除 0.8。', hint:'倒回去除以 0.8。'},
- {q:'敌机领先 <b>60 米</b>、每秒逃 <b>4 米</b>；我机每秒 <b>7 米</b>。设 x 秒追上：<b>7x=60+4x</b>。',
-  opts:[{t:'20 秒',sub:'3x=60'},{t:'15 秒',sub:'速度差错'},{t:'12 秒',sub:'列方程错'}],ans:0,
-  math:'7x=60+4x → 3x=60 → x=20', key:'每秒追近 7−4=3 米，用距离差 60 除以 3。', hint:'移项得 3x=60。'},
- {q:'往返同一航程：顺风 2 小时、逆风 3 小时，风速 3 km/h。<b>2(x+3)=3(x−3)</b>。',
-  opts:[{t:'15',sub:'x=15'},{t:'12',sub:'移项错'},{t:'9',sub:'符号错'}],ans:0,
-  math:'2(x+3)=3(x−3) → 2x+6=3x−9 → x=15', key:'往返路程相等：速度×时间。', hint:'展开后移项，6+9=15。'},
- {q:'<b>21 人</b>造部件：每人每天做 4 个机头或 6 块机翼，<b>1 机头配 2 机翼</b>。设 x 人做机头：<b>2·4x=6(21−x)</b>。',
-  opts:[{t:'9 人',sub:'14x=126'},{t:'12 人',sub:'配套错'},{t:'7 人',sub:'移项错'}],ans:0,
-  math:'8x=6(21−x) → 8x=126−6x → 14x=126 → x=9', key:'机翼总数要等于机头总数的 2 倍。', hint:'展开右边，移项合并。'},
- {q:'一项工程：甲单独 <b>10 天</b>完成，乙单独 <b>15 天</b>完成。设合作 x 天：<b>1/10+1/15=1/x</b>。',
-  opts:[{t:'6 天',sub:'效率 1/6'},{t:'8 天',sub:'效率算错'},{t:'5 天',sub:'通分错'}],ans:0,
-  math:'1/10+1/15=3/30+2/30=5/30=1/6 → x=6', key:'把每天完成的几分之一相加，合作效率是 1/6。', hint:'先通分求合效率。'},
- {q:'父亲今年 <b>40 岁</b>，儿子 <b>12 岁</b>。x 年后父亲年龄是儿子 2 倍：<b>40+x=2(12+x)</b>。',
-  opts:[{t:'16',sub:'x=16'},{t:'8',sub:'移项错'},{t:'20',sub:'列方程错'}],ans:0,
-  math:'40+x=24+2x → 40−24=2x−x → x=16', key:'两人都长 x 岁，倍数关系列方程。', hint:'展开右边再移项。'},
-
- /* WAVE 5 压轴 */
- {q:'勋章长宽比 <b>8:5</b>。设长 x，宽是长的几分之几？',
-  opts:[{t:'5/8',sub:'宽÷长'},{t:'8/5',sub:'长÷宽'},{t:'5/13',sub:'宽÷总和'}],ans:0,
-  math:'长:宽=8:5 → 宽=(5/8)x', key:'8:5 表示长 8 份、宽 5 份。', hint:'宽占 5 份，长占 8 份。'},
- {q:'循环小数 <b>x=0.333…</b>，则 10x=3.333…，两式相减。',
-  opts:[{t:'1/3',sub:'9x=3'},{t:'3/10',sub:'当成有限'},{t:'1/9',sub:'抵消错'}],ans:0,
-  math:'10x−x=3 → 9x=3 → x=1/3', key:'相减让无限循环部分正好抵消。', hint:'10x−x=9x，右边是 3。'},
- {q:'横梁长 60 cm、支点在中间，右端挂 1 个重物（力臂 30cm）。左侧挂 3 个等重物，挂点离支点 x：<b>3x=1×30</b>。',
-  opts:[{t:'10 cm',sub:'x=10'},{t:'15 cm',sub:'平衡错'},{t:'20 cm',sub:'力臂错'}],ans:0,
-  math:'3x=30 → x=10', key:'杠杆平衡：重量×距离 两边相等。', hint:'除以 3。'},
- {q:'一个两位数，十位数字是个位的 <b>2 倍</b>；交换位置后新数比原数小 <b>27</b>。设个位为 x。',
-  opts:[{t:'63',sub:'个位 3 十位 6'},{t:'36',sub:'交换后的数'},{t:'42',sub:'倍数错'}],ans:0,
-  math:'原数=21x，新数=12x，21x−12x=27 → 9x=27 → x=3 → 原数 63', key:'两位数=10×十位数字+个位数字。', hint:'原数 20x+x=21x，新数 10x+2x=12x。'},
- {q:'两种计费：A 月租 20 元+每分钟 0.1 元；B 无月租、每分钟 0.3 元。通话多少分钟费用相同？<b>20+0.1x=0.3x</b>。',
-  opts:[{t:'100 分钟',sub:'0.2x=20'},{t:'60 分钟',sub:'移项错'},{t:'150 分钟',sub:'系数错'}],ans:0,
-  math:'20=0.3x−0.1x → 0.2x=20 → x=100', key:'费用相等时列方程，先合并同类项。', hint:'移项得 0.2x=20。'},
- {q:'最终情报：敌机 12 架，左翼是右翼的 <b>2 倍还多 1 架</b>。设右翼 x：<b>x+(2x+1)=12</b>。',
-  opts:[{t:'4 架',sub:'凑整数'},{t:'11/3 架',sub:'直接写分数'},{t:'情报有诈',sub:'架数必须是整数'}],ans:2,
-  math:'3x=11 → x=11/3（不是整数）→ 情报有诈', key:'飞机架数只能是整数，11/3 不合实际，说明条件本身有问题。', hint:'解出 11/3 后先问：现实中这个答案成立吗？'}
-];
-function waveOf(mi){return Math.min(5,Math.floor(mi/6)+1);}
+/* ================= 15 关（3 波 × 5：中级 → 优秀 → 压轴） ================= */
+var WAVE_NAMES=['解方程','变形与应用','压轴'];
+var LEVELS=[{"q":"解方程 <b>6x−8=4x+6</b>。移项要变号。","opts":[{"t":"7","sub":"2x=14"},{"t":"1","sub":"移项没变号"},{"t":"−1","sub":"符号反了"}],"ans":0,"math":"6x−8=4x+6 → 6x−4x=6+8 → 2x=14 → x=7","key":"−8 移到右边变 +8，4x 移到左边变 −4x。","hint":"含 x 的移左边，常数移右边，过等号要变号。"},{"q":"解方程 <b>2(x−4)=x+3</b>。先去括号，再移项。","opts":[{"t":"11","sub":"2x−x=11"},{"t":"5","sub":"−8 没变号"},{"t":"7","sub":"移项算错"}],"ans":0,"math":"2(x−4)=x+3 → 2x−8=x+3 → 2x−x=3+8 → x=11","key":"−8 移到右边变 +8。","hint":"展开是 2x−8，再把 x 移到左边。"},{"q":"括号前是减号：<b>5x−2(x−1)=11</b>。","opts":[{"t":"3","sub":"3x=9"},{"t":"13/3","sub":"−2 没变号"},{"t":"9/7","sub":"展开错"}],"ans":0,"math":"5x−2(x−1)=11 → 5x−2x+2=11 → 3x=9 → x=3","key":"−2(x−1)=−2x+2，负号要乘进每一项。","hint":"−2 乘进去：−2x+2。"},{"q":"两个分母：<b>x/2 + x/3 = 10</b>。两边乘 6。","opts":[{"t":"12","sub":"5x=60"},{"t":"25","sub":"通分错"},{"t":"6","sub":"忘记乘 10"}],"ans":0,"math":"x/2+x/3=10 → 3x+2x=60 → 5x=60 → x=12","key":"最小公倍数是 6，右边的 10 也要乘 6。","hint":"每一项都乘 6，别漏。"},{"q":"分母带括号：<b>(x−1)/2 + (x+2)/3 = 2</b>。乘 6。","opts":[{"t":"11/5","sub":"5x=11"},{"t":"5/11","sub":"分子反了"},{"t":"2","sub":"去括号错"}],"ans":0,"math":"3(x−1)+2(x+2)=12 → 3x−3+2x+4=12 → 5x=11 → x=11/5","key":"整数 2 也要乘 6；−3+4=+1。","hint":"乘 6 后展开，注意符号。"},{"q":"小数分母：<b>(0.2x−0.1)/0.3 = 1</b>。分子分母同乘 10。","opts":[{"t":"2","sub":"2x=4"},{"t":"1","sub":"化整错"},{"t":"1/2","sub":"移项错"}],"ans":0,"math":"(0.2x−0.1)/0.3=1 → (2x−1)/3=1 → 2x−1=3 → x=2","key":"用分数基本性质把小数化成整数，等式两边不变。","hint":"同乘 10 得 (2x−1)/3=1。"},{"q":"两边都是分数：<b>(2x−1)/3 = (x+1)/2</b>。交叉相乘。","opts":[{"t":"5","sub":"4x−3x=5"},{"t":"1","sub":"移项错"},{"t":"−1","sub":"符号错"}],"ans":0,"math":"2(2x−1)=3(x+1) → 4x−2=3x+3 → x=5","key":"交叉相乘：分母分别乘到对面。","hint":"左边乘 2、右边乘 3。"},{"q":"往返同一航程：顺风 2 小时、逆风 3 小时，风速 3 km/h。<b>2(x+3)=3(x−3)</b>。","opts":[{"t":"15","sub":"x=15"},{"t":"12","sub":"移项错"},{"t":"9","sub":"符号错"}],"ans":0,"math":"2(x+3)=3(x−3) → 2x+6=3x−9 → x=15","key":"往返路程相等：速度×时间。","hint":"展开后移项，6+9=15。"},{"q":"<b>21 人</b>造部件：每人每天做 4 个机头或 6 块机翼，<b>1 机头配 2 机翼</b>。设 x 人做机头：<b>2·4x=6(21−x)</b>。","opts":[{"t":"9 人","sub":"14x=126"},{"t":"12 人","sub":"配套错"},{"t":"7 人","sub":"移项错"}],"ans":0,"math":"8x=6(21−x) → 8x=126−6x → 14x=126 → x=9","key":"机翼总数要等于机头总数的 2 倍。","hint":"展开右边，移项合并。"},{"q":"一项工程：甲单独 <b>10 天</b>完成，乙单独 <b>15 天</b>完成。设合作 x 天：<b>1/10+1/15=1/x</b>。","opts":[{"t":"6 天","sub":"效率 1/6"},{"t":"8 天","sub":"效率算错"},{"t":"5 天","sub":"通分错"}],"ans":0,"math":"1/10+1/15=3/30+2/30=5/30=1/6 → x=6","key":"把每天完成的几分之一相加，合作效率是 1/6。","hint":"先通分求合效率。"},{"q":"一件商品进价 <b>x</b> 元，标价先提高 <b>40%</b>，再打 <b>8 折</b>卖出，仍赚 <b>12 元</b>。列方程求进价。","opts":[{"t":"100 元","sub":"0.12x=12"},{"t":"96 元","sub":"漏减进价"},{"t":"120 元","sub":"折扣算成原价"}],"ans":0,"math":"标价 1.4x，售价 0.8×1.4x=1.12x；1.12x−x=12 → 0.12x=12 → x=100","key":"先提价 40% 再打 8 折，售价是进价的 112%。","hint":"售价 = 0.8×1.4x，利润 = 售价 − 进价。"},{"q":"循环小数 <b>x=0.333…</b>，则 10x=3.333…，两式相减。","opts":[{"t":"1/3","sub":"9x=3"},{"t":"3/10","sub":"当成有限"},{"t":"1/9","sub":"抵消错"}],"ans":0,"math":"10x−x=3 → 9x=3 → x=1/3","key":"相减让无限循环部分正好抵消。","hint":"10x−x=9x，右边是 3。"},{"q":"一个两位数，十位数字是个位的 <b>2 倍</b>；交换位置后新数比原数小 <b>27</b>。设个位为 x。","opts":[{"t":"63","sub":"个位 3 十位 6"},{"t":"36","sub":"交换后的数"},{"t":"42","sub":"倍数错"}],"ans":0,"math":"原数=21x，新数=12x，21x−12x=27 → 9x=27 → x=3 → 原数 63","key":"两位数=10×十位数字+个位数字。","hint":"原数 20x+x=21x，新数 10x+2x=12x。"},{"q":"两种计费：A 月租 20 元+每分钟 0.1 元；B 无月租、每分钟 0.3 元。通话多少分钟费用相同？<b>20+0.1x=0.3x</b>。","opts":[{"t":"100 分钟","sub":"0.2x=20"},{"t":"60 分钟","sub":"移项错"},{"t":"150 分钟","sub":"系数错"}],"ans":0,"math":"20=0.3x−0.1x → 0.2x=20 → x=100","key":"费用相等时列方程，先合并同类项。","hint":"移项得 0.2x=20。"},{"q":"最终情报：敌机 12 架，左翼是右翼的 <b>2 倍还多 1 架</b>。设右翼 x：<b>x+(2x+1)=12</b>。","opts":[{"t":"4 架","sub":"凑整数"},{"t":"11/3 架","sub":"直接写分数"},{"t":"情报有诈","sub":"架数必须是整数"}],"ans":2,"math":"3x=11 → x=11/3（不是整数）→ 情报有诈","key":"飞机架数只能是整数，11/3 不合实际，说明条件本身有问题。","hint":"解出 11/3 后先问：现实中这个答案成立吗？"}];
+function waveOf(mi){return Math.min(3,Math.floor(mi/5)+1);}
 
 /* ================= 状态 ================= */
 var S={
@@ -776,7 +676,7 @@ function paintHud(){
  document.getElementById('msl2').textContent=S.missile;
  document.getElementById('idleMsl').textContent=S.missile;
  document.getElementById('missile').className=S.missile>0?'':'off';
- document.getElementById('wave').textContent='WAVE '+waveOf(S.mi)+'/5';
+ document.getElementById('wave').textContent='WAVE '+waveOf(S.mi)+'/3';
  document.getElementById('dist').textContent='ALT '+String(Math.floor(S.dist/10)).padStart(4,'0');
  document.getElementById('pwr').textContent='火力 Lv.'+(S.hero.weapon+1);
  document.getElementById('j20pct').textContent=S.j20energy+'%';
@@ -793,7 +693,7 @@ function enterWarn(){
 function enterQuiz(){
  var L=LEVELS[S.mi];
  S.st='quiz';S.sel=-1;S.answered=false;
- document.getElementById('qtag').textContent='◤ '+WAVE_NAMES[waveOf(S.mi)-1]+' · 第'+(S.mi+1)+'/30 关';
+ document.getElementById('qtag').textContent='◤ '+WAVE_NAMES[waveOf(S.mi)-1]+' · 第'+(S.mi+1)+'/15 关';
  document.getElementById('qtext').innerHTML=L.q;
  document.getElementById('qhint').innerHTML='';
  var box=document.getElementById('chips');box.innerHTML='';
@@ -844,10 +744,10 @@ function onCorrect(){
 }
 function resumeFight(){
  S.mi++;
- if(S.mi>=30){clearGame();return;}
+ if(S.mi>=15){clearGame();return;}
  S.st='fight';S.playT=13;S.spawnT=.8;
  /* 每波末 BOSS：坦克、航母交替 */
- if(S.mi%6===0){spawnBoss((S.mi/6%2===1)?'tank':'carrier');}
+ if(S.mi%5===0){spawnBoss((S.mi/5%2===1)?'tank':'carrier');}
  showC('cIdle');paintHud();
 }
 
@@ -1002,18 +902,18 @@ function updCrash(dt){
 function clearGame(){
  S.st='clear';
  var box='';
- for(var w=0;w<5;w++){
+ for(var w=0;w<3;w++){
    box+='<div class="pg">'+WAVE_NAMES[w]+'</div>';
-   for(var i=w*6;i<w*6+6;i++){box+='<div class="ln">第'+(i+1)+'关 '+LEVELS[i].math+'</div>';}
+   for(var i=w*5;i<w*5+5;i++){box+='<div class="ln">第'+(i+1)+'关 '+LEVELS[i].math+'</div>';}
  }
  document.getElementById('mathBox').innerHTML=box;
  var grade,gt;
- if(S.maxCombo>=24&&S.hp===S.plane.maxhp){grade='S';gt='王牌飞行员';}
- else if(S.maxCombo>=15&&S.hp>=2){grade='A';gt='精英飞行员';}
+ if(S.maxCombo>=15&&S.hp===S.plane.maxhp){grade='S';gt='王牌飞行员';}
+ else if(S.maxCombo>=10&&S.hp>=2){grade='A';gt='精英飞行员';}
  else if(S.hp>=2){grade='B';gt='优秀飞行员';}
  else{grade='C';gt='勇敢飞行员';}
  document.querySelector('#ovClear .tt').innerHTML='评级 <b style="color:'+(grade==='S'?'#ffd271':'#8be6ff')+';font-size:34px">'+grade+'</b> · '+gt;
- document.getElementById('praise').innerHTML='30 道题覆盖第五章全部核心：<b>等式性质 → 解方程四步 → 应用题建模 → 压轴推理</b>。最后一关解出 11/3 不是整数，说明<b>情报有诈</b>——数学解还要过现实这一关。<br><br>最大连击 <b>×'+S.maxCombo+'</b> · 得分 <b>'+S.score+'</b> · 剩余 <b>'+S.hp+'</b> 条命';
+ document.getElementById('praise').innerHTML='15 道题覆盖第五章核心（中级 → 优秀 → 压轴）：<b>去括号移项 → 去分母 → 应用题建模 → 反常规推理</b>。最后一关解出 11/3 不是整数，说明<b>情报有诈</b>——数学解还要过现实这一关。<br><br>最大连击 <b>×'+S.maxCombo+'</b> · 得分 <b>'+S.score+'</b> · 剩余 <b>'+S.hp+'</b> 条命';
  document.getElementById('ovClear').classList.add('on');
  stopBGM();
 }
