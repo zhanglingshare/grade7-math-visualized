@@ -460,6 +460,11 @@
    })
  }
  function finishButtons(){
+   if(extra.hidden)tool('下一课 · 生日帽',()=>{
+     voice.stop();
+     try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}
+     location.href='./birthday-hat.html'+(lab?'?from=lab':'')
+   });
    btn('redo','换种剪法',()=>start(true));
    actions.insertAdjacentHTML('beforeend','<a class="cta gold" id="back" href="'+chapter+'">回到'+(lab?'实验室':'第六章')+icon('arrow')+'</a>');
    $('back').onclick=()=>voice.stop()
