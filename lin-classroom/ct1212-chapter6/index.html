@@ -97,6 +97,64 @@ main:has(.solid-lab:not([hidden]))>header{display:none}
 .solid-lab canvas[data-view="all"]{height:clamp(150px,53svh,250px)}
 }
 </style>
+<style>
+/* 6.1.1 第二关 */
+.view-lab .scene{background:radial-gradient(ellipse at 26% 48%,#1c4561,#0a1c31 63%,#071829)}
+.view-lab #vAngles,.view-lab #vExamples{display:flex;justify-content:center;gap:6px;padding:9px 8px 0}
+.view-lab #drawing button{min-width:0;padding:6px 12px;border-radius:10px;border:1px solid #45617b;color:#d3e6f5;background:#132d45;min-height:42px;font-size:14px;line-height:1.25}
+.view-lab #drawing button[aria-pressed=true]{border-color:#8eeadf;background:#98ecdf;color:#082536;font-weight:750}
+.view-lab #vAngles button{width:min(28%,126px)}
+.view-lab #viewCanvas{height:clamp(238px,36svh,380px)}
+.view-lab #viewCanvas.builder{height:clamp(222px,31svh,320px);cursor:default;touch-action:auto}
+.view-lab #vEdit{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 8px 6px}
+.view-lab #vEdit .vFloor{display:grid;grid-template-columns:repeat(2,minmax(58px,86px));gap:4px}
+.view-lab #vEdit button{padding:5px 8px;color:#c6dbe8;border:1px dashed #7394ae}
+.view-lab #vEdit button[data-z="1"]{border:1px solid #58cdf9;background:#114b6b;color:#d0f3ff}
+.view-lab #vEdit button[data-z="2"]{border:1px solid #ffc870;background:#614124;color:#ffe8ae}
+.view-lab #vEdit aside{font-size:13px;color:#b0ccdf;line-height:1.65;text-align:center}
+.view-lab #vEdit strong{display:block;color:#effbff;font-size:16px}
+.view-lab #vEdit #vReset{padding:4px 17px;font-size:13px}
+.view-lab #vExamples{padding:2px 6px 7px}
+.view-lab #vExamples button{min-width:56px}
+.view-lab #vTip{color:#d6e9f6;text-align:center;padding:4px 8px 10px;line-height:1.5;font-size:clamp(13px,1.65vw,16px)}
+.view-lab #play{min-width:78px}
+.view-lab #drawing:has(.builder) + .controls{display:none}
+.view-lab #name{font-size:14px}
+.view-lab #formula{text-align:center}
+@media(max-width:600px){
+.view-lab #viewCanvas{height:clamp(204px,58vw,280px)}
+.view-lab #viewCanvas.builder{height:clamp(190px,51vw,258px)}
+.view-lab #vEdit{gap:10px}
+.view-lab #vEdit .vFloor{grid-template-columns:repeat(2, minmax(56px,75px))}
+.view-lab #vEdit button{padding:4px;font-size:13px}
+.view-lab #vEdit aside{line-height:1.5;font-size:12px}
+.view-lab #vEdit strong{font-size:14px}
+.view-lab #vEdit #vReset{padding:3px 10px}
+.view-lab #name{margin-left:7px;font-size:13px}
+}
+@media(max-width:360px){
+.view-lab #name{font-size:12px}
+.view-lab #vEdit{gap:5px}
+.view-lab #vEdit .vFloor{grid-template-columns:repeat(2,57px)}
+.view-lab #vEdit button{font-size:12px}
+.view-lab #vEdit #vReset{padding:3px 7px}
+}
+@media(max-height:510px) and (min-width:600px){
+.view-lab #viewCanvas{height:clamp(140px,44svh,216px)}
+.view-lab #viewCanvas.builder{height:clamp(160px,46svh,225px)}
+.view-lab #vTip{font-size:12px;padding:2px 5px 5px}
+.view-lab #vEdit{gap:7px}
+.view-lab #vEdit button{padding:3px 7px;font-size:12px;min-height:36px}
+.view-lab #vEdit aside{font-size:12px}
+.view-lab #vEdit strong{font-size:13px}
+.view-lab #vAngles{padding-top:4px}
+}
+.view-lab #drawing button{transition:transform .12s ease}
+#three-views:target{outline:3px solid #227f80;outline-offset:1px;scroll-margin:30svh}
+.view-lab #vExamples button:last-child{min-width:75px}
+@media(max-height:510px) and (min-width:600px){.view-lab #viewCanvas.builder{height:clamp(167px,47svh,226px)}}
+@media(max-width:340px){.view-lab #name{font-size:11.5px}}
+</style>
 </head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><a class="ch6-3d-cta" href="../ct1217-chapter6-3d/index.html" aria-label="打开第六章3D互动实验室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>3D 实验室</span></a><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="图形变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button><button id="expert" hidden>高手解法</button></div></section></main><div class="modal" id="modal" hidden><article><button id="close">‹ 返回林老师</button><h1>高手思路</h1><div class="scene" id="expertDrawing"></div><p id="expertText"></p><button id="expertVoice">听讲解</button></article></div><script>/* audio-shim-v3 */
 (function(){
  try{
@@ -573,7 +631,282 @@ const solidLab=(()=>{
  return {mount,draw,reset,play,result,stopAuto}
 })();
 
-function draw(){if(idx===0){solidLab.draw();return}const l=L[idx];const k=(stage>=5&&l[19])?l[19]:l[2];$("drawing").innerHTML=diagram(k,p,stage,stage>=4);$("range").value=Math.round(p*100)}
+// x 向右，y 向后，z 向上。左视图左侧是物体后方。投影、遮挡和验算共用同一组坐标。
+const viewLab=(()=>{
+ const angles=['正面','左面','上面'], colors=['#52cdfd','#5ee7c2','#ffca70','#ff8792'];
+ const poses=[[0,0],[-Math.PI/2,0],[0,Math.PI/2]];
+ const trio=[[0,0,0],[1,0,0],[0,0,1]];
+ // 从上面排格子，左后、右后、左前、右前。每格值是方块的层数。
+ const stacks=[[2,0,0,1],[2,1,0,1],[2,1,1,1],[2,2,1,1]];
+ const target=[0,2,3]; // 左上、左下、右下
+ let canvas,c,w,h,side,levels,drag,example,extraAt,revealed;
+ const extras=[1,2,3],gaps=[2,1,3];
+ function blocks(a){
+   return a.flatMap((n,i)=>Array.from({length:n},(_,z)=>[i%2,i<2?1:0,z]))
+ }
+ function project(cubes,dir){
+   const cells=[[],[],[],[]],dist=[];
+   cubes.forEach(([x,y,z],i)=>{
+     const [u,v,d]=[[x,z,y],[1-y,z,x],[x,y,-z]][dir];
+     cells[2*(1-v)+u].push(i);dist.push(d)
+   });
+   return cells.map(list=>list.sort((a,b)=>dist[a]-dist[b]))
+ }
+ function compare(cells){
+   const extra=cells.some((a,i)=>a.length&&!target.includes(i));
+   const missing=target.some(i=>!cells[i].length);
+   return extra?'多了':missing?'缺格':'吻合'
+ }
+ function ink(col,k){return '#'+col.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*k)).toString(16).padStart(2,'0')).join('')}
+ function text(t,x,y,size,col='#e5f3ff',weight=600){
+   c.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+   c.textBaseline='middle';c.textAlign='center';c.fillStyle=col;c.fillText(t,x,y)
+ }
+ function line(pts,stroke,width=1,fill=null,dash=[]){
+   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+   if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+   if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+ }
+ function tile(x,y,s,col,border,dashed=false){
+   c.beginPath();if(c.roundRect)c.roundRect(x,y,s,s,Math.min(s*.1,5));else c.rect(x,y,s,s);c.fillStyle=col;c.fill();
+   c.strokeStyle=border;c.lineWidth=1.3;c.setLineDash(dashed?[4,3]:[]);c.stroke();c.setLineDash([])
+ }
+ function badge(x,y,i,r){
+   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle='#051d32c7';c.fill();
+   text(i+1,x,y,r*1.3,'#fff')
+ }
+ function color(q,i){
+   if(stage<5)return colors[i];
+   const [x,y,z]=q;return z===0?colors[0]:x===0&&y===1?colors[2]:colors[3]
+ }
+ // 正交相机，每个朝外面按相机方向判断可见性。相邻的内部面不绘制。
+ function model(cubes){
+   const build=stage>=5, t=build?0:p, goal=poses[side];
+   const a=(build?-.61:.60)*(1-t)+goal[0]*t,b=(build ? .59:.42)*(1-t)+goal[1]*t;
+   const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+   const eye=[sa*cb,-ca*cb,sb];
+   const proj=([x,y,z])=>[x*ca+y*sa,(x*sa-y*ca)*sb-z*cb];
+   const vertices=Array.from({length:8},(_,k)=>[k&1,(k>>1)&1,(k>>2)&1]);
+   const bounds=vertices.map(([x,y,z])=>proj([2*x,(build?2:1)*y,2*z]));
+   const xx=bounds.map(v=>v[0]),yy=bounds.map(v=>v[1]),lo=Math.min(...xx),hi=Math.max(...xx),up=Math.min(...yy),dn=Math.max(...yy);
+   const scale=Math.min(w*.47/(hi-lo),h*.69/(dn-up),w*.23);
+   const X=w*.283-scale*(hi+lo)/2,Y=h*.50-scale*(dn+up)/2;
+   const pt=q=>{const [x,y]=proj(q);return [X+scale*x,Y+scale*y]};
+   const fs=[[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]];
+   const order=cubes.map(([x,y,z],i)=>({i,d:x*eye[0]+y*eye[1]+z*eye[2]})).sort((a,b)=>a.d-b.d);
+   if(b>.005){
+     const ny=build?2:1;
+     for(let x=0;x<2;x++)for(let y=0;y<ny;y++)
+       line([[x,y,0],[x+1,y,0],[x+1,y+1,0],[x,y+1,0]].map(pt),'#74cde399',1.2,'#538fb92e',[3,3]);
+   }
+   order.forEach(({i})=>{
+     const q=cubes[i],vs=vertices.map(v=>pt(v.map((n,j)=>n+q[j])));
+     const col=color(q,i),visible=[];
+     fs.forEach((f,k)=>{
+       const axis=k>>1,sign=k%2?1:-1,light=eye[axis]*sign;
+       if(light<1e-6)return;
+       const neighbor=q.slice();neighbor[axis]+=sign;
+       if(cubes.some(v=>v.every((n,j)=>n===neighbor[j])))return;
+       const pts=f.map(j=>vs[j]),center=[0,1].map(d=>pts.reduce((s,u)=>s+u[d]/4,0));
+       const lum=(axis===2?1.16:axis===0 ? .79:1)*(.76+.26*light);
+       const g=c.createLinearGradient(...pts[0],...pts[2]);
+       g.addColorStop(0,ink(col,lum*1.17));g.addColorStop(.68,ink(col,lum*.94));g.addColorStop(1,ink(col,lum*.72));
+       line(pts,'#0b243b',1.9,g);
+       const bevel=pts.map(v=>v.map((n,j)=>n*.951+center[j]*.049));
+       line([...bevel,bevel[0]],'#ffffff68',1);
+       visible.push({center,light})
+     });
+     if(!build&&visible.length){
+       const best=visible.sort((a,b)=>b.light-a.light)[0];
+       if(best.light>.42)badge(...best.center,i,Math.max(8,Math.min(16,scale*.185)))
+     }
+   });
+   if(build){
+     // 两个箭头从观察者一侧，指向底板前边、左边的中点。
+     for(const [start,end,caption] of [[[1,-.69,0],[1,-.07,0],'正'],[[-.69,1,0],[-.07,1,0],'左']]){
+       const [x,y]=pt(start),[u,v]=pt(end),a=Math.atan2(v-y,u-x);
+       const sx=Math.cos(a),sy=Math.sin(a);
+       line([[x,y],[u,v]],'#aad9ff',1.7);
+       line([[u-6*sx-3*sy,v-6*sy+3*sx],[u,v],[u-6*sx+3*sy,v-6*sy-3*sx]],'#aad9ff',1,'#aad9ff');
+       text(caption,x-10*sx,y-10*sy,Math.min(14,w*.035),'#cde7ff')
+     }
+   }
+   const fsiz=Math.min(17,Math.max(12,w*.035));
+   text(build?'立体搭法':p===1?'对准'+angles[side]:p===0?'立体观察':'转向'+angles[side],w*.284,h*.075,fsiz);
+   if(build){
+     text('共 '+cubes.length+' 块',w*.284,h*.93,fsiz,'#fff0b9')
+   }else{
+     text(p===1?'已对齐':p===0?'向右拖动':'继续向右拖',w*.284,h*.93,fsiz-1,'#b6d7e9',500)
+   }
+ }
+ function single(cubes){
+   const cells=project(cubes,side),x=w*.79,s=Math.min(h*.265,w*.157),fs=Math.min(17,Math.max(12,w*.035));
+   const rows=side===2?1:2,cols=side===1?1:2;
+   text(angles[side]+'看到的图',x,h*.075,fs,'#9fe9f8');
+   if(!revealed){
+     const r=Math.min(w*.124,h*.22);
+     c.beginPath();c.arc(x,h*.49,r,0,Math.PI*2);
+     c.fillStyle='#173651';c.fill();c.setLineDash([4,5]);c.lineWidth=1.6;c.strokeStyle='#91c5dc';c.stroke();c.setLineDash([]);
+     text('？',x+r*.14,h*.50,r*1.22,'#ffe1a0');
+     text('先猜一猜',x,h*.93,fs,'#ffda89');
+     return '待验证'
+   }
+   cells.forEach((ids,k)=>{
+     if(!ids.length)return;
+     const xx=x+(k%2-(2-cols)/2-.5)*s, yy=h*.5+(Math.floor(k/2)-(2-rows)/2-.5)*s;
+     const i=ids[0];
+     tile(xx-s/2+1.5,yy-s/2+1.5,s-3,colors[i],ink(colors[i],1.18));
+     badge(xx,yy,i,Math.min(16,s*.216))
+   });
+   const hidden=cells.find(ids=>ids.length>1);
+   const note=hidden?(hidden[0]+1)+' 挡住了 '+(hidden[1]+1):'没有遮挡';
+   text(note,x,h*.93,fs,hidden?'#ffda89':'#94ebd3');
+   return note
+ }
+ function twin(cubes){
+   const out=[0,1].map(dir=>project(cubes,dir)),state=out.map(compare);
+   const x=w*.79,s=Math.min(h*.157,w*.135),fs=Math.min(16,Math.max(12,w*.033));
+   out.forEach((grid,dir)=>{
+     const y=h*(dir ? .786:.291);
+     text(angles[dir]+' · '+state[dir],x,y-s-14,fs,state[dir]==='吻合'?'#8bf2cd':'#ffb992');
+     grid.forEach((a,i)=>{
+       const want=target.includes(i),have=a.length>0;
+       const left=x+(i%2-1)*s+1.5,top=y+(Math.floor(i/2)-1)*s+1.5;
+       const col=!have?'#163149':!want?colors[3]:i===0?colors[2]:colors[0];
+       tile(left,top,s-3,col,have?ink(col,1.2):want?'#f2cf92':'#31536b',want&&!have);
+       if(want!==have)text(have?'×':'?',left+(s-3)/2,top+(s-3)/2,fs+1,have?'#601629':'#ffe0ae')
+     })
+   });
+   return state
+ }
+ function draw(){
+   if(idx!==1||!canvas||!canvas.isConnected||$('lesson').hidden)return;
+   w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;
+   const d=Math.min(devicePixelRatio||1,3);
+   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.lineJoin=c.lineCap='round';
+   line([[w*.571,h*.075],[w*.571,h*.93]],'#7bb2d737');
+   const build=stage>=5,cubes=build?blocks(levels):trio;
+   model(cubes);
+   let hint;
+   if(build){
+     const state=twin(cubes);
+     hint=state.includes('多了')?'红格超出题图。上层在哪一列、哪一排？':
+       state.includes('缺格')?'虚线框里缺了方格，试着补上。':
+       cubes.length===5?'底层铺满了。再往别处加一块，哪张图会变？':'两张图都吻合。还有哪个空位能放一块？';
+     if(stage===5&&answered)hint='正面要求上层靠左，左面要求上层靠后。';
+     if(stage===6){
+       hint=['只搭 3 块也能得到这两张图。试试 4 块。',['空出左前方','空出右后方','空出右前方'][extraAt]+'，两张图仍然相同。再点「4 块」换一种。','底层 4 块，左后上方再放 1 块。还能放吗？',['右后方多一块，正面就变了。再点「6 块」换位置。','左前方多一块，左面就变了。再点「6 块」换位置。','右前方多一块，两张图都变了。再点「6 块」换位置。'][extraAt]][example];
+       $('formula').textContent=['底层斜对角摆两块，左后再叠一块。','4 块有三种摆法，底层都空一格。','最多 5 块。上层必须同时靠左、靠后。','正面限定靠左，左面限定靠后。两者交在左后方。'][example]
+     }
+     canvas.setAttribute('aria-label','共'+cubes.length+'块，正面'+state[0]+'，左面'+state[1]);
+   }else{
+     if(p===1||answered)revealed=true;
+     const note=single(cubes);
+     hint=!revealed?'先想象你会看到什么，再把滑杆拖到最右边验证。':p===1?['下层横排，上层在左。只数正对你的方格。','底层两块排在同一条视线上，重合处只算一格。','上面的方块挡住下面的方块。俯视时只看占地。'][side]:
+        stage===1?'选一个方向，拖动滑杆，看哪些方块会重合。':'拖动滑杆，让左边的方块和右图对齐。';
+     $('range').value=Math.round(p*100);
+     $('range').setAttribute('aria-valuetext','转向'+angles[side]+'，'+Math.round(p*100)+'%');
+     canvas.setAttribute('aria-label',angles[side]+'投影，'+note);
+   }
+   $('vTip').textContent=hint
+ }
+ function animate(to=1){
+   stop();
+   const from=p,start=performance.now();
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){p=to;draw();return}
+   $('play').textContent='暂停';
+   function frame(now){
+     const t=Math.min(1,Math.max(0,(now-start)/1700));
+     p=from+(to-from)*t*t*(3-2*t);draw();
+     if(t<1)raf=requestAnimationFrame(frame);else stop()
+   }
+   raf=requestAnimationFrame(frame)
+ }
+ function play(){if(raf){stop();return}animate(p>=.999?0:1)}
+ function update(){
+   document.querySelectorAll('#vAngles button').forEach((b,i)=>b.setAttribute('aria-pressed',i===side));
+   document.querySelectorAll('#vExamples button').forEach((b,i)=>b.setAttribute('aria-pressed',i===example));
+   document.querySelectorAll('#vEdit [data-pos]').forEach((b,i)=>{
+     b.dataset.z=levels[i];
+     b.textContent=['左后','右后','左前','右前'][i]+' '+levels[i];
+   });
+   draw()
+ }
+ function reset(){
+   stop();side=stage===4?1:0;p=stage===3?1:0;
+   revealed=stage===1||stage===3||answered;extraAt=0;example=2;levels=stacks[stage===5&&!answered?0:2].slice();
+   if(stage===5&&answered)$('vEdit').hidden=true;
+   update()
+ }
+ function mount(){
+   const build=stage>=5;
+   $('name').textContent='6.1.1　从不同方向看立体图形';
+   $('problem').textContent=[
+     '三个小正方体，从正面看是什么样？',
+     '换个方向，哪一块会被挡住？',
+     '从正面看，能看到几个小正方形？',
+     '正面为什么能看见三个方格？',
+     '还是这三块，从左面看有几个方格？',
+     '正面和左面都是下层两格、上层左边一格。最多能搭几块？',
+     '两张图相同，方块的总数就一定相同吗？'
+   ][stage];
+   $('range').setAttribute('aria-label','从斜上方转到指定方向');
+   $('drawing').innerHTML=(stage===1?'<div id="vAngles">'+angles.map(s=>'<button>'+s+'</button>').join('')+'</div>':'')+
+    '<canvas id="viewCanvas" role="img" class="'+(build?'builder':'')+'"></canvas>'+
+    (stage===5?'<div id="vEdit"><aside><strong>俯视摆放</strong>点格子改层数<br>0 → 1 → 2 → 0</aside><div class="vFloor">'+
+    [0,1,2,3].map(i=>'<button data-pos="'+i+'"></button>').join('')+'</div><button id="vReset">复位</button></div>':'')+
+    (stage===6?'<div id="vExamples">'+stacks.map((_,i)=>'<button>'+(i+3)+' 块'+(i===3||i===1?' ↻':'')+'</button>').join('')+'</div>':'')+
+    '<div id="vTip"></div>';
+   canvas=$('viewCanvas');c=canvas.getContext('2d');drag=null;
+   document.querySelectorAll('#vAngles button').forEach((b,i)=>b.onclick=()=>{side=i;p=0;update();animate()});
+   document.querySelectorAll('#vExamples button').forEach((b,i)=>b.onclick=()=>{
+     extraAt=(i===3||i===1)&&example===i?(extraAt+1)%3:0;
+     example=i;levels=stacks[Math.min(i,2)].slice();
+     if(i===3)levels[extras[extraAt]]++;
+     if(i===1){levels=stacks[2].slice();levels[gaps[extraAt]]=0}
+     update()
+   });
+   if(stage===5){
+     $('vReset').onclick=()=>{$('status').textContent='';reset()};
+     document.querySelectorAll('[data-pos]').forEach((b,i)=>b.onclick=()=>{
+       if(answered)return;
+       $('status').textContent='';levels[i]=(levels[i]+1)%3;update()
+     })
+   }
+   if(!build){
+     canvas.onpointerdown=e=>{
+       if(!e.isPrimary)return;
+       stop();drag={id:e.pointerId,x:e.clientX,v:p};canvas.setPointerCapture(e.pointerId)
+     };
+     canvas.onpointermove=e=>{
+       if(!drag||drag.id!==e.pointerId)return;
+       p=Math.max(0,Math.min(1,drag.v+(e.clientX-drag.x)/Math.min(310,w*.56)));draw()
+     };
+     canvas.onpointercancel=()=>drag=null;
+     canvas.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag.x)<4)play();drag=null}
+   }
+   reset()
+ }
+ function result(ok,option){
+   if(stage===5){
+     if(ok)reset();
+     else{
+       levels=stacks[option==='4个'?1:3].slice();
+       $('status').textContent=option==='4个'?'看看左前方。把这里从 0 调到 1，再对照两张图。':'第六块放在右后上方，正面右上就多了一格。换个位置还能满足两张图吗？';
+       update()
+     }
+   }else{
+     if(!ok)$('status').textContent=stage===4?(option==='3'?'看底层。沿左右方向，两块正好重合。':'上面还有一块，别只数底层。'):
+        option==='2'?'找一找左上方的金色方块。':'右上方是空位，只数有方块的格子。';
+     revealed=true;if(p<1)animate();else draw()
+   }
+ }
+ window.addEventListener('resize',draw);
+ return {mount,draw,reset,play,result}
+})();
+
+function draw(){if(idx===1){viewLab.draw();return}if(idx===0){solidLab.draw();return}const l=L[idx];const k=(stage>=5&&l[19])?l[19]:l[2];$("drawing").innerHTML=diagram(k,p,stage,stage>=4);$("range").value=Math.round(p*100)}
 function updateFormProgress(){
  try{
    var views=$("viewsLesson");
@@ -606,7 +939,7 @@ function home(){
  const short={0:"认识几何体",1:"三方向看",2:"展开图",3:"点线面体",4:"点线面动",5:"直线射线",6:"尺规作图",7:"线段最短",8:"线段和差",9:"线段中点",10:"角的概念",11:"度分秒",12:"方位角",13:"角的运算",14:"角平分线",15:"余角补角",16:"数学活动"};
  const all=islands.flatMap(function(g){return g.ids});
  const completed=all.filter(function(i){return done[i]}).length;
- function node(i,c){return '<button class="map-node" style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
+ function node(i,c){return '<button class="map-node" '+(i===1?'id="three-views" ':'')+'style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
  const html='<article class="map-world">'+
   '<div class="map-heading"><div><div class="map-overline">七年级上册 · 第六章</div><h1>几何世界</h1><p>看见图形，学会推理</p></div>'+
   '<div class="map-progress"><b>'+completed+" / "+all.length+'</b><small>已完成</small></div></div>'+
@@ -635,7 +968,8 @@ function home(){
 }
 function textFor(l){return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚图形关系，再选答案。",l[5]+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
 function render(){stop();answered=false;
-$("lesson").classList.toggle("solid-lab",idx===0);
+$("lesson").classList.toggle("solid-lab",idx===0||idx===1);
+$("lesson").classList.toggle("view-lab",idx===1);
 $("choices").classList.toggle("long",idx===0&&stage>=4);
 if(idx!==0){$("range").setAttribute("aria-label","图形变化");$("range").removeAttribute("aria-valuetext")}
 try{localStorage.setItem("lin6-last-v1",JSON.stringify({i:idx,s:stage,t:Date.now()}))}catch(e){}const l=L[idx];
@@ -668,6 +1002,7 @@ if(stage===2||stage===4||stage===5){
   const optStr=stage===2?l[8]:stage===4?l[11]:l[15];
   const explain=stage===2?"":stage===4?l[12]:l[16];
   const options=optStr.split("|");
+  if(idx===1)options.splice(stage===2?2:stage===4?0:1,0,options.splice(1,1)[0]);
   if(idx===0)options.splice(stage===2?1:stage===4?2:0,0,options.shift());
   for(const option of options){
     const b=document.createElement("button");
@@ -677,6 +1012,7 @@ if(stage===2||stage===4||stage===5){
       if(answered)return;
       if(option===answer){
         answered=true;b.classList.add("correct");
+        if(idx===1)viewLab.result(true,option);
         if(idx===0)solidLab.result(true,option);
         $("status").textContent="答对了！"+(explain||"接着说清楚为什么。");
         $("next").disabled=false;$("next").textContent="继续";
@@ -684,6 +1020,7 @@ if(stage===2||stage===4||stage===5){
       }else{
         b.classList.add("wrong");
         $("status").textContent="再读一遍条件，特别留意位置和总量。";
+        if(idx===1)viewLab.result(false,option);
         if(idx===0)solidLab.result(false,option);
         say("再看看图形，别着急。");
       }
@@ -691,10 +1028,10 @@ if(stage===2||stage===4||stage===5){
     $("choices").appendChild(b);
   }
 }
-if(idx===0){solidLab.mount();window.scrollTo(0,0)}else draw();say(textFor(l));}
+if(idx===0||idx===1){(idx===0?solidLab:viewLab).mount();window.scrollTo(0,0)}else draw();say(textFor(l));}
 
 $("avatar").src=portrait;$("mode").textContent="几何 · 17关";$("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin6-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};$("back").onclick=home;$("replay").onclick=()=>say(textFor(L[idx]),true);$("prev").onclick=()=>{if(stage>0){stage--;render()}};$("next").onclick=()=>{if(stage===2||stage===4||stage===5){if(!answered)return}if(stage<6){stage++;if(stage===3){const target={segment:5/12,position:.75,angle:.5,clock:1,sumangle:33/100,complement:27/70,motion:4/9,rotate:.5,fold:35/110,net:1,sweep:1};if(target[L[idx][2]]!==undefined)p=target[L[idx][2]]}if(stage===4){const target2={cube:.12,net:1,sweep:.66,lines:.2,segment:8/12,mid:.2,position:.15,angle:.25,clock:10/80,sumangle:47/100,bisect:.3,complement:15/70,motion:0,rotate:0,invariant:.4,fold:45/110};p=target2[L[idx][2]]??initial[idx]}if(stage===5){const k3=L[idx][19]||L[idx][2];const target3={motion:0,rotate:0,invariant:.4,position:.75};p=target3[k3]??initial[idx]}render()}else{try{const d=JSON.parse(localStorage.getItem("lin6-done-v2")||"{}");d[idx]=true;localStorage.setItem("lin6-done-v2",JSON.stringify(d))}catch{}if(idx+1<end){idx++;stage=0;p=initial[idx];render()}else home()}};
-$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};$("reset").onclick=()=>{if(idx===0)return solidLab.reset();stop();p=initial[idx];draw()};$("play").onclick=()=>{if(idx===0)return solidLab.play();if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p,critical=["motion","rotate"].includes(L[idx][2])?2/3:null;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);if(stage===1&&critical!==null&&from<critical-.001&&p>=critical){p=critical;draw();stop();$("status").textContent="关键位置：重合了。想一想，继续运动后会发生什么？";say("峰玮，注意，现在它们重合了。先想一想，再按播放继续观察。");return}draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};$("reset").onclick=()=>{if(idx===1)return viewLab.reset();if(idx===0)return solidLab.reset();stop();p=initial[idx];draw()};$("play").onclick=()=>{if(idx===1)return viewLab.play();if(idx===0)return solidLab.play();if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p,critical=["motion","rotate"].includes(L[idx][2])?2/3:null;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);if(stage===1&&critical!==null&&from<critical-.001&&p>=critical){p=critical;draw();stop();$("status").textContent="关键位置：重合了。想一想，继续运动后会发生什么？";say("峰玮，注意，现在它们重合了。先想一想，再按播放继续观察。");return}draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
 $("expert").onclick=()=>{stop();stopVoice();const capIndex=idx-SYNC_END;$("modal").hidden=false;$("expertDrawing").innerHTML=diagram(L[idx][2],expertP[capIndex],3,false);$("expertText").textContent=expertText[capIndex];say(expertText[capIndex])};$("expertVoice").onclick=()=>say(expertText[idx-SYNC_END],true);$("close").onclick=()=>{$("modal").hidden=true;stopVoice()};window.addEventListener("pagehide",()=>{stop();stopVoice()});home();
 /* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
 (function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
