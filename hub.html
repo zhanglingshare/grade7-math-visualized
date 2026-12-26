@@ -399,20 +399,21 @@ if(window.matchMedia('(hover:hover)').matches){
 /* ================= 统一点击跳转（不依赖 <a> 默认行为，App 内置浏览器也稳） ================= */
 (function(){
   var mask=document.getElementById('tapping'), txt=document.getElementById('tappingTxt'), lock=false;
-  function go(href,label){
-    if(lock) return; lock=true;
+  function show(label){
     if(txt) txt.textContent=label||'正在进入…';
     if(mask) mask.classList.add('on');
-    setTimeout(function(){ window.location.href=href; }, 40);
   }
+  /* 不 preventDefault、不开 setTimeout：原生 <a> 跳转 + 同步 location.href 双保险，保留"用户手势"上下文，
+     在微信/豆包等 App 内置浏览器（手势校验较严）里也能进去 */
   document.addEventListener('click', function(e){
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if(!a) return;
     var h=a.getAttribute('href')||'';
     if(!h || h.charAt(0)==='#') return;
-    e.preventDefault();
+    if(lock) return; lock=true;
     var name=(a.querySelector('h2,h3')||{}).textContent || a.textContent || '';
-    go(h, ('正在进入 '+name.trim().slice(0,8)+'…'));
+    show('正在进入 '+name.trim().slice(0,8)+'…');
+    try{ window.location.href = h; }catch(err){}
   }, false);
   /* 兜底：点击/触摸目标若有 href 但 click 未触发（个别 webview 触摸异常），用 touchend 再判断一次 */
   document.addEventListener('touchend', function(e){
@@ -420,7 +421,10 @@ if(window.matchMedia('(hover:hover)').matches){
     var t=e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if(!t) return;
     var h=t.getAttribute('href')||''; if(!h) return;
-    setTimeout(function(){ if(!lock){ go(h,'正在进入…'); } }, 60);
+    setTimeout(function(){
+      if(lock) return; lock=true; show('正在进入…');
+      try{ window.location.href = h; }catch(err){}
+    }, 80);
   }, {passive:true});
   /* 从 BFCache 返回时解锁 */
   window.addEventListener('pageshow', function(){ lock=false; if(mask) mask.classList.remove('on'); });
