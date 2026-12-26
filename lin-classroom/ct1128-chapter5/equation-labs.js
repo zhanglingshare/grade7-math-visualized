@@ -97,6 +97,11 @@
     v=Math.max(L.min,Math.min(L.max,Math.round(n)));
     const data=L.frame(v,stage===3||stage===4);
     el('drawing').innerHTML=plot(data.alt,data.svg);
+    if(L.span){
+      const [a,b,label]=L.span(v);
+      el('range').min=a;el('range').max=b;
+      host.querySelector('label[for=range]').textContent=label;
+    }
     el('range').value=v;
     el('range').setAttribute('aria-valuetext',data.value);
     el('measure').textContent=data.value;
@@ -105,7 +110,8 @@
   }
   function play(){
     if(raf){halt();return}
-    const start=v>=L.max?L.min:v,end=L.stops.find(a=>a>start)??L.max;
+    const [lo,hi]=L.span?L.span(v):[L.min,L.max];
+    const start=v>=hi?lo:v,end=L.stops.find(a=>a>start&&a<=hi)??hi;
     const ts=performance.now(),duration=Math.max(750,(end-start)*L.ms);
     el('play').textContent='暂停';
     function frame(now){
@@ -203,7 +209,7 @@
     const q=CH[qi],m=mode;
     const guide=m==='guide',watch=m==='watch';
     const stepName=watch?'第 '+(part+1)+' 步 / 4':guide?'第 '+(part+1)+' 问 / 4':m==='proof'?'推理验证':m==='review'?'回顾':'';
-    reading=m==='proof'?'答对了！':guide?(part===0?CAP_S2:''):speakText();
+    reading=m==='proof'?'答对了！':guide?(part===0?'先观察变化。'+q.hint:''):speakText();
     const subtitle=({read:L.ask,see:q.hint,solve:'四个小问都选好，再验证。',guide:L.prompts[part],proof:'四个结果都算对了。哪条理由能解释这道题？',review:q.tips[q.correct],watch:q.steps[part]})[m];
     const group=watch?'watch':guide?'guide':m==='read'||m==='see'?'read':'solve';
     host.innerHTML=`
@@ -221,6 +227,7 @@
       <div id="answer"></div><div id="explain"></div><div id="status" role="status"></div><div class="m5line" id="move5"></div></div></div>`;
     el('back').onclick=()=>{cancel();location.href='./index.html'};
     el('silence').onclick=cancel;
+    if(!reading)el('replay').textContent='重听题目';
     el('replay').onclick=()=>say(reading||('峰玮，先读题。'+q.stem),true);
     host.querySelectorAll('[data-way]').forEach(b=>b.onclick=()=>change(b.dataset.way));
     wireScene();
@@ -502,5 +509,70 @@
     after:['最初的盐有 200 × 15% = 30 克。蒸发只减少水。','图中先试加 30 克。增加了 3 克盐，盐水总量增加了 30 克。还没降到 16%。','去括号得 30 + 0.1x = 24 + 0.16x，所以 0.06x = 6，x = 100。','最后有 40 克盐、210 克水。合起来是 250 克盐水，与目标浓度吻合。'],
     why:['200 克减去 150 克，蒸发掉 50 克水。','代入 100 克，盐为 40 克，占 250 克的 16%。','150 克加上 100 克，得到 250 克。','原有的 30 克加上带进来的 10 克，才是最后的 40 克。'],
     counter:['','如果水和盐按同一比例减少，浓度会保持 15%，无法升到 20%。','两种盐水质量不同，不能直接平均浓度。要用总盐量除以总质量。']
+  });
+  // 25 · 第一段移动三个砝码，第二段锁住它们。超长位置用虚线试算，不作为实体挂点。
+  const armScale=6.2, pivot=237, armX=d=>pivot+d*armScale;
+  function lever(n){
+    const added=n>25,x=added?16:n,y=added?n-25:12,actual=Math.min(25,y);
+    const left=3*x+actual,right=added?78:60,delta=right-left,tooFar=y>25;
+    const angle=Math.atan(delta/47)*8,theta=angle*Math.PI/180;
+    const point=d=>[pivot+d*armScale*Math.cos(theta),128+d*armScale*Math.sin(theta)];
+    const status=delta===0?'左右平衡':delta>0?'右端下沉':'左端下沉';
+    let s=head(added?'右侧多挂 1 个':'先移动左侧 3 个',tooFar?'实杆仍右沉':status,delta===0?teal:gold);
+    s+=poly([[pivot,127],[pivot-19,169],[pivot+19,169]],'#b1c4ca')
+      +line(pivot-27,169,pivot+27,169,mute,4)
+      +line(21,128,453,128,grid,1.5,'5 6');
+    // 只用倾角示意偏转方向。砝码线保持铅直，刻度沿杆量取。
+    s+='<g transform="rotate('+angle+' '+pivot+' 128)">';
+    s+=line(armX(-25),128,armX(33),128,'#597285',10)
+      +line(armX(-25),128,armX(-33),128,'#c57f79',2,'4 5')
+      +line(armX(-25),116,armX(-25),140,red,3);
+    for(let i=-25;i<=32;i++){
+      const k=armX(i);s+=line(k,124,k,i%5===0?131:127,'#eff4ef',1.2);
+    }
+    s+='</g>'+circle(pivot,128,6,ink,'#fff',2);
+    const [edge,level]=point(-25);
+    s+=line(edge,level+12,edge,180,red,1.2,'3 3')+text(edge-3,198,'上限 25',red,16);
+    function weight(d,count,c,above){
+      const [u,w]=point(d),dir=above?-1:1;
+      let a=line(u,w,u,w+12*dir,c,2);
+      for(let j=0;j<count;j++)a+=rect(u-10,w+dir*(17+12*j)-5,20,10,c,c,2,1.4);
+      a+=text(u,w+dir*(15+count*12)+(above?0:11),Math.abs(d),c,16);
+      return a;
+    }
+    s+=weight(-x,3,gold,true)+weight(-actual,1,teal,false)+weight(30,2,blue,true);
+    if(added)s+=weight(18,1,blue,false);
+    if(tooFar){
+      // 杆外只有试算记号，实体仍挂在上限处。
+      const [u,w]=point(-y);
+      s+=line(u,w,u,90,red,1.5,'4 4')+circle(u,w,6,'#fff',red,2)
+        +text(14,77,'试算 '+y,red,16,'start');
+    }
+    s+=text(453,198,'距离（厘米）',mute,16,'end')+line(16,208,464,208,grid,1)
+      +text(18,234,'左　3 × '+x+' + '+actual+' = '+left,gold,17,'start')
+      +text(462,234,added?'右　2 × 30 + 18 = 78':'右　2 × 30 = 60',blue,17,'end');
+    const sentence=tooFar?'试算 48 + '+y+' = '+(48+y)+'，挂点超出 '+(y-25)+' 厘米':
+      delta===0?'两边的“个数 × 距离”之和相等':(delta>0?'右侧':'左侧')+'比另一侧多 '+Math.abs(delta)+'，还未平衡';
+    s+=badge(27,247,426,sentence,tooFar?red:teal,tooFar?'#fbe3df':'#dff3ec');
+    return {svg:s,value:(tooFar?'试算 ':'')+(added?y:x)+' 厘米',
+      alt:'三砝码距支点 '+x+' 厘米，单砝码实际 '+actual+' 厘米，左侧 '+left+'，右侧 '+right+'，'+status+(tooFar?'，试算 '+y+' 厘米':''),
+      note:!added?'每个砝码一样重。拖动橙色的一组，先让杆平衡，再点“右侧加码”。倾斜只表示哪边下沉。':
+        tooFar?'红色空圈在杆外。绿色砝码只能留在 25 厘米处，左侧最多是 73，仍小于右侧的 78。':
+        '三个橙色砝码固定在 16 厘米处。现在只移动绿色砝码，看看碰到上限时能否再次平衡。'};
+  }
+  labs.set(5,{
+    min:1,max:57,start:8,ms:180,stops:[16,25,37,50,55,57],marks:[[16,'首次平衡'],[37,'右侧加码'],[50,'移到上限'],[55,'试算杆外']],
+    measure:'移动砝码',frame:lever,frames:[16,37,55,50],guide:[8,37,50,55],help:[0,2,3,3],
+    span:n=>n<=25?[1,25,'移动三个砝码']:[26,57,'移动单个砝码'],
+    pick:(u,w,n)=>u>=pivot||w<50||w>210?null:(n>25?25:0)+Math.max(1,Math.min(n>25?32:25,(pivot-u)/armScale)),
+    ask:'算出一个能平衡的位置，就一定挂得上去吗？先让两边的“个数 × 距离”之和相等。',
+    labels:['初次平衡 x（厘米）','新平衡需要的距离（厘米）','杆长限制下能否平衡','超出距离（厘米）'],
+    prompts:['右侧的 2 个砝码各距支点 30 厘米。左侧单个砝码已经提供了 12，剩下多少由 3 个砝码平分？','加码后右侧变成 78。左边原来的三个砝码不动，合起来提供多少？','把绿色砝码移到最左端。左边能达到右边的数值吗？','只算需要的位置比杆的上限多了几厘米。'],
+    errors:['左边是 3x 加 12，不能把那个单独的砝码也乘 3。','三个砝码固定在 16 厘米处。用新的右侧总量减去 3 × 16。','杆只有 25 厘米长。杆外的空心点不能挂砝码。','把方程求得的 30 厘米与实际允许的 25 厘米相减。'],
+    titles:['先让原来的杆平衡','新增一个砝码','求理论挂点','用杆长检验'],
+    math:['3x + 12 = 2 × 30　→　x = 16','右侧 60 + 18 = 78　　左侧 3 × 16 = 48（固定部分）','48 + y = 78　→　y = 30','48 + 25 = 73 < 78'],
+    after:['3 个砝码一起移动 1 厘米，左边的数值就改变 3。先减去 12，再除以 3。','右侧多出了 18。左边只有一个砝码能动，需要把原来的 12 厘米再增加 18 厘米。','空圈是方程要求的位置。它落在实杆之外，不能把砝码真的挂在那里。','即使用到最左端，也差 30 − 25 = 5 厘米。数学上有解，在实杆上做不到。'],
+    why:['(60 − 12) ÷ 3 = 16 厘米。','固定部分是 48，单个砝码需要提供 78 − 48 = 30。','单砝码最多移动到 25 厘米处，左侧最多为 73。','30 − 25 = 5 厘米，挂点越界了。'],
+    counter:['方程给出 30 厘米，实杆只到 25 厘米，不能把砝码挂到空气里。','要看每个砝码离支点有多远。初次平衡时左右砝码个数本来就不相同。','']
   });
 })();
