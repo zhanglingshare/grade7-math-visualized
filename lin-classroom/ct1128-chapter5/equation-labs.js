@@ -1,0 +1,313 @@
+// 第五章章末压轴。复用正式课堂的题目、录音、选项和进度，动点动角仍由原页负责。
+(() => {
+  'use strict';
+  const labs=new Map(), host=$('lesson'), saved=document.createDocumentFragment();
+  const teal='#107866',blue='#2169a5',gold='#ab561e',violet='#7754a8',red='#b13742',ink='#172e42',mute='#536c7b',grid='#c9d6db';
+  const line=sL,rect=sR,circle=sC,esc=sEsc;
+  const text=(x,y,v,c=ink,z=18,anchor='middle')=>sT(x,y,v,c,z,anchor,650);
+  const fmt=n=>String(+n.toFixed(3));
+  const ratio=(a,b)=>{const gcd=(u,v)=>v?gcd(v,u%v):u;const g=gcd(a,b);return b===g?String(a/g):a/g+'/'+b/g};
+  const path=(pts,c,w=3,dash='')=>'<polyline points="'+pts.join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'" fill="none"/>';
+  const poly=(pts,c)=>'<polygon points="'+pts.join(' ')+'" fill="'+c+'"/>';
+  const badge=(x,y,w,v,c=teal,bg='#dff3ec')=>rect(x,y,w,33,bg,'none',9)+text(x+w/2,y+23,v,c,18);
+  const head=(name,result,c=teal)=>text(18,30,name,ink,20,'start')+text(462,30,result,c,20,'end')+line(18,45,462,45,grid,1);
+  const plot=(desc,body)=>'<svg role="img" aria-label="'+esc(desc)+'" viewBox="0 0 480 288" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+  const style=document.createElement('style');
+  style.textContent=`
+    main:has(.math5){max-width:1170px;padding-top:4px}
+    .math5{color:#e8f3fb;font-variant-numeric:tabular-nums}
+    .math5 button{touch-action:manipulation;cursor:pointer;min-height:40px;font-size:14px;padding:8px 12px;line-height:1.35}
+    .math5 button:focus-visible,.math5 input:focus-visible{outline:2px solid #ffd386;outline-offset:2px}
+    .math5 button:disabled{cursor:default}
+    .math5 h2{font-size:clamp(19px,3.8vw,27px);letter-spacing:.01em;line-height:1.3;margin:9px 0 10px}
+    .m5bar,.m5line,.m5audio,.m5path,.m5tick{display:flex;align-items:center;gap:7px}
+    .m5bar{justify-content:space-between;flex-wrap:wrap}
+    .m5audio{margin-left:auto}
+    .m5bar small{color:#91dacb;font-weight:650}
+    .m5path{margin:10px 0 12px;gap:5px}
+    .m5path button,.m5line>button{flex:1;min-width:0}
+    .m5path button{border-color:#32526a;background:#122737;color:#c6dce8;padding-inline:4px}
+    .m5path button[aria-pressed=true],.m5stops button[aria-pressed=true]{color:#c1fae7;border-color:#59ae99;background:#174b44}
+    .m5grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:16px}
+    .m5side,.m5stage{min-width:0}
+    .math5 .problem{margin:0;background:#152c3f;font-size:15px;line-height:1.62;padding:10px 14px;color:#e4f0f7}
+    .math5 .scene{background:#102636;border-color:#35566e}
+    .math5 #drawing{background:linear-gradient(155deg,#fffdf6,#f3f6f5);font-variant-numeric:tabular-nums}
+    .math5 #drawing svg{width:100%;height:auto;max-height:none;min-height:0;display:block}
+    .math5 .controls{display:grid;grid-template-columns:auto 1fr auto;gap:9px;padding:10px 10px 4px}
+    .math5 .controls button{padding:6px 11px;color:#e1f4ff}
+    .math5 #range{width:100%;min-width:0;accent-color:#f4c571;height:35px;margin:0;cursor:grab}
+    .math5 #play{color:#102b36;background:#87e1ca;border:1px solid #8adacb;font-weight:750}
+    .m5stops{display:flex;gap:6px;padding:4px 10px 10px;flex-wrap:wrap}
+    .m5stops button{flex:1 0 auto;font-size:14px;padding:6px 8px;min-height:38px}
+    .m5tick{justify-content:space-between;padding:10px 13px 0;font-size:14px;color:#a6c2d6}
+    .m5tick output{color:#ffd486;font-weight:750;font-size:16px}
+    .m5say{display:flex;gap:12px;align-items:flex-start;padding:12px;background:#132b3c;border:1px solid #294958;border-radius:14px}
+    .m5say img{width:50px;height:60px;border-radius:10px;object-fit:cover}
+    .m5say strong{font-size:14px;color:#f8ce85}
+    .m5say p{font-size:16px;line-height:1.65;margin:4px 0 0}
+    .m5line{margin-top:12px}
+    .m5hint{font-size:16px;line-height:1.65;color:#d1e7f1;padding:12px 2px 0}
+    .math5 .m5math{font-size:clamp(16px,2vw,21px);line-height:1.55;font-weight:650;color:#ffdf9b;background:#243c45;border-radius:11px;padding:12px;margin-top:10px}
+    .math5 .m5math small{display:block;font-size:14px;color:#96e8cf;letter-spacing:.04em;margin-bottom:5px}
+    .math5 #answer:empty,.math5 #status:empty{display:none}
+    .math5 #answer{display:grid;gap:8px;margin-top:10px}
+    .math5 .ans-item{display:block;padding:9px 10px}
+    .math5 .ans-c{font-size:15px;font-weight:650;color:#e4eef4}
+    .math5 .ans-item em{float:right}
+    .math5 .chips{gap:6px;display:flex;flex-wrap:wrap;margin-top:7px}
+    .math5 .chip{font-size:16px;flex:1;min-width:0;padding:6px 3px}
+    .math5 .chip.sel{box-shadow:inset 0 0 0 1px #a4ead8}
+    .math5 .chip[disabled].sel{opacity:1}
+    .math5 #status{font-size:15px;line-height:1.6;margin:10px 0 0;color:#ffc69f}
+    .math5 #status.ok{color:#9df1d4}
+    .math5 #status:focus{outline:0}
+    .math5 .reason5{text-align:left;line-height:1.5;padding:11px 13px;font-size:15px}
+    .math5 .reason5.bad{background:#512e39;border-color:#df9482}
+    .math5 .sum5{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 3px;border-bottom:1px solid #304658;font-size:15px}
+    .math5 .sum5 b{color:#ffd180}
+    .math5 .verify{font-size:16px;min-height:45px}
+    .math5 .primary{font-weight:750}
+    @media(min-width:851px){.m5stage{position:sticky;top:12px}}
+    @media(max-width:850px){
+      .m5grid{display:block}.m5side{margin-top:10px}
+      .math5 .problem{font-size:14px;padding:8px 11px}
+      .m5say p,.m5hint{font-size:15px}
+      .m5say img{width:43px;height:52px}
+      .m5say{padding:9px 10px;gap:9px}
+      .m5path{margin:8px 0}
+      .m5bar button,.m5path button{font-size:14px;padding:6px 9px}
+      .m5stops{padding-inline:8px;gap:5px}
+      .m5stops button{font-size:13px;padding:6px 5px}
+      .m5audio{gap:5px}.m5bar{gap:5px}
+    }
+    @media(max-width:369px){.m5bar button,.m5path button{font-size:13px;padding-inline:6px}.m5bar small{font-size:12px}.math5 .chip{font-size:15px}}
+  `;
+  document.head.appendChild(style);
+  let current=-1,L,v,mode,part,passed,proved,reading,guidePick,guideOK,guideDone,attempt;
+  const el=id=>document.getElementById(id);
+  function halt(){
+    cancelAnimationFrame(raf);raf=0;
+    if(el('play'))el('play').textContent='播到下一处';
+  }
+  function cancel(){
+    halt();stopVoice();
+  }
+  function paint(n){
+    v=Math.max(L.min,Math.min(L.max,Math.round(n)));
+    const data=L.frame(v,stage===3||stage===4);
+    el('drawing').innerHTML=plot(data.alt,data.svg);
+    el('range').value=v;
+    el('range').setAttribute('aria-valuetext',data.value);
+    el('measure').textContent=data.value;
+    if(el('observation'))el('observation').textContent=data.note;
+    host.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mark===v)));
+  }
+  function play(){
+    if(raf){halt();return}
+    const start=v>=L.max?L.min:v,end=L.stops.find(a=>a>start)??L.max;
+    const ts=performance.now(),duration=Math.max(750,(end-start)*L.ms);
+    el('play').textContent='暂停';
+    function frame(now){
+      const k=Math.min(1,(now-ts)/duration);
+      paint(start+k*(end-start));
+      if(k<1)raf=requestAnimationFrame(frame);else halt();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  function wireScene(){
+    el('range').oninput=e=>{halt();paint(+e.target.value)};
+    el('play').onclick=play;
+    el('reset').onclick=()=>{halt();paint(stage===3?L.frames[part]:L.min)};
+    host.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{halt();paint(+b.dataset.mark)});
+    const d=el('drawing');
+    if(L.pick){
+      d.style.touchAction='pan-y';d.style.cursor='ew-resize';
+      const drag=e=>{
+        const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(d.firstElementChild.getScreenCTM().inverse());
+        const val=L.pick(pt.x,pt.y,v);
+        if(val!=null){halt();paint(val)}
+      };
+      d.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;d.setPointerCapture(e.pointerId);drag(e)};
+      d.onpointermove=e=>{if(d.hasPointerCapture(e.pointerId))drag(e)};
+    }
+    paint(v);
+  }
+  const button=(id,label,primary=false)=>'<button id="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
+  function proceed(label,fn,back){
+    el('move5').innerHTML=(back?button('prev','上一步'):'')+button('next',label,true);
+    el('next').onclick=fn;
+    if(back)el('prev').onclick=back;
+  }
+  function message(s,ok=false){
+    const d=el('status');d.textContent=s;d.className=ok?'status ok':'status';
+    if(s&&d.getBoundingClientRect().bottom>innerHeight)d.scrollIntoView({block:'nearest'});
+  }
+  function formatChoice(t){
+    return t.replace(/（填[012]）/,'').replace(/^-/,'−');
+  }
+  function question(k){
+    const pick=mode==='guide'?guidePick:capPick[k];
+    const state=mode==='guide'?(guideOK?1:0):capState[k];
+    const options=rot(CAP_SPEC[qi][k].slice(),qi*3+k*2+1);
+    return '<div class="ans-item '+(state===1?'ok':state===2?'bad':'')+'" data-i="'+k+'"><span class="ans-c">'+(k+1)+'　'+esc(L.labels[k])+'</span><em>'+(state===1?'✓':state===2?'×':'')+'</em><div class="chips">'+options.map(t=>'<button data-t="'+esc(t)+'" data-i="'+k+'" aria-pressed="'+(pick===t)+'" class="chip'+(pick===t?' sel':'')+'" '+(state===1?'disabled':'')+'>'+formatChoice(t)+'</button>').join('')+'</div></div>';
+  }
+  function correct(k,t){return t!=null&&sameNum(capVal(t),CH[qi].ans[k])}
+  function options(){
+    const guided=mode==='guide',box=el('answer');
+    box.innerHTML=(guided?question(part):[0,1,2,3].map(question).join(''))+(guided&&guideOK?'':'<button class="verify" id="verify">'+(guided?'核对这一步':'验证四个结论')+'</button>');
+    box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.i;
+      if(guided)guidePick=b.dataset.t;
+      else{capPick[k]=b.dataset.t;capState[k]=0}
+      const row=b.closest('.ans-item');
+      row.classList.remove('bad');row.querySelector('em').textContent='';
+      row.querySelectorAll('.chip').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      message('');
+    });
+    if(el('verify'))el('verify').onclick=()=>{
+      halt();
+      if(guided){
+        if(guidePick==null){message('先选一个答案。');return}
+        if(!correct(part,guidePick)){message(L.errors[part]);say('还不对，再检查一遍。');return}
+        guideOK=true;guideDone[part]=true;options();say('答对了！');
+        message('答对了。'+L.why[part],true);
+        proceed(part===3?'试着独立做':'下一小问',()=>part===3?change('solve'):change('guide',part+1));
+        return;
+      }
+      capState=capPick.map((t,k)=>t==null?0:correct(k,t)?1:2);
+      const bad=capState.indexOf(2),missing=capState.indexOf(0);
+      options();
+      if(bad>=0||missing>=0){
+        if(bad>=0){message('第 '+(bad+1)+' 问再想想。'+L.errors[bad]);say('还不对，再检查一遍。')}
+        else message('第 '+(missing+1)+' 问还没选。已答对的选项会保留。');
+        return;
+      }
+      passed=true;change('proof');
+    };
+  }
+  function change(m,k=0){
+    cancel();mode=m;part=k;
+    if(m==='watch')v=L.frames[k];
+    if(m==='guide'){
+      guidePick=null;guideOK=guideDone[k];
+      if(guideOK)guidePick=CAP_SPEC[qi][k].find(t=>correct(k,t));
+      v=L.guide?.[k]??L.start;
+    }
+    if(m==='solve'&&passed)mode=proved?'review':'proof';
+    if(m==='solve'&&!attempt){v=L.start;attempt=true}
+    stage=({read:0,see:1,solve:2,guide:2,proof:2,watch:3,review:4})[mode];sub=part;
+    layout();
+  }
+  function layout(){
+    const q=CH[qi],m=mode;
+    const guide=m==='guide',watch=m==='watch';
+    const stepName=watch?'第 '+(part+1)+' 步 / 4':guide?'第 '+(part+1)+' 问 / 4':m==='proof'?'推理验证':m==='review'?'回顾':'';
+    reading=m==='proof'?'答对了！':guide?(part===0?CAP_S2:''):speakText();
+    const subtitle=({read:L.ask,see:q.hint,solve:'四个小问都选好，再验证。',guide:L.prompts[part],proof:'四个结果都算对了。哪条理由能解释这道题？',review:q.tips[q.correct],watch:q.steps[part]})[m];
+    const group=watch?'watch':guide?'guide':m==='read'||m==='see'?'read':'solve';
+    host.innerHTML=`
+      <div class="m5bar"><button id="back">‹ 题目</button><small id="progress">章末压轴 · ${qi+1} / 6</small>
+      <div class="m5audio"><button id="silence">停止讲解</button><button id="replay">重听</button></div></div>
+      <h2 id="name">${esc(q.title)}</h2>
+      <div class="problem" id="problem">${esc(q.stem.replace('（甲填1、乙填2）','').replace('（能填1，否填0）',''))}</div>
+      <nav class="m5path" aria-label="学习方式">${[['read','观察'],['watch','看老师做'],['guide','跟老师做'],['solve','自己求解']].map(([val,s])=>'<button data-way="'+val+'" aria-pressed="'+(val===group)+'">'+s+'</button>').join('')}</nav>
+      <div class="m5grid"><div class="m5stage"><div class="scene">
+      <div id="drawing"></div><div class="m5tick"><label for="range">${L.measure}</label><output id="measure" for="range"></output></div>
+      <div class="controls"><button id="play">播到下一处</button><input id="range" type="range" min="${L.min}" max="${L.max}" step="1"><button id="reset">复位</button></div>
+      <div class="m5stops">${L.marks.map(([n,s])=>'<button data-mark="'+n+'">'+s+'</button>').join('')}</div></div>
+      ${['read','see','watch'].includes(m)?'<div id="observation" class="m5hint"></div>':''}</div>
+      <div class="m5side"><div class="m5say"><img src="${portrait.base}" alt="林老师"><div><strong>林老师　<span id="phase">${stepName}</span></strong><p id="speech">${esc(subtitle)}</p></div></div>
+      <div id="answer"></div><div id="explain"></div><div id="status" role="status"></div><div class="m5line" id="move5"></div></div></div>`;
+    el('back').onclick=()=>{cancel();location.href='./index.html'};
+    el('silence').onclick=cancel;
+    el('replay').onclick=()=>say(reading||('峰玮，先读题。'+q.stem),true);
+    host.querySelectorAll('[data-way]').forEach(b=>b.onclick=()=>change(b.dataset.way));
+    wireScene();
+    if(m==='read')proceed('看懂变化',()=>change('see'));
+    if(m==='see')proceed('自己求解',()=>change('solve'),()=>change('read'));
+    if(watch){
+      el('explain').innerHTML='<div class="m5math"><small>'+L.titles[part]+'</small>'+esc(L.math[part])+'</div><div class="m5hint">'+esc((L.after||L.why)[part])+'</div>';
+      proceed(part===3?(proved?'回顾结论':'跟老师做'):'下一步讲解',()=>part<3?change('watch',part+1):change(proved?'review':'guide'),()=>part?change('watch',part-1):change('see'));
+    }
+    if(guide||m==='solve'){
+      options();
+      if(guide){
+        if(guideOK){message('已答对。'+L.why[part],true);proceed('继续',()=>part===3?change('solve'):change('guide',part+1))}
+        else proceed('看这一步怎么做',()=>change('watch',L.help?.[part]??part),()=>part?change('guide',part-1):change('see'));
+      }
+    }
+    if(m==='proof'){
+      el('answer').innerHTML=q.tips.map((s,i)=>'<button class="reason5" data-proof="'+i+'">'+esc(s)+'</button>').join('');
+      host.querySelectorAll('[data-proof]').forEach(b=>b.onclick=()=>{
+        if(+b.dataset.proof!==q.correct){
+          b.classList.add('bad');message(L.counter[+b.dataset.proof]);say('还不对，再检查一遍。');return;
+        }
+        proved=true;answered=true;saveDone();change('review');
+      });
+    }
+    if(m==='review'){
+      el('answer').innerHTML=L.labels.map((name,i)=>'<div class="sum5"><span>'+esc(name)+'</span><b>'+esc(formatChoice(capPick[i]))+'</b></div>').join('');
+      message('四个结论和理由都正确，已记录本关。',true);
+      proceed(qi===5?'进入动点动角':'下一道压轴题',()=>{cancel();go(qi+1)},()=>change('watch'));
+      el('prev').textContent='完整讲解';
+    }
+    if(reading)say(reading);
+    if(m==='read')window.scrollTo(0,0);
+    else if(host.querySelector('.m5path').getBoundingClientRect().top<0)host.querySelector('.m5path').scrollIntoView({block:'start'});
+  }
+  window.eq5={
+    show(){
+      if(!labs.has(qi)){
+        if(current>=0){cancel();host.replaceChildren(saved);host.classList.remove('math5');current=-1}
+        return false;
+      }
+      if(current<0){while(host.firstChild)saved.appendChild(host.firstChild);host.classList.add('math5')}
+      current=qi;L=labs.get(qi);v=L.start;proved=passed=attempt=false;guideDone=[false,false,false,false];
+      change('read');return true;
+    }
+  };
+  // 20 · 以十分之一小时为一格，位置用十分之一千米精确计算。
+  const routeX=d=>38+d*404/240, timeX=n=>63+n*380/48, gapY=d=>253-d*0.97;
+  function journey(n){
+    const a=n<=40?6*n:480-6*n,b=4*n,gap=a-b;
+    let s=head(n===0?'同时出发':n===48?'再次相遇 · 停止':n===40?'甲到 B · 折返':n>40?'相向而行':'同向前进','相距 '+gap/10+' 千米');
+    for(const [y,name,d,c] of [[76,'甲',a,gold],[116,'乙',b,blue]]){
+      s+=text(18,y+6,name,c,18)+line(38,y,442,y,'#dce5e7',10)
+        +line(38,y,routeX(d),y,c,6)+circle(routeX(d),y,9,c,'#fff',2);
+      const sign=d>180?-1:1;
+      const label=routeX(d)+sign*54;
+      s+=rect(label-39,y-13,78,26,'#fbfaf4','none',8)+text(label,y+6,d/10+' 千米',c,17);
+      if(name==='甲'&&n>40&&routeX(d)<432)s+=line(routeX(d)+10,y,442,y,gold,2,'4 5');
+    }
+    s+=text(38,149,'A',mute,17)+text(442,149,'B',mute,17)
+      +line(38,155,444,155,grid,1)+text(18,208,'相',ink,16)+text(18,228,'距',ink,16);
+    for(const d of [0,40,80])s+=text(48,gapY(d)+6,d/10,mute,16)+line(63,gapY(d),443,gapY(d),d===40?gold:grid,1.6,d?'5 5':'');
+    s+=line(timeX(40),gapY(80),timeX(40),253,grid,1.5,'4 4')
+      +path([[63,253],[timeX(40),gapY(80)],[443,253]],'#bdcbd0',3.5,'4 5')
+      +line(63,253,timeX(Math.min(n,40)),gapY(2*Math.min(n,40)),teal,4);
+    if(n>40)s+=line(timeX(40),gapY(80),timeX(n),gapY(gap),blue,4);
+    for(const k of [0,20,40,48])s+=text(timeX(k),277,k/10,mute,17);
+    s+=text(297,277,'时间（时）',mute,16)+line(timeX(n),253,timeX(n),gapY(gap),ink,1.4,'3 4')+circle(timeX(n),gapY(gap),7,gold,'white',2);
+    if(n>=20)s+=circle(timeX(20),gapY(40),5,gold,'white',1);
+    if(n>=44)s+=circle(timeX(44),gapY(40),5,gold,'white',1);
+    const note=n===48?'两人都在距 A 点 19.2 千米处停下。再往后算，就超出了题目的时间范围。':
+      n===40?'甲先到 B，领先 8 千米。甲一掉头，两人的距离将按每小时 10 千米缩短。':
+      n<40?'甲每小时比乙多走 2 千米。观察下图的上坡，它表示两人的距离在增大。':'甲往回走，乙还在往前走。此时每小时缩短的距离等于两人的速度之和。';
+    return {svg:s,value:n/10+' 小时',alt:'甲距起点 '+a/10+' 千米，乙距起点 '+b/10+' 千米，相距 '+gap/10+' 千米',note};
+  }
+  labs.set(0,{
+    min:0,max:48,start:0,ms:155,stops:[20,40,44,48],marks:[[0,'出发'],[20,'去程相距 4'],[40,'折返'],[44,'回程相距 4'],[48,'相遇']],
+    measure:'出发后',frame:journey,pick:(x,y)=>y>=154?(x-63)*48/380:null,
+    frames:[20,40,48,44],guide:[0,40,10,42],help:[1,2,0,3],
+    ask:'两人同地出发，为什么相距 4 千米会有两次？拖动下方的时间线试一试。',
+    labels:['到 B 的时刻（时）','再次相遇（时）','较早相距 4 千米（时）','较晚相距 4 千米（时）'],
+    prompts:['甲单独走完 24 千米，要用几小时？','折返时已相距 8 千米。相向靠近还需多久？别忘了加上去程。','同向时每小时拉开多少千米？拉开 4 千米需多久？','从相距 8 千米缩到 4 千米用了多久？请填从出发算起的时间。'],
+    errors:['到 B 只看甲。用 24 除以甲的速度。','折返后两人相向，距离每小时缩短 10 千米。','去程每小时拉开 6 − 4 千米。','回程开始于第 4 小时，距离从 8 变成 4，不能算到相遇之后。'],
+    titles:['去程看速度差','折返后位置变了','确定停止时刻','检查第二次相距 4 千米'],
+    math:['(6 − 4)t = 4　→　t = 2','24 ÷ 6 = 4　　甲的位置 = 48 − 6t','48 − 6t = 4t　→　t = 4.8','48 − 10t = 4　→　t = 4.4'],
+    after:['相距 4 千米的那条水平线与上坡交于第 2 小时。这是第一次。','从 24 千米处往回走，甲的位置要减去折返后走过的路程。','图线落到 0 时停下。两人都在距 A 点 19.2 千米处。','4.4 在 4 和 4.8 之间。若算到 5.2 小时，已超出停止时刻。'],
+    why:['甲到 B 时用了 4 小时。图上的转折点是两人相距最远的时刻。','从第 4 小时再过 0.8 小时，两人就在 19.2 千米处相遇。','去程相距 4 千米只需 2 小时。过了折返点，同一个距离还会再出现。','4.4 位于 4 和 4.8 之间。若继续算到 5.2 小时，两人早已停止，必须舍去。'],
+    counter:['折返后两人迎面靠近。此时每小时缩短 6 + 4 千米，不能再作差。','','题目说相遇时停止。超过 4.8 小时的时刻都要舍去。']
+  });
+})();

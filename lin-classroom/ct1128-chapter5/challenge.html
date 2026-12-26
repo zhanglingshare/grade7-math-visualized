@@ -984,6 +984,7 @@ function stop(){if(raf){cancelAnimationFrame(raf);raf=0}if(pRaf){cancelAnimation
 
 function render(){
   stop();
+  if(window.eq5?.show())return;
   const q=CH[qi];
   $('progress').textContent=(qi+1)+' / '+QN;
   $('phase').textContent=PHASES[stage];
@@ -1048,6 +1049,9 @@ $('play').onclick=function(){
 };
 window.addEventListener('pagehide',function(){stop();stopVoice()});
 
+</script>
+<script src="./equation-labs.js"></script>
+<script>
 (function init(){
   let qp=0;
   try{qp=parseInt(new URLSearchParams(location.search).get('q')||'0',10)||0}catch(_){}
