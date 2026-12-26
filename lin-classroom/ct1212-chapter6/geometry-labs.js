@@ -296,5 +296,51 @@ labs[6]={
    }
  }
 };
+
+// 07 · 两脚保持同一开口，针尖到笔尖的距离始终等于 AB。
+function compass(a,b){
+ const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+ const d=Math.hypot(...a.map((v,i)=>v-b[i])),k=Math.sqrt(85**2-(d/2)**2)/d;
+ const h=[x+(b[1]-a[1])*k,y-(b[0]-a[0])*k];
+ for(const [i,t] of [a,b].entries()){
+   line(h,t,W,2);line(h,lerp(h,t,.82),i?G:M,8);line(h,lerp(h,t,.77),i?'#fff2bc':W,2)
+ }
+ ellipse(...h,8,8,'#355473',W,2);dot(h,G,3)
+}
+labs[7]={
+ title:'线段比较与尺规作图',slider:'移动圆规或叠合线段',start:()=>[0,.47,.74,1,.48,.33,1][stage],end:1,
+ tabs:()=>stage===4?['按题意','等长时','更长时']:[],pauses:()=>stage<4?[.64]:stage>=5?[.5]:[],
+ questions:['不用刻度，如何复制一条一样长的线段？','张开圆规对准 A、B，再把针尖移到 C。','怎样作 CD，使它等于 AB？','开口不变，圆弧与射线交于 D。','A 与 C 重合，B 落在 C、D 之间。谁更长？','AB＝8 厘米，BC＝3 厘米，C 在直线 AB 上。AC 有多长？','直线上截取同一段长度，为什么有两个答案？'],
+ result(ok){if(ok||stage===4)change(0,1);else draw()},
+ errors:{2:'题目只允许无刻度直尺。让圆规两脚把长度带过去。',4:'对齐左端点，看右端谁走得更远。',5:'点 C 到 B 的距离固定，在 B 的左右都试一次。'},
+ paint(){
+   if(stage<4){
+     const A=[40,94],B=[152,94],P=[145,159],Q=[257,159],t=part(p,0,.64),a=lerp(A,P,t),angle=-19+38*part(p,.64,1),b=at(a,t===1?angle:-19*part(t,.52,1),112);
+     line(A,B,C,3);arrow(P,[348,159],M);
+     if(t===1)arc(P,-19,angle,112,G,false,2.5);
+     if(angle>=0){line(P,Q,T,3);dot(Q,T);txt(257,183,'D',T)}
+     for(const [q,l] of [[A,'A'],[B,'B'],[P,'C']]){dot(q,C);txt(q[0],q[1]+21,l)}
+     compass(a,b);chip(301,24,p<.05?'量取 AB':t<1?'开口不变':'以 C 为圆心',G,14,113);
+     hint(t<1?'先画射线。圆规两脚对准 A、B，平移时不要改变开口。':'针尖留在 C，笔尖划过射线。交点 D 就是另一端。')
+   }else if(stage===4){
+     const a=lerp([30,59],[64,139],p),b=[a[0]+[137,201,263][choice],a[1]];
+     line([64,139],[265,139],T,5);line(a,b,G,3);
+     for(const [q,l] of [[a,'A'],[b,'B']]){dot(q,G);txt(q[0],q[1]-20,l,G)}
+     for(const [x,l] of [[64,'C'],[265,'D']]){dot([x,139],T,3);txt(x,162,l,T)}
+     if(p===1)chip(190,37,['B 落在 C、D 之间','B 与 D 重合','B 超过 D'][choice]);
+     hint('先对齐起点，再看终点。按题意作答时请回到第一种摆法。')
+   }else{
+     const a=54,b=238,r=69,o=[b,105],q=at(o,180-360*p,r);
+     arrow([b,105],[14,105],M);arrow([b,105],[362,105],M);line([a,105],o,C,3);dim(a,b,61,'8 厘米',C);
+     arc(o,180,180-360*p,r,G);line(o,q,G,2);dot(q,G,5);
+     for(const [x,l] of [[a,'A'],[b,'B'],[b-r,'C₁'],...(p>=.5?[[b+r,'C₂']]:[])]){
+       dot([x,105],l[0]==='C'?G:C);txt(x,126,l)
+     }
+     txt(b,17,'半径 3 厘米',G,14);
+     if(show())txt(190,196,'8 − 3 ＝ 5　　　　8 ＋ 3 ＝ 11',T,16);
+     hint('以 B 为圆心画圆，只有圆与直线的交点才是 C 的候选位置。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
