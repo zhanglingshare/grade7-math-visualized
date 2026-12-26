@@ -499,4 +499,130 @@
     ],
     summary:'和为 60° 是任意内部位置都成立的。两倍关系只在 40° 和 20° 时成立，所以 ∠AOP = 80°。'
   });
+  // 20. 角度从水平向右的射线起算，逆时针为正。求的是公共角，不是公共面积。
+  const hinge=[153,199], plotX=p=>339+p*1.42,plotY=a=>203-a*2.78;
+  function overlap(p){
+    const lo=Math.max(30,p),hi=Math.min(90,p+45);
+    return {lo,hi,a:Math.max(0,hi-lo),phase:p<30?'进入':p<=45?'完全包含':p<90?'离开':p===90?'恰好相接':'分离'};
+  }
+  function board(theta,corner,r){
+    // O 为公共顶点，垂足距离 = 斜边 × cos(顶角)。
+    const d=r*Math.cos(corner*rad);
+    const foot=rayPoint(...hinge,d,theta),tip=rayPoint(...hinge,r,theta+corner);
+    const short=rayPoint(...foot,10,theta+180),last=rayPoint(...foot,10,theta+90);
+    return {foot,tip,right:[short,rayPoint(...short,10,theta+90),last]};
+  }
+  const fixed=board(30,60,132);
+  function tile(s,tone,fill){
+    return poly([hinge,s.foot,s.tip],fill,tone,2.6)
+      +line(...s.right[0],...s.right[1],tone,1.8)+line(...s.right[1],...s.right[2],tone,1.8);
+  }
+  function overlapDraw(p,ls){
+    const {lo,hi,a,phase}=overlap(p),moving=board(p,45,126);
+    const [ox,oy]=hinge;
+    let art=arcLine(ox,oy,135,0,180,'#416078',1.8)
+      +line(16,oy,290,oy,'#7391a7',2)+text(280,222,'0°',dim,18)+text(23,222,'180°',dim,18)
+      +text(153,44,'90°',blue,19)+text(280,128,'30°',blue,19);
+    for(let i=0;i<=180;i+=5)art+=line(...rayPoint(ox,oy,i%15===0?127:131,i),...rayPoint(ox,oy,135,i),'#7391a7',1.6);
+    art+=ray(ox,oy,129,30,blue,2)+ray(ox,oy,129,90,blue,2)
+      +tile(fixed,blue,'#5bbcff35')+tile(moving,green,'#3cd1af44')
+      +ray(ox,oy,133,p,green,2.6)+ray(ox,oy,133,p+45,green,2.6);
+    if(a>0)art+=pie(ox,oy,55,lo,hi,'#ffd17ea8')+arcLine(ox,oy,55,lo,hi,gold,5)
+      +ray(ox,oy,55,lo,gold,2)+ray(ox,oy,55,hi,gold,2);
+    art+=dot(ox,oy,5,white)+dot(...rayPoint(ox,oy,116,p),8,green,ink)
+      +text(153,223,'O',dim,19)
+      +text(17,260,'固定',blue,19,'start')+text(288,260,'30° 到 90°',blue,20,'end')
+      +text(17,295,'转动',green,19,'start')+text(288,295,p+'° 到 '+(p+45)+'°',green,20,'end')
+      +line(300,22,300,296,'#385967',1.4)
+      +text(432,39,'重叠角的变化',white,21);
+    for(const k of [45,15,0]){
+      art+=line(339,plotY(k),534,plotY(k),k===15?'#a4885c':'#416477',1.5,k===0?'':'4 5')
+        +text(334,plotY(k)+6,k,gold,18,'end');
+    }
+    for(const k of [0,30,45,90,135]){
+      const x=plotX(k),y=k===45?236:215;
+      art+=line(x,plotY(0),x,k===0?plotY(45):plotY(overlap(k).a),'#426177',1.5,'3 4')
+        +line(x,204,x,y-6,dim,1.3)+text(x,y+12,k,dim,18);
+    }
+    // 独立尝试只画从起点到当前位置的轨迹，讲解时再展示完整分段图。
+    const end=ls>=0?135:p;
+    for(const [l,r] of [[0,30],[30,45],[45,90],[90,135]]){
+      const u=Math.min(r,end);
+      if(u>l)art+=line(plotX(l),plotY(overlap(l).a),plotX(u),plotY(overlap(u).a),l===30?gold:green,3.5);
+    }
+    if(ls===2)for(const k of [0,75])art+=dot(plotX(k),plotY(15),7,ink,gold);
+    art+=line(plotX(p),203,plotX(p),plotY(a),gold,1.8,'3 3')+dot(plotX(p),plotY(a),7,gold,ink)
+      +text(552,210,'x',white,19)
+      +box(313,264,236,40,'#182f40',10)
+      +text(328,291,phase,green,20,'start')+text(536,291,'重叠 '+a+'°',gold,20,'end');
+    return svg('转角 '+p+' 度，公共角 '+a+' 度，'+phase,art);
+  }
+  function boardModel(h,initial){
+    const {bar,label,mark}=planeKit(h);
+    const fill1=surface(h,'#65b7ff',.32,1),fill2=surface(h,'#58d8b9',.36,1,-.04);
+    const common=surface(h,gold,.9,48,-.01);
+    const [ox,oy]=hinge;
+    function frame(color){
+      const lines=[bar(color,3),bar(color,3),bar(color,3),bar(color,2),bar(color,2)];
+      return ({foot,tip,right})=>{
+        lines[0](ox,oy,...foot);lines[1](ox,oy,...tip);lines[2](...foot,...tip);
+        lines[3](...right[0],...right[1]);lines[4](...right[1],...right[2]);
+      };
+    }
+    const moving=frame(green),spot=mark(green,8),cursor=mark(gold,7),height=bar(gold,2);
+    const m=label(green,20),value=label(gold,23),state=label(white,22);
+    bar(dim,2)(18,oy,288,oy);bar(blue,2)(ox,oy,...rayPoint(ox,oy,129,30));
+    fill1(ox,oy,[fixed.foot,fixed.tip]);frame(blue)(fixed);
+    const ray1=bar(green,2),ray2=bar(green,2);
+    mark(white,5)(ox,oy);
+    label(dim,20)('0°',282,218);label(blue,20)('90°',153,42);
+    label(blue,20)('30°',281,119);label(blue,20)('固定 30° 到 90°',154,252);
+    label(white)('重叠角的变化',431,40);
+    for(const v of [0,15,45]){
+      bar('#466276',1)(plotX(0),plotY(v),plotX(135),plotY(v));
+      label(dim,18)(String(v),318,plotY(v));
+    }
+    for(const [l,r] of [[0,30],[30,45],[45,90],[90,135]]){
+      bar(l===30?gold:green,3,.04)(plotX(l),plotY(overlap(l).a),plotX(r),plotY(overlap(r).a));
+    }
+    for(const k of [0,30,45,90,135])label(dim,18)(String(k),plotX(k),k===45?240:220);
+    return movePlane(initial,0,135,11,[30,45,75,90],p=>{
+      const {lo,hi,a,phase}=overlap(p),b=board(p,45,126);
+      fill2(ox,oy,[b.foot,b.tip]);moving(b);
+      common(ox,oy,arcPoints(ox,oy,55,lo,Math.max(lo,hi)));
+      ray1(ox,oy,...rayPoint(ox,oy,133,p));ray2(ox,oy,...rayPoint(ox,oy,133,p+45));
+      spot(...rayPoint(ox,oy,116,p));
+      height(plotX(p),plotY(0),plotX(p),plotY(a));cursor(plotX(p),plotY(a));
+      m('转动 '+p+'° 到 '+(p+45)+'°',154,285);
+      value('重叠 '+a+'°',430,291);state(phase,430,263);
+      return 'x = '+p+'°。金色表示公共角。看它的两条边分别来自哪块三角板。';
+    });
+  }
+  register(19,{
+    min:0,max:135,start:12,preview:17,watch:[38,0,75],answers:[38,0,75],ms:100,stops:[30,45,90,135],
+    snaps:[[0,'起点 0°'],[30,'30°'],[45,'45°'],[90,'90°'],[135,'135°']],
+    label:'转动绿色三角板',value:p=>'x = '+p+'°',
+    pick(u,y){
+      if(u>=331&&u<=540&&y<=222)return (u-339)/1.42;
+      if(u>299||y>208||Math.hypot(u-153,199-y)<22)return null;
+      return Math.atan2(Math.max(0,199-y),u-153)/rad;
+    },
+    draw:overlapDraw,model:boardModel,prompt:'同样重叠 15°，三角板转到了哪里？',
+    note(p,ls){
+      if(ls===2&&p===75)return '<b>90° − 75° = 15°。</b> 还要回看起点。图中 15° 的虚线与轨迹一共相交两次。';
+      if(ls===1&&p===0)return '<b>起点也算。</b> 两边是 30° 和 45°，它们相差 15°。题目允许 x 取 0°。';
+      if(ls===0&&p>=30&&p<=45)return '<b>两条边都在里面。</b> 从 30° 转到 45°，小角始终完整落在大角中，重叠达到上限。';
+      if(p<30)return '<b>拖绿点或点右图。</b> 从固定的 30° 量到转动的 '+(p+45)+'°，两条边之间就是公共角。';
+      if(p<=45)return '<b>整个小角都进来了。</b> 继续转一点，哪一条边会先从固定角里出去？';
+      if(p<90)return '<b>有一部分转出去了。</b> 这次从 '+p+'° 量到固定的 90°，重叠还剩多少？';
+      return p===90?'<b>恰好只剩一条公共射线。</b> 两边方向同为 90°，公共角已经为 0°。':'<b>已经分离。</b> 起始边越过了 90°，两角没有重叠，不能算成负数。';
+    },
+    hints:['公共角不可能超过较小的 45°。转到两条绿边都在蓝色范围内，看看能否取到上限。','别忘了题目允许从 0° 开始。先算起点时 45° 与 30° 的差。','离开时，重叠从转动的起始边量到固定的 90°。要留下 15°，起始边在哪儿？'],
+    reasons:[
+      ['只要转过的角是 15°，两块三角板的公共角也一定是 15°。','转过 15° 时，活动角的末边已经到了 60°。从 30° 到 60° 还有多少度？'],
+      ['进入时重叠为 x + 15°，完全包含时为 45°，离开时为 90° − x，分离后为 0°。',''],
+      ['两角之差为 15°，所以只要两角相交，重叠就一直是 15°。','让 45° 的角全部进入固定角。这时重叠是整个小角，跟两角的差不同。']
+    ],
+    summary:'最大值在 30° 到 45° 之间都能取到。15° 出现两次，起点 x = 0° 和离开时 x = 75°。'
+  });
 })();
