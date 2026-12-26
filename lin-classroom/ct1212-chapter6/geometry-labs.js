@@ -703,5 +703,44 @@ labs[15]={
    }
  }
 };
+
+// 16 · 余角和补角共用同一条活动射线，长度条共用同一把标尺。
+function angleDMS(m){return Math.floor(m/60)+'°'+(m%60?String(m%60).padStart(2,'0')+'′':'')}
+labs[16]={
+ title:'余角与补角',slider:'改变角度或核对等式',
+ tabs:()=>stage>=5?['试 40°','试 50°','试 60°']:[],
+ start:()=>stage>=5?[.25,.5,.75][choice]:stage===1 ? .34:stage===4 ? .27:1,
+ tab:()=>stage===6?1:0,end:1,
+ questions:['一个角是 37°。它的余角、补角依次是多少度？','两处蓝色角同步变化。两块剩余部分相差多少度？','37° 先补到直角，再补到平角。分别还差几度？','把相同的角分别从 90° 和 180° 中拿走。','70°39′ 的余角和补角各是多少？','一个角的补角比它的余角的 3 倍多 10°。这个角是多少度？','把候选角代回题目，哪一次两条恰好等长？'],
+ errors:{2:'题目先问余角，再问补角。先凑成 90°，再凑成 180°。',4:'借来的 1° 是 60′。要算 60′ 减 39′，度数也要减 1。',5:'“多 10°”加在余角的三倍之后。比较两条色带的末端。'},
+ pauses:()=>stage>=5?[.25,.5,.75]:stage===4?[.5]:[],
+ result(ok,opt){if(stage>=5)change(ok?1:opt==='40°'?0:2);else if(ok)change(0,1);else draw()},
+ paint(){
+   if(stage>=5){
+     const a=Math.round(30+p*40),y=90-a,b=180-a,r=3*y+10,k=1.67;
+     $('geoTabs').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(a===40+i*10)));
+     chip(190,20,'原角 '+a+'°　余角 '+y+'°',C,15,194);
+     txt(27,57,'补角 ＝ '+b+'°',T,15,'start');rect(27,74,b*k,20,T,'none',4);
+     txt(27,119,'3 × '+y+'° ＋ 10° ＝ '+r+'°',G,15,'start');
+     for(let i=0;i<3;i++)rect(27+i*k*y,136,k*y,20,G,D,3);
+     rect(27+3*k*y,136,10*k,20,R,'none',3);line([27+k*b,68],[27+k*b,165],W,1.5,'4 4');
+     chip(190,191,b===r?'两端对齐，等式成立':'还差 '+Math.abs(b-r)+'°',b===r?T:W,15,224);
+     hint('每块金色代表一个余角，粉色是额外的 10°。比较末端能否对齐。')
+   }else{
+     const m=stage===4?4239:stage===1?60*Math.round(5+p*80):2220,a=m/60;
+     const reveal=stage===1||show()||stage===4&&p===1;
+     for(const [i,total] of [90,180].entries()){
+       const o=i?[278,128]:[57,128],col=i?T:G;
+       arc(o,0,a,67,C,true);arc(o,a,mix(a,total,stage===1?1:p),67,col,true);
+       for(const t of [0,total])line(o,at(o,t,87),W,2.4);
+       line(o,at(o,a,85),C,3);dot(o,W,3.5);
+       txt(i?279:98,19,i?'平角　180°':'直角　90°',W,15);
+       txt(i?279:100,152,(i?'补角　':'余角　')+(reveal?angleDMS(60*total-m):'？'),col,15)
+     }
+     chip(190,190,stage===4&&p>=.5?'借 1° 后，60′ − 39′ ＝ 21′':'蓝色原角　'+angleDMS(m),C,14,245);
+     hint(stage===4?'先把 90° 和 180° 分别写成 89°60′ 和 179°60′。':'金色和蓝色凑成直角。绿色和同样的蓝色凑成平角。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
