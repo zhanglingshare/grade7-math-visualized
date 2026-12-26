@@ -22,6 +22,81 @@
 </style><style>#voice{display:none!important}</style>
 <script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
 <style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
+<style>
+/* 6.1.1 第一关 */
+main:has(.solid-lab:not([hidden])){max-width:920px;padding-top:6px}
+main:has(.solid-lab:not([hidden]))>header{display:none}
+.solid-lab .row button,.solid-lab .controls button{min-height:41px}
+.solid-lab .row{margin-bottom:5px}
+.solid-lab .tag{color:#b8d7e4}
+.solid-lab #phase{display:inline;color:#f5cb84;font-weight:700}
+.solid-lab h2{display:inline;margin-left:12px;font-size:15px}
+.solid-lab .problem{font-size:clamp(15px,1.6vw,18px);font-weight:600;line-height:1.5}
+.solid-lab .scene{background:radial-gradient(ellipse at 48% 46%,#143953,#071627 79%);border-color:#45677d}
+.solid-lab #drawing{position:relative;isolation:isolate}
+.solid-lab #drawing:before{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(#9cdef909 1px,transparent 1px),linear-gradient(90deg,#9cdef909 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(transparent,#000 24%,#000 74%,transparent);z-index:-1}
+.solid-lab canvas{width:100%;height:clamp(178px,32svh,325px);display:block;cursor:grab;touch-action:pan-y}
+.solid-lab canvas:active{cursor:grabbing}
+.solid-lab .controls{background:#081826a3;border-top:1px solid #729bb733}
+.solid-lab #range{height:34px;accent-color:#81e6e3}
+.solid-lab #play{color:#acfcf0;background:#153d4a;border-color:#387d87;min-width:78px}
+.solid-lab #solidHint{font-size:clamp(13px,1.6vw,16px);color:#e1f1ff;text-align:center;padding:2px 6px 10px;line-height:1.5}
+#solidTools{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px 0}
+#solidTools button{min-height:42px;min-width:42px;padding:6px 13px;border-radius:9px;background:#122a40;font-size:14px}
+#solidTools button[aria-pressed=true]{background:#99f2e5;color:#072839;border-color:#a0fff5;font-weight:bold}
+#solidTools output{min-width:48px;text-align:center;font-size:14px;color:#ffe1a1}
+#solidTools .adjustN{display:flex;align-items:center;gap:4px;margin-left:20px}
+.solid-lab .teacher{padding:6px 0}
+.solid-lab .teacher img{height:49px;width:40px}
+.solid-lab .teacher p{line-height:1.46}
+.solid-lab .formula{font-size:16px;padding:6px 10px}
+.solid-lab .status{font-size:14px;margin:4px 0;line-height:1.5;min-height:0}
+.solid-lab .status:empty{display:none}
+.solid-lab .bottom{margin:7px 0 0}
+.solid-lab .choices button{font-size:15px;padding:8px 6px;font-variant-numeric:tabular-nums}
+.solid-lab .choices.long button{line-height:1.5}
+.solid-lab .choices.long span{display:inline-block;white-space:nowrap}
+.solid-lab .choices.long span+span:before{content:"，"}
+@media(max-width:600px){
+.solid-lab canvas{height:clamp(175px,29svh,280px)}
+.solid-lab canvas[data-view="all"]{height:clamp(154px,47vw,232px)}
+.solid-lab .problem{font-size:14px;padding:7px 9px}
+.solid-lab .teacher p{font-size:13px}
+.solid-lab h2{font-size:14px}
+.solid-lab .choices.long span{display:block}
+.solid-lab .choices.long span+span:before{content:none}
+.solid-lab .choices.long button{padding:5px 1px;font-size:14px;min-width:0}
+.solid-lab .formula{font-size:14px}
+#solidTools{gap:4px}
+#solidTools button{padding:5px 7px;font-size:13px}
+#solidTools .adjustN{margin-left:auto;gap:1px}
+#solidTools output{min-width:40px;font-size:13px}
+}
+@media(max-width:355px){#solidTools button{min-width:36px;padding:5px}#solidTools{gap:2px}.solid-lab h2{font-size:13px;margin-left:5px}.solid-lab .choices.long button{font-size:13px}}
+@media(max-height:510px) and (min-width:600px){
+.solid-lab{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 10px;align-content:start}
+.solid-lab .row,.solid-lab .track{grid-column:1/-1;margin:0}
+.solid-lab .scene{grid-column:1;grid-row:3/12;align-self:start}
+.solid-lab h2,.solid-lab .teacher img{display:none}
+.solid-lab .problem,.solid-lab .teacher,.solid-lab .bottom{margin:0;padding:3px}
+.solid-lab .problem,.solid-lab .teacher p,.solid-lab .choices button{font-size:12px}
+.solid-lab canvas{height:clamp(140px,47svh,220px)}
+.solid-lab #solidHint{font-size:12px;padding-bottom:4px}
+.solid-lab .choices.long span{display:block}
+.solid-lab .choices.long span+span:before{content:none}
+.solid-lab .choices.long button{padding:3px;min-width:0}
+}
+@media(max-width:600px) and (min-height:511px){
+.solid-lab canvas[data-view="all"]{height:clamp(244px,39svh,384px)}
+.solid-lab canvas[data-view="pair"]{height:clamp(210px,34svh,324px)}
+}
+@media(max-height:510px) and (min-width:600px){
+.solid-lab canvas{height:clamp(135px,43svh,194px)}
+.solid-lab .formula{font-size:13px;padding:4px 6px}
+.solid-lab .scene:has(.formula:not([hidden])) canvas{height:clamp(128px,37svh,175px)}
+.solid-lab canvas[data-view="all"]{height:clamp(150px,53svh,250px)}
+}
+</style>
 </head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><a class="ch6-3d-cta" href="../ct1217-chapter6-3d/index.html" aria-label="打开第六章3D互动实验室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>3D 实验室</span></a><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="图形变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button><button id="expert" hidden>高手解法</button></div></section></main><div class="modal" id="modal" hidden><article><button id="close">‹ 返回林老师</button><h1>高手思路</h1><div class="scene" id="expertDrawing"></div><p id="expertText"></p><button id="expertVoice">听讲解</button></article></div><script>/* audio-shim-v3 */
 (function(){
  try{
@@ -257,8 +332,248 @@ try{sessionStorage.removeItem('lin6-form-muted')}catch(_){}
 const phases=["01 读懂题意","02 看懂变化","03 基础 · 自己判断","04 讲清讲透","05 中级 · 换个条件","06 优秀 · 再来一题","07 回顾"];
 function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
 function say(t,force=false){stopVoice();if(!voice&&!force)return;if(!("speechSynthesis"in window))return;t=t.replace(/\|([^|]*)\|/g,function(m,inner){return inner+"的绝对值"});utterance=new SpeechSynthesisUtterance(t.replaceAll("∠","角").replaceAll("°","度").replaceAll("′","分").replaceAll("″","秒").replaceAll("＝","等于").replaceAll("＋","加").replaceAll("－","减").replaceAll("÷","除以").replaceAll("⇒","，得到").replaceAll("↔","与").replaceAll("→","，形成"));utterance.lang="zh-CN";utterance.rate=.84;const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("zh"));if(v.length)utterance.voice=v.find(x=>/Ting|Xiaoxiao|女|Female/i.test(x.name))||v[0];speechSynthesis.speak(utterance)}
-function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="播放变化"}
-function draw(){const l=L[idx];const k=(stage>=5&&l[19])?l[19]:l[2];$("drawing").innerHTML=diagram(k,p,stage,stage>=4);$("range").value=Math.round(p*100)}
+function stop(){solidLab.stopAuto();cancelAnimationFrame(raf);raf=0;$("play").textContent="播放变化"}
+// 6.1.1 · 只挂在同步训练第一关，沿用原题、录音和进度。
+const solidLab=(()=>{
+ const tau=2*Math.PI, cyan='#79e6ff',gold='#ffd383',mint='#7ef1c1',white='#edf8ff';
+ const names=['① 圆柱','② 三角形','③ 圆锥','④ 线段','⑤ 球'];
+ let canvas,ctx,w,h,n,mode,drag,focus=-1,autoTimer,targets=[];
+ const font='"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+ function label(t,x,y,size,color=white,bold=600){
+   ctx.fillStyle=color;ctx.font=bold+' '+size+'px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);
+ }
+ function path(pts,fill,ink,width=1,dash=[]){
+   ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+   if(ink){ctx.setLineDash(dash);ctx.lineWidth=width;ctx.strokeStyle=ink;ctx.stroke();ctx.setLineDash([])}
+ }
+ function oval(x,y,a,b,fill,stroke,line=1){
+   ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,tau);
+   if(fill){ctx.fillStyle=fill;ctx.fill()}
+   if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke()}
+ }
+ function tint(g,colors){colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+ function shine(r,colors,x=0,y=0){
+   return tint(ctx.createRadialGradient(x-r*.39,y-r*.5,0,x,y,r),colors)
+ }
+ // 正交投影。三角形、线段绕竖轴转动。柱和锥的投影轮廓由底圆的切线确定。
+ function shape(i,x,y,r,a,b){
+   const c=Math.cos(b),s=Math.sin(b),u=Math.cos(a),v=Math.sin(a);
+   ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+   const stroke=1.35/r;
+   oval(0,1.22,1.25,.18,tint(ctx.createRadialGradient(0,1.22,0,0,1.22,1.23),['#020817aa','#03102200']));
+   if(i===0){
+     const k=.77,d=.87*c;
+     const body=tint(ctx.createLinearGradient(-k,0,k,0),['#1475b2','#74e1fc','#32b8e7','#167cb9','#0e467e','#288ec1']);
+     ctx.beginPath();ctx.moveTo(-k,-d);ctx.lineTo(k,-d);ctx.lineTo(k,d);
+     ctx.ellipse(0,d,k,k*s,0,0,Math.PI);ctx.closePath();ctx.fillStyle=body;ctx.fill();
+     ctx.lineWidth=stroke;ctx.strokeStyle='#94ecff';ctx.stroke();
+     oval(0,-d,k,k*s,tint(ctx.createLinearGradient(0,-d-k*s,0,-d+k*s),['#65ceee','#c7faff']),white,stroke);
+     path([[v*k,-d+s*k*u],[v*k,d+s*k*u]],null,'#e4ffffb0',stroke,[.08,.08]);
+   }else if(i===1){
+     const points=[[-u,.91*c-v*s],[0,-1.12*c],[u,.91*c+v*s]];
+     path(points,tint(ctx.createLinearGradient(-1,-1,1,1),['#e7caff','#a885f9','#5a3ab8']),'#ebd8ff',stroke*1.4);
+   }else if(i===2){
+     const top=-1.12*c,base=.91*c,q=s/(base-top),dx=Math.sqrt(1-q*q);
+     // 切点位于椭圆中心上方，沿前弧连接。
+     const phi=Math.asin(q);
+     const body=tint(ctx.createLinearGradient(-.88,.5,.92,.12),['#e18b32','#ffe8a0','#ffca65','#e88c2d','#a4491c']);
+     ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(dx,base-q*s);ctx.ellipse(0,base,1,s,0,-phi,Math.PI+phi);ctx.closePath();
+     ctx.fillStyle=body;ctx.fill();ctx.strokeStyle='#ffe4a4';ctx.lineWidth=stroke;ctx.stroke();
+     if(s>.01){ctx.beginPath();ctx.ellipse(0,base,1,s,0,Math.PI+phi,tau-phi);ctx.setLineDash([.09,.07]);ctx.strokeStyle='#893e1aaa';ctx.stroke();ctx.setLineDash([])}
+     path([[0,top],[v,base+u*s]],null,'#fff8db99',stroke);
+   }else if(i===3){
+     const ends=[[-u,-.48*c-v*s],[u,.48*c+v*s]];
+     path(ends,null,'#ff9fbc',2.7/r);ends.forEach(([xx,yy])=>oval(xx,yy,3.2/r,3.2/r,'#ffe3ed'));
+   }else{
+     oval(0,0,1,1,shine(1,['#e6fff6','#77f5cc','#24caa8','#078177','#074753']),'#7df7d4',stroke);
+     const meridian=[];
+     for(let j=0;j<=50;j++){const t=j*Math.PI/50,depth=Math.sin(t)*u*c+Math.cos(t)*s;
+       if(depth>=0)meridian.push([Math.sin(t)*v, -Math.cos(t)*c+Math.sin(t)*u*s])}
+     path(meridian,null,'#d7fff672',stroke,[.09,.075]);
+   }
+   ctx.restore();
+ }
+ function gallery(){
+   const pair=stage===1,ids=pair?[1,2]:[0,1,2,3,4],stack=!pair&&matchMedia('(max-width:600px) and (min-height:511px)').matches;
+   const solved=stage===3||answered;
+   const cell=w/(stack?3:ids.length),row=stack?(h-(solved?0:18))/2:h;
+   const r=Math.min(cell*.38,row*(stack ? .289:.265)),size=Math.max(12,Math.min(18,w*.036));
+   targets=[];
+   ids.forEach((i,j)=>{
+     const lower=stack&&j>=3;
+     const x=cell*(j+.5-(lower?2.5:0)),top=stack?(solved?0:18)+(lower?row:0):0;
+     const y=top+row*(stack ? .47:.455),color=[cyan,'#ccb4ff',gold,'#ffb4cb',mint][i];
+     targets.push({x,y,i});
+     if(j&&!(stack&&j===3))path([[x-cell/2,top+24],[x-cell/2,top+row-14]],null,'#a8dfff19');
+     if(i===focus||solved)oval(x,y,cell*.5,row*.48,tint(ctx.createRadialGradient(x,y,0,x,y,cell*.52),[color+'24',color+'00']));
+     shape(i,x,y,r,p*Math.PI/2,pair ? .28*Math.sin(p*Math.PI/2):.24);
+     label(names[i],x,y+r*1.31+size,size,color);
+     if(solved)label([1,3].includes(i)?'平面':'立体',x,top+row*.085+2,size-1,white);
+   });
+   if(stage!==3&&!answered)label(p===1?'侧面观察':p===0?'正面观察':'转动观察',w/2,16,13,'#afcfe4',500);
+   $('solidHint').textContent=pair?(p<.99?'三角形和圆锥，正面看轮廓一样。转到侧面呢？':'三角形侧面只剩一条线，圆锥仍然占着空间。'):
+     stage===3||answered?'能把一个图形完全放进一个平面，它就是平面图形。':
+     focus>=0?['圆柱有两个圆形底面，中间连着曲面。','三角形有三条边。转到侧面，再看它的宽度。','圆锥有一个圆形底面，曲面收在一个顶点。','线段有两个端点。转过来，它也没有厚度。','从任何方向看球，外轮廓都是圆。'][focus]:
+     '点图形看特点，左右拖动换个角度。';
+ }
+ // 正棱柱的两圈点共用同一组角度。按面朝向决定可见性，背面的棱用虚线。
+ function prism(){
+   const x=w*.272,y=h*.51,r=Math.min(w*.205,h*.37),angle=p*tau+.31,k=.46;
+   const top=[],bottom=[],front=[],size=Math.max(13,Math.min(19,w*.036));
+   for(let j=0;j<n;j++){
+     const a=angle+j*tau/n,dx=x+Math.cos(a)*r,dy=y+Math.sin(a)*r*k;
+     top.push([dx,dy-r*.76]);bottom.push([dx,dy+r*.76]);
+     front.push(Math.sin(a+Math.PI/n)>0)
+   }
+   const sides=Array.from({length:n},(_,j)=>[top[j],top[(j+1)%n],bottom[(j+1)%n],bottom[j]]);
+   const dots=(j)=>front[j]||front[(j+n-1)%n];
+   const z=mode===0,edge=mode===1;
+   oval(x,y+r*1.07,r*1.2,r*.24,tint(ctx.createRadialGradient(x,y+r*1.07,0,x,y+r*1.07,r*1.2),['#00091fcc','#06122500']));
+   path(bottom,mint+(z?'57':'15'));
+   for(let pass=0;pass<2;pass++)sides.forEach((quad,j)=>{
+     if(+front[j]!==pass)return;
+     const g=ctx.createLinearGradient(...quad[0],...quad[2]);
+     const bright=Math.round(55+24*Math.cos(angle+(j+.5)*tau/n));
+     const a=pass?(z ? .83:.31):.08;
+     g.addColorStop(0,'hsla(199,86%,'+bright+'%,'+a+')');g.addColorStop(1,'hsla(216,78%,34%,'+a+')');
+     path(quad,g);
+   });
+   path(top,tint(ctx.createLinearGradient(x-r,y-r,x+r,y-r*.4),[gold+(z?'ff':'88'),z?'#ca7638':'#cc743522']));
+   for(let pass=0;pass<2;pass++)for(let j=0;j<n;j++){
+     const next=(j+1)%n;
+     function segment(a,b,seen,col){
+       if(+seen!==pass)return;
+       path([a,b],null,edge?col:seen?'#c1e5ffbd':'#a5dcf98a',edge?(seen?3:2):1.35,seen?[]:[4,4]);
+     }
+     segment(top[j],top[next],true,gold);
+     segment(bottom[j],bottom[next],front[j],mint);
+     segment(top[j],bottom[j],dots(j),cyan);
+   }
+   if(mode===2)for(const [pts,col] of [[bottom,mint],[top,gold]]){
+     const a=Math.min(7,Math.max(3,Math.min(r*.073,r*1.28/n)));
+     pts.forEach(([xx,yy],j)=>oval(xx,yy,a,a,pts===top||dots(j)?col:'#10293e',pts===top||dots(j)?'#10293e':col,1.8))
+   }
+   const numeral=['','一','二','三','四','五','六','七','八','九','十','十一','十二'][n];
+   const parts=[
+     [['上底面',1,gold],['下底面',1,mint],['侧面',n,cyan]],
+     [['上底的棱',n,gold],['下底的棱',n,mint],['侧棱',n,cyan]],
+     [['上底顶点',n,gold],['下底顶点',n,mint]]
+   ][mode];
+   const left=w*.555,right=w*.93,mid=(left+right)/2;
+   const show=answered||stage===6;
+   if(stage===6)$('formula').textContent='顶点 '+(2*n)+' 个　棱 '+(3*n)+' 条　面 '+(n+2)+' 个';
+   label(stage===5&&!answered?'试拼'+numeral+'棱柱':numeral+'棱柱',mid,h*.145,Math.min(w*.053,size+1),white);
+   parts.forEach(([name,num,col],j)=>{
+     const yy=h*(.34+.162*j);
+     oval(left,yy,4,4,col);
+     ctx.textAlign='left';ctx.font='500 '+size+'px '+font;ctx.fillStyle=white;ctx.fillText(name,left+11,yy);
+     label(show||stage===5&&mode===2?String(num):'？',right,yy,size+1,col)
+   });
+   path([[left,h*.77],[right+4,h*.77]],null,'#50758b');
+   label(show||stage===5&&mode===2?parts.map(a=>a[1]).join(' + ')+' = '+parts.reduce((v,a)=>v+a[1],0):mode===2?'两层各有几个？':mode===1?'别漏掉背面的棱':'两个底面加侧面',mid,h*.88,size,show?mint:gold);
+   $('solidHint').textContent=stage===5&&!answered?(n===10?'刚好 20 个顶点！再看看棱和面各有多少。':n>10?'超过 20 个顶点了。减一条底边试试。':'点 ＋ 改变底边数，试着凑齐 20 个顶点。'):
+     stage===5?['上、下两个底面，外加十个侧面。','每层十条棱，还有十条连接上下的侧棱。','20 个顶点分成两层，每层正好 10 个。'][mode]:
+     stage===6?['底面总有两个。底面每多一条边，就多一个侧面。','底面每多一条边，上下各多一条棱，还多一条侧棱。','上下底面一一对应。底面多一个顶点，整个棱柱多两个。'][mode]:
+     ['先找两个三角形，再转一圈数侧面。','沿着上底、下底各走一圈，再数连接它们的侧棱。','上面一个点，下面就有一个点。空心点在背面。'][mode];
+ }
+ function draw(){
+   if(!canvas||idx!==0||$('lesson').hidden)return;
+   w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;
+   const d=Math.min(3,window.devicePixelRatio||1);
+   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin=ctx.lineCap='round';
+   if(stage<4)gallery();else prism();
+   $('range').value=Math.round(p*100);
+   $('range').setAttribute('aria-valuetext',Math.round(p*(stage<4?90:360))+'度');
+ }
+ function stopAuto(){clearTimeout(autoTimer)}
+ function halt(){stopAuto();stop()}
+ function tools(){
+   const tray=$('solidTools');
+   if(stage<4)return;
+   if(!tray.firstChild){
+     tray.innerHTML=['面','棱','顶点'].map((v,j)=>'<button data-part="'+j+'">看'+v+'</button>').join('')+
+       (stage===4?'':'<span class="adjustN"><button aria-label="减少底边数" data-by="-1">−</button><output id="solidN"></output><button aria-label="增加底边数" data-by="1">＋</button></span>');
+     tray.onclick=e=>{
+       const b=e.target.closest('button');if(!b)return;
+       halt();
+       if(b.hasAttribute('data-by')){n=Math.max(3,Math.min(12,n+Number(b.dataset.by)));if(stage===5)mode=2}
+       else mode=Number(b.dataset.part);
+       tools();draw()
+     }
+   }
+   tray.querySelectorAll('[data-part]').forEach((b,j)=>b.setAttribute('aria-pressed',String(mode===j)));
+   if($('solidN')){
+     $('solidN').textContent=n+' 边';
+     tray.querySelectorAll('[data-by]').forEach(b=>b.disabled=stage===5&&answered||n===3&&b.dataset.by==='-1'||n===12&&b.dataset.by==='1')
+   }
+ }
+ function reset(){
+   halt();p=stage===1?0:stage===3?1:stage<4 ? .3:stage===4 ? .05:.13;focus=-1;
+   n=stage===4?3:stage===5&&!answered?6:10;mode=stage===4?0:2;
+   tools();draw()
+ }
+ function mount(){
+   $('drawing').innerHTML='<div id="solidTools"'+(stage<4?' hidden':'')+'></div><canvas id="solidCanvas" role="img"></canvas><div id="solidHint"></div>';
+   canvas=$('solidCanvas');ctx=canvas.getContext('2d');drag=null;
+   canvas.dataset.view=stage===1?'pair':stage<4?'all':'prism';
+   canvas.setAttribute('aria-label',stage<4?(stage===1?'三角形与圆锥的对比':'圆柱、三角形、圆锥、线段和球'):'可旋转的棱柱，虚线表示被遮挡的棱');
+   $('range').setAttribute('aria-label','转动图形');
+   canvas.onpointerdown=e=>{
+     if(!e.isPrimary)return;
+     halt();canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,start:p,id:e.pointerId};
+   };
+   canvas.onpointermove=e=>{
+     if(!drag||e.pointerId!==drag.id)return;
+     let v=drag.start+(e.clientX-drag.x)/Math.min(w*.72,380);
+     p=stage<4?Math.min(1,Math.max(0,v)):((v%1)+1)%1;draw()
+   };
+   canvas.onpointerup=e=>{
+     if(drag&&Math.abs(e.clientX-drag.x)<6&&stage<4&&stage!==1){
+       const rect=canvas.getBoundingClientRect();
+       const dist=t=>Math.hypot(e.clientX-rect.left-t.x,e.clientY-rect.top-t.y);
+       focus=targets.reduce((a,b)=>dist(a)<dist(b)?a:b).i;draw()
+     }
+     drag=null
+   };
+   canvas.onpointercancel=()=>drag=null;
+   reset();
+   if(stage===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)autoTimer=setTimeout(play,1200)
+ }
+ function play(){
+   stopAuto();if(raf){stop();return}
+   const startTime=performance.now(),from=p>.985?0:p;
+   $('play').textContent='暂停';
+   function tick(t){
+     p=Math.min(1,from+Math.max(0,t-startTime)/(stage<4?3500:9000));draw();
+     if(p>=1)stop();else raf=requestAnimationFrame(tick)
+   }
+   raf=requestAnimationFrame(tick)
+ }
+ function result(ok,option){
+   if(ok){
+     halt();focus=-1;
+     if(stage===5){n=10;mode=2;tools()}
+     draw();return
+   }
+   if(stage===2){
+     focus=1;$('status').textContent='你选的组里有②三角形。把滑杆拖到最右边，看它和圆锥有什么不同。';
+   }else if(stage===4){
+     mode=option.startsWith('4')?0:1;
+     $('status').textContent=mode===0?'两个三角形都是底面。再转一圈，每条底边连着一个侧面。':'两圈底边之外，连接上下顶点的线段也是棱。看蓝色的线。';
+     tools()
+   }else{
+     mode=2;if(option.startsWith('十棱')){n=10;mode=1}tools();
+     $('status').textContent=option.startsWith('二十')?'20 个顶点分属两层。一个底面能分到几个？':'底面边数对了。切到“看棱”和“看面”，检查侧棱和两个底面。'
+   }
+   draw()
+ }
+ window.addEventListener('resize',draw);
+ return {mount,draw,reset,play,result,stopAuto}
+})();
+
+function draw(){if(idx===0){solidLab.draw();return}const l=L[idx];const k=(stage>=5&&l[19])?l[19]:l[2];$("drawing").innerHTML=diagram(k,p,stage,stage>=4);$("range").value=Math.round(p*100)}
 function updateFormProgress(){
  try{
    var views=$("viewsLesson");
@@ -319,12 +634,26 @@ function home(){
  $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){idx=+b.dataset.i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
 }
 function textFor(l){return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚图形关系，再选答案。",l[5]+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
-function render(){stop();answered=false;try{localStorage.setItem("lin6-last-v1",JSON.stringify({i:idx,s:stage,t:Date.now()}))}catch(e){}const l=L[idx];
+function render(){stop();answered=false;
+$("lesson").classList.toggle("solid-lab",idx===0);
+$("choices").classList.toggle("long",idx===0&&stage>=4);
+if(idx!==0){$("range").setAttribute("aria-label","图形变化");$("range").removeAttribute("aria-valuetext")}
+try{localStorage.setItem("lin6-last-v1",JSON.stringify({i:idx,s:stage,t:Date.now()}))}catch(e){}const l=L[idx];
 $("name").textContent=l[0]+"　"+l[1]+" · 教材"+l[18]+"页";
 $("phase").textContent=phases[stage];
 $("progress").textContent=(idx-start+1)+" / "+(end-start);
 $("bar").style.width=((stage+1)/7*100)+"%";
 $("problem").textContent=stage===4?l[9]:(stage>=5?l[13]:l[3]);
+if(idx===0){
+ $("name").textContent="6.1.1　认识几何体";
+ $("problem").textContent=[
+   "下面五个图形，哪些是立体图形？",
+   "正面看都像三角形，怎样分清它们？",
+   "哪一组全是立体图形？",
+   "你能把整个图形放进同一个平面吗？",l[9],l[13],
+   "换个底面，顶点、棱和面会怎样变化？"
+ ][stage];
+}
 $("formula").hidden=!(stage===3||stage===6);
 $("formula").textContent=stage===3?l[6]:l[17];
 $("speech").textContent=textFor(l);
@@ -338,29 +667,34 @@ if(stage===2||stage===4||stage===5){
   const answer=stage===2?l[7]:stage===4?l[10]:l[14];
   const optStr=stage===2?l[8]:stage===4?l[11]:l[15];
   const explain=stage===2?"":stage===4?l[12]:l[16];
-  for(const option of optStr.split("|")){
+  const options=optStr.split("|");
+  if(idx===0)options.splice(stage===2?1:stage===4?2:0,0,options.shift());
+  for(const option of options){
     const b=document.createElement("button");
     b.textContent=option;
+    if(idx===0&&stage>=4)b.replaceChildren(...option.split("，").map(t=>{let part=document.createElement("span");part.textContent=t;return part}));
     b.onclick=()=>{
       if(answered)return;
       if(option===answer){
         answered=true;b.classList.add("correct");
+        if(idx===0)solidLab.result(true,option);
         $("status").textContent="答对了！"+(explain||"接着说清楚为什么。");
         $("next").disabled=false;$("next").textContent="继续";
         say("答对了。"+(explain||"接着，我们看看为什么。"));
       }else{
         b.classList.add("wrong");
         $("status").textContent="再读一遍条件，特别留意位置和总量。";
+        if(idx===0)solidLab.result(false,option);
         say("再看看图形，别着急。");
       }
     };
     $("choices").appendChild(b);
   }
 }
-draw();say(textFor(l));}
+if(idx===0){solidLab.mount();window.scrollTo(0,0)}else draw();say(textFor(l));}
 
 $("avatar").src=portrait;$("mode").textContent="几何 · 17关";$("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin6-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};$("back").onclick=home;$("replay").onclick=()=>say(textFor(L[idx]),true);$("prev").onclick=()=>{if(stage>0){stage--;render()}};$("next").onclick=()=>{if(stage===2||stage===4||stage===5){if(!answered)return}if(stage<6){stage++;if(stage===3){const target={segment:5/12,position:.75,angle:.5,clock:1,sumangle:33/100,complement:27/70,motion:4/9,rotate:.5,fold:35/110,net:1,sweep:1};if(target[L[idx][2]]!==undefined)p=target[L[idx][2]]}if(stage===4){const target2={cube:.12,net:1,sweep:.66,lines:.2,segment:8/12,mid:.2,position:.15,angle:.25,clock:10/80,sumangle:47/100,bisect:.3,complement:15/70,motion:0,rotate:0,invariant:.4,fold:45/110};p=target2[L[idx][2]]??initial[idx]}if(stage===5){const k3=L[idx][19]||L[idx][2];const target3={motion:0,rotate:0,invariant:.4,position:.75};p=target3[k3]??initial[idx]}render()}else{try{const d=JSON.parse(localStorage.getItem("lin6-done-v2")||"{}");d[idx]=true;localStorage.setItem("lin6-done-v2",JSON.stringify(d))}catch{}if(idx+1<end){idx++;stage=0;p=initial[idx];render()}else home()}};
-$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};$("reset").onclick=()=>{stop();p=initial[idx];draw()};$("play").onclick=()=>{if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p,critical=["motion","rotate"].includes(L[idx][2])?2/3:null;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);if(stage===1&&critical!==null&&from<critical-.001&&p>=critical){p=critical;draw();stop();$("status").textContent="关键位置：重合了。想一想，继续运动后会发生什么？";say("峰玮，注意，现在它们重合了。先想一想，再按播放继续观察。");return}draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};$("reset").onclick=()=>{if(idx===0)return solidLab.reset();stop();p=initial[idx];draw()};$("play").onclick=()=>{if(idx===0)return solidLab.play();if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p,critical=["motion","rotate"].includes(L[idx][2])?2/3:null;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);if(stage===1&&critical!==null&&from<critical-.001&&p>=critical){p=critical;draw();stop();$("status").textContent="关键位置：重合了。想一想，继续运动后会发生什么？";say("峰玮，注意，现在它们重合了。先想一想，再按播放继续观察。");return}draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
 $("expert").onclick=()=>{stop();stopVoice();const capIndex=idx-SYNC_END;$("modal").hidden=false;$("expertDrawing").innerHTML=diagram(L[idx][2],expertP[capIndex],3,false);$("expertText").textContent=expertText[capIndex];say(expertText[capIndex])};$("expertVoice").onclick=()=>say(expertText[idx-SYNC_END],true);$("close").onclick=()=>{$("modal").hidden=true;stopVoice()};window.addEventListener("pagehide",()=>{stop();stopVoice()});home();
 /* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
 (function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
