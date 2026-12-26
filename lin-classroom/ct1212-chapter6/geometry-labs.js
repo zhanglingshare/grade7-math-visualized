@@ -433,5 +433,55 @@ labs[9]={
    }
  }
 };
+
+// 10 · 同时画出位置和间距，在折线上的两次交点处核对时间。
+function distancePlot(t,endTime,meet,goal,rate,unit){
+ const X=a=>44+292*a/endTime,Y=d=>184-78*d/(rate*meet);
+ const d=Math.abs(meet-t)*rate;
+ line([44,98],[44,184],M);line([44,184],[342,184],M);
+ line([44,Y(goal)],[336,Y(goal)],G,1.5,'4 4');txt(23,Y(goal),goal+unit,G,12);
+ const pts=[[44,Y(rate*meet)]];
+ if(t>=meet)pts.push([X(meet),184]);pts.push([X(t),Y(d)]);curve(pts,T,3.5);
+ for(const u of [meet-goal/rate,meet,meet+goal/rate]){
+   if(t+1e-6<u)continue;
+   const v=Y(Math.abs(meet-u)*rate);line([X(u),v],[X(u),184],G,1.3,'4 3');dot([X(u),v],G);
+   txt(X(u),200,u,G,13)
+ }
+ dot([X(t),Y(d)],T,5);txt(43,200,'0',M,13);txt(357,200,'秒',M,13)
+}
+labs[10]={
+ title:'线段的中点',slider:'移动分点或改变时间',speed:()=>stage>=5?9000:5000,
+ start:()=>stage>=5?(stage===6?1:0):stage===1 ? .28:.5,
+ pauses:()=>stage>=5?[4/9,6/9,8/9]:[.5],end:()=>stage>=5?1:.5,
+ questions:['AB＝20 厘米。M 在正中间，AM 多长？','移动分点，什么时候两段长度相等？','AB＝20 厘米，M 是中点。AM 是多少厘米？','两端对齐，找出全长的一半。','AB＝16 厘米，M 平分 AB，N 平分 AM。MN 多长？','AB＝18 厘米。P、Q 从两端相向而行，每秒各走 2、1 厘米。P 到 B 时同时停下。何时相距 6 厘米？','越过相遇点后，还能再相距 6 厘米吗？'],
+ errors:{2:'从 M 到两端一样长。把 20 平均分成两份。',4:'N 平分的是左半段 AM。先找 M，再找 N。',5:'第一次相距 6 厘米时还没相遇。相遇之后，两点继续运动。'},
+ paint(){
+   if(stage<5){
+     const half=stage===4,u=half?8:20,x=34+(half?156:312)*p;
+     dim(34,346,44,'AB ＝ '+(half?16:20)+' 厘米',W);
+     line([34,104],[346,104],half?V:G,5);
+     if(half)line([34,104],[190,104],G,5);
+     line([34,104],[x,104],C,5);
+     node(34,104,'A');node(346,104,'B');
+     if(half)node(190,104,'M',V);
+     const mid=half?'N':'M',f=34+(half?78:156);
+     line([f,68],[f,142],T,1.5,'4 4');node(x,104,p===.5?mid:'动点',C,-20);
+     const cover=(stage===2||stage===4)&&p===.5&&!answered;
+     chip(190,166,cover?'两段一样长，各是多少？':fmt(u*p)+' 厘米　'+(p===.5?'＝':p<.5?'＜':'＞')+'　'+fmt(u*(1-p))+' 厘米',p===.5?T:G,15,250);
+     if(half)txt(190,197,'左半段 AM ＝ 8 厘米',V,14);
+     hint(p!==.5?'拖到虚线，动点才能成为中点。':half?'先把 AB 分成两半，再只看 AM，把它再平分一次。':'中点到两端的距离相等。偏离虚线，还能叫中点吗？')
+   }else{
+     const t=Math.round(900*p)/100,x=34+312*2*t/18,y=346-312*t/18;
+     chip(85,21,'时间 '+fmt(t)+' 秒',C,14,135);
+     chip(270,21,'PQ ＝ '+fmt(Math.abs(18-3*t))+' 厘米',G,14,173);
+     line([34,62],[346,62],M,3);txt(15,62,'A');txt(365,62,'B');
+     line([x,62],[y,62],G,4);
+     if(Math.abs(x-y)<21){dot([x,62],C);dot([y,62],R);txt((x+y)/2,83,t===6?'P、Q 相遇':t<6?'P　Q':'Q　P',W,13)}
+     else{node(x,62,'P',C);node(y,62,'Q',R)}
+     distancePlot(t,9,6,6,3,'');
+     hint(t===6?'此刻间距为 0。继续播放，看看金色虚线还会被碰到几次。':t===9?'P 已到 B，停止计时。折线与虚线相交两次。':'横轴是时间，折线高度是间距。每次碰到 6 厘米就停一下。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
