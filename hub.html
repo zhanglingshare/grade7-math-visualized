@@ -303,6 +303,26 @@ function done(key,total){
   catch(e){ return 0; }
 }
 
+/* 两类游戏：已存档提示（点进来可继续上次） */
+(function(){
+  try{
+    var sp=JSON.parse(localStorage.getItem('fw_space_v1')||'{}');
+    if(sp && typeof sp.act==='number' && sp.act>0){
+      var nm=['平分航向','余补破盾','中点空降','分秒必锁','折叠封锁','维度造物','光刃定界'][sp.act]||'';
+      var el=document.querySelector('.game.space p');
+      if(el) el.textContent='已存档：行动 0'+(6+sp.act)+' '+nm+'（第 '+(sp.act+1)+'/7 站）· 点进来继续';
+    }
+    var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');
+    if(fh && typeof fh.last==='number'){
+      var dn=0,k; for(k=0;k<40;k++) if(fh[k]&&fh[k].done) dn++;
+      if(fh.last>0||dn>0){
+        var el2=document.querySelector('.game.war p');
+        if(el2) el2.textContent='已存档：第 '+(Math.floor(fh.last/5)+1)+' 战 · 已攻下 '+dn+' 道军令 · 点进来继续';
+      }
+    }
+  }catch(e){}
+})();
+
 /* 第五章 / 第六章 大卡进度 */
 Object.keys(CH56).forEach(function(k){
   var c=CH56[k], n=done(c.key,c.total), p=n/c.total;

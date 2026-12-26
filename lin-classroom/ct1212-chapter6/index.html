@@ -314,11 +314,12 @@ function home(){
       sessionStorage.setItem("lin6-form-muted",voice?"0":"1");
     }catch(_){}
  };
- $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};$("lin-final").onclick=function(){location.href="../ct1217-chapter6-3d/index.html?chapter=4"};
+ $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};
+ try{var lv=JSON.parse(localStorage.getItem("lin6-last-v1")||"{}");lv.i=lv.i|0;lv.s=lv.s|0;if(lv.i>=0&&lv.i<TOTAL&&lv.s>=0&&lv.s<=6&&!done[lv.i]){var bar=document.createElement("button");bar.id="lin-resume";bar.style.cssText="display:block;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;text-align:left;cursor:pointer;font-size:16px;font-weight:800;color:#06210f;background:linear-gradient(135deg,#86efac,#22c55e);box-shadow:0 10px 26px rgba(34,197,94,.35)";bar.innerHTML="<span style=\"font-size:19px\">▶ 接着上次继续</span><br><span style=\"font-size:13px;font-weight:600;opacity:.85\">第"+(lv.i+1)+"关 "+short[lv.i]+" · "+phases[lv.s].slice(3)+"　|　已过 "+completed+" / "+all.length+" 关</span>";bar.onclick=function(){idx=lv.i;stage=lv.s;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};$("home").insertBefore(bar,$("home").firstChild);var nd=$("home").querySelector('.map-node[data-i="'+lv.i+'"]');if(nd){var dt=nd.querySelector(".map-dot");if(dt)dt.textContent="▶";nd.classList.add("is-now")}}}catch(e){}$("lin-final").onclick=function(){location.href="../ct1217-chapter6-3d/index.html?chapter=4"};
  $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){idx=+b.dataset.i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
 }
 function textFor(l){return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚图形关系，再选答案。",l[5]+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
-function render(){stop();answered=false;const l=L[idx];
+function render(){stop();answered=false;try{localStorage.setItem("lin6-last-v1",JSON.stringify({i:idx,s:stage,t:Date.now()}))}catch(e){}const l=L[idx];
 $("name").textContent=l[0]+"　"+l[1]+" · 教材"+l[18]+"页";
 $("phase").textContent=phases[stage];
 $("progress").textContent=(idx-start+1)+" / "+(end-start);

@@ -365,18 +365,44 @@
     })();
   }
 
+  /* 存档读档面板 */
+  function showResumePanel(cur, st, onGo, onFresh) {
+    var old = document.getElementById('fwResume'); if (old) old.remove();
+    var a = ACTS[cur] || { no: String(cur + 6), name: '', sub: '' };
+    var rounds = (st && st.cleared) ? (' · 已通关 ' + st.cleared + ' 轮') : '';
+    var d = document.createElement('div');
+    d.id = 'fwResume';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(3,8,18,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:16px';
+    d.innerHTML = '<div style="width:min(92vw,430px);background:linear-gradient(180deg,#0e1b33,#081221);border:1px solid rgba(96,165,250,.45);border-radius:20px;padding:24px 20px;color:#e8f1ff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.65);text-align:center">'
+      + '<div style="font-size:13px;letter-spacing:3px;color:#7dd3fc">已 自 动 存 档</div>'
+      + '<div style="font-size:15px;color:#94a3b8;margin-top:12px">上次学到</div>'
+      + '<div style="font-size:26px;font-weight:800;margin:4px 0 2px;color:#fff">行动 ' + a.no + ' · ' + a.name + '</div>'
+      + '<div style="font-size:14px;color:#cbd5e1;margin-bottom:20px">' + a.sub + ' · 第 ' + (cur + 1) + ' / ' + ACTS.length + ' 站' + rounds + '</div>'
+      + '<button id="fwResumeGo" style="display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:18px;font-weight:800;color:#06210f;background:linear-gradient(180deg,#4ade80,#16a34a);cursor:pointer">▶ 继续上次</button>'
+      + '<button id="fwResumeNew" style="display:block;width:100%;margin-top:10px;padding:12px;border:1px solid rgba(148,163,184,.45);border-radius:14px;font-size:14px;color:#cbd5e1;background:transparent;cursor:pointer">从头开始（回行动 06 重打）</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    d.querySelector('#fwResumeGo').onclick = function () { d.remove(); onGo(); };
+    d.querySelector('#fwResumeNew').onclick = function () { d.remove(); onFresh(); };
+  }
+
   ready(function () {
     origShow = window.__fwShowView;
     wireLobby();
     if (CAMPAIGN) {
-      var start = 0;
+      var start = 0, direct = false;
       if (qp('fresh') === '1') start = 0;
       else {
         var ap = qp('act');
-        if (/^\d+$/.test(ap)) { var v = parseInt(ap, 10); start = v >= 6 ? v - 6 : v; }
+        if (/^\d+$/.test(ap)) { var v = parseInt(ap, 10); start = v >= 6 ? v - 6 : v; direct = true; }
         else { var st = loadState(); if (typeof st.act === 'number') start = st.act; }
       }
-      startCampaign(start);
+      /* 存档读档：有存档时先让孩子点「继续上次 / 从头开始」 */
+      if (!direct && qp('fresh') !== '1' && start > 0) {
+        showResumePanel(start, loadState(), function () { startCampaign(start); }, function () {
+          var s2 = loadState(); s2.act = 0; s2.started = true; saveState(s2); startCampaign(0);
+        });
+      } else startCampaign(start);
     }
   });
 })();
