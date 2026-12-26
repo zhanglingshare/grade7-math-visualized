@@ -232,13 +232,47 @@
     toastT = setTimeout(function () { el.classList.remove('on'); }, 4200);
   }
 
-  function go(idx) {
+  function go(idx, rs) {
     idx = Math.max(0, Math.min(ACTS.length - 1, idx));
     cur = idx;
+    lastPersist = '';
     var st = loadState();
-    st.act = idx; st.started = true; saveState(st);
+    st.act = idx; st.started = true;
+    if (rs && rs.progress) {
+      st.wave = Math.max(0, Math.min(2, Number(rs.wave) || 0));
+      st.hull = Math.max(1, Math.min(3, Number(rs.hull) || 3));
+      st.progress = true;
+      window.__fwSpaceResume = { n: ACTS[idx].n, wave: st.wave, hull: st.hull };
+    } else {
+      st.wave = 0; st.hull = 3; st.progress = false;
+      window.__fwSpaceResume = null;
+    }
+    saveState(st);
     origShow('game' + ACTS[idx].n);
     showToast(idx);
+  }
+
+  /* 每 260ms 读一次当前游戏的波次/机体；只在真正开打后落盘，不把“只打开看一眼”当成进度 */
+  var lastPersist = '';
+  function persistTick() {
+    if (!campOn || cur < 0) return;
+    var a = ACTS[cur], G = window['FWGame' + a.n];
+    if (!G || typeof G._state !== 'function') return;
+    var s;
+    try { s = G._state(); } catch (e) { return; }
+    if (!s) return;
+    var ph = String(s.state || '');
+    if (!ph || ph === 'result' || ph === 'fail' || ph === 'idle') return;
+    var w = Math.max(0, Math.min(2, Number(s.wave) || 0));
+    if (ph === 'brief' && w === 0) return;
+    var hp = Math.max(1, Math.min(3, Number(s.hull != null ? s.hull : s.life) || 3));
+    var sig = cur + '|' + w + '|' + hp;
+    if (sig === lastPersist) return;
+    lastPersist = sig;
+    var st = loadState();
+    st.act = cur; st.started = true; st.wave = w; st.hull = hp; st.progress = true; st.ts = Date.now();
+    saveState(st);
+    refreshHomeSub();
   }
 
   function stillOnResult(n) {
@@ -315,7 +349,9 @@
   }
 
   function tick() {
-    if (busy || cur < 0) return;
+    if (cur < 0) return;
+    persistTick();
+    if (busy) return;
     var n = ACTS[cur].n;
     if (document.body.dataset.view !== 'game' + n) return;
     var res = document.getElementById('g' + n + 'Result');
@@ -336,7 +372,7 @@
     if (b) { try { sessionStorage.setItem('fw_space_rot', '1'); } catch (err) {} }
   }
 
-  function startCampaign(startIdx) {
+  function startCampaign(startIdx, rs) {
     if (campOn) return;
     campOn = true; CAMPAIGN = true;
     /* 地址变成 ?space=1#gameN —— 刷新、退出再进来都从存下的行动继续 */
@@ -352,7 +388,7 @@
     };
     document.addEventListener('click', onRotClick, true);
 
-    go(Math.max(0, Math.min(ACTS.length - 1, startIdx | 0)));
+    go(Math.max(0, Math.min(ACTS.length - 1, startIdx | 0)), rs);
     if (!tickT) tickT = setInterval(tick, 260);
   }
 
@@ -370,6 +406,7 @@
     var old = document.getElementById('fwResume'); if (old) old.remove();
     var a = ACTS[cur] || { no: String(cur + 6), name: '', sub: '' };
     var rounds = (st && st.cleared) ? (' · 已通关 ' + st.cleared + ' 轮') : '';
+    var wv = (st && st.progress) ? (' · 第 ' + ((Number(st.wave) || 0) + 1) + ' / 3 波') : '';
     var d = document.createElement('div');
     d.id = 'fwResume';
     d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(3,8,18,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:16px';
@@ -377,7 +414,7 @@
       + '<div style="font-size:13px;letter-spacing:3px;color:#7dd3fc">已 自 动 存 档</div>'
       + '<div style="font-size:15px;color:#94a3b8;margin-top:12px">上次学到</div>'
       + '<div style="font-size:26px;font-weight:800;margin:4px 0 2px;color:#fff">行动 ' + a.no + ' · ' + a.name + '</div>'
-      + '<div style="font-size:14px;color:#cbd5e1;margin-bottom:20px">' + a.sub + ' · 第 ' + (cur + 1) + ' / ' + ACTS.length + ' 站' + rounds + '</div>'
+      + '<div style="font-size:14px;color:#cbd5e1;margin-bottom:20px">' + a.sub + ' · 第 ' + (cur + 1) + ' / ' + ACTS.length + ' 站' + wv + rounds + '</div>'
       + '<button id="fwResumeGo" style="display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:18px;font-weight:800;color:#06210f;background:linear-gradient(180deg,#4ade80,#16a34a);cursor:pointer">▶ 继续上次</button>'
       + '<button id="fwResumeNew" style="display:block;width:100%;margin-top:10px;padding:12px;border:1px solid rgba(148,163,184,.45);border-radius:14px;font-size:14px;color:#cbd5e1;background:transparent;cursor:pointer">从头开始（回行动 06 重打）</button>'
       + '</div>';
@@ -397,12 +434,14 @@
         if (/^\d+$/.test(ap)) { var v = parseInt(ap, 10); start = v >= 6 ? v - 6 : v; direct = true; }
         else { var st = loadState(); if (typeof st.act === 'number') start = st.act; }
       }
-      /* 存档读档：有存档时先让孩子点「继续上次 / 从头开始」 */
-      if (!direct && qp('fresh') !== '1' && start > 0) {
-        showResumePanel(start, loadState(), function () { startCampaign(start); }, function () {
-          var s2 = loadState(); s2.act = 0; s2.started = true; saveState(s2); startCampaign(0);
+      /* 存档读档：只要真正开打过（哪怕还在第一个行动第一波），退出再进都先让孩子选「继续上次 / 从头开始」 */
+      var ps = loadState();
+      var hasProgress = !!(ps && ps.progress && (Number(ps.act) || 0) === start);
+      if (qp('fresh') !== '1' && hasProgress) {
+        showResumePanel(start, ps, function () { startCampaign(start, ps); }, function () {
+          var s2 = loadState(); s2.act = 0; s2.started = true; s2.wave = 0; s2.hull = 3; s2.progress = false; saveState(s2); startCampaign(0);
         });
-      } else startCampaign(start);
+      } else startCampaign(start, (ps && ps.progress && (Number(ps.act) || 0) === start) ? ps : null);
     }
   });
 })();

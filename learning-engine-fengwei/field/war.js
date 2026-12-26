@@ -22,7 +22,7 @@ function resume(i,rev){
 function load(i,retry=false){
  if(i!==idx)resume(i,false);idx=i;area=terrain(i);task=records[i];if(task.turns)task={...task,...task.turns[turn]};phase('choose');running=false;if(Watch.state)Watch.state.full=false;
  Siege.prepare();
- if(!retry){data.last=idx;save()}
+ data.last=idx;data.started=true;data.resume='question';save();
  $('name').hidden=false;$('sim').hidden=true;$('impact').textContent='';
  $('ch').textContent='烽火山河　/　第 '+(route(i)+1)+' 战';$('title').textContent=campaigns[route(i)];
  $('label').textContent=(review?'重战':task.intel?fronts[route(i)][1]:'军令')+'　'+(i%5+1)+' / 5';

@@ -68,6 +68,11 @@ function ready(i,rev=false){Watch.clear();
  idx=i;area=terrain(i);task=records[i];review=rev;resume(i,rev);
  data.last=i;save();dest=steer=0;roundTime=0;hitCount=0;marked.clear();targets=[];flashes=[];won=false;
  if(rev){load(i);return}
+ if(data.resume==='question'&&(data.last|0)===i&&!(data[i]&&data[i].done)){load(i);return}
+ if(data[i]&&data[i].done){
+  let ni=records.findIndex((r,j)=>j>i&&!data[j]?.done); if(ni<0)ni=records.findIndex((r,j)=>!data[j]?.done);
+  if(ni>=0&&ni!==i){data.resume='patrol';save();ready(ni,false);return}
+ }
  patrol(false)
 }
 function battle(){patrol(true)}
@@ -116,6 +121,7 @@ function strike(x,y,hit){
  if(!ok){notice('再瞄准金色标记',false);FieldAudio.fx('miss',route(idx),2*x/fx.clientWidth-1);return}
  if(marked.has(hit))return;
  marked.add(hit);targets=targets.filter(v=>v.name!==hit);hitCount++;
+ data.last=idx;data.started=true;data.resume='patrol';save();
  $('count').textContent=hitCount+' / '+goal;
  FieldAudio.fx('hit',route(idx),2*x/fx.clientWidth-1);
  const msg=mode==='fight'?(hitCount===goal?'破阵成功':'命中　'+hitCount+' / '+goal):reports[idx][hitCount-1];

@@ -9,7 +9,7 @@
       if (!records[last]) last = 0;
       var n = 0, k;
       for (k = 0; k < records.length; k++) if (data[k] && data[k].done) n++;
-      if (!(last > 0 || n > 0)) return;                      /* 没存档不打扰 */
+      if (!(data.started || last > 0 || n > 0)) return;      /* 没真正开打过不打扰 */
       var old = document.getElementById('fwResume'); if (old) old.remove();
       var war = Math.floor(last / 5) + 1;
       var d = document.createElement('div');
@@ -19,14 +19,15 @@
         + '<div style="font-size:13px;letter-spacing:3px;color:#fdba74">已 自 动 存 档</div>'
         + '<div style="font-size:15px;color:#d6b896;margin-top:12px">上次战到</div>'
         + '<div style="font-size:26px;font-weight:800;margin:4px 0 2px;color:#fff">第 ' + war + ' 战</div>'
-        + '<div style="font-size:14px;color:#e7cfae;margin-bottom:20px">已攻下 ' + n + ' / ' + records.length + ' 道军令</div>'
+        + '<div style="font-size:14px;color:#e7cfae">当前第 ' + ((last % 5) + 1) + ' / 5 道军令</div>'
+        + '<div style="font-size:14px;color:#c9aa84;margin-bottom:20px">已攻下 ' + n + ' / ' + records.length + ' 道军令</div>'
         + '<button id="fwResumeGo" style="display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:18px;font-weight:800;color:#2b1403;background:linear-gradient(180deg,#fdba74,#f97316);cursor:pointer">▶ 继续上次</button>'
         + '<button id="fwResumeNew" style="display:block;width:100%;margin-top:10px;padding:12px;border:1px solid rgba(231,207,174,.45);border-radius:14px;font-size:14px;color:#e7cfae;background:transparent;cursor:pointer">从头开始（清空存档）</button>'
         + '</div>';
       document.body.appendChild(d);
       d.querySelector('#fwResumeGo').onclick = function () { d.remove(); };
       d.querySelector('#fwResumeNew').onclick = function () {
-        try { localStorage.removeItem('fw_fenghuo_1'); } catch (e) {}
+        try { localStorage.removeItem('fw_fenghuo_1'); localStorage.removeItem('fh_last_drill'); } catch (e) {}
         d.remove();
         location.reload();
       };

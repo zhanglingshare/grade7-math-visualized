@@ -7265,6 +7265,12 @@ function resetAll(){
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 6) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 
 /* ---------------- 对外接口 ---------------- */
@@ -8724,6 +8730,12 @@ function resetAll(){
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 7) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 
 function enter(){
@@ -9943,6 +9955,12 @@ function resetAll(){
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 8) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 
 function enter(){
@@ -11363,6 +11381,12 @@ function resetAll(){
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 9) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 
 function enter(){
@@ -12971,6 +12995,12 @@ function resetAll(){
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 10) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 
 function enter(){
@@ -14480,6 +14510,12 @@ function resetAll(){
   resultEl.classList.remove('on'); failEl.classList.remove('on'); pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 11) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 
 function enter(){
@@ -16115,6 +16151,12 @@ function resetAll(){
   if(pauseEl) pauseEl.classList.remove('on');
   setupWave(0);
   showBrief();
+  if (window.__fwSpaceResume && window.__fwSpaceResume.n === 12) {
+    var _fr = window.__fwSpaceResume; window.__fwSpaceResume = null;
+    wave = Math.max(0, Math.min(2, Number(_fr.wave) || 0));
+    hull = Math.max(1, Math.min(3, Number(_fr.hull) || 3));
+    setupWave(wave); showBrief();
+  }
 }
 function enter(){
   if(started && !bound) return;
@@ -22076,6 +22118,6 @@ if(!rafId) rafId=requestAnimationFrame(loop);
   }
 })();
 </script>
-<script src="./space-campaign.js?v=20261226b"></script>
+<script src="./space-campaign.js?v=save2"></script>
 </body>
 </html>
