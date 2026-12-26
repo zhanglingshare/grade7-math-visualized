@@ -653,5 +653,55 @@ labs[14]={
    }
  }
 };
+
+// 15 · 两条内角平分线各取一半，不论分界线在哪里，两个半角之和不变。
+function ticks(o,a,r,col,n=1){
+ for(let j=0;j<n;j++){
+   const t=a+3.6*(j-(n-1)/2);line(at(o,t,r-4),at(o,t,r+4),col,2)
+ }
+}
+labs[15]={
+ title:'角平分线',slider:'移动射线',start:()=>stage>=5 ? .32:stage===1 ? .2:1,end:()=>stage>=5 ? .74:1,
+ pauses:()=>stage===1?[.5]:[],tabs:()=>stage>=5?['拖动观察','拼在一起']:[],
+ questions:['∠AOB＝80°，OC 平分它。∠AOC 多大？','把动射线放到哪里，两块角才能一样大？','OC 平分 80° 的角，∠AOC 是几度？','两边的弧上做相同的记号，表示角相等。','∠AOB＝96°，OC 平分 ∠AOB，OD 平分 ∠AOC。∠DOC 多大？','∠AOB＝120°。OC 在内部，OD、OE 分别平分 ∠AOC 和 ∠COB。∠DOE 会随 OC 改变吗？','先移动 OC，再用两块半角证明结论。'],
+ errors:{2:'OC 平分的是整个 80°。想一想两块相加应该是多少度。',4:'第一次平分得到 ∠AOC，第二次只把这个角分成两份。',5:'把 ∠DOC 和 ∠COE 拼起来。它们各是原来哪块角的一半？'},
+ paint(){
+   const o=[101,175];
+   if(stage>=5){
+     const x=Math.round(28+64*p),a=x/2,b=(120+x)/2;
+     arc(o,0,x,53,C,true);arc(o,x,120,53,G,true);
+     arc(o,a,b,83,T,false,4);
+     for(const angle of [a/2,(a+x)/2])ticks(o,angle,53,C);
+     for(const angle of [(x+b)/2,(b+120)/2])ticks(o,angle,53,G,2);
+     for(const [ang,l,col] of [[0,'A',W],[120,'B',W],[x,'C',V],[a,'D',T],[b,'E',T]])beam(o,ang,108,l,col,130);
+     node(...o,'O');
+     txt(305,30,'∠AOC  '+x+'°',C);
+     txt(305,60,'∠COB  '+(120-x)+'°',G);
+     if(!choice){
+       txt(305,107,'∠DOC  '+a+'°',C,14);txt(305,136,'∠COE  '+(b-x)+'°',G,14);
+       chip(305,177,show()?'∠DOE  60°':'∠DOE  ？',T,15,126)
+     }else{
+       rect(243,95,a*2,19,C,'none',2);rect(243+a*2,95,(b-x)*2,19,G,'none',2);
+       txt(303,138,a+'° ＋ '+(b-x)+'°',W,14);
+       txt(303,175,'120° ÷ 2 ＝ 60°',T,15)
+     }
+     hint(choice?'两个半角的和，等于两个原角之和的一半。':'拖动 OC。两条绿色射线跟着移动，观察它们之间的开口。')
+   }else{
+     const twice=stage===4,total=twice?96:80,mid=total/2,q=stage===1?Math.round(12+56*p):twice?24:mid;
+     const boundary=twice?mid:total;
+     if(twice){arc(o,mid,total,70,V,true);beam(o,mid,116,'C',V)}
+     const extent=stage===1?1:p;
+     arc(o,0,q*extent,63,C,true);arc(o,q,q+(boundary-q)*extent,63,G,true);
+     if(2*q===boundary&&extent>=.5){ticks(o,q/2,63,W);ticks(o,(q+boundary)/2,63,W)}
+     beam(o,0,119,'A',W);beam(o,total,126,'B',W);
+     beam(o,q,113,twice?'D':stage===1&&q!==mid?'动':'C',T,131);node(...o,'O');
+     txt(304,37,'∠AOB  '+total+'°');
+     txt(304,79,twice?'先得 48°':stage===1?q+'° 和 '+(80-q)+'°':'分成两份',C);
+     if(twice)txt(304,117,'再平分 48°',G);
+     chip(304,158,stage===1?(q===mid?'刚好平分':'还不相等'):show()?q+'°':'每份 ？',T,15,117);
+     hint(twice?'第二次只平分蓝色与金色组成的角。紫色部分保持不动。':stage===1?'移动到两角相等处，射线才是角平分线。':'两个角顶点相同、共用一条边，大小相等。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
