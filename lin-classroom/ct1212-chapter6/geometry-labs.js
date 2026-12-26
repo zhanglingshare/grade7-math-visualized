@@ -742,5 +742,78 @@ labs[16]={
    }
  }
 };
+
+// 17 · 正五边形与五角星只差连点顺序。纸盒沿 5 条折痕连接，外边界每两条还原一条剪口。
+function starPath(){
+ const connecting=stage>=4,o=[113,111],hop=choice?1:2;
+ const points=Array.from({length:5},(_,i)=>at(o,90-72*i,81));
+ ellipse(...o,81,81,'#0e2b41','#5988a4');
+ if(!connecting){
+   for(let i=0;i<5;i++){
+     const q=clamp(p*5-i);
+     if(q>0){
+       arc(o,90-72*i,90-72*(i+q),81,[C,G,T,V,R][i],true,3);
+       line(o,points[i],W,1.5);line(o,at(o,90-72*(i+q),81),W,1.5)
+     }
+   }
+   dot(o);txt(296,51,'一周 360°',W,17);txt(296,93,'平均分 5 份',C);
+   chip(296,144,show()?'360° ÷ 5 ＝ 72°':'每份几度？',G,15,143);
+   hint('从最高点出发，圆心不动，把这一周平均分成五个扇形。')
+ }else{
+   for(let i=0;i<5;i++){
+     const u=points[i*hop%5],v=points[(i+1)*hop%5],q=clamp(p*5-i);
+     if(q>0)line(u,lerp(u,v,q),choice?C:G,3)
+   }
+   txt(296,41,'连点顺序',M);
+   txt(295,83,choice?'1 → 2 → 3':'1 → 3 → 5',W,16);
+   txt(295,113,choice?'→ 4 → 5 → 1':'→ 2 → 4 → 1',W,16);
+   chip(296,166,p===1?(choice?'正五边形':'五角星'):'连第 '+(Math.floor(5*p)+1)+' 条边',G,15,130);
+   hint('同样的五个点，试着改变连线顺序。最后一笔要连回起点。')
+ }
+ points.forEach((q,i)=>{dot(q,C,4);txt(...at(o,90-72*i,98),i+1,W,14)})
+}
+function flatBox(){
+ const size=44,ox=119,oy=130,cells=[[0,0],[0,-1],[0,1],[-1,0],[1,0],[0,-2]];
+ const outer=[],inner=[];
+ for(const [i,[x,y]] of cells.entries()){
+   const px=ox+x*size,py=oy+y*size;
+   rect(px-22,py-22,44,44,'#164261','#22577b',1);txt(px,py,i+1,W,15);
+   [[1,0],[0,1],[-1,0],[0,-1]].forEach(([dx,dy])=>{
+     const k=cells.findIndex(v=>v[0]===x+dx&&v[1]===y+dy);
+     if(k>i||k===-1){
+       const a=px+dx*22,b=py+dy*22;
+       (k===-1?outer:inner).push([[a+dy*22,b-dx*22],[a-dy*22,b+dx*22]])
+     }
+   })
+ }
+ const keep=choice===1,edges=keep?inner:outer,n=Math.floor(p*edges.length+.000001);
+ for(const [i,e] of edges.entries())line(...e,i<n?(keep?T:G):M,i<n?4:1.5,keep?'6 3':'');
+ txt(296,47,keep?'保留的折痕':'剪开的边段',W,15);
+ chip(296,90,'已标 '+n+' 条',keep?T:G,16,120);
+ if(n===edges.length){
+   txt(296,139,keep?'12 − 5 ＝ 7':'14 ÷ 2 ＝ 7',G,16);
+   txt(296,171,'剪开 7 条棱',T)
+ }
+ hint(keep?'六个面连成一片，图中保留了五条折痕。':'每剪开一条棱，纸边上会多出两条边段。数完再除以 2。')
+}
+labs[17]={
+ title:'五角星与纸魔方',slider:'分圆、连线或展开纸盒',
+ tabs:()=>stage===4?['隔一点连','相邻点连']:stage>=5?['展开纸盒','标折痕','数外边']:[],
+ tab:()=>stage===6?1:0,
+ start:()=>stage===3||stage===6?1:stage===4 ? .4:stage===5 ? .23:.6,
+ pauses:()=>stage<5?[.2,.4,.6,.8]:[],
+ questions:['画五角星，先把周角五等分。每份几度？','让射线转过五段相同的角。','360° 平分成 5 份，每份几度？','五个相等的圆心角拼成一周。','五个点均匀排在圆上，按什么顺序能画出五角星？','把正方体纸盒沿棱剪开，展开成一整片，至少剪几条棱？','数一数折痕和纸边，两种办法的结果相同吗？'],
+ errors:{2:'从圆心看，一整周分成了五份。',4:'试试从 1 连到 3，再从 3 连到 5。',5:'12 条棱中，仍连着两个面的折痕没有剪开。'},
+ result(ok){if(ok)change(stage===5?1:0,1);else if(stage===5)change(1,.4);else draw()},
+ paint(){
+   if(stage<5){starPath();return}
+   if(choice){flatBox();return}
+   paper(crossNet,1-p,-31,{1:G,6:V,2:C,3:C,4:T,5:T},'16',117,208);
+   txt(300,47,'正方体',W,17);
+   txt(300,88,'6 个面',C);txt(300,116,'12 条棱',T);
+   chip(300,163,p===1?'一整片':'沿折痕展开',G,14,116);
+   hint('观察哪些边还连着两张纸面。展开后，点「标折痕」核对。')
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
