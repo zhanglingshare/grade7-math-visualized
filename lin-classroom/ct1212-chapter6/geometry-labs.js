@@ -148,5 +148,50 @@ labs[3]={
    hint(bad?'E 和 F 在同一侧，折起时会争抢同一个面。':stage===6?'同色的面相对。点「移动 F」，看看哪里合不上。':letters?'先围成四面，再看 E 和 F 落在哪里。':stage===4?'以 1 号面作底，寻找合上盒口的那一面。':'点「折到一半」看共边，再点「合起」看盒顶。')
  }
 };
+
+// 04 · 把面合回盒子，描出共边，再沿三条棱找到同一个顶点。
+labs[4]={
+ questions:['长方体相邻的两个面在哪里相交？','把蓝色面和金色面合在一起，观察它们的交界。','两个相邻的面相交，形成的是什么？','用手指沿着公共边走一遍。','在一个顶点处，有几条棱相交？','沿着圆柱底面摸一圈，交线是直的还是曲的？','同样是面与面相交，交线有什么不同？'],
+ tabs:()=>stage===6?['长方体','圆柱']:[],slider:'合拢与描边',start:()=>[.12,.32,.88,1,.21,.35,1][stage],end:1,
+ summary:'平面与平面可以交成直线，圆柱的底面与侧面交成圆。',
+ errors:{2:'沿着共同的边可以一直走，它有长度。',4:'先看横着的和竖着的，再找朝后的一条。',5:'看底面一周的边界。别把侧面的轮廓线当成交线。'},
+ paint(){
+   const cylinder=stage===5||stage===6&&choice,vertex=stage===4;
+   const u=part(p,0,.52),v=part(p,.52,1);
+   if(cylinder){
+     const y=68-40*(1-u);
+     ellipse(188,165,88,28,'#0c3657',C);
+     rect(100,68,176,97,'#206893','none',0);
+     s+='<path d="M100 165a88 28 0 0 0 176 0" fill="#206893" stroke="'+C+'" stroke-width="1.6"/>';
+     for(let x of [100,276])line([x,68],[x,165],C);
+     ellipse(188,68,88,28,'#103d58',C);
+     ellipse(188,y,88,28,'#9b733b',G,2);
+     const pts=Array.from({length:101},(_,i)=>[188+88*Math.cos(i*v*Math.PI/50),y+28*Math.sin(i*v*Math.PI/50)]);
+     curve(pts,T,5);dot(pts[100],T,5);
+     txt(188,y,'底面',G);txt(188,131,'侧面',W);
+     if(v>0){line([272,y+9],[316,97],T);txt(323,110,'交线',T)}
+     hint(v===1?'回到起点，交线围成了一个圆。':'底面落到圆柱上，再沿边界描一圈。')
+   }else{
+     const A=[62,82],B=[239,82],E=[317,37],F=[140,37],H=[239,185],I=[62,185],J=[317,140],K=[140,140];
+     for(const a of [F,I,J])line(K,a,M,1.5,'4 5');
+     poly([B,E,J,H],'#356287',C,1.5,.65);
+     const move=q=>[q[0],q[1]-(vertex?0:28*(1-u))];
+     poly([A,B,E,F].map(move),'#976b32',G);
+     poly([A,B,H,I],'#1a648c',C,1.6,.85);
+     if(vertex){
+       for(const [i,a] of [A,E,H].entries()){
+         const t=part(p,i/3,(i+1)/3);line(B,lerp(B,a,t),[T,G,R][i],5);
+         if(t>.8)chip(...lerp(B,a,.68),String(i+1),[T,G,R][i],13,26)
+       }
+       dot(B,W,7);line(B,[272,22],W);txt(303,20,'顶点')
+     }else{
+       txt(188,59-28*(1-u),'上面',G);txt(150,136,'前面');
+       if(v>0){line(A,lerp(A,B,v),T,5);dot(lerp(A,B,v),T,5)}
+       if(v===1){line([176,82],[204,112],T);txt(224,115,'棱',T)}
+     }
+     hint(vertex?'沿三个方向追踪，注意它们都从同一个点出发。':v===1?'两个面共用这条棱。棱有长度，顶点只标位置。':'把上面落下，再沿着两个面共有的地方描一遍。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
