@@ -99,3 +99,23 @@
  .textbook .form-entry small{font-size:9.5px}
  .textbook .form-entry .form-launch{font-size:10.5px}
 }
+
+/* 第153页例题，完成标记与17关训练和20场实验分别保存。 */
+.book-pair.textbook .cubes-entry{
+  grid-column:1/-1;scroll-margin-block:28vh;
+  flex-direction:row;align-items:center;justify-content:center;gap:clamp(26px,9vw,135px);
+  padding:8px 14px;min-height:108px;--tone:#ffdb95;border-color:#548694;
+  background:radial-gradient(ellipse 38% 150% at 72% 50%,#2c727c 0%,#17485c 52%,transparent 100%),linear-gradient(100deg,#142840,#103349 55%,#1b3442)
+}
+.book-pair.textbook .cubes-entry:before{background:repeating-linear-gradient(30deg,transparent 0 16px,#aaf9eb16 16px 17px),repeating-linear-gradient(150deg,transparent 0 16px,#aaf9eb18 16px 17px)}
+.book-pair.textbook .cubes-entry:after{display:none}
+.book-pair.textbook .cubes-entry .form-info{align-items:flex-start;gap:5px}
+.book-pair.textbook .cubes-entry b{font-size:clamp(16px,2.35vw,20px)}
+.book-pair.textbook .cubes-entry img{position:static;transform:none;height:99px;width:min(39%,198px);object-fit:contain;filter:drop-shadow(0 6px 6px #01112272)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .book-pair.textbook .cubes-entry:hover img{transform:translateY(-3px) scale(1.035)}
+}
+@media(max-width:580px){
+ .book-pair.textbook .cubes-entry{min-height:94px;gap:0;justify-content:space-around;padding:7px 11px}
+ .book-pair.textbook .cubes-entry img{height:84px;width:44%}
+}

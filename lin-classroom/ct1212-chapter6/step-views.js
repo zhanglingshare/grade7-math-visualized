@@ -229,7 +229,8 @@ function summary(){
   board.innerHTML=dirs.map((name,i)=>button('paper'+i,'',sketch(i)+'<span>'+name+'</span>')).join('');
   dirs.forEach((name,i)=>$('paper'+i).onclick=()=>compare(i));
   light(-1);
-  actions.innerHTML=button('redo','cta',svg('rewind')+'再看一遍')+'<a id="back" class="cta gold" href="'+destination+'">'+(branch?'回到实验室':'回到第六章')+svg('arrow')+'</a>';
+  actions.innerHTML=button('redo','cta','再看一遍')+'<a id="back" class="cta" href="'+destination+'">'+(branch?'回实验室':'回第六章')+'</a><a class="cta gold" id="nextBook" href="./cube-views.html'+(branch?'?from=lab':'')+'">九块积木'+svg('arrow')+'</a>';
+  $('nextBook').onclick=()=>{voice.stop();try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}};
   $('redo').onclick=()=>{seen.clear();ask(0)};
   $('back').onclick=leave;
   say('工件没有变。换个方向，看到的图形就不同。点一幅图，让工件转给你看。',[115]);
