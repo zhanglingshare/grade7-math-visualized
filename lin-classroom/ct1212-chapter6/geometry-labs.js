@@ -193,5 +193,62 @@ labs[4]={
    }
  }
 };
+
+// 05 · 共用旋转轴和母线，比较等宽截面和逐渐收窄的截面。
+function sweepBody(cone){
+ const a=2*Math.PI*p,pt=(t,top=false)=>[190+(top&&cone?0:84)*Math.cos(t),(top?44:166)+(top&&cone?0:25)*Math.sin(t)];
+ const end=pt(a),cap=pt(a,true),foot=[190,166],head=[190,44];
+ const n=Math.max(1,Math.ceil(p*84));
+ const rib=Array.from({length:n+1},(_,i)=>pt(a*i/n));
+ poly([foot,...rib],C,C,1,.25);
+ for(let j=0;j<n;j++){
+   const b=a*j/n,d=a*(j+1)/n;
+   poly([pt(b),pt(d),pt(d,true),pt(b,true)],Math.sin(b)>0?C:V,'none',0,.22);
+   if(j%7===0)line(pt(b),pt(b,true),C,1)
+ }
+ curve(rib,C,2);if(!cone)curve(rib.map((_,i)=>pt(a*i/n,true)),C);
+ poly([head,foot,end,cap],G,G,2.4,.48);
+ line([190,12],[190,203],W,1.7,'5 5');dot(end,T);
+ txt(206,19,'轴',W,14);
+ chip(60,39,Math.round(360*p)+'°',G,15,75);
+ if(p===1)chip(317,172,cone?'圆锥':'圆柱',T)
+}
+labs[5]={
+ title:'点、线、面怎样运动',slider:'运动进度',start:()=>stage===3?1:stage===6 ? .64:stage===5 ? .15:.26,end:1,
+ tabs:()=>stage===4?['A 雨刷','B 流星','C 矩形']:stage===6?['点划过','线扫过','矩形转动','三角形转动']:[],
+ tab:()=>stage===6?3:0,pauses:()=>stage>=5?[.5]:[],
+ questions:['一个点沿直线移动，留下什么？','盯住笔尖。起点和现在的位置之间多了什么？','点移动的轨迹是什么？','起点和终点之间留下了一条线。','哪一个现象能说明线动成面？','直角三角形绕一条直角边旋转一周，得到什么？','同样转一周，为什么得到的形状不同？'],
+ errors:{2:'只看笔尖留下的轨迹，它有宽度吗？',4:'找出开始时只有一条线段的例子，再观察它扫过的区域。',5:'转轴处的顶点不动，另一条直角边扫出一个圆。'},
+ result(ok){if(ok)change(stage===4?0:choice,1);else draw()},
+ paint(){
+   const rain=stage===4&&choice===0||stage===6&&choice===1;
+   const plane=stage===4&&choice===2||stage===5||stage===6&&choice>=2;
+   if(plane){
+     const cone=stage===5||choice===3;sweepBody(cone);
+     hint(cone?'顶点固定，底边转一圈。观察斜边扫出的曲面。':'矩形的上下两条边一样长，转出两个一样大的圆。')
+   }else if(rain){
+     const o=[190,193],a=155-130*p;
+     rect(24,15,332,184,'#113657','#5588a4',27);
+     for(let j=0;j<52;j++){
+       const q=[44+(j*137%292),35+(j*47%143)],angle=Math.atan2(o[1]-q[1],q[0]-o[0])/rad;
+       if(angle>a&&angle<155&&Math.hypot(q[0]-190,q[1]-193)<157)continue;
+       line(q,[q[0]-2,q[1]+5],C,1.6)
+     }
+     arc(o,155,a,157,T,true);line(o,at(o,155,157),T,1.5,'4 4');line(o,at(o,a,157),G,6);dot(o,W,6);
+     hint('把雨刷简化成绕端点转动的线段，观察它扫过的范围。')
+   }else{
+     const star=stage===4,A=star?[55,36]:[48,157],B=star?[317,178]:[323,70],q=lerp(A,B,p);
+     if(star)for(let j=0;j<58;j++)ellipse(15+(j*61)%350,18+(j*79)%180,1,1,M);
+     line(A,B,M,1.2,'3 6');line(A,q,star?G:T,3.5);dot(A,C,5);
+     if(!star){
+       poly([q,[q[0]+5,q[1]-21],[q[0]+20,q[1]-11]],'#ffe5ba');
+       poly([[q[0]+5,q[1]-21],[q[0]+20,q[1]-11],[q[0]+49,q[1]-52],[q[0]+34,q[1]-62]],G);
+       txt(48,181,'起点',C,14)
+     }
+     ellipse(...q,13,13,'#fff3bd35');dot(q,G,6);
+     hint(star?'把流星简化成一个亮点，看它留下的轨迹。':'用笔尖代表一个点。拖动它，观察移动的痕迹。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
