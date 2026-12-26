@@ -514,5 +514,55 @@ labs[11]={
    hint(fixed?'伸长一边，缩短另一边。金色角弧始终没有改变。':a===360?'回到原位时两条边重合，金色圆弧记录了完整的一周。':'蓝色是起始射线 OA，金色是转动的射线 OB。')
  }
 };
+
+// 12 · 一板 60 小格；凑满一板换一个大单位。时针每分钟也走 0.5°。
+function minuteGrid(x,y,n,first,col,secondary){
+ for(let j=0;j<60;j++)rect(x+(j%10)*13,y+Math.floor(j/10)*13,10.5,10.5,j>=n?'#29465e':j<first?col:secondary,'none',2)
+}
+function borrow(degrees,minutes,t,minus=0){
+ const u=part(t,.2,.72),taken=Math.round(minus*part(t,.74,1));
+ chip(87,29,(t<.2?degrees:degrees-1)+'°',G,18,104);
+ chip(285,29,(t<.2?minutes:minutes+60-taken)+'′',C,18,104);
+ minuteGrid(25,66,Math.round(60*u)-Math.max(0,taken-minutes),0,G,G);
+ minuteGrid(224,66,Math.max(0,minutes-taken),60,C,C);
+ txt(89,162,'借来的 60′',G,14);txt(287,162,'原有 '+minutes+'′',C,14);
+ if(t>=.2)arrow([154,28],[222,28],G);
+ txt(190,192,t<.2?'分不够减，向度借 1°':t<.74?'1° ＝ 60′':(60+minutes)+'′ − '+taken+'′ ＝ '+(60+minutes-taken)+'′',W,16)
+}
+function handClock(){
+ const o=[116,108],min=Math.round(p*30),hour=-min*.5,minute=90-min*6;
+ ellipse(...o,99,99,'#12304b','#638ea7',2);
+ for(let i=0;i<60;i++){
+   const a=90-6*i;line(at(o,a,94),at(o,a,i%5?90:85),i%5?M:W,1.5);
+   if(i%5===0)txt(...at(o,a,73),i===0?12:i/5,W,14)
+ }
+ arc(o,hour,minute,36,T,true);
+ line(o,at(o,hour,54),G,6);line(o,at(o,minute,63),C,3.2);dot(o,W,5);
+ chip(296,33,'3∶'+String(min).padStart(2,'0'),W,18,100);
+ txt(296,78,'时针走 '+fmt(min*.5)+'°',G,14);txt(296,108,'分针走 '+min*6+'°',C,14);
+ txt(296,157,min<30?'继续到 3 点半':show()?'90° − 15°':'时针还在 3 吗？',T,14);
+ if(min===30&&show())txt(296,185,'＝ 75°',T,20);
+ hint('分针每分钟转 6°，时针同时转 0.5°。只看两针之间的较小角。')
+}
+labs[12]={
+ title:'度、分、秒',slider:'进位、借位与时钟变化',
+ tabs:()=>stage===6?['时针也在走','分秒进位']:[],
+ questions:['35°28′ ＋ 24°47′，怎样把结果写成分的数值小于 60 的形式？','28′ 再加 47′，第一板装满以后还剩多少？','35°28′ ＋ 24°47′，选出已完成进位的结果。','为什么度数还要多加 1？','30°15′ − 12°48′，分不够减怎么办？','3 点 30 分时，时针与分针的较小夹角是多少度？','时针走了几度？再试试 60 秒如何换成 1 分。'],
+ start:()=>stage===6&&!choice||stage===3?1:stage===5 ? .42:.27,end:1,pauses:()=>stage===4?[.72]:stage<4?[32/47]:[],
+ errors:{2:'59°75′ 和结果等值，但还没进位。从 75′ 拿走 60′ 换 1°。',4:'借了 1° 后，30° 变为 29°，15′ 变为 75′。',5:'从 3 点到 3 点半，时针也走了半个大格。'},
+ paint(){
+   if(stage===6)$('formula').textContent=choice?'1° ＝ 60′，1′ ＝ 60″':'3 点半，时针越过 3 的角度是 15°。';
+   if(stage===5||stage===6&&!choice){handClock();return}
+   if(stage===4){borrow(30,15,p,48);hint(p===1?'再算度数，29° − 12° ＝ 17°。':'先把 30°15′ 改写成 29°75′，再按相同单位相减。');return}
+   const unit=stage===6?'″':'′',high=stage===6?'′':'°',n=Math.round(p*47),all=28+n;
+   txt(90,25,'原有 28'+unit,C);txt(289,25,'添入 '+n+unit,G);
+   minuteGrid(27,53,Math.min(60,all),28,C,G);minuteGrid(225,53,Math.max(0,all-60),60,G,G);
+   txt(90,148,all<60?'还差 '+(60-all)+' 格':'满 60 换 1'+high,T,14);
+   txt(289,148,'剩余 '+Math.max(0,all-60)+unit,G,14);
+   if(all>=60)arrow([161,92],[215,92],T);
+   chip(190,187,all+unit+' ＝ '+Math.floor(all/60)+high+(all%60)+unit,W,16,196);
+   hint(stage===6?'1 分等于 60 秒，秒满 60 向分进 1。':'先合并分，满 60 进 1 度。度数还要加上这 1 度。')
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
