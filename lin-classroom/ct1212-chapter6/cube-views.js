@@ -380,6 +380,11 @@
      '<a id="back" class="cta gold" href="'+chapter+'">回到'+(lab?'实验室':'第六章')+icon('arrow')+'</a>';
    $('redo').onclick=()=>{drill=-1;seen.clear();ask(0)};
    $('train').onclick=()=>{drill=(drill+1)%drills.length;seen.clear();ask(0)};
+   control('experiment','下一课 · 粉笔盒',()=>{
+     voice.stop();
+     try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}
+     location.href='./chalk-box.html'+(lab?'?from=lab':'')
+   });
    $('back').onclick=()=>voice.stop();resize()
  }
  function restorePieces(){
