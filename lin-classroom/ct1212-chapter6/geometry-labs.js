@@ -342,5 +342,53 @@ labs[7]={
    }
  }
 };
+
+// 08 · 按路程参数同步移动。曲线以等距密采样的折线求近似弧长。
+function along(points){
+ const sums=[0];
+ for(let i=1;i<points.length;i++)sums.push(sums[i-1]+Math.hypot(...points[i].map((v,j)=>v-points[i-1][j])));
+ const length=sums.at(-1);
+ return {length,pos(d){const i=sums.findIndex(v=>v>=d);return i<=0?points[i===0?0:points.length-1]:lerp(points[i-1],points[i],(d-sums[i-1])/(sums[i]-sums[i-1]))}}
+}
+labs[8]={
+ slider:'走过相同的路程',start:()=>stage>=4 ? .48:.2,end:1,
+ questions:['从 A 到 B，三条路哪条最短？','三个人同速出发，谁先到达 B？','同一起点和终点，怎样走最短？','把三条路线拉直，比较它们的长度。','线段 AB 的长度，叫作这两点之间的什么？','① 两点之间，线段最短。② 距离是线段的长度。③ 距离就是线段本身。④ 可以用刻度尺量两点间的距离。正确的有几个？','指一指哪条是线段，再读出它的长度。'],
+ errors:{2:'在同样长的时间里，每人走过的路程相同。观察谁先到终点。',4:'题目给这条最短连线的长度取了一个专门的名字。',5:'线段是图形，能用数和单位表示的是它的长度。注意第③句。'},
+ pauses:()=>stage<4?[.8]:[],
+ paint(){
+   if(stage<4){
+     const a=[47,105],b=[333,105],q=[190,24];
+     const routes=[[a,b],[a,q,b],Array.from({length:101},(_,i)=>[47+i*2.86,105+68*Math.sin(i*Math.PI/100)])];
+     const paths=routes.map(along),cols=[T,G,V],d=p*286/.8;
+     routes.forEach((r,i)=>{
+       const col=cols[i],pt=paths[i].pos(d);
+       if(stage===3){
+         const y=49+i*58,x=44,extent=paths[i].length*.88;
+         txt(24,y,['①','②','③'][i],col,17);
+         rect(x,y-8,extent,16,'#102738',col,5);rect(x,y-8,Math.min(d*.88,extent),16,col,'none',5);
+         if(i===0)line([x+extent,24],[x+extent,190],W,1,'3 5')
+       }else{
+         curve(r,col,4);dot(pt,col,7);ellipse(...pt,2.6,2.6,W);
+         txt(111,[90,49,168][i],['①','②','③'][i],col,17)
+       }
+     });
+     if(stage!==3){
+       dot(q,G);txt(213,22,'C',G);txt(27,105,'A');txt(353,105,'B');
+       if(p>=.8)chip(190,198,'① 已到终点',T)
+     }
+     hint(stage===3?'竖虚线标记线段 AB 的长度。另两条路拉直后都超过它。':'沿各自路线同速前进，停在第一人到达 B 的时刻。')
+   }else{
+     const l=42,r=318,y=78,off=26*(1-p);
+     line([l,y],[r,y],C,4);
+     for(const [x,v] of [[l,'A'],[r,'B']]){dot([x,y],C,5);txt(x,54,v)}
+     chip(180,22,'图形 · 线段 AB',C);
+     rect(l-off-12,105,348,53,'#eadbb4','#fff1c4',4);
+     for(let i=0;i<=70;i++){const x=l-off+i*4.6;line([x,106],[x,106+(i%10===0?20:i%5===0?14:8)],D,1);if(i%10===0)txt(x,141,String(i/10),D,13)}
+     for(const x of [l,r])line([x,y+7],[x,121],T,2,'3 4');
+     txt(190,185,p===1?'长度 · 6 厘米（示意）':'拖动刻度尺，让 0 对齐 A',G);
+     hint(p===1?'两点间的距离用长度表示。线段本身是一个图形。':'起点、终点都要读准。图上的刻度按比例示意。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
