@@ -906,7 +906,7 @@ const viewLab=(()=>{
  return {mount,draw,reset,play,result}
 })();
 
-function draw(){if(idx===1){viewLab.draw();return}if(idx===0){solidLab.draw();return}const l=L[idx];const k=(stage>=5&&l[19])?l[19]:l[2];$("drawing").innerHTML=diagram(k,p,stage,stage>=4);$("range").value=Math.round(p*100)}
+function draw(){if(window.geometryLab?.active())return geometryLab.draw();if(idx===1){viewLab.draw();return}if(idx===0){solidLab.draw();return}const l=L[idx];const k=(stage>=5&&l[19])?l[19]:l[2];$("drawing").innerHTML=diagram(k,p,stage,stage>=4);$("range").value=Math.round(p*100)}
 function updateFormProgress(){
  try{
    var views=$("viewsLesson");
@@ -939,7 +939,7 @@ function home(){
  const short={0:"认识几何体",1:"三方向看",2:"展开图",3:"点线面体",4:"点线面动",5:"直线射线",6:"尺规作图",7:"线段最短",8:"线段和差",9:"线段中点",10:"角的概念",11:"度分秒",12:"方位角",13:"角的运算",14:"角平分线",15:"余角补角",16:"数学活动"};
  const all=islands.flatMap(function(g){return g.ids});
  const completed=all.filter(function(i){return done[i]}).length;
- function node(i,c){return '<button class="map-node" '+(i===1?'id="three-views" ':'')+'style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
+ function node(i,c){return '<button class="map-node" '+(i===1?'id="three-views" ':'id="level-'+(i+1)+'" ' )+'style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
  const html='<article class="map-world">'+
   '<div class="map-heading"><div><div class="map-overline">七年级上册 · 第六章</div><h1>几何世界</h1><p>看见图形，学会推理</p></div>'+
   '<div class="map-progress"><b>'+completed+" / "+all.length+'</b><small>已完成</small></div></div>'+
@@ -968,7 +968,9 @@ function home(){
 }
 function textFor(l){return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚图形关系，再选答案。",l[5]+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
 function render(){stop();answered=false;
-$("lesson").classList.toggle("solid-lab",idx===0||idx===1);
+ const lab=window.geometryLab?.has(idx);
+ $("lesson").classList.toggle("geo-lab",!!lab);
+$("lesson").classList.toggle("solid-lab",idx===0||idx===1||!!lab);
 $("lesson").classList.toggle("view-lab",idx===1);
 $("choices").classList.toggle("long",idx===0&&stage>=4);
 if(idx!==0){$("range").setAttribute("aria-label","图形变化");$("range").removeAttribute("aria-valuetext")}
@@ -1012,6 +1014,7 @@ if(stage===2||stage===4||stage===5){
       if(answered)return;
       if(option===answer){
         answered=true;b.classList.add("correct");
+        if(lab)geometryLab.result(true,option);
         if(idx===1)viewLab.result(true,option);
         if(idx===0)solidLab.result(true,option);
         $("status").textContent="答对了！"+(explain||"接着说清楚为什么。");
@@ -1020,6 +1023,7 @@ if(stage===2||stage===4||stage===5){
       }else{
         b.classList.add("wrong");
         $("status").textContent="再读一遍条件，特别留意位置和总量。";
+        if(lab)geometryLab.result(false,option);
         if(idx===1)viewLab.result(false,option);
         if(idx===0)solidLab.result(false,option);
         say("再看看图形，别着急。");
@@ -1028,12 +1032,19 @@ if(stage===2||stage===4||stage===5){
     $("choices").appendChild(b);
   }
 }
-if(idx===0||idx===1){(idx===0?solidLab:viewLab).mount();window.scrollTo(0,0)}else draw();say(textFor(l));}
+if(lab){geometryLab.mount();window.scrollTo(0,0)}else if(idx===0||idx===1){(idx===0?solidLab:viewLab).mount();window.scrollTo(0,0)}else draw();say(textFor(l));}
 
 $("avatar").src=portrait;$("mode").textContent="几何 · 17关";$("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin6-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};$("back").onclick=home;$("replay").onclick=()=>say(textFor(L[idx]),true);$("prev").onclick=()=>{if(stage>0){stage--;render()}};$("next").onclick=()=>{if(stage===2||stage===4||stage===5){if(!answered)return}if(stage<6){stage++;if(stage===3){const target={segment:5/12,position:.75,angle:.5,clock:1,sumangle:33/100,complement:27/70,motion:4/9,rotate:.5,fold:35/110,net:1,sweep:1};if(target[L[idx][2]]!==undefined)p=target[L[idx][2]]}if(stage===4){const target2={cube:.12,net:1,sweep:.66,lines:.2,segment:8/12,mid:.2,position:.15,angle:.25,clock:10/80,sumangle:47/100,bisect:.3,complement:15/70,motion:0,rotate:0,invariant:.4,fold:45/110};p=target2[L[idx][2]]??initial[idx]}if(stage===5){const k3=L[idx][19]||L[idx][2];const target3={motion:0,rotate:0,invariant:.4,position:.75};p=target3[k3]??initial[idx]}render()}else{try{const d=JSON.parse(localStorage.getItem("lin6-done-v2")||"{}");d[idx]=true;localStorage.setItem("lin6-done-v2",JSON.stringify(d))}catch{}if(idx+1<end){idx++;stage=0;p=initial[idx];render()}else home()}};
-$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};$("reset").onclick=()=>{if(idx===1)return viewLab.reset();if(idx===0)return solidLab.reset();stop();p=initial[idx];draw()};$("play").onclick=()=>{if(idx===1)return viewLab.play();if(idx===0)return solidLab.play();if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p,critical=["motion","rotate"].includes(L[idx][2])?2/3:null;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);if(stage===1&&critical!==null&&from<critical-.001&&p>=critical){p=critical;draw();stop();$("status").textContent="关键位置：重合了。想一想，继续运动后会发生什么？";say("峰玮，注意，现在它们重合了。先想一想，再按播放继续观察。");return}draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};$("reset").onclick=()=>{if(window.geometryLab?.active())return geometryLab.reset();if(idx===1)return viewLab.reset();if(idx===0)return solidLab.reset();stop();p=initial[idx];draw()};$("play").onclick=()=>{if(window.geometryLab?.active())return geometryLab.play();if(idx===1)return viewLab.play();if(idx===0)return solidLab.play();if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p,critical=["motion","rotate"].includes(L[idx][2])?2/3:null;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);if(stage===1&&critical!==null&&from<critical-.001&&p>=critical){p=critical;draw();stop();$("status").textContent="关键位置：重合了。想一想，继续运动后会发生什么？";say("峰玮，注意，现在它们重合了。先想一想，再按播放继续观察。");return}draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
 $("expert").onclick=()=>{stop();stopVoice();const capIndex=idx-SYNC_END;$("modal").hidden=false;$("expertDrawing").innerHTML=diagram(L[idx][2],expertP[capIndex],3,false);$("expertText").textContent=expertText[capIndex];say(expertText[capIndex])};$("expertVoice").onclick=()=>say(expertText[idx-SYNC_END],true);$("close").onclick=()=>{$("modal").hidden=true;stopVoice()};window.addEventListener("pagehide",()=>{stop();stopVoice()});home();
 /* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
 (function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
 
+</script>
+<script>
+// 链接携带的版本号同时用于互动课件，原有题目在课件离线时仍可使用。
+const labScript=document.createElement('script');
+const lessonVersion=new URLSearchParams(location.search).get('v');
+labScript.src='./geometry-labs.js'+(lessonVersion?'?v='+encodeURIComponent(lessonVersion):'');
+document.head.appendChild(labScript);
 </script></body></html>

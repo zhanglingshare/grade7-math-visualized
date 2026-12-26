@@ -1,0 +1,152 @@
+/* 第六章同步训练。每关只负责场景和提示，题目、录音、存档由原教室管理。 */
+window.geometryLab=(()=>{
+'use strict';
+const css=document.createElement('style');
+css.textContent=`
+.map-node:target{outline:3px solid #287f78;outline-offset:2px;scroll-margin:30svh}
+.geo-lab #name{font-size:14px;margin-left:7px}
+.geo-lab #drawing svg{height:clamp(212px,35svh,366px);min-height:0;max-height:none;touch-action:pan-y;cursor:ew-resize;user-select:none}
+.geo-lab #drawing{background:radial-gradient(ellipse at 32% 25%,#2055784a,transparent 66%)}
+.geo-lab .problem{white-space:pre-line}
+#geoTabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px 5px 0}
+#geoTabs button{padding:5px 11px;min-height:41px;border-radius:10px;font-size:14px;background:#112d43;transition:transform .12s}
+#geoTabs button[aria-pressed=true]{background:#99f3df;color:#093643;border-color:#a0ffee;font-weight:bold}
+#geoHint{padding:2px 10px 9px;color:#e0f3ff;text-align:center;font-size:clamp(13px,1.5vw,16px);line-height:1.5}
+.geo-lab #play{min-width:82px}
+.geo-lab .choices.stacked{display:grid;grid-template-columns:1fr;gap:4px}
+.geo-lab .choices.stacked button{text-align:left;padding:6px 12px}
+.geo-lab .choices button{min-width:0}
+.geo-lab .teacher p{font-size:14px}
+@media(max-width:600px){
+.geo-lab #name{font-size:13px}
+.geo-lab #drawing svg{height:clamp(174px,56vw,300px)}
+.geo-lab .teacher p{font-size:13px}
+.geo-lab .choices button{font-size:14px}
+#geoTabs button{font-size:13px;padding:6px 9px}
+}
+@media(max-height:510px) and (min-width:600px){
+.geo-lab #drawing svg{height:clamp(145px,43svh,220px)}
+.geo-lab .choices.stacked button{font-size:12px;min-height:36px;padding:3px 6px}
+.geo-lab .teacher p,#geoHint{font-size:12px}
+}
+`;
+document.head.append(css);
+const labs={},C='#78dfff',G='#ffd17f',T='#77ebbb',V='#caadff',R='#ff99ac',W='#ecf6ff',M='#a5c4da',D='#0a2035';
+const rad=Math.PI/180,clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t,part=(x,a,b)=>clamp((x-a)/(b-a));
+const fmt=x=>String(+x.toFixed(2)), lerp=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
+let s,api,svg,choice=0,wrong='',drag,level,step,tabList;
+function line(a,b,c=M,r=2,d=''){s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+r+'" stroke-dasharray="'+d+'"/>'}
+function poly(pts,fill,stroke='none',width=1.5,alpha=1){s+='<polygon points="'+pts.join(' ')+'" fill="'+fill+'" fill-opacity="'+alpha+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'}
+function ellipse(x,y,rx,ry,fill,stroke='none',r=1.4){s+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+r+'"/>'}
+function dot(a,col=G,r=4){ellipse(...a,r,r,col,D,1.3)}
+function rect(x,y,w,h,fill,stroke='none',r=8){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>'}
+function txt(x,y,t,col=W,z=15,align='middle'){s+='<text x="'+x+'" y="'+y+'" font-size="'+z+'" font-weight="600" fill="'+col+'" text-anchor="'+align+'" dominant-baseline="central" stroke="none">'+t+'</text>'}
+function chip(x,y,t,col=G,z=14,w){w=w||Array.from(t).reduce((a,v)=>a+(/[ -~]/.test(v) ? .61:1)*z,20);rect(x-w/2,y-13,w,26,D,col+'70',9);txt(x,y,t,col,z)}
+function arrow(a,b,col=C,r=2,size=7){line(a,b,col,r);const t=Math.atan2(b[1]-a[1],b[0]-a[0]);poly([b,...[-.48,.48].map(d=>[b[0]-size*Math.cos(t+d),b[1]-size*Math.sin(t+d)])],col,col,1)}
+function at(o,a,r){return [o[0]+r*Math.cos(a*rad),o[1]-r*Math.sin(a*rad)]}
+function curve(pts,col,width=2,dash=''){s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
+function arc(o,a,b,r,col,fill=false,width=2){
+ const n=Math.max(1,Math.ceil(Math.abs(b-a)/4)),pts=Array.from({length:n+1},(_,i)=>at(o,mix(a,b,i/n),r));
+ if(fill)poly([o,...pts],col,'none',0,.17);curve(pts,col,width)
+}
+function dim(x1,x2,y,t,col=G,dy=-15){line([x1,y],[x2,y],col,1.5);for(const x of [x1,x2])line([x,y-5],[x,y+5],col,1.7);if(t)txt((x1+x2)/2,y+dy,t,col,14)}
+function hint(t){$('geoHint').textContent=t}
+function show(){return answered||stage===3||stage===6}
+function config(data){return typeof data==='function'?data():data}
+function active(){return level===idx&&step===stage&&!!labs[idx+1]&&svg?.isConnected}
+function draw(){
+ if(!active())return;
+ s='';api.paint();
+ svg.innerHTML=s;
+ $('range').value=Math.round(p*100);
+ $('range').setAttribute('aria-valuetext',$('geoHint').textContent);
+ svg.setAttribute('aria-label',$('problem').textContent+' '+$('geoHint').textContent);
+}
+function seek(v){stop();p=clamp(v);draw()}
+function play(){
+ if(raf){stop();return}
+ const from=p>=.999?0:p, startTime=performance.now(),pause=(config(api.pauses)||[]).find(t=>t>from+.001)??1;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){seek(pause);return}
+ $('play').textContent='暂停';
+ function frame(now){
+   p=Math.min(pause,from+Math.max(0,now-startTime)/(config(api.speed)||5400));draw();
+   if(p>=pause)stop();else raf=requestAnimationFrame(frame)
+ }
+ raf=requestAnimationFrame(frame)
+}
+function change(i,v){
+ stop();choice=i;p=v??config(api.start)??0;
+ $('geoTabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ draw()
+}
+function reset(){change(config(api.tab)??0)}
+function mount(){
+ level=idx;step=stage;api=labs[idx+1];choice=0;wrong='';drag=null;
+ const l=L[idx];$('name').textContent=l[0]+'　'+(api.title||l[1]);
+ const prompt=api.questions?.[stage];if(prompt)$('problem').textContent=prompt;
+ if(stage===6&&api.summary)$('formula').textContent=api.summary;
+ $('drawing').innerHTML='<div id="geoTabs"></div><svg id="geoSVG" viewBox="0 0 380 216" role="img" stroke-linejoin="round" stroke-linecap="round"></svg><div id="geoHint"></div>';
+ svg=$('geoSVG');tabList=config(api.tabs)||[];
+ $('geoTabs').hidden=!tabList.length;
+ tabList.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{change(i);if(api.autoplay)play()};$('geoTabs').append(b)});
+ $('range').setAttribute('aria-label',api.slider||'拖动观察变化');
+ $('choices').classList.toggle('stacked',Array.from($('choices').children).some(b=>b.textContent.length>8));
+ svg.onpointerdown=e=>{if(!e.isPrimary)return;stop();svg.setPointerCapture(e.pointerId);drag={x:e.clientX,start:p,id:e.pointerId}};
+ svg.onpointermove=e=>{if(drag?.id===e.pointerId)seek(drag.start+(e.clientX-drag.x)/Math.min(340,svg.clientWidth*.68))};
+ svg.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag.x)<4)play();drag=null};
+ svg.onpointercancel=()=>drag=null;
+ reset()
+}
+function result(ok,opt){
+ wrong=ok?'':opt;
+ if(!ok)$('status').textContent=config(api.errors?.[stage])||'把图形停在关键位置，核对题目再选一次。';
+ if(api.result)api.result(ok,opt);else if(ok&&api.end!=null)change(choice,config(api.end));else draw()
+}
+
+// 03 · 纸面以公共边为铰链，子面的姿态由父面递推。局部坐标 u 向右，v 向下，n 向盒内。
+function foldFaces(layout,t){
+ const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),scale=(a,k)=>a.map(x=>x*k);
+ const faces=[{id:layout[0],o:[0,0,0],u:[1,0,0],v:[0,1,0],n:[0,0,1]}];
+ for(const [id,parent,d] of layout.slice(1)){
+   const f=faces.find(q=>q.id===parent),k=Math.sign(d),axis=Math.abs(d)===1?'u':'v';
+   const a=Math.PI*.5*(parent===layout[0]?part(t,0,.69):part(t,.36,1));
+   const edge=scale(f[axis],k),bend=add(scale(edge,Math.cos(a)),f.n,Math.sin(a));
+   faces.push({...f,id,o:add(f.o,add(edge,bend),.5),[axis]:scale(bend,k),n:add(scale(f.n,Math.cos(a)),edge,-Math.sin(a))})
+ }
+ return faces.map(f=>({...f,pts:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>add(add(f.o,f.u,a/2),f.v,b/2))}))
+}
+const crossNet=['1',['2','1',-2],['3','1',2],['4','1',-1],['5','1',1],['6','2',-2]];
+const rowNet=bad=>['B',['A','B',-1],['C','B',1],['D','C',1],['E','A',-2],bad?['F','C',-2]:['F','B',2]];
+function paper(layout,t,yaw,colors,mark='',center=190,width=350){
+ const faces=foldFaces(layout,t),a=yaw*rad*t,b=rad*54*t;
+ const map=([x,y,z])=>{const u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a);return [u,v*Math.cos(b)-z*Math.sin(b),v*Math.sin(b)+z*Math.cos(b)]};
+ const pts=faces.flatMap(f=>f.pts.map(map)),bounds=[0,1].map(i=>{let arr=pts.map(q=>q[i]);return [Math.min(...arr),Math.max(...arr)]});
+ const size=Math.min(width/(bounds[0][1]-bounds[0][0]),174/(bounds[1][1]-bounds[1][0]),95);
+ const xy=q=>map(q).slice(0,2).map((x,i)=>[center,96][i]+(x-(bounds[i][0]+bounds[i][1])/2)*size);
+ faces.sort((f,g)=>map(f.o)[2]-map(g.o)[2]);
+ for(const f of faces){
+   const col=colors[f.id]||C,ps=f.pts.map(xy),front=map(f.n)[2]<=0||t<.25;
+   poly(ps,col,mark.includes(f.id)?W:col,mark.includes(f.id)?2.6:1.4,front ? .74:.19);
+   if(Math.abs(map(f.n)[2])>.18&&(front||t<.92)){
+     const [x,y]=xy(f.o);ellipse(x,y,12,12,D,col,1);txt(x,y,mark==='collision'&&'EF'.includes(f.id)&&t===1?'EF':f.id,W,14)
+   }
+ }
+}
+labs[3]={
+ title:'立体图形的展开图',slider:'从平面折成立方体',
+ questions:['和中央的 1 号面共边的面有几个？','盯住 6 号面。它跟着哪一面折起来？','和 1 号面相邻的一共有几个面？','找一找，哪四个面有一条边连着 1 号面？','折好后，哪个面与 1 号面相对？','沿公共边把纸盒合起来。哪几对面相对？','把 F 换个位置，六个面都能合上吗？'],
+ tabs:()=>stage===6?['正确展开','移动 F','换面观察']:['平放','折到一半','合起','转到背面'],
+ start:()=>stage===6?1:[0,.55,1,1][choice],tab:()=>stage===3?1:0,pauses:[.55],
+ errors:{2:'共用一条边才算相邻。只碰到一个角不算。',4:'先排除与 1 号面有公共边的四个面。',5:'沿着 A、B、C、D 走一圈，比较 A 和 C 的朝向。'},
+ result(ok){if(ok)change(stage===2?1:2);else change(1)},
+ paint(){
+   const letters=stage>=5,bad=stage===6&&choice===1,back=stage===6?choice===2:choice===3;
+   const pair=letters?(show()?{A:C,C:C,B:T,D:T,E:bad?R:G,F:bad?R:G}:{A:C,B:G,C:T,D:V,E:R,F:'#9dafff'}):{1:G,6:V,2:C,3:C,4:T,5:T};
+   paper(letters?rowNet(bad):crossNet,p,back||bad?145:-32,pair,bad?'collision':letters?'EF':'16');
+   if(bad&&p>.96)chip(190,199,'E 和 F 叠在一起，另一侧空了',R,13);
+   else chip(190,199,p===1?'已折起':p===0?'展开图':'沿公共边折起',G,13);
+   hint(bad?'E 和 F 在同一侧，折起时会争抢同一个面。':stage===6?'同色的面相对。点「移动 F」，看看哪里合不上。':letters?'先围成四面，再看 E 和 F 落在哪里。':stage===4?'以 1 号面作底，寻找合上盒口的那一面。':'点「折到一半」看共边，再点「合起」看盒顶。')
+ }
+};
+return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
+})();
