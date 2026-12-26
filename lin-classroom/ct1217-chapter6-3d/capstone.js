@@ -391,4 +391,112 @@
     ],
     summary:'内部把 12 分成三份，外部的 12 是两段的差。P 在 A 的左侧时连长短顺序都不对。'
   });
+  const rayPoint=(x,y,r,a)=>[x+r*Math.cos(a*rad),y-r*Math.sin(a*rad)];
+  const arcPoints=(x,y,r,a,b,n=48)=>Array.from({length:n+1},(_,i)=>rayPoint(x,y,r,a+(b-a)*i/n));
+  function arcLine(x,y,r,a,b,c,w=3){
+    return `<polyline points="${arcPoints(x,y,r,a,b).join(' ')}" stroke="${c}" fill="none" stroke-linecap="round" stroke-width="${w}"/>`;
+  }
+  const pie=(x,y,r,a,b,c)=>poly([[x,y],...arcPoints(x,y,r,a,b)],c);
+  const ray=(x,y,r,a,c,w=3)=>line(x,y,...rayPoint(x,y,r,a),c,w);
+  function tagged(x,y,s,c,r=14){
+    return dot(x,y,r,ink)+text(x,y+7,s,c,21);
+  }
+  // 扇形顶点按角度重算，缓冲区复用。也用于三角板的真实三个顶点。
+  function surface(h,c,alpha=1,n=48,z=-.06){
+    const attr=new h.THREE.BufferAttribute(new Float32Array(n*3*3),3);
+    const geo=new h.THREE.BufferGeometry();
+    geo.setAttribute('position',attr);
+    const m=new h.THREE.Mesh(geo,new h.THREE.MeshBasicMaterial({
+      color:c,transparent:alpha<1,opacity:alpha,side:h.THREE.DoubleSide,depthWrite:false
+    }));
+    m.frustumCulled=false;
+    h.stage.scene.add(m);
+    return (x,y,points)=>{
+      for(let j=0;j<n;j++){
+        attr.setXYZ(3*j,(x-280)/24,(159-y)/24,z);
+        for(let k=0;k<2;k++)attr.setXYZ(3*j+k+1,(points[j+k][0]-280)/24,(159-points[j+k][1])/24,z);
+      }
+      attr.needsUpdate=true;
+    };
+  }
+
+  // 19. 把可动半角分成两种颜色，同一个角的两半使用相同的弧线记号。
+  const halves=p=>({m:p/2,n:(120-p)/2});
+  const halfX=174,halfY=252;
+  function pTag(angle){
+    const [x,y]=rayPoint(halfX,halfY,208,angle);
+    return x<17?[17,y-17]:[x,y];
+  }
+  function halfDraw(p,ls){
+    const {m,n}=halves(p),ox=halfX,oy=halfY;
+    const P=30+p,M=30+m,N=P+n;
+    const tag=(r,a,s,c)=>tagged(...rayPoint(ox,oy,r,a),s,c);
+    let a=pie(ox,oy,165,30,P,'#ffcb7214')+pie(ox,oy,165,P,150,'#75e6c515')
+      +pie(ox,oy,137,M,P,'#ffcb723e')+pie(ox,oy,137,P,N,'#75e6c539')
+      +arcLine(ox,oy,165,30,150,'#4a697c',1.5);
+    for(let k=30;k<=150;k+=10)a+=line(...rayPoint(ox,oy,158,k),...rayPoint(ox,oy,165,k),'#678196',1.5);
+    a+=arcLine(ox,oy,59,30,P,gold,3)+arcLine(ox,oy,69,P,150,green,3)+arcLine(ox,oy,77,P,150,green,3);
+    for(const [lo,hi,c,r] of [[30,M,gold,59],[M,P,gold,59],[P,N,green,73],[N,150,green,73]]){
+      if(hi-lo>=7)a+=line(...rayPoint(ox,oy,r-8,(lo+hi)/2),...rayPoint(ox,oy,r+8,(lo+hi)/2),c,2.4);
+    }
+    a+=ray(ox,oy,169,30,dim)+ray(ox,oy,169,150,dim)
+      +ray(ox,oy,151,M,gold,4)+ray(ox,oy,151,N,green,4)
+      +ray(ox,oy,183,P,white,3)+dot(...rayPoint(ox,oy,181,P),8,white,ink)
+      +dot(ox,oy,5,white)+text(ox-21,260,'O',white,21)
+      +text(326,196,'A',dim,23)+text(20,196,'B',dim,23)
+      +tag(123,M,'M',gold)+tag(123,N,'N',green)+tagged(...pTag(P),'P',white)
+      +box(365,21,181,244,'#0b1a2ae6',14,'#335167')+text(455,55,'∠AOB = 120°',white,21)
+      +line(380,73,530,73,'#34526b',1.5)
+      +text(455,105,'∠MOP',gold,20)+text(455,142,m+'°',gold,30)
+      +text(455,180,'∠PON',green,20)+text(455,217,n+'°',green,30)
+      +text(455,248,'两段拼成 ∠MON',dim,19)
+      +box(23,282,300,14,'#2b4354',5)+box(23,282,m*5,14,gold,3)+box(23+m*5,282,n*5,14,green,3)
+      +line(23+m*5,278,23+m*5,300,white,2)
+      +text(439,298,(ls>=0?m+'° + '+n+'° = 60°':m+'° + '+n+'°'),white,20);
+    return svg('OP 在角内，∠MOP 为 '+m+' 度，∠PON 为 '+n+' 度',a);
+  }
+  function halfModel(h,initial){
+    const {bar,label,mark}=planeKit(h),ox=halfX,oy=halfY;
+    const splitA=surface(h,'#75573a'),splitB=surface(h,'#236561');
+    const mp=bar(gold,4),np=bar(green,4),pp=bar(white,3,.02);
+    const pm=label(gold,22),pn=label(green,22),pt=label(white,24);
+    const pDot=mark(white,6),v1=label(gold),v2=label(green),total=label(white,21),pos=label(white,22);
+    const left=bar(gold,13),right=bar(green,13);
+    for(const ang of [30,150])bar(dim,3)(ox,oy,...rayPoint(ox,oy,166,ang));
+    mark(white,5)(ox,oy);
+    label(dim)('A',329,188);label(dim)('B',21,188);label(white)('O',153,255);
+    label(blue)('∠AOB = 120°',445,48);
+    return movePlane(initial,1,119,10,[30,60,80,90],p=>{
+      const {m,n}=halves(p),M=30+m,P=30+p,N=P+n;
+      splitA(ox,oy,arcPoints(ox,oy,115,M,P));splitB(ox,oy,arcPoints(ox,oy,115,P,N));
+      mp(ox,oy,...rayPoint(ox,oy,133,M));np(ox,oy,...rayPoint(ox,oy,133,N));pp(ox,oy,...rayPoint(ox,oy,181,P));
+      pm('M',...rayPoint(ox,oy,152,M));pn('N',...rayPoint(ox,oy,152,N));pt('P',...pTag(P));pDot(...rayPoint(ox,oy,181,P));
+      pos('∠AOP = '+p+'°',445,95);v1('∠MOP = '+m+'°',445,147);v2('∠PON = '+n+'°',445,193);
+      total(m+'° + '+n+'°',445,246);
+      left(26,288,26+5*m,288);right(26+5*m,288,326,288);
+      return m===2*n?'此刻金色角恰好是绿色角的两倍。暂停，比较这两段的长度。':'观察底部的两段颜色。分界点在动，最左端和最右端呢？';
+    });
+  }
+  register(18,{
+    min:1,max:119,start:46,preview:68,watch:[40,68,80],answers:[68,80],ms:95,stops:[60,90,119],
+    snaps:[[30,'偏向 A'],[60,'正中间'],[90,'偏向 B']],label:'转动射线 OP，改变角 AOP',value:p=>'∠AOP = '+p+'°',
+    pick(u,y){
+      if(u>362||y>halfY||Math.hypot(u-halfX,halfY-y)<24)return null;
+      return Math.atan2(halfY-y,u-halfX)/rad-30;
+    },
+    draw:halfDraw,model:halfModel,prompt:'两条平分线都在动，夹角也会变吗？',
+    note(p,ls){
+      const {m,n}=halves(p);
+      if(ls>=0&&p===80)return '<b>40° = 2 × 20°。</b> 大角和小角的两半都扩大两倍，原来的两角仍是 2 比 1。';
+      if(ls>=0)return '<b>一增一减。</b> 金色取 '+p+'° 的一半，绿色取 '+(120-p)+'° 的一半。合起来就是整个 120° 的一半。';
+      return '<b>拖动白点 P。</b> 金色加上绿色，总长变了吗？再试试让金色角恰好是绿色角的两倍。';
+    },
+    hints:['∠MON 由两个半角拼成。两个原角相加是多少？','成两倍的是 ∠MOP 和 ∠PON。求的是原角 ∠AOP，别停在半角。'],
+    reasons:[
+      ['两个半角的和等于整个角的一半。两个半角成 2 比 1 时，原来的两个角也成 2 比 1。',''],
+      ['只要 OM、ON 是角平分线，∠MOP 和 ∠PON 就一定相等。','它们平分的是两个不同的角。把 P 移到偏向 A 的一侧，两个半角还一样吗？'],
+      ['因为 ∠MON 不变，所以 ∠AOP 也必须保持不变。','金色和绿色可以一增一减。总和固定，不能推出每一部分固定。']
+    ],
+    summary:'和为 60° 是任意内部位置都成立的。两倍关系只在 40° 和 20° 时成立，所以 ∠AOP = 80°。'
+  });
 })();
