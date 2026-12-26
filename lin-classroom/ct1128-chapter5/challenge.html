@@ -69,6 +69,20 @@
 @media(max-width:420px){.ans-grid{grid-template-columns:1fr 1fr;gap:6px}.ans-item{padding:6px 7px}.ans-item input{min-height:36px;font-size:15px}.exp-step{font-size:13px}}
 </style><script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
 <style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
+<style id="choice-css">
+.ans-choose{display:block!important;padding:10px 12px}
+.ans-choose .ans-c{display:block;font-weight:700;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{min-width:64px;padding:10px 14px;border-radius:11px;border:1.5px solid #4e738c;background:#10273a;color:#e8f3ff;font-size:17px;font-weight:800;cursor:pointer;line-height:1.1}
+.chip.sel{border-color:#5eead4;background:#124b46;color:#fff}
+.ans-item.ok .chip.sel{border-color:#34d399;background:#14532d}
+.ans-item.bad .chip.sel{border-color:#f87171;background:#5b1a1a}
+.mo-opt{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:12px;border:1.5px solid #4e738c;background:#10273a;color:#e8f3ff;font-size:18px;font-weight:800;cursor:pointer;margin-top:6px}
+.mo-opt.sel{border-color:#5eead4;background:#124b46}
+.mo-opt.ok{border-color:#34d399;background:#14532d}
+.mo-opt.bad{border-color:#f87171;background:#5b1a1a}
+@media(max-width:420px){.chip{font-size:16px;padding:9px 12px;min-width:58px}}
+</style>
 </head><body><main>
 <header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header>
 <section id="lesson">
@@ -706,8 +720,8 @@ const MO_S2="峰玮，现在自己试。把所有满足条件的时刻都找出�
 const MO_REVIEW="回顾一下。先找运动规则变化的边界，再逐段列差式，最后检查候选时刻是否在本段内。";
 const QN=CH.length;
 let qi=0,stage=0,sub=0,p=0,voice=true,raf=0,answered=false,utterance=null,pRaf=0;
-let capVals=['','','',''],capState=[0,0,0,0];
-let moVal='',moState=0;
+let capPick=[null,null,null,null],capState=[0,0,0,0];
+let moPick=null,moState=0;
 
 voice=true;try{sessionStorage.removeItem('lin5-form-muted')}catch(_){}
 
@@ -798,63 +812,99 @@ function setAnsweredOK(msg){
 }
 function paintCap(){
   document.querySelectorAll('#answer .ans-item').forEach(function(el,i){
-    el.className='ans-item'+(capState[i]===1?' ok':(capState[i]===2?' bad':''));
+    el.className='ans-item ans-choose'+(capState[i]===1?' ok':(capState[i]===2?' bad':''));
     var em=el.querySelector('em');if(em)em.textContent=capState[i]===1?'✓':(capState[i]===2?'✗':'');
   });
 }
+const CAP_SPEC=[
+ [['4','6','2.4','3.2'],['4.8','5','5.2','4.4'],['2','1.5','2.5','3'],['4.4','4.8','4.2','5.2']],
+ [['4.5','4','5','6'],['10.5','10','12','9'],['5/8','1/2','3/8','3/4'],['5/24','1/8','1/6','5/12']],
+ [['200','140','180','220'],['140','200','120','160'],['198','180','210','220'],['21','15','30','18']],
+ [['-40','40','20','-20'],['-60','-20','-40','60'],['80','20','60','100'],['甲店（填1）','乙店（填2）']],
+ [['50','30','60','40'],['100','75','120','80'],['250','300','200','220'],['40','30','36','45']],
+ [['16','14','18','20'],['30','24','26','36'],['能（填1）','不能（填0）'],['5','0','3','25']]
+];
+const MO_WRONG=[
+ [[2],[2,4,6],[4,6]],
+ [[3],[3,5.5,14],[2.5,5.5]],
+ [[2.5,3.5,5],[2.5,3.5,5,7,8],[2.5,3.5,4,7]],
+ [[4.25,5.75],[4.25,5.75,6,7],[4,6,7]],
+ [[6],[6,10,12],[4,10]],
+ [[7.2],[7.2,8.8,12],[7,9]],
+ [[15],[15,20,22],[10,20]],
+ [[17.5],[17.5,21.25,24],[12.5,21.25]],
+ [[7,61/7,59/3],[7,61/7,12,59/3,71/3],[7,9,59/3,71/3]],
+ [[16.25],[16.25,23.75,24],[12.5,23.75]],
+ [[15],[15,17.5,20],[10,17.5]],
+ [[3.75,6.25,10],[3.75,6.25,7,10,18.75],[3.75,6.25,10,17,18.75]]
+];
+function T(v){v=Math.round(v*1e6)/1e6;if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v));var d2=Math.round(v*100)/100;if(Math.abs(d2-v)<1e-6)return String(d2);return mFrac(v)}
+function tset(a){return a.map(T).join('、')}
+function capVal(t){if(/^甲店/.test(t))return 1;if(/^乙店/.test(t))return 2;if(/^不能/.test(t))return 0;if(/^能/.test(t))return 1;return numOf(t)}
+function rot(a,r){r=((r%a.length)+a.length)%a.length;return a.slice(r).concat(a.slice(0,r))}
 function buildAnswer(q){
-  const box=$('answer');box.innerHTML='';
+  const box=$('answer');box.innerHTML='';box.className='answer';
   if(q.kind==='cap'){
     let h='<div class="ans-grid">';
     q.conc.forEach(function(c,i){
-      h+='<label class="ans-item"><span>'+sEsc(c)+'</span><input inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="数字或分数" value="'+sEsc(capVals[i])+'"><em></em></label>';
+      var opts=rot(CAP_SPEC[q.ix][i].slice(),q.ix*3+i*2+1);
+      h+='<div class="ans-item ans-choose" data-i="'+i+'"><span class="ans-c">'+sEsc(c)+'</span><div class="chips">'
+       +opts.map(function(t){return '<button type="button" class="chip" data-i="'+i+'" data-t="'+sEsc(t)+'">'+sEsc(t)+'</button>'}).join('')
+       +'</div><em></em></div>';
     });
     h+='</div><button class="verify" id="verify">验证答案</button>';
     box.innerHTML=h;
-    box.querySelectorAll('input').forEach(function(inp,i){
-      inp.oninput=function(){capVals[i]=inp.value;if(capState[i]){capState[i]=0;paintCap()}};
-    });
+    box.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){
+      var i=+b.dataset.i;capPick[i]=b.dataset.t;capState[i]=0;
+      box.querySelectorAll('.chip[data-i="'+i+'"]').forEach(function(x){x.classList.toggle('sel',x===b)});
+      paintCap();
+    }});
     $('verify').onclick=function(){checkCap(q)};
     paintCap();
   }else{
-    let h='<div class="ans-wide"><label>把所有满足条件的时刻（秒）用逗号隔开</label><input inputmode="text" autocomplete="off" spellcheck="false" placeholder="例如：2, 4 或 2、11/2" value="'+sEsc(moVal)+'"></div><button class="verify" id="verify">验证答案</button>';
+    var cor=tset(q.roots);
+    var w=MO_WRONG[q.ix-6]||[];
+    var opts=rot([cor].concat(w.map(tset)),q.ix*2+1);
+    var h='<div class="ans-wide"><label>选出所有满足条件的时刻（秒）</label>'
+     +opts.map(function(t){return '<button type="button" class="mo-opt" data-t="'+sEsc(t)+'">'+sEsc(t)+'</button>'}).join('')
+     +'</div><button class="verify" id="verify">验证答案</button>';
     box.innerHTML=h;
-    box.querySelector('input').oninput=function(){moVal=this.value;if(moState){moState=0;$('answer').className='answer'}};
+    box.querySelectorAll('.mo-opt').forEach(function(b){b.onclick=function(){
+      moPick=b.dataset.t;moState=0;box.className='answer';
+      box.querySelectorAll('.mo-opt').forEach(function(x){x.classList.remove('ok','bad');x.classList.toggle('sel',x===b)});
+    }});
     $('verify').onclick=function(){checkMo(q)};
   }
 }
 function checkCap(q){
-  let ok=0;
-  q.ans.forEach(function(a,i){ if(sameNum(numOf(capVals[i]),a)){capState[i]=1;ok++}else capState[i]=2; });
+  let ok=0,unp=0;
+  q.ans.forEach(function(a,i){
+    var t=capPick[i];
+    if(t==null){capState[i]=0;unp++;return;}
+    if(sameNum(capVal(t),a)){capState[i]=1;ok++}else capState[i]=2;
+  });
   paintCap();
   if(ok===q.ans.length){setAnsweredOK('答对了！4 个结论全部正确。');}
   else{
+    var wrong=q.ans.length-ok-unp;
     $('status').className='status';
-    $('status').textContent='还有 '+(q.ans.length-ok)+' 个结论要再检查：注意单位和取值范围。';
+    $('status').textContent='还差 '+(q.ans.length-ok)+' 个结论：'+(unp?unp+' 个还没选':'')+(unp&&wrong?'，':'')+(wrong?wrong+' 个选错了':'')+'。再检查单位、取值范围和分段。';
     say('还不对，再检查一遍。');
   }
 }
 function checkMo(q){
-  const raw=(moVal||'').trim();
-  if(!raw){$('status').className='status';$('status').textContent='先把找到的时刻填进去，多个用逗号隔开。';return;}
-  const parts=raw.split(/[,，、;；\s]+/).filter(Boolean);
-  const vals=parts.map(numOf);
-  if(vals.some(v=>!isFinite(v))){$('status').className='status';$('status').textContent='请填数字或分数，用逗号隔开，例如：2, 4。';return;}
-  const uniq=[];vals.forEach(v=>{if(!uniq.some(u=>Math.abs(u-v)<1e-6))uniq.push(v)});
+  if(moPick==null){$('status').className='status';$('status').textContent='先选一组你算出的时刻，再点验证。';return;}
   const roots=q.roots;
-  const matched=roots.filter(r=>uniq.some(u=>Math.abs(u-r)<2e-4));
-  const extra=uniq.filter(u=>!roots.some(r=>Math.abs(u-r)<2e-4));
-  if(matched.length===roots.length&&extra.length===0){
+  if(moPick===tset(roots)){
     moState=1;$('answer').className='answer ok';
+    $('answer').querySelectorAll('.mo-opt').forEach(function(b){if(b.dataset.t===moPick)b.classList.add('ok')});
     setAnsweredOK('答对了！全部时刻：'+roots.map(mFrac).join('、')+' 秒。');
     return;
   }
   moState=2;$('answer').className='answer bad';
-  let msg=[];
-  if(matched.length<roots.length)msg.push('还差 '+(roots.length-matched.length)+' 个时刻');
-  if(extra.length)msg.push('有 '+extra.length+' 个时刻不符合条件（检查是否在本段内）');
+  $('answer').querySelectorAll('.mo-opt').forEach(function(b){if(b.dataset.t===moPick)b.classList.add('bad')});
   $('status').className='status';
-  $('status').textContent=msg.join('；')+'，再检查一遍。';
+  $('status').textContent='这组时刻不对：可能漏了某个时刻，也可能把不在范围内的时刻算进去了。按分段重新检查一遍。';
   say('还不对，再检查一遍。');
 }
 
@@ -957,7 +1007,7 @@ function render(){
 function go(n){
   qi=Math.max(0,Math.min(QN-1,n));
   stage=0;sub=0;p=0;answered=false;
-  capVals=['','','',''];capState=[0,0,0,0];moVal='';moState=0;
+  capPick=[null,null,null,null];capState=[0,0,0,0];moPick=null;moState=0;
   try{history.replaceState(null,'','./challenge.html?q='+qi)}catch(_){}
   render();
   try{window.scrollTo(0,0)}catch(_){}
