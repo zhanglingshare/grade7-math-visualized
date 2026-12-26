@@ -390,5 +390,48 @@ labs[8]={
    }
  }
 };
+
+// 09 · 用同一比例表达长度，区分线段内部、延长线和以 A 为中心的两种位置。
+function node(x,y,label,col=W,off=20){dot([x,y],col,4.6);txt(x,y+off,label,col)}
+labs[9]={
+ slider:'观察分段或换边',start:()=>stage===1?5/12:stage>=5?choice:stage===4 ? .65:5/12,
+ tabs:()=>stage>=5?['与 B 同侧','与 B 异侧']:[],pauses:()=>stage===1?[5/12]:[],
+ questions:['AB＝12 厘米，C 在线段 AB 上，AC＝5 厘米。CB 多长？','总长保持 12 厘米，移动 C，两段怎样变化？','回到 AC＝5 厘米。CB 是多少厘米？','哪两段合起来刚好是 AB？','C 在 AB 的延长线上。AB＝6 厘米，BC＝3 厘米。求 AC。','A、B、C 在同一直线上，AB＝10 厘米，AC＝4 厘米。BC 有哪些可能？','以 A 为参照，C 和 B 在哪一侧？'],
+ errors:{2:'C 在 A 和 B 中间，AC 加 CB 才等于 12。',4:'C 已经越过 B。需要把 AB 与 BC 首尾相接。',5:'题目只说共线。以 A 为中心，把长为 4 的线段翻到另一边。'},
+ result(ok){if(stage===5)change(p===0?1:0);else if(ok)change(0,1);else draw()},
+ paint(){
+   if(stage<4){
+     const n=stage===1?Math.round(12*p):5,x=34+26*n;
+     dim(34,346,49,'AB ＝ 12',W);
+     for(let j=0;j<12;j++)rect(35+26*j,82,24,30,j<n?'#206e94':'#92612a',j<n?C:G,3);
+     line([34,126],[346,126],M);line([34,126],[x,126],C,4);line([x,126],[346,126],G,4);
+     node(34,126,n===0?'A、C':'A',C);node(346,126,n===12?'B、C':'B',G);
+     if(n&&n<12)node(x,126,'C',T);
+     if(stage!==1){const q=34+312*p;line([q,69],[q,118],T,2.4);if(!show())txt(q,66,String(Math.floor(p*12+1e-6)),T,12)}
+     chip(190,185,'AC ＝ '+n+'　　 CB ＝ '+(stage===1||show()?12-n:'？'),T,15,236);
+     hint(stage===1?'C 向右移 1 厘米，AC 多 1，CB 就少 1。':'每个小格代表 1 厘米。沿着 AB 数，金色部分是余下的一段。')
+   }else if(stage===4){
+     arrow([32,111],[361,111],M);line([32,111],[224,111],C,5);
+     line([224,111],[224+p*96,111],G,5);
+     for(const [x,l] of [[32,'A'],[224,'B'],[320,'C']])node(x,111,l);
+     dim(32,224,73,'6 厘米',C);dim(224,320,73,'3 厘米',G);
+     dim(32,320,163,answered?'AC ＝ 9 厘米':'AC ＝ ？',T,18);
+     hint('先走到 B，再往同一方向走到 C。B 才是中间的点。')
+   }else{
+     $('geoTabs').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(p===i)));
+     const a=120,b=320,x=at([a,116],180*p,80),other=p<.5?40:200;
+     line([12,116],[365,116],M);line([a,116],[b,116],C,4);
+     arc([a,116],0,180,80,'#6d92a8');line([a,116],x,G,3);dot(x,G,5);
+     node(a,116,'A',W);node(b,116,'B',C);
+     ellipse(other,116,5,5,D,G);
+     if(p===0||p===1){
+       txt(x[0],136,'C',G);
+       dim(x[0],b,167,show()?(p===0?'10 − 4 ＝ 6':'10 ＋ 4 ＝ 14'):'BC ＝ ？',T,17)
+     }else txt(190,187,'转动中，C 暂时不在直线上',G,14);
+     txt(285,88,'AB ＝ 10',C);txt(259,23,'AC ＝ 4',G);
+     hint('金色线段绕 A 转半周。两端的落点都符合 AC＝4。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
