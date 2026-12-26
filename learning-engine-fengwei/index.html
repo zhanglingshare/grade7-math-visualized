@@ -2149,6 +2149,15 @@ body.tr-playing .tr-brief{top:51%}
  #gCalc .gc-display #gcVal{font-size:30px}
 }
 </style><link rel="stylesheet" href="./air/sorties.css?v=air25b">
+
+<!-- 竖屏不再弹“把手机横过来”旧页：进入即开打；手机竖屏时整屏自动横过来摆 -->
+<style id="fw-landscape">
+.g6-rotate{display:none!important}
+@media (orientation:portrait) and (max-width:760px){
+  body.sp-camp .v-view{position:fixed!important;left:100vw!important;top:0!important;right:auto!important;bottom:auto!important;
+    width:100vh!important;height:100vw!important;transform:rotate(90deg);transform-origin:0 0;z-index:5}
+}
+</style>
 </head>
 <body>
 

@@ -25,7 +25,10 @@
 .book-pair.textbook a.form-entry{cursor:pointer}
 .book-pair.textbook .form-entry img{border-radius:12px;box-shadow:0 5px 12px #01101e66}
 
-</style></head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
+</style><style>#voice{display:none!important}</style>
+<script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
+<style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
+</head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
 <script>/* audio-shim-v3 */
 /* audio-shim-v3 */
 (function(){
@@ -203,35 +206,7 @@
 </script>
 <script>
 "use strict";
-(function soundGate(){
- try{
-  if(sessionStorage.getItem('lin1-back-form')==='1'){
-    sessionStorage.removeItem('lin1-back-form');
-    return;
-  }
- }catch(_){}
- try{
-  var SS=("speechSynthesis"in window)?window.speechSynthesis:null;
-  var css="#sound-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,20,28,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#sound-gate .sg-card{width:100%;max-width:380px;background:#fffdf5;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}#sound-gate .sg-title{font-size:20px;font-weight:700;color:#172c3b;margin:8px 0 4px}#sound-gate .sg-sub{font-size:13px;color:#5a6b78;margin-bottom:18px;line-height:1.6}#sound-gate .sg-btn{width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;color:#142431;background:linear-gradient(135deg,#efc77c,#e6b45c);cursor:pointer}#sound-gate .sg-tips{margin-top:16px;font-size:12px;color:#7a848c;line-height:1.75;text-align:left}#sound-gate .sg-badge{display:inline-block;font-size:12px;color:#8a6d3b;background:#f7ecd2;border-radius:99px;padding:3px 10px}";
-  var stEl=document.createElement('style');stEl.textContent=css;document.head.appendChild(stEl);
-  function zhVoices(){try{return(SS?SS.getVoices():[]).filter(function(v){return/^zh/i.test(v.lang)})}catch(e){return[]}}
-  var gate=document.createElement('div');gate.id='sound-gate';
-  gate.innerHTML='<div class="sg-card"><span class="sg-badge">林老师数学教室</span><div class="sg-title">点一下，开启声音</div><div class="sg-sub">手机浏览器要求先点击，老师才能开口讲解。</div><button class="sg-btn" type="button">&#128266; 点击开始学习</button><div class="sg-tips">没有声音时检查：<br>1. iPhone 左侧静音开关拨到关闭，媒体音量调大；<br>2. 微信里打开，请点右上角「…」选「在浏览器打开」；<br>3. 仍无声：把媒体音量调大，或换一个浏览器打开本页面。</div></div>';
-  document.body.appendChild(gate);
-  var subEl=gate.querySelector('.sg-sub');
-  if(SS&&zhVoices().length===0)subEl.textContent='本课程已内置老师真人讲解音频，点开始即可发声，不依赖设备自带语音引擎。';
-  var btn=gate.querySelector('.sg-btn');
-  var unlocked=false;
-  function unlock(){
-   if(unlocked)return;unlocked=true;
-   if(SS){try{if(SS.paused)SS.resume();var u=new SpeechSynthesisUtterance('声音开启');u.lang='zh-CN';u.volume=0;var vs=zhVoices();if(vs.length)u.voice=vs[0];SS.speak(u);setTimeout(function(){try{SS.cancel()}catch(e){}},300);}catch(e){}}
-   try{sessionStorage.setItem('lin-sound-unlocked','1')}catch(e){}
-   if(gate.parentNode)gate.parentNode.removeChild(gate);
-  }
-  btn.addEventListener('click',unlock);
-  if(!SS){btn.textContent='开始学习';}
- }catch(e){}
-})();
+/* 声音门控已移除：语音默认开启 */
 const portrait={base:"./portrait.jpg"};
 const L=[["1.1", "正数与负数：相反意义的量", "c1k01", "某天最低气温零下3℃，记作多少℃？", "零上与零下、向东与向西是相反意义的量，用正数和负数分别表示；0既不是正数也不是负数", "零上3℃记作+3℃，零下3℃就在数字前加上负号。向东记为正，向西是相反方向，用负数表示。先看符号：带负号的数才是负数；0 单独一类，不算正也不算负。", "零上 3℃ → +3℃；零下 3℃ → −3℃；答：−3", "-3", "-3|3|0.3", "如果向东走50 m记作+50 m，那么向西走30 m记作多少 m？", "-30", "-30|30|20", "向西与向东相反，向西走30 m记作−30 m。", "在 −3，0，+2，−0.5 中，负数的个数是多少？", "2", "2|3|1", "−3 与 −0.5 是负数；0 既不是正数也不是负数，+2 是正数，共 2 个。", "向东 50 m → +50 m；向西 30 m → −30 m；答：−30", "2–3", "", "先看符号：带负号的数才是负数；0 单独一类，不算正也不算负。", ["temp", 3, -3], ["cards", "−3", "0", "+2", "−0.5"]], ["1.1", "用正负数表示偏差与变化量", "c1k02", "一箱橘子比标准质量 2500 g 少 30 g，记作多少 g？", "以标准质量为基准，超出标准记为正，不足标准记为负", "标准 2500 g，比标准少 30 g，用负数表示。记作 +50 g，说明比标准多 50 g。也可以直接用偏差相减：65−(−30)=65+30=95。", "标准 2500 g；少 30 g → −30 g；答：−30", "-30", "-30|30|2470", "一箱橘子记作 +50 g，它的实际质量是多少 g？", "2550", "2550|50|2450", "2500 + 50 = 2550（g）。", "三箱橘子分别记作 +65 g，−30 g，0 g，最重的一箱比最轻的一箱重多少 g？", "95", "95|35|65", "最重 2565 g，最轻 2470 g，2565−2470=95（g）。", "+50 g → 多 50 g；2500 + 50 = 2550；答：2550", "3–5", "", "也可以直接用偏差相减：65−(−30)=65+30=95。", ["offset", 2500, 2565, 2470], ["offset", 2500, 2565, 2470]], ["1.2.1", "有理数：整数与分数统称", "c1k03", "在 −6，0，+3.2，−5/2，8，−0.7，20 中，整数有多少个？", "整数和分数统称有理数，有限小数和无限循环小数都可以化成分数", "整数包括正整数、0 和负整数。负有理数包括负整数和负分数。逐句判断；对 ④ 举一个反例：3.2 是有理数，却既不是整数也不是负数。", "整数：−6，0，8，20；共 4 个", "4", "4|3|7", "在 −6，0，+3.2，−5/2，8，−0.7，20 中，负有理数有多少个？", "3", "3|2|4", "−6，−5/2，−0.7 是负有理数，共 3 个。", "下列说法正确的有几个？① 0 是整数 ② −0.7 是负分数 ③ 3.2 是正分数 ④ 有理数不是整数就是负数", "3", "3|4|2", "①②③ 正确；有理数包括整数和分数，④ 把正分数漏掉了，错误。正确的共 3 个。", "负有理数：−6，−5/2，−0.7；共 3 个", "7–8", "", "逐句判断；对 ④ 举一个反例：3.2 是有理数，却既不是整数也不是负数。", ["cards", "整数", "分数", "有理数"], ["cards", "整数", "分数", "有理数"]], ["1.2.2", "数轴：原点、正方向、单位长度", "c1k04", "数轴上，原点右侧 3 个单位长度处的点表示多少？", "规定了原点、正方向和单位长度的直线叫数轴，数轴上的点可以表示有理数", "原点右边是正方向，1 个单位长度表示 1。原点左侧是负方向。距离相同、方向相反：正半轴上是 4，负半轴上是 −4。", "原点 → 0；向右 3 个单位 → 3；答：3", "3", "3|-3|0.3", "数轴上，原点左侧 2.5 个单位长度处的点表示多少？", "-2.5", "-2.5|2.5|-2", "原点左侧表示负数，距离 2.5，即 −2.5。", "数轴上与原点的距离是 4 个单位长度的点有两个，其中在负半轴上的点表示多少？", "-4", "-4|4|±4", "距离 4 的点在原点两侧各一个，负半轴上的点是 −4。", "原点 → 0；向左 2.5 个单位 → −2.5；答：−2.5", "9–10", "", "距离相同、方向相反：正半轴上是 4，负半轴上是 −4。", ["axis", -4, -2.5, 0, 3], ["axis", -4, 4]], ["1.2.2", "数轴上两点间的距离与移动", "c1k05", "数轴上从表示 −2 的点向右移动 5 个单位长度，到达的点表示多少？", "数轴上向右移动数变大，向左移动数变小，两点间的距离等于大数减小数", "向右移动，数变大。距离等于大数减小数。没说方向要分两种情况：向右加 4，向左减 4。", "−2 向右 5 个单位；−2 + 5 = 3；答：3", "3", "3|7|-7", "数轴上表示 −3 与 4 的两点之间的距离是多少个单位长度？", "7", "7|1|-7", "4 − (−3) = 4 + 3 = 7。", "数轴上点 A 表示 −3，从点 A 沿数轴移动 4 个单位长度到达点 B，点 B 表示的数中较大的一个是多少？", "1", "1|-7|-1", "向右移 4：−3+4=1；向左移 4：−3−4=−7。较大的一个是 1。", "4 − (−3)；= 4 + 3 = 7；答：7", "10–11", "", "没说方向要分两种情况：向右加 4，向左减 4。", ["distance", -3, 4], ["motion", -3, 4, -4]], ["1.2.3", "相反数：只有符号不同的两个数", "c1k06", "−7 的相反数是多少？", "只有符号不同的两个数互为相反数，0的相反数是0", "求一个数的相反数，就是在这个数前面添上负号。x 的相反数是 −x。互为相反数的两个数和为 0：a + 2.4 = 0，a = −2.4。", "−7 的相反数；−(−7) = 7；答：7", "7", "7|-7|-1/7", "若 x 的相反数是 4，那么 x 等于多少？", "-4", "-4|4|1/4", "−x = 4，所以 x = −4。", "a 的相反数是 2.4，a 的值是多少？", "-2.4", "-2.4|2.4|1/2.4", "2.4 与 −2.4 互为相反数，所以 a = −2.4。", "−x = 4；x = −4；答：−4", "11–12", "", "互为相反数的两个数和为 0：a + 2.4 = 0，a = −2.4。", ["mirror", 3], ["mirror", 2.4]], ["1.2.3", "多重符号的化简", "c1k07", "化简 −(+5) 的结果是多少？", "在一个数前面添上负号，就得到这个数的相反数，负号的个数决定结果的正负", "负号改变一次符号。负负得正。数负号的个数：奇数个负号结果为负，偶数个为正。", "−(+5)；= −5；答：−5", "-5", "-5|5|0", "化简 −(−5) 的结果是多少？", "5", "5|-5|0", "−(−5) = +5。", "化简 −[−(−2)] 的结果是多少？", "-2", "-2|2|0", "三个负号，奇数个，结果为负：−[−(−2)] = −2。", "−(−5)；= +5；答：5", "12", "", "数负号的个数：奇数个负号结果为负，偶数个为正。", ["cards", "−(+5)", "−(−5)", "−[−(−2)]"], ["cards", "−[−(−2)]", "−2", "2"]], ["1.2.4", "绝对值：数轴上的点到原点的距离", "c1k08", "−0.5 的绝对值是多少？", "数轴上表示一个数的点与原点的距离，叫作这个数的绝对值", "负数的绝对值是它的相反数。到原点的距离就是绝对值。先看符号：负数的绝对值是它的相反数，分数也一样。", "|−0.5|；= 0.5；答：0.5", "0.5", "0.5|-0.5|0", "数轴上表示 −6 的点到原点的距离是多少？", "6", "6|-6|0", "|−6| = 6，距离是 6 个单位长度。", "|−7/4| 的值是多少？（填分数或小数）", "7/4", "7/4|-7/4|4/7", "负数的绝对值是它的相反数，|−7/4| = 7/4。", "|−6| = 6；距离 6 个单位长度；答：6", "13", "", "先看符号：负数的绝对值是它的相反数，分数也一样。", ["distance", -10, 10], ["distance", -1.75, 0]], ["1.2.4", "绝对值的性质：非负与化简", "c1k09", "若 m 是负数，且 |m| = 10，那么 m 等于多少？", "一个正数的绝对值是它本身，一个负数的绝对值是它的相反数，0的绝对值是0", "|m| = 10 说明 m = ±10，再看 m 是负数。先算 |−2| = 2，再找绝对值为 2 的负数。把 |a| 换成 −a，再合并：−a + a = 0。", "|m| = 10 → m = ±10；m 是负数；m = −10", "-10", "-10|10|±10", "若 |x| = |−2|，且 x 是负数，那么 x 等于多少？", "-2", "-2|2|±2", "|−2| = 2，|x| = 2 且 x<0，所以 x = −2。", "若 a 是负数，那么 |a| + a 等于多少？", "0", "0|2a|-2a", "a 是负数时 |a| = −a，所以 |a| + a = −a + a = 0。", "|−2| = 2；|x| = 2 且 x < 0；x = −2", "13–14", "", "把 |a| 换成 −a，再合并：−a + a = 0。", ["cards", "|a| ≥ 0", "|−10| = 10", "|0| = 0"], ["cards", "a < 0", "|a| = −a", "|a| + a = 0"]], ["1.2.5", "有理数的大小比较：正数、0、负数", "c1k10", "在 −3，0，2 中，最小的数是多少？", "正数大于0，0大于负数，正数大于负数，数轴上左边的数小于右边的数", "负数小于 0，也小于正数。正数大于负数。先化简再比较，别被多重符号绕住。", "正数 > 0 > 负数；−3 < 0 < 2；最小：−3", "-3", "-3|0|2", "−0.5 与 0.5 中，较大的数是多少？", "0.5", "0.5|-0.5|一样大", "正数大于负数，0.5 较大。", "比较 −(−3) 与 −(+1) 的大小，较大的数是多少？", "3", "3|-1|1", "先化简：−(−3)=3，−(+1)=−1，正数大于负数，较大的是 3。", "0.5 > 0 > −0.5；较大的：0.5", "14–15", "", "先化简再比较，别被多重符号绕住。", ["cards", "正数 > 0", "0 > 负数", "正数 > 负数"], ["cards", "−(−3) = 3", "−(+1) = −1", "3 > −1"]], ["1.2.5", "两个负数比较：绝对值大的反而小", "c1k11", "比较 −3 与 −7，较大的数是多少？", "两个负数比较大小，先比较它们的绝对值，绝对值大的反而小", "|−3|=3，|−7|=7，3<7，所以 −3 > −7。三个负数比较绝对值：2，1.6，3，绝对值最小的最大。先化简成普通数：0.5 与 −1.5，正数大于负数。", "|−3| = 3，|−7| = 7；3 < 7；−3 > −7，答：−3", "-3", "-3|-7|7", "把 −2，−1.6，−3 从小到大排列，最大的数是多少？", "-1.6", "-1.6|-2|-3", "|−1.6| 最小，所以 −1.6 最大。", "比较 −(−0.5) 与 −|−1.5| 的大小，较大的数是多少？", "0.5", "0.5|-0.5|1.5", "−(−0.5)=0.5，−|−1.5|=−1.5，0.5 较大。", "|−1.6| < |−2| < |−3|；−3 < −2 < −1.6；最大：−1.6", "15–16", "", "先化简成普通数：0.5 与 −1.5，正数大于负数。", ["axis", -7, -3, 0, 2], ["axis", -1.5, 0, 0.5]], ["数学活动", "数学活动：猜数游戏的折半策略", "c1k12", "老师藏 −50～50 的整数。猜 0，回答「小了」，那么最小可能的候选数是多少？", "猜数游戏里，每次猜候选范围的中点，范围缩得最快", "「小了」说明答案比 0 大，0 也被排除。「小了」抬高下界，「大了」压低上界。「小了」就把下限推到猜的数加 1，上半区就是剩下的一半。", "猜 0 →「小了」；答案 > 0；最小候选：1", "1", "1|0|-50", "猜 0 回答「小了」，再猜 25 回答「大了」，那么最大可能的候选数是多少？", "24", "24|25|50", "答案在 1 到 24 之间，最大 24。", "从 1 到 100 中猜一个整数。第一次猜 50，回答「小了」，还剩多少个候选数？", "50", "50|49|51", "答案大于 50，候选为 51～100，共 50 个。", "猜 0 小了 → 答案 > 0；猜 25 大了 → 答案 < 25；最大候选：24", "20", "", "「小了」就把下限推到猜的数加 1，上半区就是剩下的一半。", ["guess", -50, 50, 17], ["guess", 1, 100, 73]]];
 const initial=[0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35];
@@ -352,7 +327,7 @@ function mathSpeakV2(value){
 
 const $=id=>document.getElementById(id),SYNC_END=0,TOTAL=12,start=0,end=TOTAL;
 let idx=start,stage=0,p=0,voice=true,raf=0,answered=false,utterance;
-try{if(sessionStorage.getItem('lin1-form-muted')==='1'){voice=false;$('voice').textContent='语音关闭'}}catch(_){}
+try{sessionStorage.removeItem('lin1-form-muted')}catch(_){}
 const phases=["01 读懂题意","02 看懂变化","03 基础 · 自己判断","04 讲清讲透","05 中级 · 换个条件","06 优秀 · 再来一题","07 回顾"];
 function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
 function say(t,force=false){stopVoice();if(!voice&&!force)return;if(!("speechSynthesis"in window))return;let s=mathSpeakV2(String(t));utterance=new SpeechSynthesisUtterance(s);utterance.lang="zh-CN";utterance.rate=.84;const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("zh"));if(v.length)utterance.voice=v.find(x=>/Ting|Xiaoxiao|女|Female/i.test(x.name))||v[0];speechSynthesis.speak(utterance)}
@@ -450,5 +425,8 @@ $("reset").onclick=()=>{stop();p=initial[idx];draw()};
 $("play").onclick=()=>{if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
 window.addEventListener("pagehide",()=>{stop();stopVoice()});
 home();
+/* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
+(function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
+
 
 </script></body></html>

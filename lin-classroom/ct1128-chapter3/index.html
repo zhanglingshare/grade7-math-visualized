@@ -25,7 +25,10 @@
 .book-pair.textbook a.form-entry{cursor:pointer}
 .book-pair.textbook .form-entry img{border-radius:12px;box-shadow:0 5px 12px #01101e66}
 
-</style></head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
+</style><style>#voice{display:none!important}</style>
+<script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
+<style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
+</head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
 <script>/* audio-shim-v3 */
 /* audio-shim-v3 */
 (function(){
@@ -203,35 +206,7 @@
 </script>
 <script>
 "use strict";
-(function soundGate(){
- try{
-  if(sessionStorage.getItem('lin3-back-form')==='1'){
-    sessionStorage.removeItem('lin3-back-form');
-    return;
-  }
- }catch(_){}
- try{
-  var SS=("speechSynthesis"in window)?window.speechSynthesis:null;
-  var css="#sound-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,20,28,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#sound-gate .sg-card{width:100%;max-width:380px;background:#fffdf5;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}#sound-gate .sg-title{font-size:20px;font-weight:700;color:#172c3b;margin:8px 0 4px}#sound-gate .sg-sub{font-size:13px;color:#5a6b78;margin-bottom:18px;line-height:1.6}#sound-gate .sg-btn{width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;color:#142431;background:linear-gradient(135deg,#efc77c,#e6b45c);cursor:pointer}#sound-gate .sg-tips{margin-top:16px;font-size:12px;color:#7a848c;line-height:1.75;text-align:left}#sound-gate .sg-badge{display:inline-block;font-size:12px;color:#8a6d3b;background:#f7ecd2;border-radius:99px;padding:3px 10px}";
-  var stEl=document.createElement('style');stEl.textContent=css;document.head.appendChild(stEl);
-  function zhVoices(){try{return(SS?SS.getVoices():[]).filter(function(v){return/^zh/i.test(v.lang)})}catch(e){return[]}}
-  var gate=document.createElement('div');gate.id='sound-gate';
-  gate.innerHTML='<div class="sg-card"><span class="sg-badge">林老师数学教室</span><div class="sg-title">点一下，开启声音</div><div class="sg-sub">手机浏览器要求先点击，老师才能开口讲解。</div><button class="sg-btn" type="button">&#128266; 点击开始学习</button><div class="sg-tips">没有声音时检查：<br>1. iPhone 左侧静音开关拨到关闭，媒体音量调大；<br>2. 微信里打开，请点右上角「…」选「在浏览器打开」；<br>3. 仍无声：把媒体音量调大，或换一个浏览器打开本页面。</div></div>';
-  document.body.appendChild(gate);
-  var subEl=gate.querySelector('.sg-sub');
-  if(SS&&zhVoices().length===0)subEl.textContent='本课程已内置老师真人讲解音频，点开始即可发声，不依赖设备自带语音引擎。';
-  var btn=gate.querySelector('.sg-btn');
-  var unlocked=false;
-  function unlock(){
-   if(unlocked)return;unlocked=true;
-   if(SS){try{if(SS.paused)SS.resume();var u=new SpeechSynthesisUtterance('声音开启');u.lang='zh-CN';u.volume=0;var vs=zhVoices();if(vs.length)u.voice=vs[0];SS.speak(u);setTimeout(function(){try{SS.cancel()}catch(e){}},300);}catch(e){}}
-   try{sessionStorage.setItem('lin-sound-unlocked','1')}catch(e){}
-   if(gate.parentNode)gate.parentNode.removeChild(gate);
-  }
-  btn.addEventListener('click',unlock);
-  if(!SS){btn.textContent='开始学习';}
- }catch(e){}
-})();
+/* 声音门控已移除：语音默认开启 */
 const portrait={base:"./portrait.jpg"};
 const L=[["3.1", "代数式的概念与书写", "ch3", "下列式子中，是代数式的有（填序号）：① 3x+1 ② 2+3=5 ③ a ④ x>2 ⑤ 0", "认准什么是代数式；数字与字母相乘的规范写法。", "用运算符号把数与字母连接起来的式子，叫做代数式。单独一个数或一个字母，也是代数式；带等号、大于小于号的不是。0 是一个数，a 是一个字母。单个数字、单个字母，都可以看成代数式。数与字母相乘，乘号省略，数写在字母前面。", "代数式不含等号、不等号", "①③⑤", "①③⑤|①③④|①②⑤", "下列写法中，不符合规范的是（填序号）：① 1·a ② a×b ③ 3÷x ④ 2(a+b)", "①②③", "①②③|①②④|①③④", "数字 1 应省略、乘号应省略、除法应写成分数；④ 的括号符合规范。故 ①②③ 不规范。", "一个两位数，十位数字是 a，个位数字是 b，用代数式表示这个两位数。", "10a+b", "10a+b|ab|a+b", "十位上的 a 表示 a 个十，即 10a；个位 b 表示 b 个一，合起来是 10a+b。", "数字与字母相乘，数字在前，省略×", "69–70", "", "认准什么是代数式；数字与字母相乘的规范写法。", {"kind": "table", "rows": [["式子", "① 3x+1", "② 2+3=5", "③ a", "④ x>2", "⑤ 0"], ["是代数式", "是", "不是", "是", "不是", "是"]], "label": "有等号、不等号的不是代数式"}, {"kind": "table", "rows": [["数位", "十位 a", "个位 b"], ["数值", "10a", "b"]], "label": "两位数的值 = 十位数字×10 + 个位数字"}], ["3.1", "列代数式", "ch3", "温度是 t ℃，下降 3 ℃ 以后，温度是（ ）℃。", "把文字条件逐句翻译成代数式；先抓基准量，注意整体加括号。", "“x 的 3 倍”写作 3x，不写成 x3。“比 x 大 3”就是 x 加 3。“a 与 b 的和”这是一个整体。整体再乘 2，必须加括号：2(a+b)。先找基准量 a，再看是它的几倍、多几还是少几。", "8+2.4(x−3)", "t−3", "t−3|3−t|t+3", "甲数是 x，乙数比甲数的 2 倍少 3，乙数是（ ）。", "2x−3", "2x−3|x−3|2x+3", "甲数的 2 倍是 2x，再少 3，写作 2x−3。", "某市出租车起步价 8 元（3 千米及以内），超过 3 千米的部分每千米 2.4 元。行驶 x 千米（x>3）应付车费（ ）元。", "8+2.4(x−3)", "8+2.4(x−3)|8+2.4x|2.4x", "前 3 千米付 8 元，超出 (x−3) 千米，每千米 2.4 元，共 8+2.4(x−3) 元。", "逐句翻译，抓基准量，整体加括号", "71–73", "", "把文字条件逐句翻译成代数式；先抓基准量，注意整体加括号。", {"kind": "table", "rows": [["原来的温度", "t"], ["下降后", "t−3"]], "label": "下降就是减去"}, {"kind": "table", "rows": [["里程", "前 3 千米", "超出 x−3 千米"], ["车费", "8 元", "2.4(x−3) 元"]], "label": "分段计费：把两段加起来"}], ["3.1", "代数式的意义", "ch3", "代数式 3x−1 的意义是（ ）A. x 的 3 倍与 1 的差 B. x 与 1 的差的 3 倍", "说出一个代数式表示的数量关系，也能给代数式配上实际情境。", "2a 表示 a 的 2 倍。后面 +3，就是再加上 3。2(a+3) 先算括号里 a+3，再乘 2。括号改变运算顺序，也改变了意义。买东西时，单价乘数量就是总价。", "3a+2b=a的3倍+b的2倍", "A", "A|x与1的差的3倍|x的3倍与1的和", "代数式 3a+2b 的意义是（ ）A. a 的 3 倍与 b 的 2 倍的和 B. a 的 2 倍与 b 的 3 倍的和 C. a 与 b 的和的 5 倍", "A", "A|a的2倍与b的3倍的和|a与b的和的5倍", "3a 是 a 的 3 倍，2b 是 b 的 2 倍，相加就是它们的和，选 A。", "甲有 a 元，乙比甲的 2 倍多 3 元。代数式 2a+3 表示（ ）A. 乙的钱数 B. 甲乙两人的钱数", "A", "A|甲乙两人的钱数|乙比甲多的钱数", "乙比甲的 2 倍多 3 元，就是 2a+3，所以它表示乙的钱数，选 A。", "按运算顺序读；可配实际情境", "71", "", "说出一个代数式表示的数量关系，也能给代数式配上实际情境。", {"kind": "table", "rows": [["式子", "3x−1"], ["意义", "x 的 3 倍与 1 的差"]], "label": "按运算顺序读式子"}, {"kind": "table", "rows": [["甲", "a 元"], ["乙", "2a+3 元"]], "label": "先定基准量，再列式"}], ["3.1", "反比例关系", "ch3", "已知 xy=20，则 x 与 y 成（ ）比例关系。", "两个量的积一定，它们成反比例；只看“一个变大另一个变小”不算。", "两个量的积始终等于同一个数，就成反比例。xy=12，x 从 1 变到 4，y 从 12 变到 3，积一直 12。两个量的比值始终不变，是正比例。y=3x 时，y 除以 x 恒为 3。周长 12 的长方形，长加宽的和固定为 6。", "xy=k（k≠0）⇒反比例", "反比例", "反比例|正比例|不成比例", "下表给出了 x 与 y 的对应值：x 为 1、2、4、5 时，y 为 20、10、5、4。y 与 x 成什么比例关系？", "反比例", "反比例|正比例|不成比例", "逐列相乘：1×20=2×10=4×5=5×4=20，积一定，成反比例。", "一个长方体的体积是 60 cm³，底面积 S 与高 h 满足 Sh=60。S 与 h 成反比例吗？", "成", "成|不成|成正比例", "底面积与高的积恒为 60，积一定，所以 S 与 h 成反比例。", "乘积一定，则成反比例", "73–75", "", "两个量的积一定，它们成反比例；只看“一个变大另一个变小”不算。", {"kind": "ratioRay", "rows": [["x", "1", "2", "4", "5"], ["y", "20", "10", "5", "4"], ["xy", "20", "20", "20", "20"]]}, {"kind": "ratioRay", "rows": [["h", "1", "2", "3", "4"], ["S", "60", "30", "20", "15"], ["Sh", "60", "60", "60", "60"]]}], ["3.2", "代数式的值", "ch3", "当 x=3 时，代数式 2x+1 的值是（ ）。", "把字母换成给定的数，按运算顺序算出结果；负数代入要加括号。", "把字母换成给定的数，原来的式子就变成了数的算式。例如 x=2 时，3x−1 就是 3×2−1。负数代入时，要连同负号一起加括号。a=−2 时，a²=(−2)×(−2)=4。先算乘方、乘法，再算加减。", "2x+1=7（x=3）", "7", "7|6|8", "当 a=−2，b=3 时，代数式 a²−2ab 的值是（ ）。", "16", "16|8|-8", "a²=(−2)²=4，2ab=2×(−2)×3=−12，所以 a²−2ab=4−(−12)=16。", "已知当 x=2 时，代数式 3x+a 的值为 5，求 a 的值。", "−1", "−1|1|11", "代入 x=2：3×2+a=5，即 6+a=5，所以 a=−1。", "先代入，再按运算顺序计算；负数加括号", "79–80", "", "把字母换成给定的数，按运算顺序算出结果；负数代入要加括号。", {"kind": "table", "rows": [["x", "3"], ["2x+1", "2×3+1=7"]], "label": "代入后按顺序计算"}, {"kind": "table", "rows": [["代入 x=2", "3×2+a=5"], ["6+a=5", "a=−1"]], "label": "先把已知代入，再解出字母"}], ["3.2", "用公式求值", "ch3", "三角形的底 a=6，高 h=4，用公式 S=½ah 求面积，结果是（ ）。", "把数值代进面积、体积等公式里计算，结果按题目要求保留 π 或单位。", "三角形面积公式是 S=½ah。底 a=4，高 h=5，代入得 ½×4×5。圆环面积公式是 S=π(R²−r²)。外半径 R=5，内半径 r=3，代入得 π(25−9)。圆柱体积公式是 V=πr²h。", "S=π(R²−r²)", "12", "12|24|48", "圆环的外半径 R=5，内半径 r=3，用公式 S=π(R²−r²) 求面积，结果是（ ）（保留 π）。", "16π", "16π|4π|34π", "S=π(5²−3²)=π(25−9)=16π。", "一根空心钢管，外半径 R=3 cm，内半径 r=1 cm，长 a=10 cm，用公式 V=π(R²−r²)a 求体积，结果是（ ）cm³（保留 π）。", "80π", "80π|40π|8π", "V=π(3²−1²)×10=π×8×10=80π（cm³）。", "代入公式计算，按需保留π或单位", "80–82", "", "把数值代进面积、体积等公式里计算，结果按题目要求保留 π 或单位。", {"kind": "table", "rows": [["公式", "S=½ah"], ["代入", "½×6×4=12"]], "label": "别忘记乘二分之一"}, {"kind": "table", "rows": [["公式", "V=π(R²−r²)a"], ["代入", "π(9−1)×10=80π"]], "label": "底面积乘长"}], ["3.2", "用代数式表示规律", "ch3", "按规律摆三角形，用火柴根数依次是 3、5、7、…，第 n 个图形用（ ）根火柴。", "从具体图形或数列中看“每次加几”，用含 n 的代数式表示第 n 个的量。", "搭 1 个三角形用 3 根火柴，2 个用 5 根，3 个用 7 根。每多搭 1 个就多 2 根，所以是 2n 再多 1。把 n=10 代入 2n+1。2×10+1=21。偶数依次是 2, 4, 6, …，第 n 个偶数是 2n。", "2n+1", "2n+1", "2n+1|2n|2n+3", "第 n 个偶数是 2n，那么第 10 个偶数是（ ）。", "20", "20|10|12", "把 n=10 代入 2n：2×10=20。", "正方形点阵的格点数满足 1+3+5+…+(2n−1)=n²。当 n=12 时，和是（ ）。", "144", "144|23|24", "代入 n=12：12²=144。", "看每次加几，用含n式子表示第n个", "83", "", "从具体图形或数列中看“每次加几”，用含 n 的代数式表示第 n 个的量。", {"kind": "table", "rows": [["n", "1", "2", "3", "n"], ["根数", "3", "5", "7", "2n+1"]], "label": "每次加 2"}, {"kind": "table", "rows": [["n", "1", "2", "3", "12"], ["和", "1", "4", "9", "144"]], "label": "奇数之和 = n²"}]];
 const initial=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
@@ -680,7 +655,7 @@ function mathSpeakV2(value){
 
 const $=id=>document.getElementById(id),SYNC_END=0,TOTAL=7,start=0,end=TOTAL;
 let idx=start,stage=0,p=0,voice=true,raf=0,answered=false,utterance;
-try{if(sessionStorage.getItem('lin3-form-muted')==='1'){voice=false;$('voice').textContent='语音关闭'}}catch(_){}
+try{sessionStorage.removeItem('lin3-form-muted')}catch(_){}
 const phases=["01 读懂题意","02 看懂变化","03 基础 · 自己判断","04 讲清讲透","05 中级 · 换个条件","06 优秀 · 再来一题","07 回顾"];
 function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
 function say(t,force=false){stopVoice();if(!voice&&!force)return;if(!("speechSynthesis"in window))return;let s=mathSpeakV2(String(t));utterance=new SpeechSynthesisUtterance(s);utterance.lang="zh-CN";utterance.rate=.84;const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("zh"));if(v.length)utterance.voice=v.find(x=>/Ting|Xiaoxiao|女|Female/i.test(x.name))||v[0];speechSynthesis.speak(utterance)}
@@ -775,5 +750,8 @@ $("reset").onclick=()=>{stop();p=initial[idx];draw()};
 $("play").onclick=()=>{if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
 window.addEventListener("pagehide",()=>{stop();stopVoice()});
 home();
+/* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
+(function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
+
 
 </script></body></html>

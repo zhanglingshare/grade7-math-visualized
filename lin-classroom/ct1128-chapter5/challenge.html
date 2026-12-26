@@ -67,7 +67,9 @@
 .rev-big{font-size:17px;font-weight:800;color:#f6c777}
 .status.ok{color:#83efce}
 @media(max-width:420px){.ans-grid{grid-template-columns:1fr 1fr;gap:6px}.ans-item{padding:6px 7px}.ans-item input{min-height:36px;font-size:15px}.exp-step{font-size:13px}}
-</style></head><body><main>
+</style><script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
+<style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
+</head><body><main>
 <header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header>
 <section id="lesson">
 <div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div>
@@ -258,35 +260,7 @@
 </script>
 <script>
 "use strict";
-(function soundGate(){
- try{
-  if(sessionStorage.getItem('lin5-back-form')==='1'){
-    sessionStorage.removeItem('lin5-back-form');
-    return;
-  }
- }catch(_){}
- try{
-  var SS=("speechSynthesis"in window)?window.speechSynthesis:null;
-  var css="#sound-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,20,28,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#sound-gate .sg-card{width:100%;max-width:380px;background:#fffdf5;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}#sound-gate .sg-title{font-size:20px;font-weight:700;color:#172c3b;margin:8px 0 4px}#sound-gate .sg-sub{font-size:13px;color:#5a6b78;margin-bottom:18px;line-height:1.6}#sound-gate .sg-btn{width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;color:#142431;background:linear-gradient(135deg,#efc77c,#e6b45c);cursor:pointer}#sound-gate .sg-tips{margin-top:16px;font-size:12px;color:#7a848c;line-height:1.75;text-align:left}#sound-gate .sg-badge{display:inline-block;font-size:12px;color:#8a6d3b;background:#f7ecd2;border-radius:99px;padding:3px 10px}";
-  var stEl=document.createElement('style');stEl.textContent=css;document.head.appendChild(stEl);
-  function zhVoices(){try{return(SS?SS.getVoices():[]).filter(function(v){return/^zh/i.test(v.lang)})}catch(e){return[]}}
-  var gate=document.createElement('div');gate.id='sound-gate';
-  gate.innerHTML='<div class="sg-card"><span class="sg-badge">林老师数学教室</span><div class="sg-title">点一下，开启声音</div><div class="sg-sub">手机浏览器要求先点击，老师才能开口讲解。</div><button class="sg-btn" type="button">&#128266; 点击开始学习</button><div class="sg-tips">没有声音时检查：<br>1. iPhone 左侧静音开关拨到关闭，媒体音量调大；<br>2. 微信里打开，请点右上角「…」选「在浏览器打开」；<br>3. 仍无声：把媒体音量调大，或换一个浏览器打开本页面。</div></div>';
-  document.body.appendChild(gate);
-  var subEl=gate.querySelector('.sg-sub');
-  if(SS&&zhVoices().length===0)subEl.textContent='本课程已内置老师真人讲解音频，点开始即可发声，不依赖设备自带语音引擎。';
-  var btn=gate.querySelector('.sg-btn');
-  var unlocked=false;
-  function unlock(){
-   if(unlocked)return;unlocked=true;
-   if(SS){try{if(SS.paused)SS.resume();var u=new SpeechSynthesisUtterance('声音开启');u.lang='zh-CN';u.volume=0;var vs=zhVoices();if(vs.length)u.voice=vs[0];SS.speak(u);setTimeout(function(){try{SS.cancel()}catch(e){}},300);}catch(e){}}
-   try{sessionStorage.setItem('lin-sound-unlocked','1')}catch(e){}
-   if(gate.parentNode)gate.parentNode.removeChild(gate);
-  }
-  btn.addEventListener('click',unlock);
-  if(!SS){btn.textContent='开始学习';}
- }catch(e){}
-})();
+/* 声音门控已移除：语音默认开启 */
 </script>
 <script>
 const portrait={base:'./portrait.jpg'};
@@ -735,7 +709,7 @@ let qi=0,stage=0,sub=0,p=0,voice=true,raf=0,answered=false,utterance=null,pRaf=0
 let capVals=['','','',''],capState=[0,0,0,0];
 let moVal='',moState=0;
 
-try{if(sessionStorage.getItem('lin5-form-muted')==='1'){voice=false;$('voice').textContent='语音关闭'}}catch(_){}
+voice=true;try{sessionStorage.removeItem('lin5-form-muted')}catch(_){}
 
 /* ---------- 口语化（与批量 TTS 生成脚本完全一致） ---------- */
 function soothe(s){
