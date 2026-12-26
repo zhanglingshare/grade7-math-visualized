@@ -181,6 +181,15 @@ body{
 .foot b{color:#8fb3c9;font-weight:800}
 
 
+/* ================= 点击反馈 & 防误触 ================= */
+a,button{touch-action:manipulation}
+#tapping{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(3,6,13,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .16s ease;color:#cfeaff;font-size:14px;letter-spacing:2px;font-weight:800}
+#tapping.on{opacity:1;pointer-events:auto}
+#tapping .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(125,211,252,.25);border-top-color:#7dd3fc;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
 /* ================= 背景音乐开关 ================= */
 .bgm-btn{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;
   display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;
@@ -210,6 +219,7 @@ body{
 <div class="floor"></div>
 <div class="vignette"></div>
 
+<div id="tapping"><div class="spin"></div><span id="tappingTxt">正在进入…</span></div>
 <button id="bgmBtn" class="bgm-btn" type="button" aria-label="背景音乐开关"><span class="eq"><i></i><i></i><i></i></span><span id="bgmTxt">音乐</span></button>
 <main class="wrap">
   <header class="hero">
@@ -384,6 +394,36 @@ if(window.matchMedia('(hover:hover)').matches){
   }
   window.addEventListener('resize',resize,{passive:true});
   resize(); requestAnimationFrame(tick);
+})();
+
+/* ================= 统一点击跳转（不依赖 <a> 默认行为，App 内置浏览器也稳） ================= */
+(function(){
+  var mask=document.getElementById('tapping'), txt=document.getElementById('tappingTxt'), lock=false;
+  function go(href,label){
+    if(lock) return; lock=true;
+    if(txt) txt.textContent=label||'正在进入…';
+    if(mask) mask.classList.add('on');
+    setTimeout(function(){ window.location.href=href; }, 40);
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a) return;
+    var h=a.getAttribute('href')||'';
+    if(!h || h.charAt(0)==='#') return;
+    e.preventDefault();
+    var name=(a.querySelector('h2,h3')||{}).textContent || a.textContent || '';
+    go(h, ('正在进入 '+name.trim().slice(0,8)+'…'));
+  }, false);
+  /* 兜底：点击/触摸目标若有 href 但 click 未触发（个别 webview 触摸异常），用 touchend 再判断一次 */
+  document.addEventListener('touchend', function(e){
+    if(lock) return;
+    var t=e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!t) return;
+    var h=t.getAttribute('href')||''; if(!h) return;
+    setTimeout(function(){ if(!lock){ go(h,'正在进入…'); } }, 60);
+  }, {passive:true});
+  /* 从 BFCache 返回时解锁 */
+  window.addEventListener('pageshow', function(){ lock=false; if(mask) mask.classList.remove('on'); });
 })();
 
 /* ================= 001 页背景音乐（WebAudio 纯合成 · 无需音频文件） ================= */
