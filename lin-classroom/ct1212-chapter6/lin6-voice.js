@@ -31,6 +31,7 @@ window.makeLinNarrator=function(){
     let track=0;
     const close=()=>{if(id===epoch){stop()}};
     const endFail=()=>{if(id!==epoch)return;close();$('voiceNote').textContent='点重听，或看字幕'};
+    if(Array.isArray(prompt)&&typeof prompt[0]==='string'&&prompt[0].indexOf('xsub/')===0){hint();try{audio.playbackRate=1}catch(_){}return}
     function hint(){
       if(id!==epoch)return;
       clearTimeout(gate);
@@ -82,8 +83,23 @@ window.makeLinNarrator=function(){
   $('replay').onclick=()=>{if(playing)stop();else{if(muted)setSound(false);play()}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   window.addEventListener('pagehide',stop);
+
+  function xclip(t){
+    var X=window.__XSUB;if(!X)return null;
+    if(X[t])return [X[t]];
+    if(!window.__XKEYS){window.__XKEYS=Object.keys(X).sort(function(a,b){return b.length-a.length})}
+    var rest=String(t||''),out=[],guard=0,K=window.__XKEYS;
+    while(rest.length&&guard++<40){
+      var hit='';
+      for(var i=0;i<K.length;i++){var k=K[i];if(rest.indexOf(k)===0){hit=k;break}}
+      if(!hit)return null;
+      out.push(X[hit]);
+      rest=rest.slice(hit.length).replace(/^[\s，。；：、！？,.;:!?…—“”"'（）()]+/,'');
+    }
+    return out.length?out:null;
+  }
   return {stop,play,startOnce(){if(!read&&!muted)play()},line(t,file,auto=true){
-    stop();text=t;prompt=file;read=false;indicator(false);
+    stop();text=t;prompt=xclip(t)||file;read=false;indicator(false);
     $('speech').textContent=t;$('voiceNote').textContent='';
     if(auto&&!muted)play();
   }}
