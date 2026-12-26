@@ -250,5 +250,51 @@ labs[5]={
    }
  }
 };
+
+// 06 · 端点、两点确定直线、枚举不重复的点对。
+function pointName(i){return String.fromCharCode(65+i)}
+labs[6]={
+ title:'直线、射线、线段',start:()=>stage===4 ? .25:stage>=5 ? .36:.55,
+ tabs:()=>stage>=5?['3 个点','4 个点','5 个点','6 个点']:stage===4?['转动直线','移动 B']:[],
+ tab:()=>stage>=5?1:0,
+ questions:['箭头和端点有什么区别？','把线向两边延长，哪些端点不会动？','射线有几个端点？','从一个端点出发，向一个方向无限延伸。','经过两个不同的点 A、B，能画几条直线？','一条直线上有 n 个点，一共能组成多少条线段？','怎样数线段，才能既不漏掉又不重复？'],
+ errors:{2:'实心点标出端点，箭头表示继续延伸。',4:'试着让直线绕 A 转，看它什么时候也经过 B。',5:'AC 跨过了 B，也是一条线段。AB 和 BA 只能算一条。'},
+ result(ok){if(ok)change(choice,stage===4 ? .5:1);else draw()},
+ pauses:()=>stage===4?[.5]:[],
+ paint(){
+   if(stage<=3){
+     const v=285+69*p;
+     for(const [i,name] of ['直线','射线','线段'].entries()){
+       const y=49+i*61,k=[C,G,T][i];
+       chip(49,y,name,k,14,66);
+       const l=i===0?114-p*19:137;
+       if(!i)arrow([160,y],[l,y],k,3,10);else dot([l,y],k,5);
+       if(i!==2)arrow([i===0?160:l,y],[v,y],k,3,10);
+       else{line([l,y],[285,y],k,3);dot([285,y],k,5)}
+       if(stage===3||answered)txt(215,y+19,['没有端点','1 个端点','2 个端点'][i],k,13)
+     }
+     hint('圆点标记端点，箭头表示图形还向那个方向延伸。')
+   }else if(stage===4){
+     const o=[113,118],a=choice?40*p-14:12,b=choice?a:12+65*(p-.5),q=at(o,a,153);
+     line(o,q,M,1.5,'4 5');arrow(o,at(o,b,Math.min(230,77/Math.max(.01,Math.sin(b*rad)))),C,2.6);arrow(o,at(o,b,-91),C,2.6);
+     dot(o,G,5);dot(q,T,5);txt(113,140,'A',G);txt(q[0],q[1]-19,'B',T);
+     chip(191,21,Math.abs(a-b)<.0001?'同时经过 A 和 B':'经过 A，偏离 B',Math.abs(a-b)<.0001?T:G);
+     hint(choice?'B 虽在移动，每个位置上都有唯一一条直线经过 A、B。':'绕 A 转动直线，停在同时经过 B 的位置。')
+   }else{
+     const n=choice+3,x=i=>38+i*304/(n-1),pairs=[];
+     for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++)pairs.push([i,j]);
+     const m=Math.floor(p*pairs.length+.0001);
+     arrow([190,147],[9,147],M);arrow([190,147],[371,147],M);
+     pairs.slice(0,m).forEach(([i,j],r)=>{
+       const col=[C,G,T,V,R][i],y=125-r*7;
+       curve([[x(i),139],[x(i),y],[x(j),y],[x(j),139]],col,r===m-1?2.8:1.1)
+     });
+     if(m){const [i,j]=pairs[m-1];line([x(i),147],[x(j),147],G,4);chip(190,19,'第 '+m+' 条　'+pointName(i)+pointName(j),G)}
+     for(let i=0;i<n;i++){dot([x(i),147],T);txt(x(i),168,pointName(i))}
+     txt(190,198,m===pairs.length?Array.from({length:n-1},(_,i)=>n-1-i).join(' ＋ ')+' ＝ '+m:'从左到右，固定一个起点再换下一个',C,14);
+     hint('上方每条标记对应一对端点。只向右找另一端，避免重复。')
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
