@@ -86,7 +86,11 @@
   }
   function bind(i){
     const t=tasks.get(i), el=$('scene');
-    if(!t||!el)return;
+    if(!t)return;
+    if(!el){window.scrollTo(0,0);return}
+    if(el.getBoundingClientRect().top<0||window.scrollY>0){
+      (root.querySelector('.lesson-problem')||el).scrollIntoView({block:'start'});
+    }
     const ls=learningMode==='watch'?Math.min(learnStep,2):-1;
     const initial=ls<0?t.start:t.watch[ls];
     session={t,v:initial,initial,explain:ls};
@@ -100,6 +104,23 @@
       </div>`;
     el.querySelectorAll('[data-capval]').forEach(b=>b.onclick=()=>{stop();show(+b.dataset.capval)});
     if($('cap-range'))$('cap-range').oninput=e=>{stop();show(+e.target.value)};
+    if(t.pick){
+      const canvas=$('cap-fig');
+      canvas.style.touchAction=t.pan||'none';
+      canvas.style.cursor='grab';
+      function drag(e){
+        const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.firstElementChild.getScreenCTM().inverse());
+        const v=t.pick(pt.x,pt.y);
+        if(v===null)return;
+        stop();
+        show(Math.max(t.min,Math.min(t.max,Math.round(v))));
+      }
+      canvas.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        canvas.setPointerCapture(e.pointerId);drag(e);
+      };
+      canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag(e)};
+    }
     t.wire?.(show);
     $('cap-run').onclick=run;
     $('cap-reset').onclick=()=>{stop();show(session.initial)};
@@ -146,7 +167,7 @@
         const hero=root.querySelector('.hero');
         hero.querySelector('small').textContent='第六章 · 几何图形初步';
         hero.querySelector('h1').textContent='章末压轴';
-        hero.querySelector('p').textContent='先试一种摆法，再找出它为什么成立。';
+        hero.querySelector('p').textContent='先动手试一试，再说清楚为什么没有漏解。';
         hero.querySelector('small:last-child').textContent='已完成 '+[16,17,18,19].filter(i=>['independent','corrected','assisted'].includes(records[i])).length+' / 4';
       }
     }
@@ -247,5 +268,127 @@
       ['只要后左高 3，右边两柱就都能降到 1。','后左保证了左列的高度，右列还需要一柱高 2。']
     ],
     summary:'右边两柱能是 1 和 2、2 和 1、2 和 2。前两种各有 8 块，最后一种有 9 块。'
+  });
+  // 平面实验采用正投影，长度和角度不随摄像机位置失真。
+  function planeKit({stage,THREE,dynLabel,fresh}){
+    const g=fresh(stage), unit=24;
+    function bar(c,w=4,z=0){
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:c}));
+      g.add(m);
+      return (x,y,u,v)=>{
+        m.position.set(((x+u)/2-280)/unit,(159-(y+v)/2)/unit,z);
+        m.scale.set(Math.hypot(x-u,y-v)/unit,w/unit,1);
+        m.rotation.z=Math.atan2(y-v,u-x);
+      };
+    }
+    function mark(c,r=7){
+      const m=new THREE.Mesh(new THREE.CircleGeometry(r/unit,40),new THREE.MeshBasicMaterial({color:c}));
+      g.add(m);
+      return (x,y)=>m.position.set((x-280)/unit,(159-y)/unit,.12);
+    }
+    function label(c,size=21){
+      const a=dynLabel(g,'',0,0,c,54,768,96);
+      a.sp.scale.set(8*size/13.5,size/13.5,1);
+      let last;
+      return (str,x,y)=>{
+        if(last!==str){a.set(str);last=str}
+        a.sp.position.set((x-280)/unit,(159-y)/unit,.25);
+      };
+    }
+    return {bar,mark,label,g,unit};
+  }
+  function movePlane(initial,min,max,speed,stops,draw){
+    let t=initial, dir=1, hold=0, status='', shown;
+    function paint(){
+      const n=Math.round(t);
+      if(n===shown)return;
+      shown=n;
+      const msg=draw(n);
+      if(msg!==status){status=msg;$('v3hint').textContent=msg}
+    }
+    paint();
+    return {
+      config:{flat:true,w:22,h:12.5,target:[0,0,0]},view:[0,0,24],
+      get hint(){return status},
+      reset(){t=initial;dir=1;hold=0;paint()},
+      tick(dt){
+        if(hold>0){hold-=dt;return}
+        if(t>=max)dir=-1;else if(t<=min)dir=1;
+        const next=t+dt*speed*dir;
+        const key=[min,...stops,max].find(k=>(k-t)*dir>0&&(k-next)*dir<=0);
+        t=key??next;
+        if(key!==undefined)hold=1.7;
+        paint();
+      }
+    };
+  }
+
+  // 18. A 为原点，长度取绝对值。把 PA 和两段 PB 排在同一把尺子上。
+  const distance=p=>({a:Math.abs(p),b:Math.abs(p-12)});
+  const position=p=>p<0?'A 的左侧':p===0?'与 A 重合':p<12?'A、B 之间':p===12?'与 B 重合':'B 的右侧';
+  const pointRead=p=>p<0?'A 左 '+(-p)+' 厘米':p===0?'与 A 重合':p===12?'与 B 重合':'A 右 '+p+' 厘米';
+  const lengthScale=p=>144+p*13.25;
+  function distanceDraw(p,ls){
+    const {a,b}=distance(p),u=lengthScale(p),A=lengthScale(0),B=lengthScale(12);
+    const equal=a===2*b, end=78+10*a, end2=78+20*b;
+    let a1=text(24,32,position(p),blue,21,'start')+text(536,32,'AB = 12 厘米',white,21,'end');
+    a1+=line(22,104,538,104,dim,2)+poly([[541,104],[528,98],[528,110]],dim);
+    for(let k=-8;k<=28;k++){
+      const x=lengthScale(k);
+      a1+=line(x,104,x,k%4?109:114,'#7994a6',1.4);
+    }
+    a1+=line(A,104,B,104,blue,5)+dot(A,104,6,white)+dot(B,104,6,white)
+      +text(A,139,'A',white,23)+text(B,139,'B',white,23)
+      +line(u,76,u,95,gold,2)+dot(u,104,8,gold,ink)+text(u,68,'P',gold,24)
+      +line(24,157,536,157,'#365568',1.4)
+      +text(22,200,'PA',gold,21,'start')+text(22,247,'2PB',green,21,'start')
+      +box(78,181,400,23,'#213b4e',6)+box(78,228,400,23,'#213b4e',6)
+      +box(78,181,10*a,23,gold,6)+box(78,228,10*b,23,green,5)+box(78+10*b,228,10*b,23,'#3eac9e',5)
+      +line(end,172,end,264,gold,1.8,'4 4')+line(end2,217,end2,264,green,1.8)
+      +text(510,200,a,gold,23)+text(510,247,b+'×2',green,20);
+    if(b>=4)a1+=text(78+5*b,247,'PB',ink,18)+text(78+15*b,247,'PB',ink,18);
+    a1+=text(280,297,equal?'两条一样长　PA = 2PB':a<2*b?'上面短　PA < 2PB':'上面长　PA > 2PB',equal?green:white,22);
+    return svg('P 在'+position(p)+'，PA 为 '+a+'，PB 为 '+b,a1);
+  }
+  function distanceModel(h,initial){
+    const {bar,mark,label}=planeKit(h);
+    bar(dim,2)(22,105,538,105);
+    bar(blue,5,.01)(144,105,303,105);
+    for(let k=-8;k<=28;k++)bar(dim,1)(lengthScale(k),105,lengthScale(k),k%4?110:116);
+    for(const [name,x] of [['A',144],['B',303]]){
+      mark(white,6)(x,105);label(white,24)(name,x,136);
+    }
+    label(blue,23)('AB = 12 厘米',280,24);
+    const pt=mark(gold,9),pn=label(gold,24),pa=bar(gold,20),pb=bar(green,20),pb2=bar('#3eac9e',20);
+    const valA=label(gold),valB=label(green),compare=label(white,24);
+    label(gold)('PA',39,193);label(green)('2PB',39,241);
+    return movePlane(initial,-8,28,3,[0,8,12,24],p=>{
+      const {a,b}=distance(p),u=lengthScale(p);
+      pt(u,105);pn('P',u,70);
+      pa(78,193,78+10*a,193);pb(78,241,78+10*b,241);pb2(78+10*b,241,78+20*b,241);
+      valA(String(a),512,193);valB(b+'×2',512,241);
+      compare(a===2*b?'PA = 2PB':a<2*b?'PA < 2PB':'PA > 2PB',280,291);
+      return '点 P 的位置 · '+position(p)+'。看两根长度条的右端，什么时候对齐？';
+    });
+  }
+  register(17,{
+    min:-8,max:28,start:5,preview:18,watch:[8,-6,24],answers:[8,24],ms:235,stops:[0,12,28],
+    snaps:[[-6,'A 左侧'],[5,'两点之间'],[18,'B 右侧']],label:'沿直线移动点 P',value:pointRead,
+    pick:(u,y)=>y<158?(u-144)/13.25:null,pan:'pan-y',
+    draw:distanceDraw,model:distanceModel,prompt:'线段外面，左右两边都有解吗？',
+    note(p,ls){
+      if(p===0||p===12)return '<b>两点重合。</b> 一段长为 0，另一段长为 12，能满足两倍关系吗？';
+      if(p<0)return '<b>P、A、B。</b> 从 P 出发，先到 A，再多走 12 厘米才到 B。PA 能比 PB 长吗？';
+      if(ls>=0&&p===8)return '<b>内分用加法。</b> PA + PB = 12。三份合起来是 12，每份 4 厘米。';
+      if(ls>=0&&p===24)return '<b>外分用减法。</b> PA − PB = 12。两份减一份，正好留下 12 厘米。';
+      return p<12?'<b>A、P、B。</b> PA 和 PB 拼起来才是 AB。拖动 P，让两条的右端对齐。':'<b>A、B、P。</b> PA 已经包含 PB。要得到 AB，应该把 PB 加上还是减去？';
+    },
+    hints:['先把 PA 换成两段 PB。整段 AB 一共含几份 PB？','当 P 在 B 右边时，AP 里有一段 AB，还有一段 BP。外分得到的是 PB 还是 AP？'],
+    reasons:[
+      ['内外两种位置都用 PA + PB = 12，再按两倍关系分。','把 P 拖到 B 的右边。此时 PA 已经比 12 大，怎么还能再加 PB 得到 12？'],
+      ['外分时 P 在 A 左边和 B 右边都可以，因为两边都在 AB 外。','P 在 A 左边时，PA 比 PB 短 12 厘米，不能是 PB 的两倍。'],
+      ['内分取两段之和，B 右侧取两段之差。A 左侧总有 PA 小于 PB，应排除。','']
+    ],
+    summary:'内部把 12 分成三份，外部的 12 是两段的差。P 在 A 的左侧时连长短顺序都不对。'
   });
 })();
