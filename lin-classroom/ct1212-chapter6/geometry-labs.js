@@ -564,5 +564,54 @@ labs[12]={
    hint(stage===6?'1 分等于 60 秒，秒满 60 向分进 1。':'先合并分，满 60 进 1 度。度数还要加上这 1 度。')
  }
 };
+
+// 13 · 屏幕正东为 0°，逆时针为正。方位角先选南北基准，再转向东西。
+function compassRose(o,r){
+ ellipse(...o,r,r,'#12344c','#377c98');
+ for(let k=0;k<36;k++)line(at(o,10*k,r),at(o,10*k,r-(k%9?4:8)),M,1);
+ ['东','北','西','南'].forEach((name,i)=>{
+   const a=i*90;line(o,at(o,a,r-3),M,1.3,'4 4');txt(...at(o,a,r+13),name,i===1?G:W,14)
+ })
+}
+labs[13]={
+ slider:'转动指向或移动观察点',title:'方位角',
+ tabs:()=>stage===1?['北偏东','东向北转','北偏西']:stage===4?['站在 B','站在 A']:[],
+ start:()=>stage===4?choice:stage===0 ? .24:stage===1||stage===2 ? .65:1,end:1,
+ questions:['北偏东 30°，第一步应该面朝哪里？','同样转 30°，起始方向不同，结果一样吗？','北偏东 30° 表示哪个方向？','先朝北，再向东转 30°。','A 在 B 的北偏东 40°。从 A 看 B 呢？','灯塔 O 看 A 船是北偏东 50°，看 B 船是南偏东 30°。求 ∠AOB。','换成共同的正东方向，两个角怎么相加？'],
+ errors:{2:'先读第一个字。起点是北，向东转动。',4:'换到 A 以后，北变南、东变西，偏角大小保持不变。',5:'50° 和 30° 的起算方向相反。先算两船分别与正东相差多少度。'},
+ result(ok){if(ok)change(stage===4?1:0,1);else draw()},
+ paint(){
+   if(stage===4){
+     const a=[193,68],b=at(a,230,108),o=lerp(b,a,p),k=p<.5?50:230;
+     $('geoTabs').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(p===i)));
+     compassRose(o,41);line(a,b,C,2);
+     if(p===0||p===1){arc(o,k===50?90:270,k,26,G,true);arrow(o,at(o,k,88),T,3)}
+     node(...a,'A',G,-15);node(...b,'B',C,16);
+     txt(304,64,p===0?'从 B 看 A':p===1?'从 A 看 B':'移动观察点',W,15);
+     chip(303,111,p===0?'北偏东 40°':p===1?'南偏西 40°':'换位置',T,15,130);
+     txt(302,164,'南北、东西互换',M,13);
+     hint('沿着同一条线反向看。基准方向和偏转方向一起换。')
+   }else{
+     const o=[116,108];compassRose(o,82);
+     if(stage<4){
+       const a=choice===1?0:90,b=a+(choice?1:-1)*30*p;
+       line(o,at(o,a,78),M,2);arc(o,a,b,42,G,true);beam(o,b,78,'',T);dot(o,W);
+       txt(294,44,choice===1?'从东向北':choice===2?'从北向西':'从北向东',W,17);
+       chip(294,99,fmt(30*p)+'°',G,17,104);
+       txt(294,154,p===1?['北偏东 30°','北偏东 60°','北偏西 30°'][choice]:'转到 30° 看看',T,15);
+       hint('先确定从哪条方向线出发，再看往哪边转、转过几度。')
+     }else{
+       arc(o,40,90,61,C);arc(o,-90,-60,61,G);
+       arc(o,0,p*40,37,T,true);arc(o,0,-p*60,37,T,true);
+       beam(o,40,76,'A',C,92);beam(o,-60,76,'B',G,93);dot(o,W);txt(100,119,'O');
+       txt(298,31,'北偏东 50°',C);txt(298,64,'南偏东 30°',G);
+       txt(297,111,p===1?'90° − 50° ＝ 40°':'从东看 A',C,14);
+       txt(297,140,p===1?'90° − 30° ＝ 60°':'从东看 B',G,14);
+       chip(296,182,show()?'40° ＋ 60° ＝ 100°':'∠AOB ＝ ？',T,14,153);
+       hint('蓝弧从北起算，金弧从南起算。两块绿色区域拼成所求角。')
+     }
+   }
+ }
+};
 return {has:i=>!!labs[i+1],active,mount,draw,play,reset,result};
 })();
