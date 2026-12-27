@@ -100,7 +100,7 @@
  .textbook .form-entry .form-launch{font-size:10.5px}
 }
 
-/* 第 153–154 页。三项教材活动单独记录，不改变关卡与实验的编号。 */
+/* 第 153–154 页。四项教材活动单独记录，不改变关卡与实验的编号。 */
 .book-pair.textbook .cubes-entry,.book-pair.textbook .chalk-entry{scroll-margin-block:28vh;--tone:#ffdb95;border-color:#548694;background:radial-gradient(ellipse 67% 101% at 55% 49%,#2c727c 0%,#17485c 52%,#142840 100%)}
 .book-pair.textbook .cubes-entry:before{background:repeating-linear-gradient(30deg,transparent 0 16px,#aaf9eb16 16px 17px),repeating-linear-gradient(150deg,transparent 0 16px,#aaf9eb18 16px 17px)}
 .book-pair.textbook .cubes-entry:after,.book-pair.textbook .chalk-entry:after{display:none}
@@ -111,10 +111,18 @@
 .book-pair.textbook .hat-entry:before{background:radial-gradient(circle at 20% 24%,#fbd894ac 0 1px,transparent 1.6px),radial-gradient(circle at 54% 57%,#b7daf16b 0 1px,transparent 1.4px);background-size:59px 53px,42px 48px;mask-image:linear-gradient(110deg,transparent,#000)}
 .book-pair.textbook .hat-entry:after{display:none}
 .book-pair.textbook .hat-entry small{color:#d4dfff}
+.book-pair.textbook .tea-entry{scroll-margin-block:33vh;--tone:#ffdf91;border-color:#6b9b82;background:radial-gradient(ellipse at 61% 62%,#35796a,#104c4c 55%,#092638)}
+.book-pair.textbook .tea-entry:before{background:repeating-linear-gradient(150deg,transparent 0 15px,#ffc57116 16px 17px)}
+.book-pair.textbook .tea-entry:after{display:none}
+.book-pair.textbook .tea-entry small{color:#bdebd9}
+@media(min-width:828px){
+ .book-pair.textbook{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .book-pair.textbook>a.form-entry{grid-column:span 2}
+ .book-pair.textbook>a.form-entry:nth-last-child(-n+4){grid-column:span 3;min-height:121px;align-items:center;justify-content:space-evenly;padding:9px 10px;gap:4px}
+ .book-pair.textbook a:nth-last-child(-n+4) .form-info{align-items:flex-start;gap:6px}
+ .book-pair.textbook a.form-entry:nth-last-child(-n+4) img{position:static;transform:none;height:97px;width:min(42%,182px);filter:drop-shadow(0 6px 6px #01112272)}
+ .book-pair.textbook a.form-entry:nth-last-child(-n+4):hover img{transform:translateY(-3px) scale(1.035)}
+}
 @media(max-width:827px){
  .book-pair.textbook .chalk-entry b{font-size:clamp(12px,3.65vw,17px)}
- .book-pair.textbook a.hat-entry{grid-column:1/-1;min-height:108px;align-items:center;justify-content:space-evenly;padding:8px 10px;gap:4px}
- .book-pair.textbook .hat-entry .form-info{align-items:flex-start;gap:6px}
- .book-pair.textbook .hat-entry img{position:static;transform:none;height:90px;width:32%;filter:drop-shadow(0 6px 6px #01112272)}
- .book-pair.textbook a.hat-entry:hover img{transform:translateY(-3px) scale(1.035)}
 }

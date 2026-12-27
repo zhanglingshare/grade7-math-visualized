@@ -57,6 +57,7 @@
  }
  function scene(name,n,tag,lock=false){
    cancel();mode=name;locked=lock;voice.stop();
+   $('nextTea')?.remove();
    $('lesson').dataset.mode=name;
    $('lesson').toggleAttribute('data-lock',lock);
    $('phase').textContent=tag;$('step').textContent='0'+n+' / 05';
@@ -343,6 +344,11 @@
    });
    btn('redo','再做一次',()=>begin());
    btn('vary','改变扇形',vary);
+   btn('nextTea','下一课 · 山茶盒',()=>{
+     voice.stop();
+     try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}
+     location.href='./tea-box.html'+(lab?'?from=lab':'')
+   },'',$('tools'));
    actions.insertAdjacentHTML('beforeend','<a id="back" class="cta gold" href="'+chapter+'">回到'+(lab?'实验室':'第六章')+icon('arrow')+'</a>');
    resize()
  }
