@@ -45,6 +45,11 @@
  const seen=new Set(),letters='ABCD';
  let sync=()=>{},onSelect,library,last=0;
  const home=()=>{voice.stop();location.href=back};
+ function nextCase(){
+   voice.stop();
+   try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}
+   location.href='./racket-case.html'+(lab?'?from=lab':'')
+ }
  function placed(model,cam=front,p=1,data={}){
    v={model,cam,p,...data};rest=cam;sync=()=>{};onSelect=null
  }
@@ -204,7 +209,7 @@
      try{localStorage.setItem(key,'1')}catch(_){}
      tool('翻面',()=>{turn=!turn;extra.textContent=turn?'看 2 号':'看 4 号';pan(turn?[1.13,.32]:cam,1120,1)});
      more('flat','看展开图',()=>{turn=false;extra.textContent='看 4 号';pan(flat,1350,0)});
-     add('back','回到目录',home);add('pinStart','找星点',()=>findStar());next('试试挪一格',repair);
+     add('back','下一课',nextCase);add('pinStart','找星点',()=>findStar());next('试试挪一格',repair);
      more('album','图鉴',catalog);tip('转动')
    }
    resize();pan(cam,1980,1)
@@ -341,7 +346,7 @@
    say('数面、找棱、认顶点。纸上分开的几个角，折起来能合成一个顶点。换一张展开图，也用得上这个方法。',[502,504]);
    add('reviewPin','再练一次',()=>findStar());
    add('album','图鉴',catalog);
-   next('回到目录',home);resize()
+   next('下一课',nextCase);resize()
  }
  function reset(){if(kind==='orbit')pan(v.p===0?flat:rest,460)}
  $('reset').onclick=reset;

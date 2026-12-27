@@ -155,3 +155,14 @@
 #lesson .bottom:has(#skipExtra:not([hidden])) button{padding-inline:4px;font-size:14px}
 @media(max-width:760px){.map-world .base-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-world .base-grid a{min-height:58px;padding:8px}.map-world .base-grid a b{font-size:clamp(12px,3.46vw,15px)}}
 @media(max-width:380px){#lesson .bottom:has(#skipExtra:not([hidden])) button{font-size:12px;padding-inline:2px}.map-world .base-grid a span{font-size:10px}.map-world .base-title{font-size:14px}.map-world .base-title small{font-size:11px}}
+
+/* 6.1.2 · 第 155 页，图 6.1-11 */
+.book-pair.textbook .case-entry{--tone:#ffdc96;scroll-margin-block:30vh;border-color:#5199a5;background:radial-gradient(ellipse at 71% 57%,#1d7583,#0f455e 43%,#0a2138 91%)}
+.book-pair.textbook .case-entry small{color:#b0f6f1}
+.book-pair.textbook .case-entry:before{background:linear-gradient(0deg,transparent 39%,#b7ffff40 39% 40%,transparent 40%),repeating-linear-gradient(115deg,transparent 0 68px,#9effeb20 68px 70px)}
+.book-pair.textbook .case-entry:after{display:none}
+@media(min-width:828px){
+ .book-pair.textbook a.case-entry:last-child:nth-child(3n+1){grid-column:1/-1;min-height:138px;align-items:center;justify-content:space-evenly}
+ .book-pair.textbook a.case-entry:last-child:nth-child(3n+1) .form-info{align-items:flex-start;gap:7px}
+ .book-pair.textbook a.case-entry:last-child:nth-child(3n+1) img{position:static;width:34%;height:120px;transform:none}
+}
