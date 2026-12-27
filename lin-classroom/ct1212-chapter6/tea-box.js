@@ -39,7 +39,7 @@
  function tip(t,key='turn'){$('tip').innerHTML=icon(key)+t}
  function setup(name,num,label,fixed=false){
    stop();voice.stop();mode=name;lock=fixed;
-   $('pour')?.remove();
+   $('pour')?.remove();$('nextTube')?.remove();
    lesson.dataset.mode=name;lesson.dataset.act=fixed?'tap':'orbit';
    lesson.toggleAttribute('data-lock',fixed);$('phase').textContent=label;$('step').textContent='0'+num+' / 05';
    document.querySelectorAll('#progress i').forEach((el,i)=>el.classList.toggle('lit',i<num));
@@ -401,6 +401,11 @@
      draw()
    }
    tool('换一张',()=>highlight(v.chosen+1));
+   on('nextTube','下一课 · 球筒',()=>{
+     voice.stop();
+     try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}
+     location.href='./ball-tube.html'+(lab?'?from=lab':'')
+   },'',$('tools'));
    on('redo','再来一次',()=>begin());
    on('foldPick','折第 '+(n+1)+' 张',()=>sample(v.chosen));
    actions.insertAdjacentHTML('beforeend','<a class="cta gold" href="'+chapter+'" id="back">回到'+(lab?'实验室':'第六章')+icon('arrow')+'</a>');
