@@ -1,0 +1,29 @@
+#lesson{background:radial-gradient(ellipse at 63% 46%,#12385b,#081f37 53%,#051226 88%)}
+#sky{background-image:linear-gradient(#8ebef90d 1px,transparent 1px),linear-gradient(90deg,#8ebef90d 1px,transparent 1px);background-size:31px 31px;mask-image:radial-gradient(ellipse at 63% 48%,#000,transparent 75%)}
+#lesson #stage{cursor:auto;touch-action:pan-y}
+#lesson[data-mode=demo] #stage{cursor:ew-resize;touch-action:none}
+#lesson #legend span{color:#a8dfec}
+#lesson #legend b{color:#99f7ca}
+#lesson #actions button{letter-spacing:0}
+#lesson #actions .answer{font-variant-numeric:tabular-nums}
+#lesson #actions .short{font-size:clamp(12px,3.4vw,16px)}
+#lesson #actions .cta{padding-inline:9px}
+#lesson #actions #go{min-width:78px}
+#lesson #tip{letter-spacing:0}
+#lesson #question{font-variant-numeric:tabular-nums}
+#lesson #step{letter-spacing:0}
+@media(max-width:500px),(max-height:539px){#lesson #actions .adjust button{font-size:12px}
+ #lesson #actions .cta{font-size:14px}
+ #lesson #actions{gap:6px}
+ #lesson #actions #go{min-width:70px}
+ #lesson #actions .answer.short{letter-spacing:-.03em;font-size:clamp(12px,3.45vw,15px)}
+ #lesson #actions .cta svg{display:none}
+}
+@media(max-width:360px),(max-width:680px) and (orientation:landscape){
+ #lesson #actions .cta{padding-inline:4px;font-size:12.5px}
+ #lesson #actions .answer.short{font-size:12px}
+ #lesson #actions .answer{font-size:13px}
+ #lesson #tools #tip{font-size:11px}
+ #lesson #tools #tip svg{display:none}
+ #lesson #speech{font-size:13px}
+}

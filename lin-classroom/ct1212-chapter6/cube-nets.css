@@ -1,0 +1,59 @@
+#lesson{background:#0b1935}
+#lesson .dusk{background:linear-gradient(0deg,#030f23 0%,#07152ceb 14%,transparent 40%)}
+#lesson:not([data-mode="lamp"]) #sky{filter:brightness(.56) saturate(.82)}
+#lesson #question{font-size:clamp(30px,3.06vw,49px)}
+#lesson #legend .hot{color:#ffae91}
+#lesson #legend .mint{color:#9bffdc}
+#lesson #tools #extra{letter-spacing:0}
+#lesson #tools .more{color:#ccf2ff}
+#lesson #tools button{white-space:nowrap}
+#lesson #actions .cta{letter-spacing:0}
+#lesson #actions .answer{font-size:18px}
+#lesson[data-mode=quiz] #stage,#lesson[data-mode=repair] #stage,#lesson[data-mode=catalog] #stage{cursor:pointer}
+#lesson .cta#go{min-width:95px;padding:0 14px}
+#lesson .adjust button{color:#c6fafa}
+#lesson .adjust button:last-child{color:#ffda8a}
+#lesson #step{letter-spacing:0}
+#lesson #legend .mid{letter-spacing:.07em;color:var(--honey)}
+#lesson #legend .dot{border:none;background:#ffdb78;box-shadow:0 0 8px #ffbb44;width:12px;height:12px;border-radius:50%}
+@media(max-width:980px),(max-aspect-ratio:6/5){
+ #lesson #question{font-size:clamp(19px,5.6vw,31px)}
+}
+@media(max-width:600px),(max-height:539px),(max-height:630px) and (min-width:800px){
+ #lesson .cta#go{min-width:78px;padding:0 9px}
+ #lesson #tools .more{font-size:12px}
+ #lesson #tools:has(.more) #tip svg{display:none}
+ #lesson #tools:has(.more) button{padding-inline:9px}
+ #lesson #actions .answer{font-size:16px}
+ #lesson #actions{gap:7px}
+ #lesson #actions .cta{font-size:14px}
+ #lesson .cta svg{display:none}
+ #lesson #tools #tip{letter-spacing:0}
+}
+@media(max-height:539px) and (orientation:landscape),(orientation:landscape) and (min-width:800px) and (max-height:630px){
+ #lesson #question{font-size:clamp(17px,2.7vw,24px)}
+ #lesson .dusk{background:linear-gradient(90deg,transparent 29%,#03183344 45%,#03152eea 58%,#051632)}
+}
+@media(max-width:365px),(max-width:680px) and (orientation:landscape){
+ #lesson #tools:has(.more) button{padding-inline:6px;font-size:11px}
+ #lesson .cta#go{min-width:65px;font-size:13px}
+ #lesson #actions .cta{font-size:13px}
+ #lesson #tools{gap:4px}
+ #lesson #tip svg,#lesson #reset span{display:none}
+ #lesson #reset{min-width:39px}
+ #lesson #speech{font-size:13px}
+ #lesson #actions .adjust button{font-size:12px}
+ #lesson #actions .answer{font-size:15px}
+}
+#lesson[data-mode=stars] #stage{cursor:pointer}
+#lesson #tools #pinStart{color:var(--honey);border-color:#ffcc7c9e}
+#lesson #legend .pin-live{color:#9cffe4}
+#lesson[data-mode=pinFold] #actions .adjust{gap:4px}
+#lesson[data-mode=pinFold] .cta#go{padding-inline:10px}
+@media(max-width:370px),(orientation:landscape) and (max-height:480px){
+ #lesson[data-mode=stars] #tip,#lesson[data-mode=pinFold] #tip{font-size:11px}
+ #lesson[data-mode=stars] #step,#lesson[data-mode=pinFold] #step{margin-right:1px}
+ #lesson[data-mode=pinFold] .adjust button{padding-inline:1px}
+ #lesson[data-mode=stars] #question,#lesson[data-mode=pinFold] #question{font-size:18px}
+ #lesson[data-mode=stars] #legend,#lesson[data-mode=pinFold] #legend{font-size:12px;gap:6px}
+}

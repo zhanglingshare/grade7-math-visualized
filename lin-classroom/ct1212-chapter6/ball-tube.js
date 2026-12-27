@@ -32,7 +32,7 @@
    if(raf)cancelAnimationFrame(raf);raf=0;busy=false;drag=null;lesson.removeAttribute('aria-busy')
  }
  function setup(id,n,section,action='orbit'){
-   stop();voice.stop();mode=id;kind=action;
+   stop();voice.stop();$('nextNet')?.remove();mode=id;kind=action;
    extra.hidden=true;extra.disabled=false;extra.onclick=null;
    $('reset').hidden=kind!=='orbit';
    actions.replaceChildren();legend.replaceChildren();
@@ -418,6 +418,7 @@
      add('replayDrop','再放一次',()=>{q.drop=0;q.show=false;q.top=0;drop(n)});
      if(ok){
        try{localStorage.setItem(key,'1')}catch(_){}
+       add('nextNet','下一课 · 方灯',()=>{voice.stop();try{sessionStorage.setItem('lin6-start-form','1')}catch(_){}location.href='./cube-nets.html'+(lab?'?from=lab':'')},'',$('tools'));
        add('more','换一组',()=>duo((n+1)%sets.length));
        actions.insertAdjacentHTML('beforeend','<a id="back" class="cta gold" href="'+back+'">回到'+(lab?'实验室':'第六章')+icon('arrow')+'</a>')
      }else next('回看卷法',()=>duo(n));
