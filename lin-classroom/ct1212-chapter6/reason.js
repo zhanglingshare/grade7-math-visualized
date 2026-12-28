@@ -338,7 +338,8 @@ function finish(){
   button('again','再试一次',()=>enter(n));
   go(book.tasks[n+1].tag,()=>enter(n+1))
  }else{
-  button('repeat','重做本课',()=>enter(0));
+  if(wrap)button('angles','进入 6.3',()=>leave('./angles.html?topic=count&resume=1'+(lab?'&from=lab':'')));
+  else button('repeat','重做本课',()=>enter(0));
   if(book.next)go(book.nextTitle,()=>leave('./reason.html?topic='+book.next+'&resume=1'+(lab?'&from=lab':'')));
   else go('同步训练',()=>leave('./#train-'+book.train));
  }

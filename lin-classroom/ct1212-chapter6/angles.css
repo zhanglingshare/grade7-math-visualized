@@ -1,0 +1,9 @@
+#lesson #tools #angle{min-width:69px;font-size:14px}
+#lesson #tools #flip{min-width:62px;flex:none}
+#lesson #tools{padding-inline:7px}
+#lesson #legend .mark{font-size:clamp(13px,1.18vw,17px)}
+#lesson #topic{font-size:clamp(12px,1.4vw,16px)}
+#lesson #actions button{letter-spacing:0;font-variant-numeric:tabular-nums}
+@media(max-width:420px){#lesson #tools #angle{min-width:56px;font-size:12px}#lesson #tools #flip{min-width:49px;padding-inline:6px}#lesson #tools{gap:6px}#lesson header{gap:6px}#lesson #chapter{padding-left:7px}#lesson #topic{letter-spacing:0}#lesson #progress{font-size:12px}#lesson #actions button{font-size:13px}}
+@media(max-width:365px){#lesson #chapter{display:none}}
+@media(max-width:600px) and (orientation:landscape){#lesson #tools #flip{min-width:39px;padding-inline:3px}#lesson #tools #angle{min-width:42px;font-size:11px}}

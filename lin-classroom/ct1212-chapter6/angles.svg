@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 168" width="260" height="168">
+ <defs>
+  <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#14537d"/><stop offset="1" stop-color="#10283e"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffbe64" stop-opacity=".75"/><stop offset="1" stop-color="#ffa947" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g stroke-linecap="round">
+ <g fill="url(#sea)" stroke="#bcf4ff" stroke-width="2"><circle cx="61" cy="120" r="35"/><circle cx="207" cy="120" r="35"/></g>
+ <g stroke="#75d5f0" fill="none" opacity=".85" stroke-dasharray="4 4"><path d="M61 61V155M207 61V155M26 120H242"/><circle cx="61" cy="120" r="28"/><circle cx="207" cy="120" r="28"/></g>
+ <path fill="#39ffc7" opacity=".25" d="M61 120L157 7L177 13Z"/>
+ <path fill="#ffd797" opacity=".3" d="M207 120L126 8L144 4Z"/>
+ <g stroke-width="3" fill="none"><path stroke="#7bfff0" d="M61 120L169 8M61 93Q72 93 80 101"/><path d="M207 120L136 6M207 93Q199 93 193 97" stroke="#ffe093"/></g>
+ <g fill="#fff"><circle cx="61" cy="120" r="4.5"/><circle cx="207" cy="120" r="4.5"/></g>
+ <circle cx="156" cy="26" r="27" fill="url(#glow)"/>
+ <path fill="#ffe497" d="M147 22L149 13H161L164 22Z"/><path fill="white" d="M139 23H173L166 32H145Z"/><path d="M144 36H167" stroke="#9ff" stroke-width="2"/>
+ </g>
+</svg>
