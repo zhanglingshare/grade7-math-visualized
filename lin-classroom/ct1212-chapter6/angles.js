@@ -204,6 +204,72 @@ plots.hands=()=>{
  title(a,(n<=1&&!solved?'时针 '+fmt(slow)+'°   分针 '+fmt(fast)+'°':'较小夹角 '+fmt(small)+'°')+(n===4?'   相差 '+fmt(abs(gap))+'°':''));
  if(!q.times)pointerMap=(x,y)=>{const z=((90-arg(o,x,y)+360)%360)/6;return z<.5&&pos>50?60:z}
 };
+function sideValues(i,mode){
+ const z=AngleBooks.sides.tasks[i];
+ const c=i===4?z.b+(mode?z.d:-z.d):i===2||mode?-z.d:z.d;
+ return {b:z.b,c,small:minor(i===4?0:z.b,c)}
+}
+plots.sides=()=>{
+ const {b,c:theta,small}=sideValues(n,pos);
+ const r=min((R-L)*.439,U*.31),o=[cx,U*(n===4?.652:.49)];
+ const flip=n===2&&pos===0,from=n===4?0:b;
+ let delta=theta-from;
+ if(!flip&&delta < -180)delta+=360;
+ if(!flip&&delta > 180)delta-=360;
+ arcScale(o,r,n===4?0:-180,180);
+ dash(o[0]-r,o[1],o[0]+r,o[1],'#9eb8cc94');
+ sector(o,r*.38,0,b,blue,.18,2);
+ sector(o,r*.53,n===4?b:0,theta,ice,.14,2);
+ sector(o,r*.757,from,from+delta,gold,.16,3);
+ for(const [id,a,col] of [['A',0,white],['B',b,blue],['C',theta,ice]])ray(o,a,r,col,id,2.5,.82);
+ origin(o);
+ const lbl=n===4?'OB 两侧 · '+(pos?'远离 OA':'靠近 OA'):n===2?pos?'沿较短的一侧量':'经 OA 相加':'OB 与 OC 在 OA '+(pos?'异侧':'同侧');
+ const op=n===4?(pos?'80° ＋ 30°':'80° − 30°'):theta<0?(flip?deg(b)+' ＋ '+deg(-theta):b-theta>180?'360° − (130° ＋ 70°)':deg(b)+' ＋ '+deg(-theta)):deg(b)+' − '+deg(theta);
+ const result=solved||!q.find?deg(flip?360-small:small):'？';
+ title(lbl,(n===4?'∠AOC':flip?'经 OA':'∠BOC')+'   '+op+' ＝ '+result)
+};
+function toolChoice(z){
+ let a=q.a,b=q.b,add=!!z;
+ if(n===2){b=[30,60,90][z];add=true}
+ if(n===3){b=z>=2?60:30;add=z%2===1}
+ if(n===4){a=z?45:90;b=z?90:30;add=true}
+ return {a,b,add,label:n===2?deg(b):n===3?deg(b)+(add?' 并放':' 叠放'):n===4?deg(a)+'+'+deg(b):add?'并放':'叠放',answer:add?a+b:abs(a-b)}
+}
+// Acute vertex uses the common edge as hypotenuse. Right-angle placement
+// instead uses the shared leg, with the other leg in the correct ratio.
+function ruler(o,a,length,col,isosceles){
+ const phi=abs(a),ninety=phi===90;
+ const scale=ninety?length*(isosceles?.70:.43):length;
+ const d=ninety?scale*(isosceles?1:Math.sqrt(3)):length*Math.cos(a*rad);
+ const triangle=[o,dir(o,0,scale),dir(o,a,d)],point=ninety?0:2,v=triangle[point];
+ const centroid=[(o[0]+triangle[1][0]+triangle[2][0])/3,(2*o[1]+triangle[2][1])/3];
+ const inside=triangle.map(p=>p.map((z,i)=>z*.50+centroid[i]*.50));
+ c.beginPath();for(let shape of [triangle,inside]){c.moveTo(...shape[0]);c.lineTo(...shape[1]);c.lineTo(...shape[2]);c.closePath()}
+ c.fillStyle=col+'38';c.fill('evenodd');
+ line(c,[...triangle,o],col,2.2);line(c,[...inside,inside[0]],col+'a1',1.15);
+ const marks=ninety?12:24;
+ for(let j=1;j<marks;j++){
+   const x=o[0]+scale*j/marks;
+   if(j<2||j>marks-2)continue;
+   line(c,[[x,o[1]],[x,o[1]-Math.sign(a)*min(length*.045,j%3?3:6)]],col+'a6',.93)
+ }
+ const t=length*.060;
+ const end=triangle.filter((_,i)=>i!==point).map(p=>dir(v,arg(v,...p),t));
+ const elbow=end[0].map((x,i)=>x+end[1][i]-v[i]);
+ line(c,[end[0],elbow,end[1]],col,1.4)
+}
+plots.tools=()=>{
+ const {a,b,add,label,answer}=toolChoice(pos),d=add?-b:b;
+ const size=min((R-L)*.84,U*(add?.42:.68));
+ const o=[cx-size*.40,U*(add?.481:.736)];
+ ruler(o,a,size,blue,true);ruler(o,d,size,gold,false);
+ sector(o,size*.32,a,d,ice,.18,2.7);
+ origin(o);
+ const sx=max(a,b),sy=min(a,b);
+ const formula=add?deg(a)+'  ＋  '+deg(b):deg(sx)+'  −  '+deg(sy);
+ const guess=solved||n===4?deg(answer):'？';
+ title('蓝尺 '+deg(a)+'    金尺 '+deg(b),formula+' ＝ '+guess)
+};
 function note(s,cls='note'){$('legend').innerHTML='<span class="'+cls+'">'+s+'</span>'}
 function range(){
  if(q.times)return [0,q.times.length-1,1];
@@ -290,9 +356,10 @@ function mark(){
   if(topic==='bisect')why=(n===0?'现在的半角是 ':'现在两条平分线相差 ')+pos/2+' 度。';
   feedback(why+q.hint);return
  }
- if(marks.has(pos)){feedback('刚才已经记过这一种。'+q.hint);return}
+ if(marks.has(pos)){feedback(q.answers?'这一侧已经答对。切换到另一侧，再算一次。':'刚才已经记过这一种。'+q.hint);return}
  marks.add(pos);
  if(marks.size===q.find.length){finish();return}
+ if(q.answers){feedback('这个角算对了。点一下切换，再求另一种位置的度数。');return}
  feedback('记下了。'+(q.again||'换一种摆法，把其它符合条件的情况也找出来。'))
 }
 function finish(){
@@ -320,7 +387,12 @@ function enter(i,read=true){
  $('phase').textContent=q.tag;
  document.querySelectorAll('#progress i').forEach((e,k)=>e.classList.toggle('lit',k<=i));
  actions.replaceChildren();
- if(q.find){button('help','给点提示',()=>feedback(q.hint));go(q.cta||({ports:'锁定方向',hands:'记录时刻',count:'记录这个角',bisect:'核对角度'}[topic]||'记录摆法'),mark)}
+ if(q.answers){
+   q.answers.forEach((z,j)=>button('answer'+j,deg(z),()=>{
+    if(z===sideValues(n,pos).small){mark();return}
+    feedback(q.hint)
+   },'answer'))
+ }else if(q.find){button('help','给点提示',()=>feedback(q.hint));go(q.cta||({ports:'锁定方向',hands:'记录时刻',count:'记录这个角',bisect:'核对角度'}[topic]||'记录摆法'),mark)}
  else q.options.forEach((label,k)=>{
   const b=button('opt'+k,label,()=>{
    if(k===q.key){finish();return}
