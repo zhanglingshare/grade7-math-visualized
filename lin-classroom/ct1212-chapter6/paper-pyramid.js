@@ -233,7 +233,7 @@ function solve(){
  $('phase').textContent=n===4?'基础完成':n===7?'提高完成':'答对了';
  legend(quiz[n][9]);say(quiz[n][7]);yaw=0;seek(1);
  if(n===7){
-  button('repeat','再做一次',()=>enter(0));
+  button('next','进入 6.2',()=>leave('./crossings.html'+(lab?'?from=lab&':'?')+'resume=1'));
   button('train','同步训练',()=>leave('./#train-3'));
   go('全章自查',()=>leave('./chapter-check.html'))
  }else{

@@ -77,7 +77,7 @@ const units=[
 ['用小写字母表示图形','直线可以用小写字母 l 表示。若同一直线上依次标 A、B、C，直线 AC 与直线 BC 是几条直线？','两种写法表示同一条直线。线段也可以用一个小写字母表示。区分线段 AC 和 BC 时，要看两个端点。','@point'],
 ['判断射线是否重合','A、B、C 在一条直线上，B 在中间。射线 AB 与 AC、BA 分别有什么关系？','AB 与 AC 的端点相同、方向相同，表示同一条射线。BA 的端点变了，方向也变了。','@rays'],
 ['读语句画图','先画直线 AB，再取线外一点 P，画射线 PA、线段 PB。哪里需要延伸？','AB 两头都延伸，PA 从 P 出发越过 A，PB 到 B 为止。把三个端点标清。',null,'动手'],
-['数线段和交点','一直线上标 4 个点能确定几条线段？平面上画 4 条不同直线最多有几个交点？','前者每两点确定一条线段，3＋2＋1＝6。后者每两线至多相交一次，没有平行线、没有三线共点时有 6 个交点。',6,'提高']
+['数线段和交点','一直线上标 4 个点能确定几条线段？平面上画 4 条不同直线最多有几个交点？','前者每两点确定一条线段，3＋2＋1＝6。后者每两线至多相交一次，没有平行线、没有三线共点时有 6 个交点。','crossings','提高']
 ]],
 ['6.2.2　线段的比较与运算',[
 ['测量与叠合比较','把 AB 的 A 和 CD 的 C 对齐，方向相同，B 在 C、D 之间。哪段较短？','AB 较短。也可以用刻度尺分别量长，统一单位后比较。',7],
@@ -163,7 +163,7 @@ for(const [u,rows] of units){
    const link=node('a',tip,sync?'同步训练 · 第 '+target+' 关 →':quick?'动手快练 →':'相关实验 →');
    link.href=sync?'./#train-'+target:quick?'./foundation.html?topic='+target.slice(1):'./'+target+'.html';
   }
-  const practice={'cube-views':2,'cube-nets':3,'contact':4,'sweep-lab':5}[target];
+  const practice={'crossings':6,'cube-views':2,'cube-nets':3,'contact':4,'sweep-lab':5}[target];
   if(practice){
     const a=node('a',tip,'同步训练 · 第 '+practice+' 关 →');a.href='./#train-'+practice
   }
