@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第六章 · 知识点自查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#152f32;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:850px;margin:auto;padding:18px 18px 80px}a{color:#17604f;text-decoration:none}
+button,a,summary,label{cursor:pointer;touch-action:manipulation}
+button,a{font:inherit;display:inline-flex;min-height:44px;align-items:center}
+button{border:0;background:none;padding:5px 13px;border-radius:30px;color:#23554c}
+button[aria-pressed=true]{background:#175349;color:white}
+header,nav,footer,.bottom,summary{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{font-size:14px}header span{color:#667471}
+section{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:#0c353a;color:#fff;padding:26px 28px;margin:8px 0 15px}
+section svg{position:absolute;z-index:-1;right:0;top:0;height:100%;width:39%}
+h1{font-size:clamp(24px,5vw,34px);margin:0 0 6px;letter-spacing:.05em}section p{font-size:14px;color:#daf2ed;margin:0;max-width:65%}
+#status{font-size:14px;color:#ffd892;margin-top:16px;font-weight:650}
+nav{justify-content:flex-start;font-size:14px;gap:3px;flex-wrap:wrap}
+summary{list-style:none;min-height:72px}summary::-webkit-details-marker{display:none}
+details{padding:0 18px;margin-top:11px;border:1px solid #d9ded4;border-radius:16px;background:#fffefa;scroll-margin:14px}
+summary b{flex:1}summary small{color:#65716c;font-variant-numeric:tabular-nums}summary:after{content:'＋';font-size:19px;color:#246954}details[open]>summary:after{content:'−'}
+article{border-top:1px solid #e0e5de;padding:15px 0 12px}
+h2{font-size:16px;margin:0}article p{margin:5px 0 7px;font-size:15px;color:#314945}
+.tag{font-size:12px;color:#8a501d;margin-right:9px;font-weight:550}
+article button{padding:2px 0;color:#1c6356;font-size:14px;font-weight:600}
+.tip{margin:2px 0 9px;background:#e9f4ed;border-left:3px solid #3c8c77;padding:10px 12px;color:#204439;font-size:15px}
+label{display:flex;align-items:center;min-height:44px;gap:6px;color:#4d645b;font-size:14px}input{width:19px;height:19px;accent-color:#176153}
+article a{margin:4px 6px 0 0;background:#f2f1e8;border-radius:11px;padding:3px 11px;font-size:14px}
+footer{font-size:13px;color:#526963;margin-top:22px}#msg{color:#945324;font-size:14px}
+:focus-visible{outline:3px solid #cb9038;outline-offset:3px}
+@media(max-width:520px){main{padding:8px 11px 48px}section{padding:19px 16px}section svg{width:34%}details{padding:0 13px}summary{font-size:15px;gap:6px}nav button{padding:2px 10px}summary small{font-size:12px}section p{max-width:72%}}
+</style></head>
+<body><main>
+<header><a href="./">‹ 返回第六章</a><span>七年级上册　几何图形初步</span></header>
+<section><svg viewBox="0 0 230 160" aria-hidden="true">
+<g stroke="#c8f9ed" fill="none"><circle cx="123" cy="80" r="71" stroke-dasharray="2 5"/><circle cx="123" cy="80" r="51" opacity=".35"/>
+<path d="M123 18 189 48 123 80 57 48Z" fill="#66e6d5" fill-opacity=".34"/><path d="M57 48v64l66 31V80Z" fill="#50c1b9" fill-opacity=".45"/><path d="M189 48v64l-66 31V80Z" fill="#f7bd66" fill-opacity=".7"/>
+<path d="M123 18v62l66 32M57 112l66-32" stroke-dasharray="4 5"/><circle cx="123" cy="80" r="4" fill="#ffe198"/></g></svg>
+<h1>我能讲清楚吗？</h1><p>先自己做，再展开要点核对。能换个例子讲明白，就勾上这一项。</p><div id="status" role="status"></div></section>
+<nav aria-label="筛选自查项"><button aria-pressed="true">全部</button><button aria-pressed="false">还没勾选</button><button aria-pressed="false">纸笔与制作</button><button aria-pressed="false">提高题</button></nav>
+<div id="msg"></div><div id="list"></div>
+<footer>自查记录只保存在当前浏览器，和同步训练的通关记录分开。<a href="./#training">同步训练 →</a></footer>
+</main>
+<script>
+const units=[
+['6.1.1　立体图形与平面图形',[
+['实物与几何图形','只研究乒乓球的外形，哪些特征可以忽略？','忽略材质、颜色、图案等。把外形看成球，研究形状、大小和位置关系。','from-life'],
+['立体与平面','球和圆、圆柱和它的底面，各有什么区别？','球、圆柱是立体图形。圆柱的底面是圆面，可以整个放在一个平面上。','one-plane'],
+['柱、锥、球的辨认','上下两个大小相同、互相平行的三角形，侧面是三个长方形，这是什么体？','这是直三棱柱。三棱锥只有一个三角形底面，另三个三角形相交于同一个顶点。','prism-pyramid'],
+['数面、棱、顶点','一个五棱柱分别有多少个面、多少条棱和多少个顶点？','上下各一个五边形，另有五个侧面。共 7 个面、15 条棱、10 个顶点。',1],
+['认图与拆图','把一个正方形沿一条对角线分开，能看到什么图形？','两块一样大的直角三角形。注意区分原图的边和后来添加的线。','patterns'],
+['在立体图形上找平面图形','圆锥的底面和侧面，哪一个本身是平面图形？','底面是圆面。侧面是曲面，展开后才成为平面上的扇形。','surface-faces'],
+['前面、左面、上面','同一叠积木从前面和从上面看，分别能直接看出什么？','从前面看各列最高几层，从上面看哪些位置放了积木。被挡住的格子不能重复数。','step-views'],
+['画图与还原积木','左右两列、前后两排，每个位置至少一块。若正面和左面每列都高两层，最少、最多各几块？','底层 4 块。第二层只在对角放 2 块就能满足两方向，最少 6 块。全部堆两层最多 8 块。','cube-views','提高'],
+['长方体展开','长、宽、高分别是 5、3、2，展开后有哪三种长方形？','5×3、5×2、3×2 各两块。折回时尺寸相同的那两块互相面对。','chalk-box'],
+['圆柱的侧面','沿竖直方向剪开直圆柱侧面，长方形两边对应什么？','一边是圆柱的高，另一边是底面圆周的长度。要封口还需要两个相同的圆面。','ball-tube'],
+['圆锥的侧面','圆锥帽剪开铺平，弧边对应原来的哪里？','扇形的弧边对应帽口一圈。扇形的半径对应从锥顶沿侧面到帽口的直线段。','birthday-hat'],
+['棱柱的展开图','三棱柱的两个底面能不能共用一条棱？','不能。折好后它们互相平行，三个侧面分别沿三角形的三条边接上。','tea-box'],
+['正方体折叠与相对面','六个小正方形连成一排能折成正方体吗？','不能。沿相邻边依次折出四个侧面后，后两块会与前面的面重叠。再检查有没有面能封住上下两个口。','cube-nets'],
+['折出三棱锥','取等边三角形纸片，连接三条边的中点并沿连线折起，能围成什么？','中央三角形作底，其余三个三角形作侧面，三个外角的顶点合到一起，围成三棱锥。',null,'动手']
+]],
+['6.1.2　点、线、面、体',[
+['从面找到线、从线找到点','在一个长方体的同一顶点，有几条棱相交？一条棱由几个面相交得到？','一个顶点有 3 条棱相交。每条棱是相邻两个面的公共部分。','racket-case'],
+['平面、曲面、直线与曲线','圆柱上下底面和侧面的交界是直的还是弯的？','两个交界各是一条封闭的曲线。长方体相邻面的交界则是直的线段。','contact'],
+['点的抽象与轨迹','地图上用一个点表示城市，能从点的大小读出城市面积吗？','这里的点只表示位置。一个点连续移动可以留下曲线或直线的一部分。','sweep-lab'],
+['线段平移与旋转','把一根水平的 4 厘米长的线段竖直向上平移 3 厘米、沿自身平移 3 厘米、绕一端转一周，各扫出什么？','依次是 4×3 的长方形、长 7 厘米的线段、半径 4 厘米的圆面。','sweep-lab'],
+['面动成体与逆向判断','哪种平面图形绕哪条边旋转能生成圆锥？怎样转出球？','直角三角形绕一条直角边旋转一周得到圆锥。半圆面绕直径旋转一周得到球。','front-view'],
+['旋转后的正面图','竖边长 6，横边长 2 的长方形绕竖边转一周，圆柱从正面看面积是多少？','高 6，宽为底面直径 2×2＝4。正面面积是 24 平方单位。','front-view','提高'],
+['移轴与空心','宽 4 厘米的长方形绕外部平行于竖边的轴旋转，近边离轴 2 厘米，孔径和外径各是多少？','内半径 2，外半径 2＋4＝6。孔径 4 厘米，外径 12 厘米。','sweep-lab','提高']
+]],
+['6.2.1　直线、射线、线段',[
+['一个点和两个点','过一点能画几条直线？再给一个不同的点呢？','过一个点可画无数条直线，经过两个不同的点有且只有一条直线。',6],
+['点与直线、两直线相交','两条不同的直线能同时经过两个不同的点吗？','不能。如果经过相同的两个点，就只能是同一条直线。两条不同的相交直线只有一个交点。','@point'],
+['端点、方向与表示','直线 AB、射线 AB、线段 AB 中，哪种交换字母会改变图形？','射线。第一个字母是端点。直线向两边无限延伸，线段有两个端点，两者交换字母仍表示同一图形。',6],
+['连接、延长、反向延长','先连接 A、B。把线段 AB 延长到 C，再反向延长到 D，四点依次怎么排？','从 D 向 C 看，依次为 D、A、B、C。延长 AB 要越过 B，反向延长要越过 A。','@ray','动手'],
+['用小写字母表示图形','直线可以用小写字母 l 表示。若同一直线上依次标 A、B、C，直线 AC 与直线 BC 是几条直线？','两种写法表示同一条直线。线段也可以用一个小写字母表示。区分线段 AC 和 BC 时，要看两个端点。','@point'],
+['判断射线是否重合','A、B、C 在一条直线上，B 在中间。射线 AB 与 AC、BA 分别有什么关系？','AB 与 AC 的端点相同、方向相同，表示同一条射线。BA 的端点变了，方向也变了。','@rays'],
+['读语句画图','先画直线 AB，再取线外一点 P，画射线 PA、线段 PB。哪里需要延伸？','AB 两头都延伸，PA 从 P 出发越过 A，PB 到 B 为止。把三个端点标清。',null,'动手'],
+['数线段和交点','一直线上标 4 个点能确定几条线段？平面上画 4 条不同直线最多有几个交点？','前者每两点确定一条线段，3＋2＋1＝6。后者每两线至多相交一次，没有平行线、没有三线共点时有 6 个交点。',6,'提高']
+]],
+['6.2.2　线段的比较与运算',[
+['测量与叠合比较','把 AB 的 A 和 CD 的 C 对齐，方向相同，B 在 C、D 之间。哪段较短？','AB 较短。也可以用刻度尺分别量长，统一单位后比较。',7],
+['尺规复制线段','用无刻度直尺和圆规复制线段 AB，圆规开口取多大？','先画一条射线，以端点为圆心、AB 为半径画弧。端点到交点的线段就是所求。',7,'动手'],
+['最短连线与两点距离','“两点之间的距离就是连接它们的线段。”哪里不严谨？','线段是图形，距离是连接这两点的线段的长度。两点之间的所有连线中，线段最短。',8],
+['和、差、倍与分类讨论','A、B、C 共线，AB＝9，AC＝4。BC 只能等于 5 吗？','B、C 在 A 同侧时为 5，在异侧时为 13。题干没有指定顺序，要画两幅图。',9],
+['按式子作线段','已知线段 a、b，且 2a 大于 b。怎样作长为 2a－b 的线段？','从射线端点起连续截取两次 a，从末端沿已作线段往回截取 b，起点到新点的线段就是结果。',null,'动手'],
+['中点与折纸','把线段两端对折重合，折痕与线段相交于 M。若 AB＝18，AM 有多长？','M 在线段 AB 上，且 AM＝MB，所以 AM＝AB÷2＝9。只说等距，还要确认点在线段上。',10,'动手'],
+['三等分与四等分','长 24 厘米的线段四等分，第一、第三个分点间相距多少？','内部有 3 个分点，每份 6 厘米。第一到第三个分点之间有两份，共 12 厘米。','@parts'],
+['数轴中点与动点','数轴上 A 表示 2，AB＝6，AB 的中点可能表示哪些数？','B 可能表示 8 或 −4。中点从 2 向右或向左走 3，可能是 5 或 −1。',10,'提高'],
+['圆柱侧面的最短路线','蚂蚁从下底边爬到正上方的上底边，限定沿侧面绕两周。怎样画出最短路线？','把侧面展开成两块沿周长方向相接的长方形，从第一块起点直连第二块末端对应的终点，再卷回去。','ball-tube','提高']
+]],
+['6.3.1　角的概念',[
+['角的组成与读写','从 O 引出 OA、OB、OC 三条不同射线。只写 ∠O 能确定是哪一个角吗？','不能。写 ∠AOB 才能明确两边，顶点字母放中间。只有一个角时可以只写顶点，也可按图用数字或希腊字母表示。','@names'],
+['旋转、平角与周角','射线转一周回到起点，转过的角是零度吗？','转过半周是平角 180°，转过一周是周角 360°。只看最终重合的位置无法判断转了多少。',11],
+['数角与分类','从同一点向同一平角内部画出 4 条方向不同的射线，只用这四条射线作边，共有几个角？','两条射线组成一个角。按顺序固定第一条边，能数出 3＋2＋1＝6 个角。小于 90° 的是锐角，等于 90° 的是直角，大于 90° 而小于 180° 的是钝角。',11,'提高'],
+['量角器的两圈刻度','量一个锐角时读到 125°，同一刻度的另一圈是多少？','180°－125°＝55°。中心对顶点，零线对准一条边，从这条边的零刻度开始读。','@measure'],
+['按给定度数画角','画一个 115° 的角，再检查是否落在正确的一侧。','先画一条射线，放好量角器，找到从零起的 115° 并记点。由顶点经过记号画第二条射线。结果应为钝角。','@measure','动手'],
+['度、分、秒和小数度','把 12.35° 换成度分秒，再把 12°30′18″ 换成小数度。','0.35×60＝21，前者是 12°21′。后者是 12＋30÷60＋18÷3600＝12.505°。','@units'],
+['方向与反方向','从 A 看 B 在北偏西 35°，从 B 看 A 呢？','南偏东 35°。先确定观测点，主方向和偏转方向都要反过来。',13],
+['用两条方位射线定位','甲站在乙站正西。从甲看船在北偏东 45°，从乙看船在北偏西 30°。在图上标出船。','分别在两站画南北线，再向北侧内偏指定角度。两条射线的交点就是船的位置，应该在两站连线的北侧。',13,'动手'],
+['钟面上的两个动角','4 点 30 分的时针和分针相差多少度？','分针指向 6，时针在 4 和 5 之间。两针差 1.5 个大格，每大格 30°，共 45°。',12,'提高']
+]],
+['6.3.2　角的比较与运算',[
+['度量与叠合','把角的一条边画长一倍，角就变大了吗？','大小取决于张开程度。比较时让顶点与一条边重合，另外两边放在共同边的同侧。','@compare'],
+['角的和差与位置','∠AOB＝80°，∠AOC＝25°。没有说 OC 在哪里，∠BOC 可能是多少？','以 OA 所在直线为界，OB、OC 同侧得 55°，异侧得 105°。',14,'提高'],
+['六十进制加减','32°10′－15°45′ 等于多少？','借 1° 换 60′，变成 31°70′－15°45′＝16°25′。相加时满 60′ 进 1°，秒与分同理。',12],
+['拼三角尺','一副三角尺怎样画出 15°、75° 和 105°？','对齐顶点与一条边。用 45°－30°，45°＋30°，45°＋60°。做差时叠放，做和时相邻摆放。',null,'动手'],
+['角平分线与折纸','把角的两边折到完全重合，折痕在哪儿？','折痕经过顶点。由顶点沿折痕伸向角内部的射线平分这个角。一个 86° 的角分成两个 43° 的角。',15,'动手'],
+['三等分与倍数关系','120° 的角被两条射线三等分。两条分界射线夹角多大？','每份 40°，两条分界射线之间正好是一份。只有三份都相等才能叫三等分。','@split'],
+['乘除与精确到分','把周角平均分成 11 份，每份约多少度多少分？','360°÷11 先得 32°，余下 8° 换成 480′。480′÷11 约 43.64′，四舍五入得 32°44′。','@scale'],
+['两条平分线之间的角','在 104° 的角内任画一条射线，分别平分两块。两条平分线夹角会变吗？','它等于两块各取一半再相加，也就是整个角的一半。内部射线怎么移动，结果都是 52°。',15,'提高']
+]],
+['6.3.3　余角和补角',[
+['互余与互补','一个角是 38°20′，它的余角和补角各是多少？','用 90°、180° 分别减去它，得 51°40′ 和 141°40′。两个角不必相邻。',16],
+['同角或等角的余角、补角','两个角相等，为什么它们的补角也相等？','从相同的 180° 中减去相等的角，结果相等。换成 90° 就能解释余角的性质。','@equal'],
+['相邻补角的平分线','一条射线把平角分成两个角。再分别平分这两个角，两条平分线的夹角是多少？','两个相邻的角加起来是 180°。各取一半相加，得到 90°。不需要知道其中任何一个角的具体度数。',15,'提高'],
+['用方程找角','一个锐角的补角等于它的余角的 4 倍，这个锐角是多少度？','设为 x 度。180－x＝4(90－x)，解得 x＝60。余角 30°、补角 120°，正好相差 90°。',16,'提高']
+]],
+['数学活动与全章回顾',[
+['纸魔方的连接与翻折','按教材第 182 页的展开图做出单元，先试折一个，再按图连接。哪些边可以转动？','检查每个单元能否闭合，连接处是否能当转轴。翻出两种不同形状，画下它们的正面图，再尝试复原。',null,'动手'],
+['画五角星和六角星','在圆上等分出五个点与六个点，分别怎样连成星？','五等分每份 72°，每隔一个点连线。六等分每份 60°，交替取点画两个三角形。',17,'动手'],
+['折剪与对称','参照第 183 页折好两张相同的纸，只改变剪线倾角，展开比较。','比较星角的尖钝、长短与重复次数。保留折线，检查相邻图案怎样沿折痕重合。',null,'动手'],
+['测量工具与单位','量一段弯曲的边和一个角，各需要什么工具？','线贴着曲边再拉直用尺量。角用量角器量。分别记录长度单位和角度单位，回看教材第 160—161、168—169、180—181 页的阅读材料。',null,'阅读'],
+['测量与猜想','在纸上画两个不同的凸四边形，分别量出四个内角，求和。还能怎样检查？','两次测量的和都应接近 360°。把四个角剪下，顶点拼在一起，看看能否拼成周角。测量支持猜想，尚不能代替证明。',null,'动手'],
+['综合复习','在一张图里画出线段 AB、中点 M，再过 M 作一条与 AB 成 60° 的射线。相邻另一个角是多少？','MA＝MB。两条反向射线组成平角，另一角为 120°。再回教材复习题 6，找一道自己最易错的题，换数重做。',null,'动手']
+]]
+];
+const $=id=>document.getElementById(id),list=$('list'),nav=[...document.querySelectorAll('nav button')];
+let flags={},filter=0;
+const storeKey='lin6-knowledge-check-v1';
+try{const saved=JSON.parse(localStorage.getItem(storeKey));if(saved&&typeof saved==='object')flags=saved}catch(e){}
+function node(tag,parent,txt,cls){
+ const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;parent.append(e);return e
+}
+const all=units.flatMap(([u,rows])=>rows.map(r=>u+' / '+r[0]));
+function refresh(){
+ $('status').textContent='已自查　'+all.filter(k=>flags[k]).length+' / '+all.length;
+ let any=false;
+ for(let section of list.children){
+   const cards=[...section.querySelectorAll('article')];let visible=0;
+   for(let a of cards){
+    const checked=a.querySelector('input').checked;
+    a.hidden=filter===1?checked:filter===2?a.dataset.kind!=='动手':filter===3?a.dataset.kind!=='提高':false;
+    if(!a.hidden)visible++
+   }
+   section.querySelector('small').textContent=filter?visible+' 项':cards.filter(a=>a.querySelector('input').checked).length+' / '+cards.length;
+   section.hidden=!visible;if(visible)any=true
+ }
+ if(!any)$('msg').textContent='这组已全部勾选。隔一天再试一次，看看还能不能讲清楚。'
+}
+for(const [u,rows] of units){
+ const box=node('details',list),summary=node('summary',box);
+ node('b',summary,u);node('small',summary);
+ for(const [title,prompt,answer,target,kind='基础'] of rows){
+  const a=node('article',box),key=u+' / '+title;a.dataset.kind=kind;
+  const h=node('h2',a);node('span',h,kind,'tag');h.append(title);node('p',a,prompt);
+  const bar=node('div',a,null,'bottom'),toggle=node('button',bar,'核对要点 ＋'),label=node('label',bar),check=node('input',label);
+  check.type='checkbox';check.checked=!!flags[key];label.append('我能讲清');
+  const tip=node('div',a,null,'tip');tip.hidden=true;node('div',tip,answer);
+  if(target){
+   const sync=typeof target==='number',quick=!sync&&target[0]==='@';
+   const link=node('a',tip,sync?'同步训练 · 第 '+target+' 关 →':quick?'动手快练 →':'相关实验 →');
+   link.href=sync?'./#train-'+target:quick?'./foundation.html?topic='+target.slice(1):'./'+target+'.html';
+  }
+  const practice={'cube-views':2,'cube-nets':3,'contact':4,'sweep-lab':5}[target];
+  if(practice){
+    const a=node('a',tip,'同步训练 · 第 '+practice+' 关 →');a.href='./#train-'+practice
+  }
+  toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>{tip.hidden=!tip.hidden;toggle.textContent=tip.hidden?'核对要点 ＋':'收起要点 −';toggle.setAttribute('aria-expanded',String(!tip.hidden))};
+  check.onchange=()=>{
+   flags[key]=check.checked;$('msg').textContent='';
+   try{localStorage.setItem(storeKey,JSON.stringify(flags))}catch(e){$('msg').textContent='此浏览器无法保存进度。'}
+   refresh()
+  }
+ }
+}
+nav.forEach((b,i)=>b.onclick=()=>{
+ filter=i;nav.forEach((o,j)=>o.setAttribute('aria-pressed',String(i===j)));$('msg').textContent='';refresh();
+ for(let d of list.children)d.open=false;
+ const visible=[...list.children].find(d=>!d.hidden);if(visible)visible.open=true
+});
+refresh();list.children[0].open=true;
+</script></body></html>

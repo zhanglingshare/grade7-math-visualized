@@ -282,7 +282,7 @@ function experiment(){
  actions.replaceChildren();
  button('middle','轴在正中',()=>seek(0));
  button('edge','轴贴着边',()=>seek(2/3));
- go('同步训练',()=>leave('./#train-5'));
+ go('下一课',()=>leave('./front-view.html'+(lab?'?from=lab&':'?')+'resume=1'));
  say('从上面看，金线是四厘米宽的纸片，白点是轴。把白点向左拖，直到它离开纸片。试着找出有孔和没孔的分界。');
  seek(0);fit()
 }
@@ -295,7 +295,7 @@ function solve(){
    go('移动转轴',()=>enter(5))
  }else if(n===7){
    button('again','移轴验证',experiment);
-   button('back',lab?'回实验室':'回到目录',()=>leave(back));
+   button('next','下一课',()=>leave('./front-view.html'+(lab?'?from=lab&':'?')+'resume=1'));
    go('同步训练',()=>leave('./#train-5'))
  }else{
    button('again','再看一次',()=>{seek(0);play()});
