@@ -196,7 +196,7 @@ function solve(){
  $('phase').textContent=n===4?'基础完成':n===7?'提高完成':'答对了';
  legend(quiz[n][9]);say(quiz[n][7]);seek(n===0?.7:1);
  if(n===7){
-  button('repeat','再做一次',()=>enter(0));
+  button('next','折三棱锥',()=>leave('./paper-pyramid.html'+(lab?'?from=lab&':'?')+'resume=1'));
   button('train','同步训练',()=>leave('./#train-5'));
   go('全章自查',()=>leave('./chapter-check.html'))
  }else{
