@@ -247,7 +247,7 @@ function solve(){
  }else if(n===7){
    button('again','重新实验',()=>enter(0));
    button('train','同步训练',()=>leave('./#train-4'));
-   go(lab?'回实验室':'回到目录',()=>leave(back))
+   go('下一课',()=>leave('./sweep-lab.html'+(lab?'?from=lab&':'?')+'resume=1'))
  }else{
    button('again','再试一次',()=>enter(n));go(['横过来','换乒乓球','换圆锥','数交线','','两头都接','反过来想'][n],()=>enter(n+1))
  }

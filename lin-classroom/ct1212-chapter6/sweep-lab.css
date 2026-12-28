@@ -1,0 +1,24 @@
+#lesson #stage{cursor:ew-resize}
+#lesson #tools{pointer-events:auto;width:min(94%,590px);margin:auto;left:0;right:0;bottom:1%;gap:12px;background:#04172ec2;padding:4px;border-radius:32px;border:1px solid #93b9d033}
+#lesson #tools #height{pointer-events:auto;min-width:20px}
+#lesson #tools #angle{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;color:#ffda96;font-size:14px}
+#lesson #tools #reset{padding:0;width:44px;flex:none}
+#lesson #intro #legend span{white-space:normal}
+#lesson #tools #extra{font-size:13px}
+#lesson #actions button{letter-spacing:0;white-space:normal;line-height:1.4}
+@media(min-width:981px) and (min-aspect-ratio:6/5) and (min-height:631px){#lesson #tools{left:27%;max-width:58%}}
+@media(max-width:540px),(orientation:landscape) and (max-height:630px){
+ #lesson #tools{gap:8px}
+ #lesson #tools button{padding:0 10px}
+ #lesson #tools #extra,#lesson #tools #angle{font-size:12px}
+ #lesson #actions button{font-size:clamp(13px,3.65vw,16px)}
+}
+@media(orientation:landscape) and (max-height:440px){
+ #lesson #tools{bottom:0;padding:0;gap:6px}
+ #lesson #tools button{padding:0 7px}
+ #lesson #tools #height{height:40px}
+ #lesson #actions button{font-size:13px}
+}
+#lesson #tools #angle{white-space:nowrap}
+#height[dir=rtl]::-webkit-slider-runnable-track{background:linear-gradient(to left,#8cfef6,var(--honey) var(--pos),#425a70 var(--pos))}
+#height[dir=rtl]::-moz-range-track{background:linear-gradient(to left,#8cfef6,var(--honey) var(--pos),#425a70 var(--pos))}
