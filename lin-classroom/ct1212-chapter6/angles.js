@@ -223,7 +223,7 @@ plots.sides=()=>{
  sector(o,r*.757,from,from+delta,gold,.16,3);
  for(const [id,a,col] of [['A',0,white],['B',b,blue],['C',theta,ice]])ray(o,a,r,col,id,2.5,.82);
  origin(o);
- const lbl=n===4?'OB 两侧 · '+(pos?'远离 OA':'靠近 OA'):n===2?pos?'沿较短的一侧量':'经 OA 相加':'OB 与 OC 在 OA '+(pos?'异侧':'同侧');
+ const lbl=n===1&&pos===1?'此图不满足内部条件':n===4?'OB 两侧 · '+(pos?'远离 OA':'靠近 OA'):n===2?pos?'沿较短的一侧量':'经 OA 相加':'OB 与 OC 在 OA '+(pos?'异侧':'同侧');
  const op=n===4?(pos?'80° ＋ 30°':'80° − 30°'):theta<0?(flip?deg(b)+' ＋ '+deg(-theta):b-theta>180?'360° − (130° ＋ 70°)':deg(b)+' ＋ '+deg(-theta)):deg(b)+' − '+deg(theta);
  const result=solved||!q.find?deg(flip?360-small:small):'？';
  title(lbl,(n===4?'∠AOC':flip?'经 OA':'∠BOC')+'   '+op+' ＝ '+result)
@@ -270,6 +270,94 @@ plots.tools=()=>{
  const guess=solved||n===4?deg(answer):'？';
  title('蓝尺 '+deg(a)+'    金尺 '+deg(b),formula+' ＝ '+guess)
 };
+function bisectors(i,x){
+ const nested=i===3,b=i===4?x:i===2?160:nested?120:180;
+ const d=i===4?64:nested?60:x;
+ const m=d/2,h=nested?b/2:(b+d)/2;
+ return {nested,b,d,m,h,angle:h-m}
+}
+plots.bisect=()=>{
+ const {nested,b,d,m,h,angle}=bisectors(n,pos);
+ const o=[cx,U*.70],r=min((R-L)*.475,U*.485),half=!nested||pos===1;
+ arcScale(o,r);
+ sector(o,r*.70,0,d,blue,.18);
+ sector(o,r*.62,nested?0:d,b,ice,.16);
+ if(half){
+   sector(o,r*.398,m,h,gold,.22,2.4);
+   if(angle===90){
+    let p=dir(o,m,r*.16),s=dir(o,h,r*.16);
+    line(c,[p,dir(p,h,r*.16),s],gold,1.6)
+   }
+   for(let [a,len,col] of [[m/2,.7,blue],[m*1.5,.7,blue],[(h+(nested?0:d))/2,.62,ice],[(h+b)/2,.62,ice]]){
+    for(let epsilon of col===blue?[0]:[-1,1])line(c,[dir(o,a+epsilon,r*len-3),dir(o,a+epsilon,r*len+3)],col,1.4)
+   }
+ }
+ const near=abs(b-d)<35||d<35;
+ for(let [s,a,col,len] of [['A',0,white,1],['B',b,white,1],['C',d,blue,1]]){
+   ray(o,a,r*len,col,nested&&half&&s==='C'?'C、N':s,2,.84)
+ }
+ if(half){
+   ray(o,m,r*(near?.77:.85),gold,'M',2.5,.59);
+   if(nested)line(c,[o,dir(o,h,r*.56)],gold,2.4);else ray(o,h,r*(near?.77:.85),gold,'N',2.5,.59)
+ }
+ origin(o);
+ const summary=nested?'60° ＋ 120° ＝ 180°':'∠AOC '+deg(d)+'    ∠COB '+deg(b-d);
+ let result=nested&&!half?'同侧重叠 · 共同边 OA':(nested?'60° − 30°':deg(d/2)+' ＋ '+deg((b-d)/2))+' ＝ '+deg(angle);
+ title(summary,result);
+ if(!nested)pointerMap=(x,y)=>clamp(arg(o,x,min(y,o[1])),lo,hi)
+};
+// Work in thirds of a degree (20′) for the non-integral division task.
+function balanceValues(i,v){
+ const first=i===3?v:v*3,second=(i===2||i===3)?210-first:first;
+ return {a:first,b:second,res:270-first,sup:540-second,parts:i===4?2:4}
+}
+function angleMinutes(k){
+ const x=Math.floor(k/3),m=k%3*20;return x+'°'+(m?m+'′':'')
+}
+plots.balance=()=>{
+ const {a,b,res,sup,parts}=balanceValues(n,pos),val=angleMinutes;
+ const split=n===2,ratio=n===3;
+ const x=L,y=U*.27,w=R-L,z=U*.56,h=F*1.23;
+ const full=split?540:ratio?420:max(540,res*parts);
+ const X=m=>x+w*m/full;
+ function bar(m,length,Y,color,label=''){
+  let left=X(m),width=length/full*w;
+  if(width<=0)return;
+  c.fillStyle=linear(c,0,Y-h*.5,0,Y+h*.5,color,color+'97');c.fillRect(left,Y-h*.5,width,h);
+  c.strokeStyle='#06172c';c.lineWidth=1.5;c.strokeRect(left,Y-h*.5,width,h);
+  if(width>F*3.4)txt(label,left+width/2,Y,white,.78)
+ }
+ function caption(y,str,col){txt(str,x,y-F*1.38,col,.88,600,'left')}
+ for(let j=0;j<=full;j+=90)dash(X(j),y-h*.66,X(j),z+h*.9,faint);
+ let summary,top;
+ if(split){
+   top='∠A '+val(a)+'     ∠B '+val(b);
+   bar(0,a,y,gold,'∠A');bar(a,res,y,blue,val(res));bar(0,b,z,gold,'∠B');bar(b,sup,z,ice,val(sup));
+   caption(y,'90° 去掉 ∠A，余下 '+val(res),blue);
+   caption(z,'180° 去掉 ∠B，余下 '+val(sup),ice);
+   summary=val(res)+' ＋ '+val(sup)+' ＝ 200°'
+ }else if(ratio){
+   top='∠A ＋ ∠B ＝ 70°';
+   bar(0,a,y,gold,'∠A');bar(0,b,z,ice,'∠B');bar(b,b,z,ice,'∠B');
+   caption(y,'∠A ＝ '+val(a),gold);caption(z,'两份 ∠B ＝ '+val(2*b),ice);
+   dash(X(a),y-h*.53,X(a),z+h*.83,gold,1.6);
+   summary='∠A '+val(a)+'     ∠B '+val(b)
+ }else{
+   top='原角 '+val(a)+'     余角 '+val(res);
+   for(let i=0;i<parts;i++)bar(res*i,res,y,blue,val(res));
+   bar(0,sup,z,ice,val(sup));
+   caption(y,parts+' 份余角 ＝ '+val(res*parts),blue);caption(z,'1 份补角 ＝ '+val(sup),ice);
+   dash(X(res*parts),y-h*.55,X(res*parts),z+h*.83,blue,1.5);
+   dash(X(sup),y-h*.55,X(sup),z+h*.83,ice,1.5);
+   const diff=sup-res*parts;
+   if(diff){
+    const yy=U*.712;
+    line(c,[[X(sup),yy-4],[X(sup),yy],[X(res*parts),yy],[X(res*parts),yy-4]],gold,1.8)
+   }
+   summary=n===1?'4 × ('+90+'° − '+val(a)+') ＝ '+val(res*4):diff?'补角'+(diff>0?'多 ':'少 ')+val(abs(diff)):'两条一样长'
+ }
+ txt(top,cx,U*.11,gold,1.02);txt(summary,cx,U*.855,white,1.07)
+};
 function note(s,cls='note'){$('legend').innerHTML='<span class="'+cls+'">'+s+'</span>'}
 function range(){
  if(q.times)return [0,q.times.length-1,1];
@@ -287,6 +375,7 @@ function label(z){
  case 'hands':return minute(q.times?q.times[z]:z)+' 分';
  case 'sides':return n===2?['大角','小角'][z]:n===4?['靠近','远离'][z]:['同侧','异侧'][z];
  case 'tools':return toolChoice(z).label;
+ case 'balance':return angleMinutes(n===3?z:z*3);
  case 'bisect':return n===3?['看原角','看半角'][z]:deg(z);
  default:return deg(z)
  }
@@ -305,7 +394,7 @@ function move(v){pos=clamp(lo+round((v-lo)/step)*step,lo,hi);update()}
 function manual(v){stop();move(v)}
 function toggle(){
  if(frame){stop();update();return}
- if(!Number.isInteger(pos)){manual(round(pos));return}
+ if(!Number.isInteger(pos)){slider.step=step;manual(round(pos));return}
  if((hi-lo)/step<=6){manual(pos>=hi?lo:pos+step);return}
  if(pos===hi)move(lo);
  const target=topic==='hands'?[15,30,45,60].find(x=>x>pos):hi;
@@ -320,6 +409,7 @@ function toggle(){
  }
  frame=requestAnimationFrame(tick);update()
 }
+$('lower').onclick=()=>manual(pos-step);$('raise').onclick=()=>manual(pos+step);
 flip.onclick=toggle;
 slider.oninput=()=>manual(+slider.value);
 $('reset').onclick=()=>{if(!solved)marks.clear();manual(q.at);if(!solved)say(q.ask);fit()};
@@ -353,6 +443,7 @@ function mark(){
   if(topic==='hands')why='这里的较小夹角是 '+fmt(hands(q.times[pos]).small)+' 度。';
   if(topic==='count')why=n===0?'这两条边都没有用到 O A。':'这两条是相邻的边。';
   if(topic==='tools')why='现在拼出的角是 '+toolChoice(pos).answer+' 度。';
+  if(topic==='balance')why=n===3?'这时两个角还不满足两倍关系。':'两条还没有对齐。';
   if(topic==='bisect')why=(n===0?'现在的半角是 ':'现在两条平分线相差 ')+pos/2+' 度。';
   feedback(why+q.hint);return
  }
@@ -371,7 +462,7 @@ function finish(){
   button('again','再试一次',()=>enter(n));go(book.tasks[n+1].tag,()=>enter(n+1))
  }else{
   button('train','同步训练',()=>leave('./#train-'+book.train));
-  if(book.next&&Object.hasOwn(AngleBooks,book.next)){
+  if(book.next&&Object.prototype.hasOwnProperty.call(AngleBooks,book.next)){
    go(AngleBooks[book.next].short||'下一课',()=>leave('./angles.html?topic='+book.next+'&resume=1'+(lab?'&from=lab':'')))
   }else go('全章自查',()=>leave('./chapter-check.html'))
  }
@@ -381,6 +472,8 @@ function enter(i,read=true){
  stop();voice.stop();n=i;drag=null;solved=false;marks.clear();
  q=book.tasks[n];[lo,hi,step]=range();pos=q.at;
  slider.min=lo;slider.max=hi;slider.step=step;
+ const fine=topic==='balance'&&n===3;
+ flip.hidden=fine;$('lower').hidden=$('raise').hidden=!fine;
  slider.setAttribute('aria-label',q.tag+'，拖动选择数值或摆法');
  $('question').innerHTML=q.q[0]+'<em>'+q.q[1]+'</em>';
  $('step').textContent='推理 '+(n+1)+' / '+count;
@@ -402,6 +495,20 @@ function enter(i,read=true){
  });
  update();say(q.ask,read);fit()
 }
+const pick=$('pick');
+for(const [id,data] of Object.entries(AngleBooks)){
+ const opt=document.createElement('option');opt.value=id;
+ opt.textContent=data.section+'　'+data.title;opt.selected=id===topic;pick.append(opt)
+}
+for(const [id,text] of [['train','本课同步训练'],['review','全章自查']]){
+ const opt=document.createElement('option');opt.value=id;opt.textContent=text;pick.append(opt)
+}
+pick.onchange=()=>{
+ const id=pick.value;pick.value=topic;
+ if(id==='train')leave('./#train-'+book.train);
+ else if(id==='review')leave('./chapter-check.html');
+ else if(Object.keys(AngleBooks).includes(id))leave('./angles.html?topic='+id+'&resume=1'+(lab?'&from=lab':''))
+};
 addEventListener('pagehide',()=>{stop();voice.stop()});addEventListener('resize',fit);addEventListener('pageshow',()=>{update();fit()});
 if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);
 enter(qs.has('resume')&&get()<count?get():0,auto)

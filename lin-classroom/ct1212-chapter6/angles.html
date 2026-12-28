@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="sweep-lab.css">
 <link rel="stylesheet" href="reason.css">
-<link rel="stylesheet" href="angles.css">
+<link rel="stylesheet" href="angles.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -35,7 +35,7 @@
   <div class="dusk" aria-hidden="true"></div>
   <header>
     <a id="exit" href="./"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>第六章</span></a>
-    <span class="book" id="chapter">6.3</span><small id="topic">角的推理</small>
+    <span class="book" id="chapter">6.3</span><label class="choose"><small id="topic">角的推理</small><span aria-hidden="true">⌄</span><select id="pick" aria-label="选择推理课或同步训练"></select></label>
     <button id="sound" aria-label="关闭语音">语音开</button>
   </header>
   <div id="intro" aria-live="polite">
@@ -47,6 +47,7 @@
     <canvas id="scene" aria-hidden="true"></canvas>
     <div id="tools">
       <button id="flip">演示</button>
+      <button id="lower" hidden aria-label="减二十分">−</button><button id="raise" hidden aria-label="加二十分">＋</button>
       <input id="height" type="range" min="-10" max="10" step="1" value="0" aria-label="实验参数">
       <output id="angle" for="height" aria-live="off"></output>
       <button id="reset" title="复位" aria-label="复位"><svg viewBox="0 0 24 24"><use href="#rewind"/></svg></button>
@@ -64,6 +65,6 @@
 </main>
 <script src="lin6-voice.js"></script>
 <script src="gallery.js"></script>
-<script src="angles-data.js?v=5"></script>
-<script src="angles.js?v=5"></script>
+<script src="angles-data.js?v=7"></script>
+<script src="angles.js?v=7"></script>
 </body></html>

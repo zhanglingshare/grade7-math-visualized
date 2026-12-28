@@ -172,7 +172,7 @@ for(const [u,rows] of units){
     const link=node('a',tip,'提高实验 · '+drill[1]+' →');
     link.href='./reason.html?topic='+drill[0]+'&resume=1'
   }
-  const angleDrill={"数角与分类":["count","数角防漏"],"用两条方位射线定位":["ports","两站定位"],"钟面上的两个动角":["hands","钟面追赶"],"角的和差与位置":["sides","角的位置"],"拼三角尺":["tools","三角尺拼角"]}[title];
+  const angleDrill={"数角与分类":["count","数角防漏"],"用两条方位射线定位":["ports","两站定位"],"钟面上的两个动角":["hands","钟面追赶"],"角的和差与位置":["sides","角的位置"],"拼三角尺":["tools","三角尺拼角"],"相邻补角的平分线":["bisect","平分线反例"],"用方程找角":["balance","余补角推理"]}[title];
   if(angleDrill){
     const link=node("a",tip,"提高实验 · "+angleDrill[1]+" →");
     link.href="./angles.html?topic="+angleDrill[0]+"&resume=1"
