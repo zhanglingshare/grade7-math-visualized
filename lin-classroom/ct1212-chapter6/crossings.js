@@ -179,7 +179,7 @@ function finish(){
  $('phase').textContent=n===6?'已完成':'验证通过';
  update();say(tasks[n][5]);actions.replaceChildren();
  if(n===6){
-   button('repeat','重新摆图',()=>enter(0));
+   button('next','进入 6.2.2',()=>leave('./reason.html?topic=cases&resume=1'+(lab?'&from=lab':'')));
    go('全章自查',()=>leave('./chapter-check.html'))
  }else{
    button('again',n<4?'再摆一次':'重新判断',()=>enter(n));

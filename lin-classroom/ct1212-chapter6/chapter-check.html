@@ -167,6 +167,11 @@ for(const [u,rows] of units){
   if(practice){
     const a=node('a',tip,'同步训练 · 第 '+practice+' 关 →');a.href='./#train-'+practice
   }
+  const drill={'和、差、倍与分类讨论':['cases','两种位置'],'中点与折纸':['mid','两个中点'],'数轴中点与动点':['motion','相遇后谁先停'],'圆柱侧面的最短路线':['wrap','绕柱两周']}[title];
+  if(drill){
+    const link=node('a',tip,'提高实验 · '+drill[1]+' →');
+    link.href='./reason.html?topic='+drill[0]+'&resume=1'
+  }
   toggle.setAttribute('aria-expanded','false');
   toggle.onclick=()=>{tip.hidden=!tip.hidden;toggle.textContent=tip.hidden?'核对要点 ＋':'收起要点 −';toggle.setAttribute('aria-expanded',String(!tip.hidden))};
   check.onchange=()=>{
