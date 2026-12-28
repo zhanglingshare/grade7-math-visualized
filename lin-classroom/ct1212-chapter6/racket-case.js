@@ -201,7 +201,7 @@
     say('点一下别的顶点，沿三条亮边看。长方体每个顶点都连着三条棱。想多试一步，就给两个面封边。',['x/a689c0d55d89']);
     onPick=i=>{state.vertex=i;draw()};
     const resume=get(moreKey);
-    button('home','目录',()=>visit(back));button('train','同步训练',()=>visit('./#train-4'));
+    button('next','平面和曲面',()=>visit('./contact.html'+(lab?'?from=lab':'')));button('train','同步训练',()=>visit('./#train-4'));
     go(resume>0&&resume<3?'继续封边':'封边试试',()=>practice(resume===3?0:resume));
     tool('重学',()=>faces())
   }
@@ -277,7 +277,7 @@
     tool('清空',()=>{state.chosen=[];say(prompt,[505,7],false);update()});
     button('restart','重新学',()=>faces());
     button('train','同步训练',()=>visit('./#train-4'));
-    go('回到目录',()=>visit(back))
+    go('平面和曲面',()=>visit('./contact.html'+(lab?'?from=lab':'')))
   }
   function choose(i){
     if(!onPick||i<0)return;

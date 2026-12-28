@@ -1,0 +1,33 @@
+#lesson #question{word-break:normal;text-wrap:balance}
+#legend .mark{color:var(--ice)}
+#legend .warn{color:#ffcb88}
+#lesson #tools{gap:8px;justify-content:center}
+#lesson #tip{font-size:13px;letter-spacing:0}
+#lesson #flip{background:#104547da;border-color:#69e7d28c;color:#affff1}
+#lesson #actions button{min-width:0;flex:1;font-size:clamp(14px,1.34vw,19px);padding-inline:3px}
+#lesson #actions #go{flex:1.28}
+#lesson #actions button.long{font-size:clamp(13px,1.2vw,16px)}
+#lesson #actions button.rethink{border-color:#ffb85a}
+#stage{cursor:ns-resize}
+@media (max-width:980px),(max-aspect-ratio:6/5){
+ #lesson #intro #question{font-size:clamp(18px,5vw,30px)}
+ #lesson #intro #question em{display:inline}
+ #lesson #legend{justify-content:center;font-size:14px;gap:7px}
+ #lesson #tools{left:3%;right:3%}
+ #lesson #tip{padding:0 5px}
+ #lesson #tools button{padding:0 11px}
+}
+@media (max-width:410px),(max-height:540px){
+ #lesson #tip svg,#reset span{display:none}
+ #lesson #tip{font-size:12px}
+ #lesson #tools button{padding:0 9px}
+ #lesson #actions{gap:6px}
+ #lesson #actions button{font-size:14px;letter-spacing:0}
+ #lesson #legend{font-size:13px}
+}
+@media (max-width:359px), (orientation:landscape) and (max-height:539px){
+ #lesson #tip{display:none}
+ #lesson #intro #question{font-size:18px}
+ #lesson #progress{gap:3px}
+ #lesson #legend{font-size:12px;margin:3px 0}
+}

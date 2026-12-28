@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 168">
+ <defs>
+  <linearGradient id="tube"><stop stop-color="#318fac"/><stop offset=".29" stop-color="#9dfff5"/><stop offset=".62" stop-color="#28bdb6"/><stop offset="1" stop-color="#156487"/></linearGradient>
+  <radialGradient id="ball" cx=".33" cy=".26" r=".8"><stop stop-color="#fffef6"/><stop offset=".45" stop-color="#fff0c6"/><stop offset=".85" stop-color="#efb26d"/><stop offset="1" stop-color="#aa5636"/></radialGradient>
+ </defs>
+ <ellipse cx="130" cy="134" rx="120" ry="29" fill="#0d273f" stroke="#73eadf" stroke-width="3"/>
+ <g transform="rotate(-16 96 81)">
+ <path d="M47 30h99v95a49.5 16 0 0 1-99 0Z" fill="url(#tube)" stroke="#abfffa" stroke-width="2"/>
+ <path d="M47 43a49.5 16 0 0 0 99 0M47 113a49.5 16 0 0 0 99 0" fill="none" stroke="#fff" opacity=".64" stroke-width="3"/>
+ <ellipse cx="96.5" cy="30" rx="49.5" ry="16" fill="#ffcd72" stroke="#fff4c0" stroke-width="3"/>
+ </g>
+ <circle cx="181" cy="102" r="46" fill="url(#ball)"/>
+</svg>
