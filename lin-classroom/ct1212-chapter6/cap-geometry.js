@@ -215,5 +215,34 @@ views.net=({c,w,h,cx,cy,F,v,q,n,state,mini,reveal,hint,txt,path,dash,beam,lamp,h
  header(v===0?'展开图':v===90?'折起 90°':'沿折痕转动  '+deg(v));
  footer(v===0?'以 B 为基准，拖动滑杆折起':back?(l===2?'从下方看':'从背面看'):'从正面看',L)
 };
+
+views.ratio=({c,w,h,cx,F,v:p,q,n,mini,reveal,hint,marks,left,right,txt,path,dash,beam,lamp,bar,header,footer,event})=>{
+ const x=t=>left+(right-left)*(t-q.min)/(q.max-q.min),d=abs(p),e=abs(p-12),y=h*(mini?.64:.47),detail=hint>=2||reveal;
+ const xp=x(p),a=x(0),b=x(12);
+ header('P 表示 '+p+'    ·    '+(p<0?'在 A 左边':p===0?'与 A 重合':p<12?'在 A、B 之间':p===12?'与 B 重合':'在 B 右边'));
+ path([[left-7,y],[right+9,y]],'#86abbf',1.7);
+ paint(c,[[right+12,y],[right+4,y-4],[right+4,y+4]],W);
+ for(let i=q.min;i<=q.max;i++){
+  const z=i%6?3:7;path([[x(i),y-z],[x(i),y+z]],L,1);
+  if(!mini&&i%6===0&&i!==0&&i!==12)txt(i,x(i),y+F*1.18,L,.68)
+ }
+ beam([a,y],[b,y],I,2.6);if(n===4&&reveal)beam([b,y],[right+9,y],G,3.4);
+ for(let [j,s] of [[a,'A 0'],[b,'B 12']]){lamp([j,y],I,.83);txt(s,j,y+F*1.18,I,.78)}
+ for(let i of marks)lamp([x(i),y],V,.57);
+ const l0=h*(mini?.21:.24),l1=h*(mini?.39:.352);
+ for(let [to,y1,label,color] of [[a,l0,'PA',I],[b,l1,'PB',B]]){
+   dash([[to,y],[to,y1]],color+'80');bar(xp,to,y1,color);
+   if(abs(xp-to)>2*F)txt(label,(xp+to)/2,y1,color,.76)
+ }
+ dash([[xp,l0],[xp,y]],G);lamp([xp,y],G,1);txt('P',xp,y-F*1.27,G,.92);
+ if(mini)return;
+ const unit=(right-left-3*F)/42;
+ for(let [s,z,t,col] of [['PA',d,h*.697,I],['PB',e,h*.794,B]]){
+  txt(s,left,t,col,.76);beam([left+F*1.5,t],[left+F*1.5+unit*z,t],col,4.6);
+  if(detail)txt(z,right,t,col,.85)
+ }
+ footer(detail?(n===3?'和为 '+(d+e):n===4?'差为 '+(d-e):'PA = '+d+'       PB = '+e):'拖动金点，比较两段的长度',detail?G:L);
+ event.drag=u=>q.min+(u-left)*(q.max-q.min)/(right-left)
+};
 window.CapView={draw,views};
 })();
