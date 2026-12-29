@@ -1,0 +1,92 @@
+(()=>{
+'use strict';
+const {ctx,line,disk,paint,linear,glow,oval}=Gallery;
+const {max,min,abs,cos,sin,round,PI}=Math,D=PI/180;
+const G='#ffd084',I='#69efe0',B='#8fc8ff',R='#ffab99',W='#f3f9ff',L='#a1b9cc',V='#d2afff',grid='#7bbddd40',dark='#07192b';
+const bound=(x,a,b)=>min(b,max(a,x)),deg=x=>+x.toFixed(1)+'°';
+const views={};
+function draw(canvas,w,h,state){
+ if(w<2||h<2)return {};
+ const c=ctx(canvas,w,h);c.lineCap='round';c.lineJoin='round';
+ const {id,n,q,v,mini=false,reveal=false,hint=0,marks=[],hands=[],yaw=0}=state;
+ const size=min(h,w*1.15),F=mini?max(9,min(w/21,h/13)):bound(min(w/21,h/14.5),11,24);
+ const cx=w/2,cy=h/2;
+ const txt=(str,x,y,col=W,f=1,align='center',bold=600)=>{
+   c.font=bold+' '+max(mini?8:10,round(F*f))+'px system-ui,"Noto Sans CJK SC","Microsoft Yahei",sans-serif';
+   c.textAlign=align;c.textBaseline='middle'; c.lineWidth=3;c.strokeStyle='#07192bdd';c.strokeText(String(str),x,y);c.fillStyle=col;c.fillText(String(str),x,y)
+ };
+ const path=(a,col,t=2)=>line(c,a,col,t);
+ const dash=(a,col=grid,t=1.3)=>{c.save();c.setLineDash([4,5]);path(a,col,t);c.restore()};
+ const beam=(a,b,col,t=3)=>{path([a,b],col+'24',t*3);path([a,b],col,t)};
+ const lamp=(p,col=G,k=1)=>{const r=F*.41*k;glow(c,...p,r*3.7,col+'7a');disk(c,...p,r+1.4,dark,col,1.5);disk(c,...p,r*.7,col);disk(c,p[0]-r*.15,p[1]-r*.15,r*.22,W)};
+ const angle=(o,a,r)=>[o[0]+r*cos(a*D),o[1]-r*sin(a*D)];
+ const arc=(o,r,a,b,col,f=.18,t=2)=>{
+   let l=max(2,Math.ceil(abs(a-b)/2)),p=Array.from({length:l+1},(_,i)=>angle(o,a+i*(b-a)/l,r));
+   if(f){c.save();c.globalAlpha=f;paint(c,[o,...p],col);c.restore()}path(p,col,t)
+ };
+ const ray=(o,a,r,col,s,extra=1)=>{
+   const e=angle(o,a,r-F*.65);path([o,e],col,F*.135);
+   paint(c,[angle(o,a,r),angle(e,a+90,F*.26),angle(e,a-90,F*.26)],col);
+   if(s)txt(s,...angle(o,a,r+F*extra),col,.93)
+ };
+ const bar=(a,b,y,col)=>{path([[a,y-4],[a,y+4],[a,y],[b,y],[b,y-4],[b,y+4]],col,1.65)};
+ const header=(s,col=G)=>{if(!mini)txt(s,cx,max(F*1.3,h*.095),col,1.03)};
+ const footer=(s,col=I)=>{if(!mini)txt(s,cx,h-max(F*1.15,h*.081),col,.9)};
+ const rect=(x,y,width,height,fill,stroke='')=>{c.fillStyle=fill;c.fillRect(x,y,width,height);if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.strokeRect(x,y,width,height)}};
+ const unit=max(17,min(42,w/13)),event={};
+ if(!mini){
+  rect(0,0,w,h,linear(c,0,0,w,h,'#0b263e','#0b2034','#06182c'));glow(c,cx,cy,max(w,h)*.68,'#158aab26')
+ }
+ for(let x=cx%unit;x<w;x+=unit)for(let y=cy%unit;y<h;y+=unit)disk(c,x,y,1,'#c6ecff22');
+ const left=F*1.92,right=w-left;
+ function plot(xs,vals,lim,shown,caption){
+  const y0=h*.79,y1=h*.54,x=t=>left+(right-left)*t/xs.at(-1),y=z=>y0-(y0-y1)*z/lim;
+  path([[left,y1],[left,y0],[right,y0]],'#55758d',1.3);
+  if(shown){const pp=xs.map((t,j)=>[x(t),y(vals[j])]);paint(c,[[left,y0],...pp,[right,y0]],linear(c,0,y1,0,y0,'#20b89944','#20b89908'));path(pp,I,2.1)}
+  for(let t of new Set([0,...(shown?xs:[]),xs.at(-1)])){dash([[x(t),y1],[x(t),y0]]);txt(t,x(t),y0+F*.91,L,.74)}
+  txt(caption,left,y1-F*.76,B,.72,'left');
+  return {x,y,y0,y1}
+ }
+ views[id]({c,w,h,cx,cy,size,F,left,right,state,v,q,n,mini,reveal,hint,marks,txt,path,dash,beam,lamp,arc,angle,ray,bar,header,footer,rect,event,plot})
+ return event
+}
+views.turn=({w,h,cx,F,left,right,v,q,n,state,mini,reveal,hint,marks,txt,path,dash,beam,lamp,bar,header,footer,event,plot})=>{
+ const far=state.compare||q.c,t=v,p=q.position?v:CapMath.motion(t,far),x=a=>left+(right-left)*a/far;
+ const y=h*(mini?.47:q.position?.50:.315),pa=p,pb=abs(12-p),out=t<=far/2,detail=reveal||hint>=2;
+ header(q.position?'PA = '+pa+' 厘米':t+' 秒    ·    '+(t===0?'出发':t===far?'回到 A':t===far/2?'折返':out?'去程':'返程'));
+ for(let j=0;j<=far;j++){const z=j%2?3:5;path([[x(j),y-z],[x(j),y+z]],'#789cb6',1)}
+ beam([left,y],[x(12),y],I);beam([x(12),y],[right,y],B);
+ for(let [s,j,col] of [['A',0,I],['B',12,I],['C',far,B]]){
+  lamp([x(j),y],col,.65);txt(s+' '+j,x(j),y+F*1.28,col,.83)
+ }
+ const yp=y-F*(mini?1.35:1.25);dash([[x(p),yp],[x(p),y]],G);lamp([x(p),y],G,.93);
+ txt('P',x(p),yp,G,1.03);
+ if(mini){txt('PA = 2PB',cx,h*.83,G,.91);return}
+ if(q.position){
+  for(let a of marks)lamp([x(a),y],G,.65);
+  if(detail){
+   bar(x(0),x(p),h*.68,I);bar(x(12),x(p),h*.78,B);
+   footer('PA = '+pa+'     2PB = '+2*pb)
+  }else footer('拖动 P，记录 PA 的长度',L)
+  event.drag=(u)=>far*(u-left)/(right-left);return
+ }
+ if(!detail){
+   const y0=h*.713;path([[left,y0],[right,y0]],grid,4);
+   for(let a=0;a<=far;a+=2)path([[x(a),y0-5],[x(a),y0+5]],L,1);
+   for(let m of marks)lamp([x(m),y0],I,.76);
+   lamp([x(t),y0],G);txt('0 秒',left,y0+F*1.53,L,.82);txt(far+' 秒',right,y0+F*1.53,L,.82);
+   txt('时间',cx,y0+F*1.53,L,.82)
+ }else{
+   const a=plot([0,far/2,far],[0,far,0],far,true,'PA');
+   if(n>0){
+    for(let z of [8,24])if(z<=far)dash([[left,a.y(z)],[right,a.y(z)]],G+'98');
+    if(reveal)for(let j of CapMath.clocks([8,24],far))lamp([a.x(j),a.y(CapMath.motion(j,far))],G,.65)
+   }
+   dash([[a.x(t),a.y0],[a.x(t),a.y(p)]],W);lamp([a.x(t),a.y(p)],W,.61);
+   txt('PA '+pa+'    PB '+pb,right,a.y1-F*.73,B,.73,'right');
+   if(state.compare)txt('时刻  '+CapMath.clocks([8,24],far).join('、')+' 秒',cx,h-F*.8,G,.78)
+ }
+ event.drag=u=>far*(u-left)/(right-left)
+};
+window.CapView={draw,views};
+})();

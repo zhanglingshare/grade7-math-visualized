@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07192b">
+<link rel="icon" href="data:,">
+<title>章末压轴 · 林老师数学教室</title>
+<link rel="stylesheet" href="cap-lab.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+  <path id="speaker" d="M3 9h4l5-5v16l-5-5H3zM16 8Q20 12 16 16M19 5Q26 12 19 19"/>
+  <path id="speakerOff" d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6"/>
+  <path id="rewind" d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/>
+  <path id="pause" d="M8 5v14M16 5v14" stroke-width="4"/>
+  <path id="arrow" d="M4 12H20M13 5L20 12L13 19"/>
+  <path id="eye" d="M2 12Q12 -1 22 12Q12 25 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+  <path id="turn" d="M7 7a11 5 0 1 1 -4 1M3 4v5h5M10 14l3 3-3 3"/>
+  <path id="focusIcon" d="M3 8V3H8M16 3H21V8M3 16V21H8M16 21H21V16M9 12a3 3 0 1 1 6 0a3 3 0 1 1-6 0"/>
+  <path id="slideIcon" d="M2 12H22M7 7L2 12L7 17M17 7L22 12L17 17"/>
+  <path id="tick" d="M4 12L10 18L21 6" stroke-width="3"/>
+  <path id="dashIcon" d="M4 19L6 17M9 14L11 12M14 9L16 7M19 4L20 3" stroke-width="2.6"/>
+</defs>
+</svg>
+<main id="hub" hidden>
+  <div class="top"><a href="./" id="backMenu">‹　返回第六章</a><div class="line"></div><span id="stat"></span></div>
+  <div id="hero"><div><small>林老师数学教室　 /　几何图形初步</small><h1>章末压轴</h1>
+   <p>先找出自己的答案，再讲清为什么没有漏掉。</p></div><a id="resume" class="primary"></a></div>
+  <nav id="grid" aria-label="压轴题目录"></nav>
+  <div class="foot"><a href="./chapter-check.html">全章自查 ↗</a><a id="classic" href="../ct1217-chapter6-3d/index.html?chapter=4&amp;review=1">原四题 · 三维示范 ↗</a></div>
+</main>
+<main id="lab" hidden>
+  <header>
+   <a id="list" href="cap-lab.html">‹ <span>压轴题</span></a>
+   <div id="trail"></div>
+   <span id="headTitle"></span>
+   <button id="pad" aria-expanded="false">草稿</button>
+   <button id="sound" aria-label="关闭语音"></button>
+  </header>
+  <section id="intro">
+    <div class="steps"><nav id="steps" aria-label="选择小问"></nav><small id="part"></small></div>
+    <div id="given"></div>
+    <h1 id="ask"></h1>
+    <div id="notes" hidden></div>
+    <nav id="links" aria-label="复习" hidden><a id="sync">回到同步训练 ↗</a><a id="example" hidden>原题示范 ↗</a></nav>
+  </section>
+  <section id="stage">
+    <div id="viewport">
+     <canvas id="scene" tabindex="0" role="img" aria-label="可操作的几何实验"></canvas>
+     <canvas id="paper" aria-label="草稿板" hidden></canvas>
+     <div class="pencils" id="pencils" hidden>
+      <button id="undo">撤一笔</button><button id="erase">清空</button><button id="endPad">收起</button>
+     </div>
+    </div>
+    <div id="controls">
+     <div id="rail">
+      <button id="play">演示</button>
+      <button id="minus" aria-label="减一格">−</button>
+      <input type="range" id="range" aria-label="实验参数" min="0" max="24" value="0">
+      <button id="plus" aria-label="加一格">＋</button>
+      <output id="value" for="range"></output>
+     </div>
+     <div id="custom" hidden></div>
+    </div>
+  </section>
+  <aside id="teacher">
+    <div class="trow">
+     <img id="face" src="../../docs/visuals/lin-teacher.jpg" alt="">
+     <b>林老师</b><span id="voiceNote" role="status"></span>
+     <button id="replay">听讲</button><button id="help">给点提示</button>
+    </div>
+    <p id="speech" aria-live="polite"></p>
+  </aside>
+  <section id="answers">
+    <div id="marks" hidden></div>
+    <div id="actions" role="group" aria-label="答题区"></div>
+  </section>
+</main>
+<script src="./lin6-voice.js"></script>
+<script src="./gallery.js"></script>
+<script src="./cap-questions.js?v=1"></script>
+<script src="./cap-geometry.js?v=1"></script>
+<script src="./cap-lab.js?v=1"></script>
+</body></html>
