@@ -244,5 +244,27 @@ views.ratio=({c,w,h,cx,F,v:p,q,n,mini,reveal,hint,marks,left,right,txt,path,dash
  footer(detail?(n===3?'和为 '+(d+e):n===4?'差为 '+(d-e):'PA = '+d+'       PB = '+e):'拖动金点，比较两段的长度',detail?G:L);
  event.drag=u=>q.min+(u-left)*(q.max-q.min)/(right-left)
 };
+
+views.mid=({c,w,h,cx,F,v:p,q,n,mini,reveal,hint,marks,left,right,txt,path,dash,beam,lamp,bar,header,footer,event})=>{
+ const f=q.f,m=p/2,k=f?9:m+9,x=j=>left+(right-left)*(j-q.min)/(q.max-q.min),detail=reveal||hint>=2;
+ const y=h*.49,y1=h*(mini?.21:.278),y2=h*(mini?.77:.70);
+ header('P 表示 '+p+'    ·    N 是 '+(f?'AB':'BP')+' 的中点');
+ for(const [a,b,j,Y,s,col] of [[0,p,m,y1,'M',I],[f?0:p,18,k,y2,'N',B]]){
+  dash([[x(a),y],[x(a),Y],[x(b),Y],[x(b),y]],col+'98');beam([x(a),Y],[x(b),Y],col,2.8);
+  for(const i of [(a+j)/2,(b+j)/2])if(abs(x(a)-x(b))>F*3)path([[x(i)-2,Y+4],[x(i)+2,Y-4]],W,1.45);
+  lamp([x(j),Y],col,.87);txt(s+(detail?' '+j:''),x(j),Y+F*(s==='M'?-1:1),col,.88)
+ }
+ path([[left,y],[right+6,y]],L,1.35);paint(c,[[right+10,y],[right+3,y-4],[right+3,y+4]],L);
+ for(let i=q.min;i<=q.max;i++){const z=i%2?2:4;path([[x(i),y-z],[x(i),y+z]],'#a2bdce',1)}
+ if(reveal||n===1||n>2){
+  const y3=h*.57;
+  dash([[x(m),y1],[x(m),y3]],G+'a5');dash([[x(k),y2],[x(k),y3]],G+'a5');
+  bar(x(m),x(k),y3,G);
+ }
+ for(let [i,s] of [[0,'A'],[18,'B']]){lamp([x(i),y],W,.58);txt(s,x(i),y+F*1.09,W,.85)}
+ for(let i of marks)lamp([x(i),y],V,.58);lamp([x(p),y],G,.92);txt('P',x(p),y-F*1.04,G,.94);
+ footer(detail?'AM '+abs(m)+'     BN '+abs(k-18)+'     MN '+abs(k-m):'拖动 P，跟踪 M 和 N 的位置',detail?G:L);
+ event.drag=u=>q.min+(u-left)*(q.max-q.min)/(right-left)
+};
 window.CapView={draw,views};
 })();
