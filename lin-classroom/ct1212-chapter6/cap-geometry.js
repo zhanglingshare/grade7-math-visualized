@@ -88,5 +88,28 @@ views.turn=({w,h,cx,F,left,right,v,q,n,state,mini,reveal,hint,marks,txt,path,das
  }
  event.drag=u=>far*(u-left)/(right-left)
 };
+
+views.rays=({w,h,cx,F,v,q,n,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,ray,header,footer,event})=>{
+ const a=q.aperture,p=q.time(v),m=p/2,k=(p+a)/2,detail=reveal||hint>=2;
+ const r=min(w/(a===120?2.05:1.86),h*(mini?.69:.50));
+ const o=[cx-r*(1+cos(a*D))*.5,h*(mini?.835:.765)];
+ header(v+' 秒   ·   '+(p===0?v?'回到 OA':'从 OA 出发':p===a?q.back?'转回':'到达 OB':q.back&&v>q.max/2?'返程':'去程'));
+ arc(o,r*.93,0,a,B,.06,1.1);
+ if(p&&p<a){
+  arc(o,r*.54,0,m,I,.10);arc(o,r*.54,m,p,I,.36);
+  arc(o,r*.63,p,k,B,.39);arc(o,r*.63,k,a,B,.08);
+  if(detail)arc(o,r*.75,m,k,G,.025,3);
+  ray(o,m,r*.78,I,'M',.76);ray(o,k,r*.81,B,'N',.75)
+ }
+ ray(o,0,r,W,p===0?'A、P':'A');ray(o,a,r,W,p===a?'B、P':'B');
+ if(p&&p<a){ray(o,p,r*1.10,G,'P',.68);lamp(angle(o,p,r*.99),G,.73)}
+ lamp(o,W,.63);txt('O',o[0]-F*.7,o[1]+F*.79,W,.85);
+ if(!p||p===a)footer('OP 与边重合，只研究内部位置',L);
+ else footer(detail?'∠MOP '+deg(m)+'    ∠PON '+deg(k-p)+(reveal?'    ∠MON '+deg(k-m):''):'∠AOP '+deg(p)+'      ∠POB '+deg(a-p),detail?I:L);
+ event.drag=(x,y)=>{
+  const t=bound(Math.atan2(o[1]-y,x-o[0])/D,0,a)/5;
+  return q.back&&v>q.max/2?q.max-t:t
+ }
+};
 window.CapView={draw,views};
 })();
