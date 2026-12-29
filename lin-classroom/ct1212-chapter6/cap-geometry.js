@@ -140,5 +140,50 @@ views.board=({c,w,h,cx,F,v:x,q,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angl
  footer(detail?'公共部分  '+(common?deg(a)+' 至 '+deg(b)+'    重叠 '+deg(common):'重叠角为 0°'):'拖动黄板，观察绿色的重叠角',detail?I:L);
  event.drag=(u,y)=>bound(Math.atan2(max(0,o[1]-y),u-cx)/D,0,180-s)
 };
+
+views.blocks=({c,w,h,cx,cy,F,v,q,n,state,mini,reveal,hint,txt,path,dash,beam,lamp,header,footer,rect,event})=>{
+ const a=v*D,U=cos(a),V=sin(a),H=.48,Z=.87,hh=state.hands;
+ const scale=min(w*(mini?.246:.19),h*(mini?.20:.157)),ox=mini?cx:w*.326,oy=h*(mini?.755:.72);
+ const xy=(x,y,z)=>[ox+scale*((x-1)*U+(y-1)*V),oy+scale*((x-1)*V*H-(y-1)*U*H-z*Z)];
+ const face=(arr,k)=>{paint(c,arr,k);path([...arr,arr[0]],'#092440',1.4)};
+ header('共 '+hh.reduce((a,b)=>a+b,0)+' 块'+(q.fixed?'    ·    前左锁定 2 层':''),W);
+ const hits=[];
+ for(let i of [2,3,0,1]){
+  const x=i%2,y=i>>1,z=hh[i],locked=q.fixed&&i===0;
+  const palette=locked?['#b37139','#74432d','#ffc881']:x?['#4276c0','#234781','#98ceff']:['#1d9294','#126278','#73f3da'];
+  for(let k=0;k<z;k++){
+    const l=xy(x,y,k),r=xy(x+1,y,k),s=xy(x+1,y+1,k),t=xy(x,y,k+1),u=xy(x+1,y,k+1),p=xy(x+1,y+1,k+1),b=xy(x,y+1,k+1);
+    const faces=[[l,r,u,t],[r,s,p,u],[t,u,p,b]];
+    faces.forEach((pts,j)=>{face(pts,palette[j]);hits.push([i,pts])});
+    path([t,u,p],'#faffff77',1)
+  }
+  if(!mini)txt(z,...xy(x+.5,y+.5,z),W,.8)
+ }
+ if(mini)return;
+ const front=xy(1,-.29,0);
+ path([xy(0,-.11,0),xy(1,-.11,0),xy(2,-.11,0)],G,2);txt('前',front[0],front[1]+F*.5,G,.8);
+ const [l,r,b,d]=hh,cell=min(h*.061,w*.067),space=cell*.14;
+ const panel=(title,values,targets,yy)=>{
+  const x=w*.8;
+  txt(title,x,yy-cell*3.55,L,.82);
+  for(let j=0;j<2;j++){
+    const tx=x+(j-1)*cell+space*.5;
+    for(let z=0;z<3;z++){
+      const ty=yy-cell*(z+1),yes=z<targets[j],have=z<values[j];
+      rect(tx,ty,cell-space,cell-space,have?(yes?'#32b7b3':'#cc745d'):'#163752',yes?G:'#355069');
+    }
+  }
+ };
+ panel('正面 · 左到右',[max(l,b),max(r,d)],[3,q.right],h*.47);
+ panel('侧面 · 前到后',[max(l,r),max(b,d)],[2,3],h*.79);
+ footer('金框是目标，点柱子循环加层',L);
+ event.click=(x,y,cycle)=>{
+  for(let j=hits.length-1;j>=0;j--){
+   const [i,p]=hits[j],cross=p.map(([u,v],k)=>(x-u)*(p[(k+1)%4][1]-v)-(y-v)*(p[(k+1)%4][0]-u));
+   if(cross.every(v=>v<=0)||cross.every(v=>v>=0)){cycle(i);return true}
+  }
+  return false
+ }
+};
 window.CapView={draw,views};
 })();
