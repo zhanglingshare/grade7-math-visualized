@@ -111,5 +111,34 @@ views.rays=({w,h,cx,F,v,q,n,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,r
   return q.back&&v>q.max/2?q.max-t:t
  }
 };
+
+views.board=({c,w,h,cx,F,v:x,q,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,header,footer,event})=>{
+ const r=min(w*.416,h*(mini?.74:.516)),o=[cx,h*(mini?.88:.756)];
+ const s=q.s,a=max(x,30),b=min(x+s,90),common=max(0,b-a),detail=reveal||hint>=2;
+ const plate=(start,s,L,col)=>{
+  const p=angle(o,start,L),z=angle(o,start+s,L*cos(s*D)),A=[o,p,z,o];
+  paint(c,A,linear(c,...o,...p,col+'1c',col+'67'));
+  path(A,col,2.1);
+  const t=F*.5,u=angle(z,start+s,-t),d=angle(u,start+s-90,t),e=angle(z,start+s-90,t);
+  path([u,d,e],col,1.4);
+  if(!mini)for(let i=1;i<16;i++){
+   const z=angle(o,start,L*i/17);path([z,angle(z,start+90,i%4?3:6)],col,1)
+  }
+ };
+ header('蓝板 30°—90°       黄板 '+deg(x)+'—'+deg(x+s),W);
+ arc(o,r,0,180,'#6286a7',.04,1.2);
+ path([[cx-r,o[1]],[cx+r,o[1]]],L,1.3);
+ for(let j=0;j<=180;j+=5){
+  const k=j%30;path([angle(o,j,r),angle(o,j,r-(k?4:10))],k?'#6895b4':W,1);
+  if(!mini&&(!k&&(!((j===60||j===120)&&h<200))))txt(j+'°',...angle(o,j,r+F*.95),L,.7)
+ }
+ plate(30,60,r*.92,B);plate(x,s,r*.85,G);
+ if(common){
+  arc(o,r*.37,a,b,I,.64,2.3);for(let j of [a,b])beam(o,angle(o,j,r*.37),I,1.7)
+ }
+ lamp(angle(o,x,r*.85),G,.74);lamp(o,W,.62);if(!mini)txt('O',cx,o[1]+F*.79,W,.75);
+ footer(detail?'公共部分  '+(common?deg(a)+' 至 '+deg(b)+'    重叠 '+deg(common):'重叠角为 0°'):'拖动黄板，观察绿色的重叠角',detail?I:L);
+ event.drag=(u,y)=>bound(Math.atan2(max(0,o[1]-y),u-cx)/D,0,180-s)
+};
 window.CapView={draw,views};
 })();
