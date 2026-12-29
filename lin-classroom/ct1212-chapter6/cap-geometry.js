@@ -185,5 +185,35 @@ views.blocks=({c,w,h,cx,cy,F,v,q,n,state,mini,reveal,hint,txt,path,dash,beam,lam
   return false
  }
 };
+
+views.net=({c,w,h,cx,cy,F,v,q,n,state,mini,reveal,hint,txt,path,dash,beam,lamp,header,footer,event})=>{
+ const a=v*D,co=cos(a),si=sin(a),l=q.layout,back=state.flip,turn=(back?180:0)+v*.36;
+ const u=turn*D,k=v*.318*D*(back&&l===2?-1:1);
+ const side=(s,i,j)=>[s*(.5+i*co),j-.5,i*si];
+ const lid=(s,i,j)=>s===0?[i-.5,.5+j*co,j*si]:
+   [s*(.5+i*co-j*si*si),.5+j*co,i*si+j*si*co];
+ const A=(i,j)=>side(-1,i,j),C=(i,j)=>side(1,i,j),B0=(i,j)=>[i-.5,j-.5,0];
+ const D0=(i,j)=>[.5+co+i*cos(2*a),j-.5,si+i*sin(2*a)];
+ const E=(i,j)=>lid([0,1,-1][l],i,j),F0=(i,j)=>l===2?lid(1,i,j):[i-.5,-.5-j*co,j*si];
+ const polys=[['A',A,'#337689'],['B',B0,'#167d83'],['C',C,'#395a99'],['D',D0,'#675696'],['E',E,'#ab6641'],['F',F0,'#3172ad']];
+ const P=([x,y,z])=>{let f=z*cos(u)-x*sin(u);return [x*cos(u)+z*sin(u),-y*cos(k)-f*sin(k),f*cos(k)-y*sin(k)]};
+ const panels=polys.map(([s,p,col])=>({s,p,col,corners:[[0,0],[0,1],[1,1],[1,0]].map(x=>P(p(...x))),center:P(p(.5,.5))}));
+ const dots=panels.flatMap(p=>p.corners),l0=min(...dots.map(p=>p[0])),r0=max(...dots.map(p=>p[0])),t0=min(...dots.map(p=>p[1])),b0=max(...dots.map(p=>p[1]));
+ const size=min(w*.85/(r0-l0),h*(mini?.88:.63)/(b0-t0)),to=([x,y])=>[cx+(x-(l0+r0)/2)*size,cy+(y-(t0+b0)/2)*size],pt=p=>to(P(p));
+ panels.sort((p,q)=>q.center[2]-p.center[2]);
+ for(const {s,p,corners,col,center} of panels){
+  const points=corners.map(to),[x,y]=to(center);
+  const area=abs(points.reduce((a,[x,y],i)=>a+x*points[(i+1)%4][1]-y*points[(i+1)%4][0],0))/2;
+  if(area<.002*size*size)continue;
+  paint(c,points,linear(c,...points[0],...points[2],col,'#183554'));path([...points,points[0]],'#bbdefa',1.5);
+  const doubled=l===2&&v===90&&(s==='E'||s==='F');
+  if(area>.225*size*size)txt(doubled?'E / F':s,x,y,W,min(1.16,size/F*.45));
+  if((n===3&&(reveal||hint>1))&&s==='E')beam(pt(E(0,0)),pt(E(0,1)),G,3.3);
+ }
+ if((n===1||n===3)&&(!back||v<67))lamp(pt(B0(1,1)),G,.86);
+ if(n===2&&reveal&&v===90&&back)lamp(pt(A(1,1)),G,.97);
+ header(v===0?'展开图':v===90?'折起 90°':'沿折痕转动  '+deg(v));
+ footer(v===0?'以 B 为基准，拖动滑杆折起':back?(l===2?'从下方看':'从背面看'):'从正面看',L)
+};
 window.CapView={draw,views};
 })();
