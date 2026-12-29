@@ -45,7 +45,7 @@ if(!id){menu();return}
 const book=books[id],next=ids[ids.indexOf(id)+1],voice=makeLinNarrator();
 const scene=$('scene'),paper=$('paper'),range=$('range'),actions=$('actions'),marksEl=$('marks'),custom=$('custom');
 const S={id,book},fmt=z=>z+(S.q.unit||'');
-let n=0,q,frame=0,pointer=null,handlers={},strokes=[],drawing=null,width=0,height=0;
+let n=0,q,frame=0,pointer=null,grab=null,handlers={},strokes=[],drawing=null,width=0,height=0;
 $('lab').hidden=false;
 $('headTitle').textContent=book.title;
 $('sync').href='./index.html#train-'+book.train;
@@ -135,14 +135,15 @@ scene.onkeydown=e=>{if(e.key===' '){e.preventDefault();play()}else if(e.key.star
 function usePointer(e,start){
  const r=scene.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(start&&handlers.click&&handlers.click(x,y,cycle))return;
- manual(handlers.drag?handlers.drag(x,y):S.min+(S.max-S.min)*x/width)
+ if(start)grab={y,v:S.v};
+ manual(handlers.drag?handlers.drag(x,y,grab):S.min+(S.max-S.min)*x/width)
 }
 scene.onpointerdown=e=>{
  if(pointer!==null||e.button!==0)return;
  pointer=e.pointerId;scene.setPointerCapture(pointer);stop();usePointer(e,true)
 };
 scene.onpointermove=e=>{if(pointer===e.pointerId&&!q.hands)usePointer(e,false)};
-scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=()=>pointer=null;
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=()=>{pointer=null;grab=null};
 function cycle(i){
  if(q.fixed&&i===0){tip('这一柱是题目给定的条件，保持不动。','wrong');return}
  stop();S.hands[i]=S.hands[i]%3+1;render()
@@ -154,7 +155,12 @@ function extra(){
   S.hands.forEach((v,i)=>{let b=button(custom,String(v),()=>cycle(i));if(q.fixed&&i===0)b.disabled=true})
  }
  if(id==='turn'&&n===4&&S.reveal){
-  S.compare=26;[22,24,26].forEach(z=>button(custom,'AC = '+z,()=>{S.compare=z;range.max=S.max=z;manual(0);$('notes').textContent='AC＝'+z+' 厘米，符合条件的时刻为 '+CapMath.clocks([8,24],z).join('、')+' 秒。'}))
+  S.compare=26;[22,24,26].forEach(z=>button(custom,'AC = '+z,()=>{S.compare=z;range.max=S.max=z;manual(0);
+    $('given').textContent=q.given.replace('AC＝26','AC＝'+z);
+    $('ask').textContent='比较折返点位置。往返中，何时 PA＝2PB？';
+    const result='AC＝'+z+' 厘米，符合条件的时刻为 '+CapMath.clocks([8,24],z).join('、')+' 秒。';
+    $('notes').textContent=result;
+    tip(z===22?'到不了二十四厘米处，只有较近的位置会经过。':z===24?'到二十四厘米处就折返，去程和回程在这里相接。':'两个位置都在折返点之前，往返各经过一次。','done')}))
  }
  custom.hidden=!custom.children.length
 }

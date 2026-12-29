@@ -71,11 +71,17 @@ views.turn=({w,h,cx,F,left,right,v,q,n,state,mini,reveal,hint,marks,txt,path,das
   event.drag=(u)=>far*(u-left)/(right-left);return
  }
  if(!detail){
-   const y0=h*.713;path([[left,y0],[right,y0]],grid,4);
+   const y0=h*.713;
+   const xt=x(t);
+   // The upper scale measures position, the lower scale measures elapsed time.
+   dash([[x(p),y+F*1.99],[xt,y0-F*.62]],'#efbc7366',1.65);
+   beam([left,y0],[xt,y0],I,2.6);
+   path([[xt,y0],[right,y0]],grid,3.4);
    for(let a=0;a<=far;a+=2)path([[x(a),y0-5],[x(a),y0+5]],L,1);
    for(let m of marks)lamp([x(m),y0],I,.76);
    lamp([x(t),y0],G);txt('0 秒',left,y0+F*1.53,L,.82);txt(far+' 秒',right,y0+F*1.53,L,.82);
-   txt('时间',cx,y0+F*1.53,L,.82)
+   txt('时间',cx,y0+F*1.53,L,.82);
+   if(h>220)txt('拖 P 改位置，拖下方时间轴选时刻',cx,h*.929,L,.79)
  }else{
    const a=plot([0,far/2,far],[0,far,0],far,true,'PA');
    if(n>0){
@@ -86,7 +92,15 @@ views.turn=({w,h,cx,F,left,right,v,q,n,state,mini,reveal,hint,marks,txt,path,das
    txt('PA '+pa+'    PB '+pb,right,a.y1-F*.73,B,.73,'right');
    if(state.compare)txt('时刻  '+CapMath.clocks([8,24],far).join('、')+' 秒',cx,h-F*.8,G,.78)
  }
- event.drag=u=>far*(u-left)/(right-left)
+ event.drag=(u,b,grab)=>{
+  const z=bound((u-left)/(right-left),0,1);
+  const start=grab||{y:b,v:t};
+  if(start.y<h*.46){
+   // At C, a new drag follows the returning branch. Do not change branches mid-gesture.
+   return (start.v<far/2?z:2-z)*far/2
+  }
+  return z*far
+ }
 };
 
 views.rays=({w,h,cx,F,v,q,n,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,ray,header,footer,event})=>{
@@ -106,9 +120,9 @@ views.rays=({w,h,cx,F,v,q,n,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,r
  lamp(o,W,.63);txt('O',o[0]-F*.7,o[1]+F*.79,W,.85);
  if(!p||p===a)footer('OP 与边重合，只研究内部位置',L);
  else footer(detail?'∠MOP '+deg(m)+'    ∠PON '+deg(k-p)+(reveal?'    ∠MON '+deg(k-m):''):'∠AOP '+deg(p)+'      ∠POB '+deg(a-p),detail?I:L);
- event.drag=(x,y)=>{
-  const t=bound(Math.atan2(o[1]-y,x-o[0])/D,0,a)/5;
-  return q.back&&v>q.max/2?q.max-t:t
+ event.drag=(x,y,grab)=>{
+  const t=bound(Math.atan2(Math.max(0,o[1]-y),x-o[0])/D,0,a)/5;
+  return q.back&&(grab?.v??v)>=q.max/2?q.max-t:t
  }
 };
 
@@ -284,7 +298,13 @@ views.sum=({c,w,h,cx,F,v,q,n,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,
  }
  if(detail){dash([[x+u*b,h*.68],[x+u*b,h*.842]],W);bar(x+u*b,x+d*u,h*.853,G)}
  footer(detail?'∠C − ∠B = 90°':'绿色是余角，蓝色外弧表示补角',detail?G:L);
- if(!q.timed)event.drag=(u,y)=>Math.atan2(o[1]-y,u-cx)/D
+ event.drag=(u,y,grab)=>{
+  if(q.timed&&((grab?.y??y)>o[1]+F))return q.max*u/w;
+  const x=bound(Math.atan2(Math.max(0,o[1]-y),u-cx)/D,10,80);
+  if(!q.timed)return x;
+  const t=(x-10)/5;
+  return (grab?.v??v)>=q.max/2?q.max-t:t
+ }
 };
 window.CapView={draw,views};
 })();
