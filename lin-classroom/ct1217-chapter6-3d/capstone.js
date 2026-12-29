@@ -155,12 +155,23 @@
     },
     home(){
       session=null;
+      // Keep the original four 3D demonstrations and their progress independently accessible.
+      if(filter==='all'||filter==='4'||difficulty==='压轴挑战'){
+        const host=root.querySelector('.hero > div');
+        if(host&&!host.querySelector('[data-cap-lab]')){
+          const a=document.createElement('a');
+          a.dataset.capLab='';a.href='../ct1212-chapter6/cap-lab.html';
+          a.textContent='章末压轴 · 8 道母题与变式 →';
+          a.style.cssText='display:flex;align-items:center;min-height:40px;color:#82efe0;font-weight:650;text-decoration:none;font-size:clamp(14px,1.3vw,17px)';
+          host.appendChild(a)
+        }
+      }
       for(const [i,t] of tasks){
         const b=root.querySelector('.card[data-i="'+i+'"]');
         if(!b)continue;
         b.setAttribute('data-cap','');
         b.querySelector('small').textContent='章末压轴 · 第 '+(i-15)+' 题';
-        b.querySelector('b').textContent=D[i][1].replace('压轴·','');
+        b.querySelector('b').textContent=i===17?'直线上的距离比':D[i][1].replace('压轴·','');
         b.querySelectorAll('small')[1].textContent=t.prompt;
       }
       if(filter==='4'){
