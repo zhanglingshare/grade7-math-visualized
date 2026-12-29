@@ -266,5 +266,25 @@ views.mid=({c,w,h,cx,F,v:p,q,n,mini,reveal,hint,marks,left,right,txt,path,dash,b
  footer(detail?'AM '+abs(m)+'     BN '+abs(k-18)+'     MN '+abs(k-m):'拖动 P，跟踪 M 和 N 的位置',detail?G:L);
  event.drag=u=>q.min+(u-left)*(q.max-q.min)/(right-left)
 };
+
+views.sum=({c,w,h,cx,F,v,q,n,mini,reveal,hint,txt,path,dash,beam,lamp,arc,angle,ray,bar,left,right,header,footer,event})=>{
+ const a=q.angle(v),b=90-a,d=180-a,detail=hint>=2||reveal;
+ const r=min(w*.417,h*(mini?.714:.401)),o=[cx,h*(mini?.88:.59)];
+ header((q.timed?v+' 秒    ·    '+(v===14?'转向':v<14?'增大':'减小')+'    ':'')+'∠A = '+deg(a));
+ arc(o,r*.54,0,a,G,.32);arc(o,r*.68,a,90,I,.30);arc(o,r*.89,a,180,B,.15);
+ for(let t of [0,90,180])ray(o,t,r,W);
+ ray(o,a,r*1.03,G);lamp(angle(o,a,r*.94),G,.78);
+ path([angle(o,90,r*.13),[cx+r*.13,o[1]-r*.13],angle(o,0,r*.13)],L,1.1);
+ txt('A',...angle(o,a/2,r*.68),G,.91);txt('B',...angle(o,(a+90)/2,r*.78),I,.91);
+ txt('C',...angle(o,137,r*.75),B,.94);lamp(o,W,.6);
+ if(mini)return;
+ const x=left+F*1.6,u=(right-x-F*2)/180;
+ for(let [s,z,k,col] of [['∠B',b,h*.698,I],['∠C',d,h*.797,B]]){
+  txt(s,left,k,col,.82);beam([x,k],[x+z*u,k],col,F*.4);if(detail)txt(deg(z),right,k,col,.8)
+ }
+ if(detail){dash([[x+u*b,h*.68],[x+u*b,h*.842]],W);bar(x+u*b,x+d*u,h*.853,G)}
+ footer(detail?'∠C − ∠B = 90°':'绿色是余角，蓝色外弧表示补角',detail?G:L);
+ if(!q.timed)event.drag=(u,y)=>Math.atan2(o[1]-y,u-cx)/D
+};
 window.CapView={draw,views};
 })();
