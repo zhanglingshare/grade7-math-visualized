@@ -334,6 +334,7 @@ const fee=w=>{
  return {n,ab:n*8/10,bb:50+(n-50)*6/10}
 };
 function link(id,t){
+ if(id==='boat')return field.fuel(t);
  const v=ease(t,.32,.55),w=ease(t,.66,.91);
  if(id==='a1'){
   const a=count(v),d=20-a;
@@ -353,7 +354,9 @@ function link(id,t){
  if(id==='a17.2')return w>.48?'x＝5':v>.65?'x＋7＝12':'右边 2 × 6 ＝ 12';
  return ''
 }
+const field=window.FieldIllustrations?.({ink,green,dark,amber,rust,red,cream,sky,light,mix,ease,fix,range,alpha,shift,rect,oval,dot,txt,line,curve,poly,tag,arrow,lift,floor,paint,step,defs});
 function art(q,t){
+ if(q.meta)return field.art(q,c01(t));
  t=c01(t);
  const u=ease(t,0,.195),v=ease(t,.32,.55),w=ease(t,.66,.91);
  const k=q.id,j=step(t);

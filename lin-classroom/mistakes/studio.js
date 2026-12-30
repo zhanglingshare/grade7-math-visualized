@@ -1,12 +1,12 @@
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),items=window.reviewItems,scenes=window.FloatLab;
+const $=id=>document.getElementById(id),items=[...(window.fieldItems||[]),...window.reviewItems].sort((a,b)=>a.ch-b.ch),scenes=window.FloatLab;
 const names=['有理数','有理数的运算','代数式','整式的加减','一元一次方程','几何图形初步'];
 const chapter=i=>'第'+'一二三四五六'[i-1]+'章 · '+names[i-1];
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- .replace(/\((x[＋−]\d)\)\/(\d)|(\d)\/(\d)/g,(_,a,b,c,d)=>'<span class="frac"><span>'+(a||c)+'</span><span>'+(b||d)+'</span></span>')
+ .replace(/\(([^()\/]+)\)\/(\d+(?:\.\d+)?)|(\d+|x)\/(\d+)/g,(_,a,b,c,d)=>'<span class="frac"><span>'+(a||c)+'</span><span>'+(b||d)+'</span></span>')
  .replace(/\[([^\]]+)\]/g,'<mark>$1</mark>').replaceAll('~','<br>');
 const stepText=s=>q.id==='b20'?fmt(s).replace(/(80−50|x−50)/g,'<em class="cut">$1</em>'):fmt(s);
 function diagram(id){
@@ -24,10 +24,56 @@ const src=q=>'卷'+(q.paper===1?'一':'二')+'第 '+q.number+' 题'+(q.part?'（
 const read=(key,alt)=>{try{return JSON.parse(localStorage.getItem('lin-mistakes-1-'+key))??alt}catch{return alt}};
 const write=(key,v)=>{try{localStorage.setItem('lin-mistakes-1-'+key,JSON.stringify(v))}catch{}};
 const raw=read('marked',[]),marked=new Set(items.map(q=>q.id).filter(key=>Array.isArray(raw)&&raw.includes(key)));
-const index=()=>{const n=Number(new URLSearchParams(location.search).get('q')||read('last',1));return Number.isInteger(n)&&n>0&&n<=items.length?n-1:0};
+const params=new URLSearchParams(location.search);
+const inClass=window.parent!==window&&params.has('lesson');
+const groups={
+ all:['every','全部',a=>true],
+ source:['sourced','公开选题',a=>!!a.meta],
+ errors:['mistyped','错例与错解',a=>a.meta&&['c','e','w','r'].includes(a.meta.type)],
+ mock:['practice','模拟',a=>!a.meta],
+ marked:['marked','标记再看',a=>marked.has(a.id)]
+};
+const pool=(g,ch=0)=>items.filter(a=>(!ch||a.ch===ch)&&groups[g][2](a));
+let group=Object.prototype.hasOwnProperty.call(groups,params.get('group'))?params.get('group'):'all';
+let ch=/^[1-6]$/.test(params.get('ch'))?+params.get('ch'):0;
+const legacy=window.reviewItems[Number(params.get('q'))-1];
+function initial(){
+ if(!pool(group,ch).length)ch=0;
+ if(!pool(group,ch).length)group='all';
+ const start=legacy?.id||params.get('case')||(!params.has('pick')&&!params.has('group')&&!ch?read('resume',''):'');
+ const found=pool(group,ch).find(a=>a.id===start)||pool(group,ch)[0];
+ return items.indexOf(found)
+}
+const sourceNotes={
+ r:'原卷把这个说法列为选项。下方研究的文献综述专门提到，把 −a 一概看成负数，是教师观察到的一种误解。研究没有给出这道试题的错误率。',
+ c:'老师记录了课堂上的实际回答。这里重述了当时的提问，用数轴解释原因。',
+ e:'原文讲过这道题及相关误区。错法和讲法经整理，图中试算用来帮助理解。',
+ w:'题目本身就给了一份带错误的解题过程，要求找出错误。这是卷中设问，不是学生答卷。',
+ o:'从原卷的判断或选择题里抽出一个说法来辨析。错法是讲解示意，原卷不提供选择人数。',
+ p:'题目取自公开试卷。这里的错法是为讲清易错点而推演的，不能据此判断有多少同学答错。'
+};
+const tagFor=a=>a.meta?.kind||'教室模拟';
+function showEvidence(){
+ stop();
+ const {name,no,url,kind,type}=q.meta;
+ const anchor=(url,label)=>'<a href="'+url.replaceAll('&','&amp;')+'" target="_blank" rel="noopener noreferrer">'+label+icon('out')+'</a>';
+ $('reference').innerHTML='<strong>'+kind+' · '+no+'</strong><h3>'+name+'</h3><p>'+(q.id==='rice'?'原文给出了混米题和错误选项的编号。这里用“直接平均单价”作对照示意，原文选项图片未能核清。':sourceNotes[type])+'</p>'+anchor(url,'查阅原材料')+
+ q.extra.map(([short,title,url])=>'<section><p>相关资料 · '+title+'</p>'+anchor(url,'查阅'+short)+'</section>').join('');
+ $('evidence').showModal();$('evidence').scrollTop=0
+}
+$('trace').onclick=showEvidence;
+$('done').onclick=()=>$('evidence').close();
+$('why').onclick=()=>{
+ const open=$('proof').hidden;
+ $('why').setAttribute('aria-expanded',String(open));$('why').textContent=open?'收起验算':'怎么验';$('proof').hidden=!open
+};
+if(inClass){
+ $('home').querySelector('span').textContent='回到课堂';$('home').setAttribute('aria-label','回到课堂');
+ $('home').onclick=e=>{e.preventDefault();window.parent.postMessage('lin-close-life',location.origin)}
+}
 const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const stops=[.235,.575,1],duration=15600;
-let live='',i=0,q,t=0,phase=-1,playing=false,id=0,beg=0,lastFrame=-1,mode=false,big=false;
+let live='',i=0,q,t=0,phase=-1,playing=false,id=0,beg=0,lastFrame=-1,big=false;
 const drawer=$('drawer');
 function render(v){
  t=Math.min(1,Math.max(0,v));
@@ -40,7 +86,7 @@ function render(v){
   });
   $('part').textContent='第 '+(k+1)+' 步';
   $('scrub').setAttribute('aria-valuetext','第'+(k+1)+'步，'+q.frames[k][0]);
-  $('drawing').setAttribute('aria-label',scenes.place(q.id)+'。'+q.frames[k].join('。'))
+  $('drawing').setAttribute('aria-label',(q.scene||scenes.place(q.id))+'。'+q.frames[k].join('。'))
  }
  const hint=scenes.link(q.id,t);
  if(hint!==live){
@@ -68,7 +114,7 @@ function tick(stamp){
  id=requestAnimationFrame(tick)
 }
 function play(){
- if(playing||drawer.open)return;
+ if(playing||drawer.open||$('evidence').open)return;
  if(t>=1)render(0);
  playing=true;sync();beg=performance.now()-t*duration;lastFrame=-1;id=requestAnimationFrame(tick)
 }
@@ -103,7 +149,7 @@ function markLabel(){
 }
 $('save').onclick=()=>{
  if(marked.has(q.id))marked.delete(q.id);else marked.add(q.id);
- write('marked',[...marked]);markLabel()
+ write('marked',[...marked]);markLabel();if(group==='marked'&&!marked.has(q.id)){group='all';locationForQuestion()}
 };
 function board(expand){
  $('allsteps').setAttribute('aria-expanded',String(expand));$('allsteps').textContent=expand?'只看这步':'展开三步';
@@ -113,15 +159,28 @@ $('allsteps').onclick=()=>board(!$('explain').classList.contains('open'));
 function question(n){
  stop();drag=null;phase=-1;i=(n+items.length)%items.length;q=items[i];
  document.title=q.title+' · 易错题复习 · 七年级上册';
- $('origin').href='../semester1/?paper='+q.paper+'&q='+q.number;
- $('origin').innerHTML='模拟'+src(q)+icon('out');$('origin').setAttribute('aria-label','查看模拟'+src(q)+'原题');
+ $('origin').hidden=!!q.meta;
+ $('trace').hidden=$('slip').hidden=$('why').hidden=!q.meta;
+ $('proof').hidden=true;$('why').setAttribute('aria-expanded','false');$('why').textContent='怎么验';
+ if(q.meta){
+  const {short,no,type}=q.meta;
+  $('trace').textContent=short+' · '+no+' ↗';
+  $('trace').setAttribute('aria-label','查出处，'+short+' '+no);
+  $('wrong').innerHTML=fmt(q.trap);
+  $('fault').textContent=(q.id==='rice'?null:({r:'常见误解',c:'课堂回答',w:'卷中错解',e:'错法对照'})[type])||'错法示意';
+  const alt=items.find(a=>a.id===q.match?.key);
+  $('proof').innerHTML=fmt(q.proof)+(alt?'<section>'+fmt(q.match.note)+'<a href="?case='+alt.id+'&amp;group=source'+(inClass?'&amp;lesson=1':'')+'">对照第'+'一二三四五六'[alt.ch-1]+'章 · '+fmt(alt.title)+icon('out')+'</a></section>':'')
+ }else{
+  $('origin').href='../semester1/?paper='+q.paper+'&q='+q.number;
+  $('origin').innerHTML='模拟'+src(q)+icon('out');$('origin').setAttribute('aria-label','查看模拟'+src(q)+'原题')
+ }
  $('chapter').textContent=chapter(q.ch);
- $('setting').textContent=scenes.place(q.id);
+ $('setting').textContent=q.scene||scenes.place(q.id);
  $('topic').textContent=q.title;
  const club=scenes.club(q.id);
- $('stage').classList.toggle('club',club);
+ $('stage').classList.toggle('club',club);$('stage').classList.toggle('river',q.id==='boat');
  $('drawing').title=q.id==='b20'?'左右拖动画面，比较两张账单':q.id==='a4'?'左右拖动画面，慢慢折纸盒':'轻点暂停，左右拖动画面';
- $('flat').textContent=club?'回到开头':'放回纸上';
+ $('flat').textContent=club||q.id==='boat'?'回到开头':'放回纸上';
  const questionText=q.id==='a16.1'?q.stem.replace('− (−12)','[− (−12)]'):q.stem;
  $('stem').innerHTML=(q.id==='a4'?diagram(q.id):'')+fmt(questionText)+(q.id==='b19.2'?diagram(q.id):'');
  $('choices').className=q.choices.some(c=>c.length>5)?'wide':'';
@@ -130,33 +189,64 @@ function question(n){
  $('stops').innerHTML=q.frames.map(([word],j)=>'<button aria-label="第'+(j+1)+'步 '+word+'"><small>0'+(j+1)+'</small>'+word+'</button>').join('');
  $('explain').innerHTML=q.frames.map(([word,math,why],j)=>'<div class="line"><i>0'+(j+1)+'</i><b>'+stepText(math)+'</b><p>'+stepText(why)+'</p></div>').join('');
  [...$('stops').children].forEach((el,j)=>el.onclick=()=>seek(stops[j]));
- $('counter').innerHTML='<b>'+pad(i+1)+'</b> / '+pad(items.length);
+ locationForQuestion();
  markLabel();board(false);
- write('last',i+1);
- try{history.replaceState(null,'',location.pathname+'?q='+(i+1))}catch{}
  if(window.scrollY>0)window.scrollTo(0,0);
  if(reduce?.matches){seek(stops[0])}else{render(0);if(!document.hidden)play();else sync()}
 }
-$('nextQ').onclick=()=>question(i+1);$('prev').onclick=()=>question(i-1);
-function list(flag){
- mode=flag;
- $('every').setAttribute('aria-pressed',String(!flag));$('marked').setAttribute('aria-pressed',String(flag));
- $('marked').textContent='标记再看 '+marked.size;
+function locationForQuestion(){
+ const seq=pool(group,ch),n=seq.indexOf(q),old=window.reviewItems.indexOf(q);
+ $('counter').innerHTML=(ch?'本章 ':'')+'<b>'+pad(n+1)+'</b> / '+pad(seq.length);
+ $('counter').setAttribute('aria-label','打开选题，当前为'+(ch?chapter(ch):'全册')+'，'+groups[group][1]+'第'+(n+1)+'题，共'+seq.length+'题');
+ $('size').textContent=items.length;
+ $('prev').disabled=$('nextQ').disabled=seq.length<2;
+ const query=new URLSearchParams();
+ if(old<0)query.set('case',q.id);
+ else{query.set('q',old+1);write('last',old+1)}
+ if(ch)query.set('ch',ch);
+ if(group!=='all')query.set('group',group);
+ if(inClass)query.set('lesson',1);
+ write('resume',q.id);
+ try{history.replaceState(null,'',location.pathname+'?'+query.toString())}catch{}
+}
+function advance(delta){
+ const seq=pool(group,ch),n=seq.indexOf(q);
+ question(items.indexOf(seq[(n+delta+seq.length)%seq.length]))
+}
+$('nextQ').onclick=()=>advance(1);$('prev').onclick=()=>advance(-1);
+function list(g,c){
+ const source=pool(g);
+ if(!pool(g,c).length)c=0;
+ for(const [key,[id,label]] of Object.entries(groups)){
+  const b=$(id);
+  b.setAttribute('aria-pressed',String(g===key));b.textContent=label+' '+pool(key).length;
+  b.onclick=()=>list(key,c)
+ }
+ $('guide').textContent=({
+  all:'先选章节，再挑一个容易想错的地方。想看出处，点题目右上角。',
+  source:'公开试卷和讲评文章都可以查出处。题目下方会标清错法的来历。',
+  errors:'专看有材料记录的误解、课堂回答、讲评错例和试卷里给出的错误步骤。',
+  mock:'数学教室两份模拟卷里的精选题。点击题目右上角，可回到原卷。',
+  marked:'把没想通的一步留在这里。下次可以只翻这些题。'
+ })[g];
+ $('chapters').innerHTML=['全册',...'一二三四五六'].map((label,k)=>{
+  const n=pool(g,k).length;
+  return '<button aria-pressed="'+(k===c)+'" '+(n?'':'disabled')+' aria-label="'+(k?chapter(k):'全册')+' '+n+'题">'+(k?label+'章':label)+'<small>'+n+'</small></button>'
+ }).join('');
+ [...$('chapters').children].forEach((el,k)=>el.onclick=()=>list(g,k));
  const rows=names.map((_,h)=>{
-  let links='';
-  items.forEach((a,j)=>{
-   if(h+1!==a.ch||flag&&!marked.has(a.id))return;
-   links+='<button data-i="'+j+'"'+(i===j?' aria-current="true"':'')+'><small>'+pad(j+1)+'</small>'+a.title+(marked.has(a.id)?icon('bookmark'):'')+'</button>'
-  });
-  return links?'<section class="unit"><h3>'+chapter(h+1)+'</h3>'+links+'</section>':''
+  if(c&&h+1!==c)return '';
+  const part=source.filter(a=>a.ch===h+1);
+  const links=part.map((a,j)=>'<button data-i="'+items.indexOf(a)+'"'+(q===a?' aria-current="true"':'')+'><small>'+pad(j+1)+'</small><span>'+a.title+'</span>'+(marked.has(a.id)?icon('bookmark'):'')+'<em data-kind="'+(a.meta?.type||'mock')+'">'+tagFor(a)+'</em></button>').join('');
+  return links?'<section class="unit"><h3>'+chapter(h+1)+'<span>'+part.length+' 题</span></h3>'+links+'</section>':''
  });
  $('catalog').innerHTML=rows.join('')||'<p class="empty">还没标记题目。想再看哪一道，点题目上方的书签就能留在这里。</p>';
- $('catalog').querySelectorAll('button').forEach(b=>b.onclick=()=>{drawer.close();question(+b.dataset.i)})
+ $('catalog').querySelectorAll('button').forEach(b=>b.onclick=()=>{group=g;ch=c;drawer.close();question(+b.dataset.i)});
+ drawer.scrollTop=0;$('catalog').scrollTop=0
 }
-$('every').onclick=()=>list(false);$('marked').onclick=()=>list(true);
-$('choose').onclick=()=>{stop();list(false);drawer.showModal();drawer.scrollTop=0};
+$('choose').onclick=$('counter').onclick=()=>{stop();list(group,ch);drawer.showModal();drawer.scrollTop=0};
 $('hide').onclick=()=>drawer.close();
-drawer.onclick=e=>{if(e.target!==drawer)return;const b=drawer.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)drawer.close()};
+for(const d of [drawer,$('evidence')])d.onclick=e=>{if(e.target!==d)return;const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()};
 function zoom(){
  big=!big;$('stage').classList.toggle('big',big);
  const words=big?'退出放大':'放大演示';
@@ -165,7 +255,7 @@ function zoom(){
 }
 $('zoom').onclick=zoom;
 document.addEventListener('keydown',e=>{
- if(drawer.open||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(drawer.open||$('evidence').open||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){if(big)zoom();else stop();return}
  if(e.target===$('scrub'))return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(stops[Math.min(2,Math.max(0,phase+(e.key==='ArrowRight'?1:-1)))])}
@@ -173,5 +263,6 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.addEventListener('pagehide',stop);
-question(index())
+question(initial());
+if(params.get('pick')==='1')$('choose').onclick()
 })();

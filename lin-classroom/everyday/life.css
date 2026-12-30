@@ -143,3 +143,12 @@ dialog p{font-size:14px;color:#74634a}
 }
 @media(max-width:355px){.working b{font-size:15px}#switch{font-size:12px}#hint,#conclusion{font-size:13.5px}.footer button{padding-inline:6px}}
 
+
+#related{border-top:1px solid var(--rule);margin-top:20px;padding:15px 2px 6px}
+#related-title{font-size:17px;font-weight:720;color:var(--teal);margin-bottom:10px}
+#related-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(298px,100%),1fr));gap:7px}
+#related-items a{border:1px solid var(--rule);border-radius:11px;background:var(--cream);padding:10px 12px;min-height:44px;white-space:normal;justify-content:start;font-size:15px}
+#related-items a small{color:#97723c;font-size:13px}
+#related-items a span{margin-left:auto;color:var(--teal);font-size:12px;flex:none}
+body:has(.large) #related{visibility:hidden}
+@media(max-width:600px){#related{margin-top:12px;padding-top:10px}#related-title{font-size:15px}#related-items a{padding:9px}}

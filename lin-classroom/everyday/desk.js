@@ -16,7 +16,6 @@ if(inClass){
  $('back').querySelector('span').textContent='回到课堂';
  $('back').setAttribute('aria-label','回到课堂');
  $('back').onclick=e=>{e.preventDefault();closeLesson()};
- $('review').target='_top'
 }
 function stage(){
  const cur=task.calc(value,extra,pair);
@@ -105,7 +104,13 @@ function select(n){
  $('kind').textContent=task.place+'　·　'+task.action;
  $('source').textContent=lesson+'　'+source.sec+(i===4?' 课件条件':' 课件原题');
  $('question').textContent=source.question;
- $('review').href='../mistakes/?q='+(2*i+1);
+ const related=(window.fieldItems||[]).filter(q=>q.ch===i+1);
+ const trail='../mistakes/?ch='+(i+1)+(inClass?'&lesson=1':'');
+ $('review').href=trail+'&pick=1';
+ $('review').textContent='本章易错题';
+ $('related').hidden=!related.length;
+ $('related-title').textContent='第'+chapters[i]+'章 · '+source.chapter+'　'+related.length+' 道公开选题';
+ $('related-items').innerHTML=related.map((q,n)=>'<a href="'+trail+'&amp;group=source&amp;case='+q.id+'"><small>'+('0'+(n+1)).slice(-2)+'</small><b>'+q.title+'</b><span>'+q.meta.kind+'</span></a>').join('');
  const training=$('train');
  training.href=source.path+'#train-'+(source.k+1);
  training.setAttribute('aria-label','回本课 · '+source.lesson);

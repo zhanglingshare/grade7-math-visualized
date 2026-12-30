@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3eb">
 <title>易错题复习 · 七年级上册</title>
-<link rel="stylesheet" href="./studio.css?v=1">
+<link rel="stylesheet" href="./studio.css?v=3">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -26,7 +26,7 @@
   <a id="home" href="../../hub.html" aria-label="返回数学教室"><svg><use href="#back"/></svg><span>数学教室</span></a>
   <h1>易错题复习</h1><span class="term">七年级上册</span>
   <button id="save" aria-pressed="false" title="标记这道题"><svg><use href="#bookmark"/></svg><span>标记再看</span></button>
-  <button id="choose" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>选题</button>
+  <button id="choose" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>选题 <span id="size"></span></button>
  </header>
  <main>
   <section id="stage" aria-label="动态图解">
@@ -47,13 +47,14 @@
     <nav id="stops" aria-label="分步演示"></nav>
    </div>
   </section>
-  <aside id="paper" aria-label="模拟卷原题">
-   <div class="meta"><strong id="chapter"></strong><a id="origin" href="../semester1/" aria-label="查看对应模拟卷原题"></a></div>
+  <aside id="paper" aria-label="题目和出处">
+   <div class="meta"><strong id="chapter"></strong><button id="trace" aria-haspopup="dialog" hidden></button><a id="origin" href="../semester1/" aria-label="查看对应模拟卷原题"></a></div>
    <div id="stem"></div>
    <div id="choices"></div>
+   <div id="slip" hidden><b id="fault"></b><span id="wrong"></span></div>
   </aside>
   <section id="notes" aria-label="易错点与解法">
-    <div id="warning"><b><svg><use href="#alert"/></svg>易错提醒</b><p id="warn"></p></div>
+    <div id="warning"><b><svg><use href="#alert"/></svg>易错提醒</b><p id="warn"></p><button id="why" hidden aria-expanded="false" aria-controls="proof">怎么验</button><div id="proof" hidden></div></div>
     <div class="board">
      <div class="boardtop"><b>林老师的板书</b><span id="linked" hidden></span><span id="part"></span><button id="allsteps" aria-expanded="false">展开三步</button></div>
      <div id="explain"></div>
@@ -61,19 +62,30 @@
   </section>
   <nav class="pages" aria-label="切换题目">
    <button id="prev"><svg><use href="#back"/></svg>上一题</button>
-   <span id="counter"></span>
+   <button id="counter" aria-label="查看此组题目"></button>
    <button id="nextQ">下一题<svg><use href="#next"/></svg></button>
   </nav>
  </main>
 </div>
 <dialog id="drawer" aria-labelledby="listTitle">
  <div class="topline"><h2 id="listTitle">易错题复习</h2><button id="hide" aria-label="关闭选题"><svg><use href="#close"/></svg></button></div>
- <nav class="filters" aria-label="筛选题目"><button id="every" aria-pressed="true">全部 12 题</button><button id="marked" aria-pressed="false">标记再看</button></nav>
+ <p id="guide">先看错在哪一步，再看怎么算。题目右上角可以查出处。</p>
+ <nav class="filters" aria-label="题目来源">
+   <button id="every">全部</button><button id="sourced">有出处</button><button id="mistyped">带错解</button><button id="practice">模拟</button><button id="marked">标记再看</button>
+ </nav>
+ <nav id="chapters" aria-label="按章节筛选"></nav>
  <div id="catalog"></div>
- <p class="footnote">选自教室的两套七上模拟卷，按主要易错点归类。标记保存在本机浏览器。</p>
+ <p class="footnote">题意按原材料重述，动画与讲法由教室制作。卷中错解是命题人给的例子。标记只保存在本机。</p>
+</dialog>
+<dialog id="evidence" aria-labelledby="originTitle">
+ <div class="topline"><h2 id="originTitle">这道题从哪来？</h2><button id="done" aria-label="关闭出处"><svg><use href="#close"/></svg></button></div>
+ <div id="reference"></div>
+ <p class="footnote">题干做了节选或改述，保留解题所需条件。试算、图解和验算用于讲解。不同地区的题按七上六章归类，不代表本校错题率。</p>
 </dialog>
 <script src="./review.js?v=1"></script>
-<script src="./scenes.js?v=1"></script>
-<script src="./studio.js?v=1"></script>
+<script src="./field.js?v=3"></script>
+<script src="./field-art.js?v=3"></script>
+<script src="./scenes.js?v=3"></script>
+<script src="./studio.js?v=3"></script>
 </body>
 </html>
