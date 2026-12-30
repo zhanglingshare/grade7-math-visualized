@@ -34,7 +34,9 @@ const sandbox=()=>branch?.slot===3;
 const coach=()=>!!(q.coach&&board);
 function emphasize(){
  if(!coach())return;
- const raw=q.stem.replace(/[\[\]]/g,''),spot=q.focus[step],i=raw.lastIndexOf(spot);
+ const raw=q.stem.replace(/[\[\]]/g,'');
+ const spot=sandbox()&&q.coach===22?'1 副球拍和 '+perSet+' 个球':q.focus[step];
+ const i=raw.lastIndexOf(spot);
  const focus=raw.slice(0,i)+'['+spot+']'+raw.slice(i+spot.length);
  $('question').innerHTML=stem({...q,stem:readOnly?q.stem:focus})
 }
@@ -89,7 +91,12 @@ function scenario(){
  const {x,y,r,need,have,extra}=board.pack(demoValue,perSet);
  const diff=extra>0?'多 '+extra+' 个球':extra<0?'缺 '+(-extra)+' 个球':'一个不多，一个不少';
  const math=r+' 副 × '+perSet+' ＝ '+need+' 个球~'+diff;
- const text='每副配'+perSet+'个球。球拍组'+x+'人，包了'+r+'副。球组'+y+'人，包了'+have+'个球。'+(extra>0?'还有'+extra+'个球用不完。':extra<0?'还差'+(-extra)+'个球。':'两边正好配齐。');
+ const delta=4*perSet;
+ const result=extra>0?'剩'+extra+'个球。':extra<0?'缺'+(-extra)+'个球。':'正好配齐。';
+ const text=Math.abs(extra)===delta+12?
+   (extra<0?'从球组调一人去包球拍，多了四副，要多配'+delta+'个球。球组又少包十二个，所以'+result
+            :'从球拍组调一人去包球，少了四副，少用'+delta+'个球。球组又多包十二个，所以'+result):
+   '每副配'+perSet+'个球。球拍组'+x+'人，包了'+r+'副。球组'+y+'人，包了'+have+'个球。'+result;
  return ['演示','每副球拍配 '+perSet+' 个球',math,text,board.crew(demoValue,perSet)]
 }
 function content(){
