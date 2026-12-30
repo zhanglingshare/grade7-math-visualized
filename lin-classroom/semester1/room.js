@@ -27,8 +27,21 @@ let book=within(url.get('paper')||memory('volume','1'),2),
  num=within(url.get('q')||(url.has('paper')?1:memory('last'+book,'1')),23),step=0,q,mode='',readOnly=false,paused=false,finished=false,
  pace=within(memory('pace','1'),3);
 const reader=createLinReader(s=>{$('speakstate').textContent=s;$('speakstate').title=s==='字幕跟读'?'设备未提供可用的普通话朗读，正在按语速播放板书和字幕。':''});
+const board=window.LinBoard;
+const follow=['why','easy','pitfall'],names=['为什么这样想？','换个简单的讲法','这里容易错在哪？'];
+let branch=null,part=0,resumeKind='',demoValue=0,perSet=6;
+const sandbox=()=>branch?.slot===3;
+const coach=()=>!!(q.coach&&board);
+function emphasize(){
+ if(!coach())return;
+ const raw=q.stem.replace(/[\[\]]/g,''),spot=q.focus[step],i=raw.lastIndexOf(spot);
+ const focus=raw.slice(0,i)+'['+spot+']'+raw.slice(i+spot.length);
+ $('question').innerHTML=stem({...q,stem:readOnly?q.stem:focus})
+}
 function buttons(){
- $('listen').innerHTML=mode?svg('pause')+'暂停':svg('play')+(paused?'继续讲':finished?'从头听':'听林老师讲');
+ const lab=sandbox(),aside=!!branch;
+ const caption=paused?'继续讲':finished?'从头听':lab?'听变化':aside?'继续原题':'听林老师讲';
+ $('listen').innerHTML=mode?svg('pause')+'暂停':svg('play')+caption;
  $('read').innerHTML=svg(readOnly&&mode?'pause':'voice')+'<span>'+(readOnly&&mode?'停止':'读题干')+'</span>';
  $('read').setAttribute('aria-label',readOnly&&mode?'停止朗读':'朗读题干');
  $('prev').disabled=step===0&&!readOnly;
@@ -37,40 +50,134 @@ function buttons(){
  $('speed').setAttribute('aria-label','语速'+$('speed').textContent+'，点击切换');
  $('room').classList.toggle('playing',!!mode);
  $('room').classList.toggle('reading',readOnly);
+ $('room').classList.toggle('mentored',coach());
+ $('ask').hidden=!coach();
+ for(const [k,id] of follow.entries())$(id).setAttribute('aria-pressed',String(k===branch?.slot));
+ const canDemo=coach()&&(q.coach===23||q.coach===22||q.coach===17&&[1,2,3,4].includes(step));
+ $('workbench').hidden=(!canDemo&&!aside)||readOnly;
+ $('tools').hidden=!lab;
+ $('demo').hidden=aside||!canDemo;
+ $('demo').textContent=q.coach===22?'挪一个人看看':q.coach===23?'拖动时间轴':'重放推导';
+ $('homeStep').hidden=!aside;
+ $('homeStep').innerHTML=svg('back')+'回到第 '+(step+1)+' 步';
 }
 function halt(label=''){
- reader.stop();mode='';$('speakstate').textContent=label;buttons()
+ reader.stop();board?.stop();mode='';$('speakstate').textContent=label;buttons()
 }
-function renderStep(){
- const [phase,title,math,talk]=q.steps[step],fig=fx(q.fig,step);
+function pause(){
+ if(!mode)return;
+ resumeKind=mode;paused=true;halt('已暂停')
+}
+function scenario(){
+ const el=$('slider'),time=q.coach===23;
+ const max=time?6:17,min=time?0:1;
+ el.min=min;el.max=max;el.value=demoValue;
+ el.setAttribute('aria-label',time?'时间，单位秒':'球拍组人数');
+ el.setAttribute('aria-valuetext',demoValue+(time?' 秒':' 人'));
+ $('less').disabled=demoValue<=min;$('more').disabled=demoValue>=max;
+ $('less').textContent=time?'−1 秒':'−1 人';$('more').textContent=time?'＋1 秒':'＋1 人';
+ $('less').setAttribute('aria-label',time?'退回一秒':'球拍组少一人');
+ $('more').setAttribute('aria-label',time?'前进一秒':'球拍组多一人');
+ $('ratio').hidden=time;$('ratio').textContent=perSet===6?'换配 3 个':'换配 6 个';
+ if(time){
+  const t=demoValue,{p,q:other,d,m}=board.pos(t);
+  const title=t===4?'两点相遇':t<4?'相遇以前':'相遇以后';
+  const sign=n=>String(n).replace('-','负');
+  const message=t===4?'两点在六碰到。先别停，往后再看一秒。':d===4?(t<4?'还没碰到，距离是四格。再去第五秒看看。':'已经擦肩而过，又隔了四格。和第三秒比，左右换了。'):'蓝点在'+m+'，离原点有'+m+'格。';
+  return ['演示',title,'距离 '+d+' 格　　中点在 '+m,'第'+t+'秒，P 在'+sign(p)+'，Q 在'+sign(other)+'。'+message,board.track(t,true)]
+ }
+ const {x,y,r,need,have,extra}=board.pack(demoValue,perSet);
+ const diff=extra>0?'多 '+extra+' 个球':extra<0?'缺 '+(-extra)+' 个球':'一个不多，一个不少';
+ const math=r+' 副 × '+perSet+' ＝ '+need+' 个球~'+diff;
+ const text='每副配'+perSet+'个球。球拍组'+x+'人，包了'+r+'副。球组'+y+'人，包了'+have+'个球。'+(extra>0?'还有'+extra+'个球用不完。':extra<0?'还差'+(-extra)+'个球。':'两边正好配齐。');
+ return ['演示','每副球拍配 '+perSet+' 个球',math,text,board.crew(demoValue,perSet)]
+}
+function content(){
+ if(sandbox())return scenario();
+ if(branch)return [names[branch.slot],...q.replies[step][branch.slot],''];
+ return [...q.steps[step],coach()?board.picture(q.coach,step):fx(q.fig,step)]
+}
+function renderStep(anim=true){
+ const [phase,title,math,talk,fig]=content();
+ emphasize();
  $('steps').querySelectorAll('button').forEach((b,i)=>{
   if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
  });
- $('panel').className=phase==='避坑'?'pit':'';
+ const mistake=branch?.slot===2;
+ $('panel').className=[phase==='避坑'||mistake?'pit':'',branch&&!sandbox()?'answer':'',sandbox()?'manual':''].join(' ').trim();
  const lines=math.split('~');
  const large=lines.some(v=>v.replace(/[^\x00-\xff]/g,'xx').length>23)||fig&&lines.length>2;
- $('panel').innerHTML='<h2>'+esc(title)+'</h2>'+(fig?'<div class="fig">'+fig+'</div>':'')+'<div class="math'+(large?' tight':'')+'">'+lines.map(v=>'<div>'+notation(v)+'</div>').join('')+'</div>';
+ const note=branch&&!sandbox()?'<div class="point">'+names[branch.slot]+'</div>':'';
+ const formula=lines.map(v=>'<div'+(/^误写|^误算/.test(v)?' class="incorrect"':'')+'>'+notation(v)+'</div>').join('');
+ $('panel').innerHTML=note+'<h2>'+esc(title)+'</h2>'+(fig?'<div id="scene" class="fig">'+fig+'</div>':'')+'<div class="math'+(large?' tight':'')+'">'+formula+'</div>';
  $('caption').textContent=readOnly?q.read:talk;
- $('speakstate').textContent=readOnly?'读题干':(step+1)+' / '+q.steps.length+' 步';
- buttons()
+ $('speakstate').textContent=readOnly?'读题干':branch?(sandbox()?'看变化':'答疑'):(step+1)+' / '+q.steps.length+' 步';
+ buttons();
+ if(anim&&coach()&&q.coach===23&&!branch&&!readOnly&&window.requestAnimationFrame)board.glide(step,$('scene'))
 }
-function play(kind='flow'){
- reader.stop();mode=kind;paused=false;finished=false;
- readOnly=kind==='read';renderStep();
- reader.speak(readOnly?q.read:q.steps[step][3],pace,()=>{
+function cue(index,parts){
+ part=index;
+ if(coach()&&!readOnly&&parts.length>1)$('caption').innerHTML=parts.map((t,i)=>i===index?'<strong>'+esc(t)+'</strong>':esc(t)).join('')
+}
+function play(kind='flow',from=0){
+ reader.stop();board?.stop();mode=kind;paused=false;finished=false;part=from;resumeKind='';
+ readOnly=kind==='read';renderStep(from===0);
+ const line=$('caption').textContent;
+ reader.speak(line,pace,()=>{
   if(mode!==kind)return;
-  if(kind==='flow'&&step<q.steps.length-1){step++;play(kind);return}
-  if(kind==='read'){readOnly=false;halt();renderStep();return}
-  finished=kind==='flow';halt(finished?'本题讲完':'可重听')
- })
+  part=0;$('caption').textContent=line;
+  if(kind==='flow'&&!branch&&step<q.steps.length-1){step++;play(kind);return}
+  if(kind==='read'){readOnly=false;halt();renderStep(false);return}
+  finished=kind==='flow'&&!branch;
+  halt(finished?'本题讲完':branch?'可返回':'可重听')
+ },{from,cue})
 }
 function selectStep(i,go=false){
- halt();step=Math.max(0,Math.min(i,q.steps.length-1));
+ halt();branch=null;part=0;resumeKind='';step=Math.max(0,Math.min(i,q.steps.length-1));
  finished=false;paused=false;readOnly=false;
  if(go)play();else renderStep()
 }
+function ask(slot){
+ if(!coach())return;
+ if(branch?.slot===slot){play('single');return}
+ const saved=branch?.saved||{mode,part,readOnly,paused,resumeKind,finished};
+ halt();branch={slot,saved};readOnly=paused=finished=false;part=0;resumeKind='';
+ if(sandbox()){
+  perSet=step===5?3:6;
+  demoValue=q.coach===23?board.stops[step][1]:perSet===6?6:9;
+  renderStep()
+ }else play('single')
+}
+function returnToStep(speak=false){
+ if(!branch)return;
+ const saved=branch.saved;halt();branch=null;
+ part=saved.part;readOnly=saved.readOnly;resumeKind=saved.resumeKind;paused=saved.paused;finished=saved.finished;
+ if(speak||saved.mode){
+  play(saved.mode||saved.resumeKind||(readOnly?'read':'flow'),part)
+ }else{
+  renderStep(false);
+  if(paused)$('speakstate').textContent='已暂停';
+  else if(finished)$('speakstate').textContent='本题讲完'
+ }
+}
+function adjust(v){
+ if(!sandbox())return;
+ const time=q.coach===23;
+ demoValue=Math.max(time?0:1,Math.min(time?6:17,Math.round(v)));
+ halt();part=0;paused=finished=false;resumeKind='';renderStep(false)
+}
+follow.forEach((id,i)=>$(id).onclick=()=>ask(i));
+$('homeStep').onclick=()=>returnToStep();
+$('demo').onclick=()=>{
+ if(q.coach===17)play('single');else ask(3)
+};
+$('slider').oninput=e=>adjust(Number(e.target.value));
+$('less').onclick=()=>adjust(demoValue-1);
+$('more').onclick=()=>adjust(demoValue+1);
+$('ratio').onclick=()=>{if(sandbox()&&q.coach===22){perSet=perSet===6?3:6;adjust(demoValue)}};
+
 function openQuestion(b,i){
- reader.stop();mode='';book=b;num=i;q=papers[b][i];step=0;
+ reader.stop();board?.stop();mode='';branch=null;resumeKind='';part=0;book=b;num=i;q=papers[b][i];step=0;
  paused=readOnly=finished=false;
  $('one').setAttribute('aria-pressed',String(b===0));$('two').setAttribute('aria-pressed',String(b===1));
  $('qid').textContent=type(i)+' · '+qnum(i);
@@ -98,21 +205,23 @@ $('after').onclick=()=>{
  selectStep(step+1,!!mode)
 };
 $('listen').onclick=()=>{
- if(mode){paused=true;halt('已暂停');return}
- if(paused&&readOnly){play('read');return}
+ if(mode){pause();return}
+ if(paused){play(resumeKind||'flow',part);return}
+ if(sandbox()){play('single');return}
+ if(branch){returnToStep(true);return}
  if(finished)step=0;
  play('flow')
 };
 $('replay').onclick=()=>play('single');
-$('read').onclick=()=>{if(readOnly&&mode){selectStep(step);return}play('read')};
-$('speed').onclick=()=>{pace=(pace+1)%3;keep('pace',pace+1);if(mode)play(mode);else buttons()};
+$('read').onclick=()=>{if(readOnly&&mode){selectStep(step);return}branch=null;play('read')};
+$('speed').onclick=()=>{pace=(pace+1)%3;keep('pace',pace+1);if(mode)play(mode,part);else buttons()};
 const modal=$('drawer');
 function filters(b){
  return '<div class="filters">'+[0,1].map((v)=>'<button data-paper="'+v+'" class="'+(v===b?'active':'')+'">'+titles[v]+' · 23 题</button>').join('')+'</div>'
 }
 function picker(b){
  return filters(b)+papers[b].map((p,i)=>([0,10,15,17].includes(i)?'<h3>'+type(i)+'</h3>':'')+
- '<button class="topic '+(b===book&&num===i?'active':'')+'" data-jump="'+i+'"><b>'+qnum(i)+'</b><span>'+esc(p.title)+'</span><small>'+p.steps.length+' 步讲解</small>'+svg('next')+'</button>').join('')
+ '<button class="topic '+(b===book&&num===i?'active':'')+'" data-jump="'+i+'"><b>'+qnum(i)+'</b><span>'+esc(p.title)+(p.coach?'<i>精讲</i>':'')+'</span><small>'+p.steps.length+' 步讲解</small>'+svg('next')+'</button>').join('')
 }
 function packet(b){
  const cuts=[0,5,10,15,19,21,23];
@@ -130,7 +239,7 @@ function script(){
  return '<div class="transcript">'+stem(q,true)+'</div>'+q.steps.map(([tag,heading,m,t],i)=>'<section class="detail"><button data-step="'+i+'">'+svg('voice')+(i+1)+' · '+tag+'　'+esc(heading)+'</button><p class="eq">'+display(m)+'</p><p>'+esc(t)+'</p></section>').join('')
 }
 function show(view,b=book){
- if(mode){paused=true;halt('已暂停')}
+ pause();
  if(view==='all')visiblePaper=b;
  $('modalTitle').textContent=view==='list'?'选一道听林老师讲':view==='all'?'整卷浏览':titles[book]+' · 第 '+(num+1)+' 题讲解';
  $('print').hidden=view!=='all';
@@ -151,12 +260,13 @@ window.addEventListener('afterprint',()=>{$('printDeck').textContent=''});
 $('print').onclick=()=>window.print();
 modal.onclick=e=>{if(e.target===modal){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}};
 document.addEventListener('keydown',e=>{
+ if(e.target===$('slider')&&e.key!=='Escape')return;
  if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==='ArrowLeft')$('prev').click();
  if(e.key==='ArrowRight')$('after').click();
- if(e.key==='Escape'&&mode)$('listen').click()
+ if(e.key==='Escape'){if(mode)pause();else if(branch)returnToStep()}
 });
-function quiet(){if(mode){paused=true;halt('已暂停')}}
+function quiet(){pause();board?.stop();if(branch?.saved.mode){branch.saved.resumeKind=branch.saved.mode;branch.saved.mode='';branch.saved.paused=true}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
 window.addEventListener('pagehide',quiet);
 openQuestion(book,num);

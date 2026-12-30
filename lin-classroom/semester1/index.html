@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../../favicon.svg">
 <title>七年级第一学期模拟题 · 林老师数学教室</title>
-<link rel="stylesheet" href="./room.css?v=2">
+<link rel="stylesheet" href="./room.css?v=3">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,6 +36,12 @@
     <button id="read" aria-label="朗读题干"><svg><use href="#voice"/></svg><span>读题干</span></button>
   </div>
   <div id="question"></div>
+  <nav id="ask" aria-label="问问林老师" hidden>
+    <strong>问问林老师</strong>
+    <button id="why" aria-label="为什么这样想？"><span>为什么这样想？</span><em>为什么？</em></button>
+    <button id="easy" aria-label="换个简单的讲法"><span>换个简单的讲法</span><em>换个讲法</em></button>
+    <button id="pitfall" aria-label="这里容易错在哪？"><span>这里容易错在哪？</span><em>哪里易错？</em></button>
+  </nav>
   <div class="sheetEnd">
    <button id="prevQ"><svg><use href="#back"/></svg>上一题</button>
    <button id="notes">完整讲解</button>
@@ -46,6 +52,16 @@
  <div id="blackboard">
   <nav id="steps" aria-label="跳到讲解步骤"></nav>
   <div id="panel" role="region" aria-label="林老师的板书"></div>
+  <div id="workbench" hidden>
+   <button id="demo" hidden></button>
+   <div id="tools" hidden>
+     <button id="less" aria-label="减少"></button>
+     <input id="slider" type="range" min="0" max="6" step="1" aria-label="演示时间">
+     <button id="more" aria-label="增加"></button>
+     <button id="ratio" hidden></button>
+   </div>
+   <button id="homeStep" hidden></button>
+  </div>
   <div id="rail" aria-hidden="true"><i></i><i></i><b></b></div>
  </div>
  <div class="voicebox">
@@ -68,10 +84,11 @@
 </dialog>
 <div id="printDeck" aria-hidden="true"></div>
 <noscript>请开启 JavaScript 后听林老师讲题。</noscript>
-<script src="./paper-a.js?v=2"></script>
-<script src="./paper-b.js?v=2"></script>
-<script src="./figures.js?v=2"></script>
-<script src="./narrate.js?v=2"></script>
-<script src="./room.js?v=2"></script>
+<script src="./paper-a.js?v=3"></script>
+<script src="./paper-b.js?v=3"></script>
+<script src="./figures.js?v=3"></script>
+<script src="./narrate.js?v=3"></script>
+<script src="./coach.js?v=3"></script>
+<script src="./room.js?v=3"></script>
 </body>
 </html>
