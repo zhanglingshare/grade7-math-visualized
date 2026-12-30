@@ -99,6 +99,7 @@ $('after').onclick=()=>{
 };
 $('listen').onclick=()=>{
  if(mode){paused=true;halt('已暂停');return}
+ if(paused&&readOnly){play('read');return}
  if(finished)step=0;
  play('flow')
 };
@@ -130,6 +131,7 @@ function script(){
 }
 function show(view,b=book){
  if(mode){paused=true;halt('已暂停')}
+ if(view==='all')visiblePaper=b;
  $('modalTitle').textContent=view==='list'?'选一道听林老师讲':view==='all'?'整卷浏览':titles[book]+' · 第 '+(num+1)+' 题讲解';
  $('print').hidden=view!=='all';
  $('inside').innerHTML=view==='all'?packet(b):view==='list'?picker(b):script();
@@ -140,6 +142,12 @@ function show(view,b=book){
 }
 $('pick').onclick=()=>show('list');$('whole').onclick=()=>show('all');
 $('notes').onclick=()=>show('notes');$('close').onclick=()=>modal.close();
+let visiblePaper=book;
+window.addEventListener('beforeprint',()=>{
+ const deck=$('printDeck');
+ deck.innerHTML=packet(modal.open&&!$('print').hidden?visiblePaper:book)
+});
+window.addEventListener('afterprint',()=>{$('printDeck').textContent=''});
 $('print').onclick=()=>window.print();
 modal.onclick=e=>{if(e.target===modal){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}};
 document.addEventListener('keydown',e=>{

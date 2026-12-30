@@ -174,20 +174,44 @@ article{padding:12px 0;break-inside:avoid}
  #qid{font-size:12px}.indexbar button{padding:0 5px}
  .controls .gold{min-width:107px}.controls button{font-size:13px}
  #steps{gap:1px}#steps button{padding:0 5px}
+ #question{min-width:0}#panel .math{max-width:100%}
+ .sheet{grid-template-columns:minmax(0,1fr) auto}
 }
 @media(max-width:350px){.top h1{font-size:14px}.switch button{padding:0 5px;font-size:12px}#whole{font-size:12px}.indexbar,.sheetEnd{gap:1px}.sheetEnd button{font-size:11px}#qid{font-size:11px}#read svg{width:15px}.controls button{padding-inline:1px}.controls .gold{min-width:94px}.controls #replay{min-width:27px}}
 @media(max-height:670px) and (orientation:portrait){.top{min-height:47px}#room{padding-bottom:6px}main,.lesson{gap:7px}.voicebox{min-height:68px}.stem,#caption{font-size:14px}#question{padding:5px 0}.choice{font-size:14px}.lesson{grid-template-rows:minmax(219px,1fr) auto auto}.controls{padding-top:4px}}
+@media(max-width:370px){
+ .top h1{font-size:13px}
+ .sheet{padding-inline:7px}
+ .sheetEnd button{padding:0 2px;font-size:11px}
+ .indexbar{gap:2px}.indexbar button{padding:0 3px}
+ #qid{font-size:11px}#pick{font-size:12px}
+ #steps button{padding-inline:3px}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .lesson{grid-template-rows:minmax(265px,1fr) auto auto}
+ #panel{padding-top:3px;padding-bottom:16px}
+ .fig{min-height:64px}
+ .controls{position:sticky;bottom:0;z-index:2;background:#09252e;padding-block:5px max(6px,env(safe-area-inset-bottom))}
+}
+@media(max-width:850px) and (min-width:520px) and (orientation:portrait){
+ .lesson{grid-template-rows:minmax(323px,1fr) auto auto}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .reading #caption{font-size:15px}
+ .controls .gold:not(:disabled):hover{padding:0 4px}
+}
+#printDeck{display:none}
 @media print{
  @page{size:A4;margin:13mm 15mm}
- html,body,body:has(dialog[open]),dialog[open],#inside{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:white!important;color:#000!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
- #room,.dhead,dialog::backdrop,button,.filters,.qline{display:none!important}
- dialog[open]{position:static;display:block!important;inset:auto!important}
+ html,body,body:has(dialog[open]),#printDeck{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:white!important;color:#000!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
+ #room,dialog,dialog[open],.dhead,dialog::backdrop,button,.filters,.qline{display:none!important}
+ #printDeck{display:block!important}#printDeck .frac{font-size:.92em}
  .printpage{break-before:page}.printpage:first-of-type{break-before:auto}
  .ph{font-size:10pt;color:#000;margin-bottom:6px}
  article{padding:4px 0 8px}article .stem,article .choice{font-size:11pt;line-height:1.45}
  article .questionArt{width:57mm;max-height:25mm}article .questionArt svg{height:25mm}
  article .choices{margin:4px 0 0;grid-template-columns:repeat(4,1fr)!important;gap:5px}
- .qhead{float:left;margin-right:5px;font-size:10pt}#inside h3{font-size:12pt;padding:6px 0}
+ .qhead{float:left;margin-right:5px;font-size:10pt}#printDeck h3{font-size:12pt;padding:6px 0}
  article .stem p{margin:0}article .stem mark{color:black}article .choices.long{grid-template-columns:repeat(2,1fr)!important}
  article.calc{min-height:45mm}article.final{min-height:75mm}
 }

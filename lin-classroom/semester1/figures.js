@@ -237,6 +237,30 @@ window.drawLessonFigure=function drawLessonFigure(kind,j,print=false){
   label(260,159,n+' 个正方形',soft);desc='横向一排，第二个开始和前一个共用一条边。';break
  }
  case 'return':{
+  if(j===3){
+   // Both directions cross 9. At 18 the turn itself is a single event.
+   const X=v=>94+v*15;
+   for(const x of [0,9,18]){
+    label(X(x),11,x===0?'A':String(x),fg,18);
+    line(X(x),25,X(x),181,soft,1.2,'dash')
+   }
+   for(const [i,c] of [15,18,21].entries()){
+    const y=49+53*i,col=i===1?amber:soft,u=X(c),d=12;
+    if(i===1)box(3,y-24,514,48,amber,amber+'17',10);
+    label(43,y,['没到','正好到','越过'][i],col,18);
+    arrow(X(0),y-d,X(9)-22,y-d,col,2.6);
+    line(X(9)-22,y-d,u-d,y-d,col,2.6);
+    const arcPts=Array.from({length:19},(_,k)=>pt(u-d,y,90-10*k,d));
+    o+='<polyline points="'+arcPts.map(p=>p.join(',')).join(' ')+'" stroke="'+col+'" stroke-width="2.6" fill="none"/>';
+    arrow(u-d,y+d,X(0),y+d,col,2.6);
+    for(const v of [9,18]){
+     if(c>v)for(let side of [-1,1])dot(X(v),y+side*d,6,v===9?mint:amber);
+     if(c===v)dot(u,y,7,amber)
+    }
+    label(471,y,(i+2)+' 次',col,20)
+   }
+   desc='去程和回程各过九一次。折返点没到十八、正好是十八、越过十八时，经过十八分别是零次、一次、两次。';break
+  }
   const X=axis(0,21,[0,3,6,9,12,15,18,21],95);
   point(X(0),95,'A',fg);point(X(12),95,'B',fg);
   if(j>=1&&j!==2)point(X(9),95,'P',amber);
