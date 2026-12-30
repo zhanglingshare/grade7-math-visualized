@@ -27,15 +27,17 @@ let book=within(url.get('paper')||memory('volume','1'),2),
  num=within(url.get('q')||(url.has('paper')?1:memory('last'+book,'1')),23),step=0,q,mode='',readOnly=false,paused=false,finished=false,
  pace=within(memory('pace','1'),3);
 const reader=createLinReader(s=>{$('speakstate').textContent=s;$('speakstate').title=s==='字幕跟读'?'设备未提供可用的普通话朗读，正在按语速播放板书和字幕。':''});
-const board=window.LinBoard;
+const board=window.LinBoard,cases=window.LinCases;
+const second=()=>!!cases?.has(q.coach);
+function stopMotion(){board?.stop();cases?.stop()}
 const follow=['why','easy','pitfall'],names=['为什么这样想？','换个简单的讲法','这里容易错在哪？'];
 let branch=null,part=0,resumeKind='',demoValue=0,perSet=6;
 const sandbox=()=>branch?.slot===3;
-const coach=()=>!!(q.coach&&board);
+const coach=()=>second()||!!(Number.isInteger(q.coach)&&board);
 function emphasize(){
  if(!coach())return;
  const raw=q.stem.replace(/[\[\]]/g,'');
- const spot=sandbox()&&q.coach===22?'1 副球拍和 '+perSet+' 个球':q.focus[step];
+ const spot=sandbox()&&second()?cases.focus(q.coach):sandbox()&&q.coach===22?'1 副球拍和 '+perSet+' 个球':q.focus[step];
  const i=raw.lastIndexOf(spot);
  const focus=raw.slice(0,i)+'['+spot+']'+raw.slice(i+spot.length);
  $('question').innerHTML=stem({...q,stem:readOnly?q.stem:focus})
@@ -55,22 +57,24 @@ function buttons(){
  $('room').classList.toggle('mentored',coach());
  $('ask').hidden=!coach();
  for(const [k,id] of follow.entries())$(id).setAttribute('aria-pressed',String(k===branch?.slot));
- const canDemo=coach()&&(q.coach===23||q.coach===22||q.coach===17&&[1,2,3,4].includes(step));
+ const canDemo=coach()&&(second()||q.coach===23||q.coach===22||q.coach===17&&[1,2,3,4].includes(step));
  $('workbench').hidden=(!canDemo&&!aside)||readOnly;
  $('tools').hidden=!lab;
  $('demo').hidden=aside||!canDemo;
- $('demo').textContent=q.coach===22?'挪一个人看看':q.coach===23?'拖动时间轴':'重放推导';
+ $('demo').textContent=second()?cases.label(q.coach):q.coach===22?'挪一个人看看':q.coach===23?'拖动时间轴':'重放推导';
  $('homeStep').hidden=!aside;
  $('homeStep').innerHTML=svg('back')+'回到第 '+(step+1)+' 步';
 }
 function halt(label=''){
- reader.stop();board?.stop();mode='';$('speakstate').textContent=label;buttons()
+ reader.stop();stopMotion();mode='';$('speakstate').textContent=label;buttons()
 }
 function pause(){
  if(!mode)return;
  resumeKind=mode;paused=true;halt('已暂停')
 }
 function scenario(){
+ if(second())return cases.scenario($);
+ $('slider').hidden=false;$('slider').step=1;$('ratio').disabled=false;
  const el=$('slider'),time=q.coach===23;
  const max=time?6:17,min=time?0:1;
  el.min=min;el.max=max;el.value=demoValue;
@@ -102,7 +106,7 @@ function scenario(){
 function content(){
  if(sandbox())return scenario();
  if(branch)return [names[branch.slot],...q.replies[step][branch.slot],''];
- return [...q.steps[step],coach()?board.picture(q.coach,step):fx(q.fig,step)]
+ return [...q.steps[step],second()?cases.picture(q.coach,step):coach()?board.picture(q.coach,step):fx(q.fig,step)]
 }
 function renderStep(anim=true){
  const [phase,title,math,talk,fig]=content();
@@ -120,6 +124,7 @@ function renderStep(anim=true){
  $('caption').textContent=readOnly?q.read:talk;
  $('speakstate').textContent=readOnly?'读题干':branch?(sandbox()?'看变化':'答疑'):(step+1)+' / '+q.steps.length+' 步';
  buttons();
+ if(anim&&window.requestAnimationFrame&&second()&&!branch&&!readOnly)cases.animate(q.coach,step,$('scene'));
  if(anim&&coach()&&q.coach===23&&!branch&&!readOnly&&window.requestAnimationFrame)board.glide(step,$('scene'))
 }
 function cue(index,parts){
@@ -127,7 +132,7 @@ function cue(index,parts){
  if(coach()&&!readOnly&&parts.length>1)$('caption').innerHTML=parts.map((t,i)=>i===index?'<strong>'+esc(t)+'</strong>':esc(t)).join('')
 }
 function play(kind='flow',from=0){
- reader.stop();board?.stop();mode=kind;paused=false;finished=false;part=from;resumeKind='';
+ reader.stop();stopMotion();mode=kind;paused=false;finished=false;part=from;resumeKind='';
  readOnly=kind==='read';renderStep(from===0);
  const line=$('caption').textContent;
  reader.speak(line,pace,()=>{
@@ -150,6 +155,7 @@ function ask(slot){
  const saved=branch?.saved||{mode,part,readOnly,paused,resumeKind,finished};
  halt();branch={slot,saved};readOnly=paused=finished=false;part=0;resumeKind='';
  if(sandbox()){
+  if(second()){cases.begin(q.coach,step);renderStep();return}
   perSet=step===5?3:6;
   demoValue=q.coach===23?board.stops[step][1]:perSet===6?6:9;
   renderStep()
@@ -167,11 +173,20 @@ function returnToStep(speak=false){
   else if(finished)$('speakstate').textContent='本题讲完'
  }
 }
+function changeDemo(){
+ halt();part=0;paused=finished=false;resumeKind='';renderStep(false)
+}
 function adjust(v){
  if(!sandbox())return;
+ if(second()){cases.adjust(v);changeDemo();return}
  const time=q.coach===23;
  demoValue=Math.max(time?0:1,Math.min(time?6:17,Math.round(v)));
- halt();part=0;paused=finished=false;resumeKind='';renderStep(false)
+ changeDemo()
+}
+function moveDemo(d){
+ if(!sandbox())return;
+ if(second()){cases.move(d);changeDemo();return}
+ adjust(demoValue+d)
 }
 follow.forEach((id,i)=>$(id).onclick=()=>ask(i));
 $('homeStep').onclick=()=>returnToStep();
@@ -179,12 +194,16 @@ $('demo').onclick=()=>{
  if(q.coach===17)play('single');else ask(3)
 };
 $('slider').oninput=e=>adjust(Number(e.target.value));
-$('less').onclick=()=>adjust(demoValue-1);
-$('more').onclick=()=>adjust(demoValue+1);
-$('ratio').onclick=()=>{if(sandbox()&&q.coach===22){perSet=perSet===6?3:6;adjust(demoValue)}};
+$('less').onclick=()=>moveDemo(-1);
+$('more').onclick=()=>moveDemo(1);
+$('ratio').onclick=()=>{
+ if(!sandbox())return;
+ if(second()){cases.extra();changeDemo();return}
+ if(q.coach===22){perSet=perSet===6?3:6;adjust(demoValue)}
+};
 
 function openQuestion(b,i){
- reader.stop();board?.stop();mode='';branch=null;resumeKind='';part=0;book=b;num=i;q=papers[b][i];step=0;
+ reader.stop();stopMotion();mode='';branch=null;resumeKind='';part=0;book=b;num=i;q=papers[b][i];step=0;
  paused=readOnly=finished=false;
  $('one').setAttribute('aria-pressed',String(b===0));$('two').setAttribute('aria-pressed',String(b===1));
  $('qid').textContent=type(i)+' · '+qnum(i);
@@ -273,7 +292,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')$('after').click();
  if(e.key==='Escape'){if(mode)pause();else if(branch)returnToStep()}
 });
-function quiet(){pause();board?.stop();if(branch?.saved.mode){branch.saved.resumeKind=branch.saved.mode;branch.saved.mode='';branch.saved.paused=true}}
+function quiet(){pause();stopMotion();if(branch?.saved.mode){branch.saved.resumeKind=branch.saved.mode;branch.saved.mode='';branch.saved.paused=true}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
 window.addEventListener('pagehide',quiet);
 openQuestion(book,num);
