@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3eb">
+<title>易错题复习 · 七年级上册</title>
+<link rel="stylesheet" href="./studio.css?v=1">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+ <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="tiles" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
+ <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5.5 21V5q0-2 2-2h9q2 0 2 2v16L12 16Z"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+ <symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3.5 9V4h5m7 0h5v5m0 6v5h-5m-7 0h-5v-5"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="alert" viewBox="0 0 24 24"><path d="m10 4-8 14q-1 2 2 2h16q3 0 2-2L14 4q-2-3-4 0Z"/><path d="M12 9v4m0 3v.1" stroke-width="2.5"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 18 6M8 6h10v10"/></symbol>
+</svg>
+<div class="wrap">
+ <header>
+  <a id="home" href="../../hub.html" aria-label="返回数学教室"><svg><use href="#back"/></svg><span>数学教室</span></a>
+  <h1>易错题复习</h1><span class="term">七年级上册</span>
+  <button id="save" aria-pressed="false" title="标记这道题"><svg><use href="#bookmark"/></svg><span>标记再看</span></button>
+  <button id="choose" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>选题</button>
+ </header>
+ <main>
+  <section id="stage" aria-label="动态图解">
+   <div id="view">
+    <div class="shot"></div>
+    <div class="scenehead"><div><div class="sceneinfo"><p id="setting"></p><span id="dragHint">左右拖动</span></div><h2 id="topic"></h2></div>
+     <button id="zoom" aria-label="放大演示" title="放大演示"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div id="drawing" aria-describedby="dragHint"></div>
+    <button id="flat">放回纸上</button>
+   </div>
+   <div class="desk">
+    <div class="controls">
+     <button id="run"></button>
+     <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="拖动查看变化">
+     <button id="replay" aria-label="从头演示" title="从头演示"><svg><use href="#again"/></svg></button>
+    </div>
+    <nav id="stops" aria-label="分步演示"></nav>
+   </div>
+  </section>
+  <aside id="paper" aria-label="模拟卷原题">
+   <div class="meta"><strong id="chapter"></strong><a id="origin" href="../semester1/" aria-label="查看对应模拟卷原题"></a></div>
+   <div id="stem"></div>
+   <div id="choices"></div>
+  </aside>
+  <section id="notes" aria-label="易错点与解法">
+    <div id="warning"><b><svg><use href="#alert"/></svg>易错提醒</b><p id="warn"></p></div>
+    <div class="board">
+     <div class="boardtop"><b>林老师的板书</b><span id="linked" hidden></span><span id="part"></span><button id="allsteps" aria-expanded="false">展开三步</button></div>
+     <div id="explain"></div>
+    </div>
+  </section>
+  <nav class="pages" aria-label="切换题目">
+   <button id="prev"><svg><use href="#back"/></svg>上一题</button>
+   <span id="counter"></span>
+   <button id="nextQ">下一题<svg><use href="#next"/></svg></button>
+  </nav>
+ </main>
+</div>
+<dialog id="drawer" aria-labelledby="listTitle">
+ <div class="topline"><h2 id="listTitle">易错题复习</h2><button id="hide" aria-label="关闭选题"><svg><use href="#close"/></svg></button></div>
+ <nav class="filters" aria-label="筛选题目"><button id="every" aria-pressed="true">全部 12 题</button><button id="marked" aria-pressed="false">标记再看</button></nav>
+ <div id="catalog"></div>
+ <p class="footnote">选自教室的两套七上模拟卷，按主要易错点归类。标记保存在本机浏览器。</p>
+</dialog>
+<script src="./review.js?v=1"></script>
+<script src="./scenes.js?v=1"></script>
+<script src="./studio.js?v=1"></script>
+</body>
+</html>
