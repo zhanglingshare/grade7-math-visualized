@@ -228,7 +228,7 @@ button:disabled{opacity:.42;cursor:default}
 .unit button{gap:7px;font-size:15px;min-height:47px}
 .unit button span{flex:1}
 .unit button em{font-size:12px;padding:2px 6px;font-style:normal;background:#edf2ed;color:#286456;border-radius:5px}
-.unit button em:is([data-kind=r],[data-kind=e],[data-kind=c],[data-kind=w]){color:#903f21;background:#ffecdf}
+.unit button em:is([data-kind=i],[data-kind=d],[data-kind=r],[data-kind=e],[data-kind=c],[data-kind=w]){color:#903f21;background:#ffecdf}
 .unit button em[data-kind=mock]{color:#666;background:#eee}
 #evidence{width:min(92vw,525px)}
 #reference h3{font-size:19px;line-height:1.55}

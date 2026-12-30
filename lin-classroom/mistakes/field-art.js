@@ -297,6 +297,103 @@ Object.assign(graphs,{
   return ray(0,'B')+ray(180,'A')+ray(130,'C')+ray(155,'D',rust)+ray(65,'E',green)+ray(23,'F',sky)+arc(155,180,137,rust)+arc(23,23+42*v,146,sky)+arc(0,65*w,90,green)+arc(65,65+65*w,90,gold)+pivot+label(708,187,'∠AOD  25°','ivory',240)+label(708,274,'∠BOF  23°','aqua',240)+label(724,391,['∠AOC  50°','∠EOF  42°','两个 65°'][j],'gold',242)
  }
 });
+
+// The sign follows each term. Every image is a function of the scrub position.
+Object.assign(graphs,{
+ colder(v,w,j){
+  const a=axis(-33,-25),pos=-31+4*v;
+  const landed=range(4,i=>alpha(dot(a.x(-30+i),303,7,green,cream,2),Math.max(0,Math.min(1,4*v-i))));
+  return a.base+a.flag(-31,'−31','peach',205,120)+a.flag(-27,'−27','jade',205,120)+
+   a.trail(-31,pos,green,264)+landed+dot(a.x(pos),303,14,amber,ink,3)+
+   blend(label(450,171,'＋4','gold',113),v)+alpha(arrow(700,200,810,200,green,5)+txt(755,169,'朝 0 走',ink,25),w)+
+   cap(['数轴只放大了这一段','向右走四格','更靠右的 −27 大'][j])
+ },
+ still(v,w,j){
+  const a=axis(-3,3),pos=-2+2*v+2*w;
+  return a.base+a.point(0,rust)+a.trail(0,pos,green,257)+a.flag(pos,'a ＝ '+digits(pos),j===0?'peach':'jade',186,156)+
+   alpha(line(a.x(0),305,a.x(3),305,green,10)+a.point(0)+arrow(a.x(3),305,830,305,green,8),w*.8)+
+   dot(a.x(pos),303,10,amber,ink,3)+cap('到 0 的距离　'+digits(Math.abs(pos)))
+ },
+ cancel(v,w,j){
+  const values=['237','＋89','−89','＋67','−92','＋92'];
+  const side=[0,1,1,0,2,2];
+  let s=label(450,177,['分开看每一项','找两对相反数','只剩两项'][j],'ink',396);
+  for(let k=0;k<6;k++){
+   const x=96+k*119,z=side[k],h=z?1-.81*v:1;
+   const tone=z===2?'gold':z?'aqua':'ivory';
+   const move=z?0:(k===0?176:19)*w;
+   s+=alpha(tile(x+move,251,110,82,values[k],tone,34),h*(z?1-w:1))
+  }
+  for(const x of [215,572]){
+   s+=alpha(line(x+8,286,x+217,286,red,4)+line(x+6,360,x+217,360,green,3)+txt(x+110,382,'相加得 0',green,27),v*(1-w))
+  }
+  return s+cap(['看清 92 前面各是什么号','减掉多少，又加回多少','237 ＋ 67 ＝ 304'][j])
+ },
+ growth(v,w,j){
+  const x=106,y=248,b=116;
+  let s=label(393,177,'8 月　共 m 万元','ink',409);
+  s+=line(x,225,x+5*b-5,225,green,4)+range(5,i=>tile(x+i*b,y,b-5,90,'20%','jade',31));
+  s+=blend(tile(x+b*5,y,b-5,90,'20%','gold',31)+txt(737,204,'新增',rust,28),v);
+  s+=alpha(line(x,360,x+6*b-5,360,rust,4)+txt(x+3*b,383,'9 月　共 6 格',rust,25),w);
+  return s+cap(['整笔钱平分成 5 格','新增一格是 0.2m 万元','原来 5 格 ＋ 新增 1 格'][j])
+ },
+ signed(v,w,j){
+  const s=label(450,173,['先看带 n 的两项','＋n 和 −n 一对抵消','还剩 3 个 −n'][j],'ink',458);
+  let tiles='';
+  for(let i=0;i<7;i++){
+   const x=100+i*101,liftBy=i<4?0:w*53;
+   const z=i<4?Math.min(1,Math.max(0,v*4-i)):0;
+   tiles+=alpha(tile(x-199*w*(i>=4?1:0),230+liftBy,92,65,'−n','peach',32),1-z);
+   if(i<4)tiles+=alpha(tile(x,323-z*93,92,65,'＋n','jade',32),1-z)+alpha(tile(x,272,92,65,'0','ivory',32),z*(1-w));
+  }
+  return s+tiles+cap(['系数是 −7 和 ＋4','抵消 4 对，余下 −3n','再带上常数项 −19'][j])
+ },
+ both(v,w,j){
+  let s=label(450,175,'两边同时乘 24','ink',399);
+  s+=label(300,285,'6(x＋2) − 4(2x−3)','ivory',423,34)+txt(552,284,'＝',green,42);
+  s+=alpha(label(710,283,'1 × 24','gold',226,37),1-w)+blend(label(710,283,'24','jade',202,44),w);
+  s+=alpha(arrow(612,222,722,222,rust,5)+line(601,337,814,337,rust,5),v*(1-w));
+  return s+cap(['右边的 1 也得乘','左边化简为 −2x＋24','−2x ＝ 0，所以 x ＝ 0'][j])
+ },
+ leaf(v,w,j){
+  // Both outlines share A and B and the entire left boundary.
+  const right='M376 195 Q439 219 496 278 Q441 338 376 360';
+  const left='M376 360 C263 442 137 389 86 277 C137 171 257 118 376 195';
+  let s=curve(left+'Z',green,3,'#acd897')+line(64,277,375,277,'#306947',6)+
+   range(4,i=>line(131+i*62,277,164+i*62,222-10*i,'#427556',3)+line(131+i*62,277,164+i*62,326+10*i,'#427556',3));
+  const tip=curve(right+'Z',green,3,'#cce592')+line(376,277,488,278,'#427556',4)+curve(right,rust,8);
+  s+=alpha(shift(tip,64*v,19*v),1-.77*w)+alpha(curve(right,rust,4,'none','stroke-dasharray="6 7"'),w);
+  s+=line(376,195,376,360,dark,3,'8 7')+line(376,195,376,195+165*v,green,9);
+  s+=dot(376,195,8,rust,cream,2)+dot(376,360,8,rust,cream,2)+txt(369,162,'A',ink,28)+txt(371,390,'B',ink,28);
+  return s+label(690,212,'原来绕过叶尖','peach',260,29)+blend(label(692,313,'现在直走 AB','jade',252,29),v)+cap(['圈出改变的那段边','左边的叶缘没变','同样的两端，直线段短'][j])
+ },
+ fold(v,w,j,t){return creasedPaper(ease(t,.018,.225),v,w,j)}
+});
+function creasedPaper(v,w,show,j){
+ // E on the top edge. EB and EC bisect the respective angular displacements.
+ const x=215,y=177,h=191,pi=Math.PI;
+ const a=h/Math.tan(64*pi/180),d=h/Math.tan(35*pi/180);
+ const E=[x,y],A=[x-a,y],B=[x-a,y+h],C=[x+d,y+h],D=[x+d,y],Q=(r,angle)=>P(x,y,r,-angle);
+ // Orthogonal projection of each corner rotating around its crease (true lengths in 3D).
+ function turn(pt,axis,t){
+  const dx=axis[0]-x,dy=axis[1]-y,ratio=((pt[0]-x)*dx+(pt[1]-y)*dy)/(dx*dx+dy*dy);
+  const foot=[x+dx*ratio,y+dy*ratio];
+  return pt.map((n,k)=>foot[k]+(n-foot[k])*Math.cos(pi*t))
+ }
+ const F=turn(A,B,v),G=turn(D,C,w);
+ let s=poly([A,B,C,D],'#fffef5',ink,2)+poly([E,B,C],'#d8eee3',green,2);
+ s+=alpha(poly([E,B,F],'#f4b74f',rust,3),.82)+alpha(poly([E,C,G],'#76bedf',sky,3),.75);
+ s+=line(...E,...B,ink,3.4,'7 5')+line(...E,...C,ink,3.4,'7 5');
+ s+=line(...E,...F,rust,5)+line(...E,...G,sky,5);
+ const {arc}=radial(x,y,120);
+ s+=arc(-180,-116,45,rust,5)+txt(161,214,'64°',ink,23);
+ s+=alpha(arc(-116,-52,45,rust,5),v)+alpha(arc(-70,-52,85,red,7),w)+alpha(arc(-35,0,145,green,7)+arc(-70,-35,145,green,7),show);
+ const name=(p,word,dx,dy,c=ink)=>dot(...p,5,c)+txt(p[0]+dx,p[1]+dy,word,c,26);
+ s+=name(E,'E',0,-25)+name(A,'A',-18,-12)+name(B,'B',-18,11)+name(C,'C',21,10)+name(D,'D',19,-9);
+ s+=alpha(name(F,'A′',21,0,rust),v)+alpha(name(G,'D′',31,0,sky),w);
+ return s+label(685,190,'左折  64° × 2','gold',245,28)+blend(label(685,291,'扣去重叠 18°','ivory',250,27),w)+blend(label(685,400,'右折  70° ÷ 2','jade',257,29),show);
+}
+
 function art(q,t){
  const u=ease(t,0,.19),v=ease(t,.32,.55),w=ease(t,.66,.91),j=step(t);
  const scene=graphs[q.id]?graphs[q.id](v,w,j,t):algebra(q.id,v,w,j,t);

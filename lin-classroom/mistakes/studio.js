@@ -29,7 +29,7 @@ const inClass=window.parent!==window&&params.has('lesson');
 const groups={
  all:['every','全部',a=>true],
  source:['sourced','公开选题',a=>!!a.meta],
- errors:['mistyped','错例与错解',a=>a.meta&&['c','e','w','r'].includes(a.meta.type)],
+ errors:['mistyped','错例与错解',a=>a.meta&&['c','e','w','r','i','d'].includes(a.meta.type)],
  mock:['practice','模拟',a=>!a.meta],
  marked:['marked','标记再看',a=>marked.has(a.id)]
 };
@@ -45,6 +45,9 @@ function initial(){
  return items.indexOf(found)
 }
 const sourceNotes={
+ i:'这是公开研究中六年级学生接受整数大小访谈时的回答，见表 1 附近第 21 轮访谈。按本册“有理数大小比较”归类，不能用来推算中国七年级的错误率。',
+ d:'论文第 3 节引述了这个算式和错误的合并步骤。图中圈数、配对、代值检查由教室补充，不是受访者的原始作答。',
+ a:'原讲评记录了混米题和错选的编号，未能核清原选项图片。这里用“直接平均单价”作对照示意，不计入有明确错法的题组。',
  r:'原卷把这个说法列为选项。下方研究的文献综述专门提到，把 −a 一概看成负数，是教师观察到的一种误解。研究没有给出这道试题的错误率。',
  c:'老师记录了课堂上的实际回答。这里重述了当时的提问，用数轴解释原因。',
  e:'原文讲过这道题及相关误区。错法和讲法经整理，图中试算用来帮助理解。',
@@ -57,7 +60,7 @@ function showEvidence(){
  stop();
  const {name,no,url,kind,type}=q.meta;
  const anchor=(url,label)=>'<a href="'+url.replaceAll('&','&amp;')+'" target="_blank" rel="noopener noreferrer">'+label+icon('out')+'</a>';
- $('reference').innerHTML='<strong>'+kind+' · '+no+'</strong><h3>'+name+'</h3><p>'+(q.id==='rice'?'原文给出了混米题和错误选项的编号。这里用“直接平均单价”作对照示意，原文选项图片未能核清。':sourceNotes[type])+'</p>'+anchor(url,'查阅原材料')+
+ $('reference').innerHTML='<strong>'+kind+' · '+no+'</strong><h3>'+name+'</h3><p>'+(q.id==='both'?'原文网页没有完整显示去分母前的分式。本题只取原文能核对的右边常数、同乘 24、去分母后的错式和正解。':q.id==='fold'?'原文例 3 沿两条折痕折叠。依据讲评中 128° 减去 18° 的位置关系重新绘图，并把图上先后顺序写入题干。':sourceNotes[type])+'</p>'+anchor(url,'查阅原材料')+
  q.extra.map(([short,title,url])=>'<section><p>相关资料 · '+title+'</p>'+anchor(url,'查阅'+short)+'</section>').join('');
  $('evidence').showModal();$('evidence').scrollTop=0
 }
@@ -167,7 +170,7 @@ function question(n){
   $('trace').textContent=short+' · '+no+' ↗';
   $('trace').setAttribute('aria-label','查出处，'+short+' '+no);
   $('wrong').innerHTML=fmt(q.trap);
-  $('fault').textContent=(q.id==='rice'?null:({r:'常见误解',c:'课堂回答',w:'卷中错解',e:'错法对照'})[type])||'错法示意';
+  $('fault').textContent=({i:'访谈回答',d:'研究错例',r:'常见误解',c:'课堂回答',w:'卷中错解',e:'错法对照'})[type]||'错法示意';
   const alt=items.find(a=>a.id===q.match?.key);
   $('proof').innerHTML=fmt(q.proof)+(alt?'<section>'+fmt(q.match.note)+'<a href="?case='+alt.id+'&amp;group=source'+(inClass?'&amp;lesson=1':'')+'">对照第'+'一二三四五六'[alt.ch-1]+'章 · '+fmt(alt.title)+icon('out')+'</a></section>':'')
  }else{
