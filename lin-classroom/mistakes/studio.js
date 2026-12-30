@@ -33,6 +33,118 @@ const groups={
  mock:['practice','模拟',a=>!a.meta],
  marked:['marked','标记再看',a=>marked.has(a.id)]
 };
+const labs=window.LifeBench;
+let experiment=!!labs&&params.get('view')!=='paper';
+if(labs){
+ $('modes').hidden=false;$('interests').hidden=false;
+ $('interests').innerHTML=labs.topics.map((name,t)=>'<button id="interest'+t+'">'+name+'</button>').join('');
+ labs.topics.forEach((name,t)=>groups['theme'+t]=['interest'+t,name,a=>labs.all[a.id]?.topic===t]);
+}
+let setting=null, grab=null, value=0, state={}, focusedId='';
+const activeLab=()=>!!(experiment&&setting);
+function readLab(x){
+ const p=setting;
+ value=+(p.min+Math.round((Math.max(p.min,Math.min(p.max,x))-p.min)/p.step)*p.step).toFixed(5);
+ const result=labs.sample(q.id,value,state);
+ $('knob').value=value;
+ $('knob').setAttribute('aria-valuetext',result.value);
+ $('knobValue').textContent=result.value;
+ $('less').disabled=value<=p.min;$('more').disabled=value>=p.max;
+ $('labArt').innerHTML=result.svg;
+ $('labArt').setAttribute('aria-label',p.place+'。'+p.control+' '+result.value+'。'+result.title);
+ $('labCaption').textContent=result.title;
+ $('equation').textContent=result.math;
+ $('liveTip').textContent=result.hint;
+ $('labTrap').textContent=result.trap;
+ for(const b of $('positions').children)b.setAttribute('aria-pressed',String(+b.dataset.to===value));
+ if(q.id==='cube'){
+  $('lift').textContent=state.out?'装回红箱':'移走红箱';
+  $('lift').setAttribute('aria-pressed',String(!!state.out))
+ }
+}
+function labView(){
+ setting=labs?.all[q.id]||null;
+ if(!labs)return;
+ const active=activeLab();
+ $('work').classList.toggle('live',active);$('work').classList.toggle('crate',q.id==='cube');
+ $('tryLab').setAttribute('aria-pressed',String(active));
+ $('tryPaper').setAttribute('aria-pressed',String(!active));
+ $('tryLab').disabled=!setting;
+ $('typeLabel').textContent=active?'情境试算':tagFor(q);
+ $('topic').textContent=active?setting.title:q.title;
+ $('setting').textContent=active?setting.place:q.scene||scenes.place(q.id);
+ $('dragHint').textContent=active?q.id==='cube'?'拖动旋转 · 点一下拆装':'左右拖动':'左右拖动';
+ if(!active)return;
+ if(focusedId!==q.id){value=setting.start;state={};focusedId=q.id}
+ if(q.id==='sign'&&state.quick)setting={...setting,max:5,marks:[['起点',0],['追平',3],['终局',5]]};
+ const p=setting;
+ $('scenario').textContent=p.prompt;
+ $('race').hidden=q.id!=='sign';
+ $('race').textContent=state.quick?'换长局':'连追五分';
+ $('race').setAttribute('aria-label',state.quick?'换到 14 比 12 那一局':'换到连拿五分那一局');
+ if(q.id==='sign')$('setting').textContent=state.quick?'乒乓球 · 连拿五分':'乒乓球 · 追到 14 比 12';
+ $('paperName').textContent=q.title;
+ $('labArt').style.backgroundImage='url("'+p.image+'")';
+ $('lift').hidden=q.id!=='cube';
+ $('knobName').textContent=p.control;
+ for(const k of ['min','max','step'])$('knob')[k]=p[k];
+ $('positions').innerHTML=p.marks.map(([name,s])=>'<button data-to="'+s+'">'+name+'</button>').join('');
+ for(const b of $('positions').children)b.onclick=()=>{if(q.id==='cube')state.pitch=+b.dataset.to===45?28:-28;readLab(+b.dataset.to)};
+ readLab(value)
+}
+function setMode(liveMode){
+ if(liveMode===experiment)return;
+ experiment=liveMode;stop();grab=null;drag=null;
+ labView();locationForQuestion();
+ if(!activeLab()){
+   if(t>=1||t===0)render(reduce?.matches?stops[0]:0);
+   if(!reduce?.matches)play()
+ }
+ if(!big&&window.scrollY>0)window.scrollTo(0,0)
+}
+if(labs){
+ $('tryLab').onclick=()=>setMode(true);
+ $('tryPaper').onclick=$('toPaper').onclick=()=>setMode(false);
+ $('knob').oninput=e=>readLab(+e.target.value);
+ $('less').onclick=()=>readLab(value-setting.step);$('more').onclick=()=>readLab(value+setting.step);
+ $('race').onclick=()=>{
+  const end=value===setting.max;
+  state.quick=!state.quick;
+  value=end?(state.quick?5:9):Math.min(value,3);
+  labView()
+ };
+ $('resetLab').onclick=()=>{state={};value=setting.start;labView()};
+ $('lift').onclick=()=>{state.out=!state.out;
+   state.toss=!reduce?.matches&&value>0&&value<90&&(state.pitch??28)>0;
+   readLab(value);state.toss=false};
+ const art=$('labArt');
+ art.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  grab={x:e.clientX,y:e.clientY,v:value,pitch:state.pitch??28,drag:false};
+  art.setPointerCapture(e.pointerId)
+ };
+ art.onpointermove=e=>{
+  if(!e.isPrimary||!grab)return;
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y,cube=q.id==='cube';
+  if(!grab.drag&&Math.max(Math.abs(dx),cube?Math.abs(dy):0)<5)return;
+  grab.drag=true;
+  if(cube)state.pitch=Math.max(-74,Math.min(76,grab.pitch-dy*170/art.clientWidth));
+  const u=grab.v+dx*(setting.max-setting.min)/(art.clientWidth*.77);
+  readLab(cube?((u+135)%360+360)%360-135:u);
+ };
+ art.onpointerup=e=>{
+  if(!grab||!e.isPrimary)return;
+  if(!grab.drag&&Math.abs(e.clientY-grab.y)<7){
+   if(q.id==='cube')$('lift').click();
+   else if(setting.max-setting.min<=3*setting.step)readLab(value>=setting.max?setting.min:value+setting.step);
+   else readLab(setting.min+Math.max(0,Math.min(1,(e.clientX-art.getBoundingClientRect().left)/art.clientWidth))*(setting.max-setting.min))
+  }
+  grab=null
+ };
+ art.onpointercancel=art.onlostpointercapture=()=>{grab=null}
+}
+
+
 const pool=(g,ch=0)=>items.filter(a=>(!ch||a.ch===ch)&&groups[g][2](a));
 let group=Object.prototype.hasOwnProperty.call(groups,params.get('group'))?params.get('group'):'all';
 let ch=/^[1-6]$/.test(params.get('ch'))?+params.get('ch'):0;
@@ -41,7 +153,7 @@ function initial(){
  if(!pool(group,ch).length)ch=0;
  if(!pool(group,ch).length)group='all';
  const start=legacy?.id||params.get('case')||(!params.has('pick')&&!params.has('group')&&!ch?read('resume',''):'');
- const found=pool(group,ch).find(a=>a.id===start)||pool(group,ch)[0];
+ const found=pool(group,ch).find(a=>a.id===(start||(!params.has("pick")&&!params.has("group")&&!ch&&experiment?"cube":"")))||pool(group,ch)[0];
  return items.indexOf(found)
 }
 const sourceNotes={
@@ -117,7 +229,7 @@ function tick(stamp){
  id=requestAnimationFrame(tick)
 }
 function play(){
- if(playing||drawer.open||$('evidence').open)return;
+ if(activeLab()||playing||drawer.open||$('evidence').open)return;
  if(t>=1)render(0);
  playing=true;sync();beg=performance.now()-t*duration;lastFrame=-1;id=requestAnimationFrame(tick)
 }
@@ -160,7 +272,7 @@ function board(expand){
 }
 $('allsteps').onclick=()=>board(!$('explain').classList.contains('open'));
 function question(n){
- stop();drag=null;phase=-1;i=(n+items.length)%items.length;q=items[i];
+ stop();drag=null;grab=null;phase=-1;i=(n+items.length)%items.length;q=items[i];
  document.title=q.title+' · 易错题复习 · 七年级上册';
  $('origin').hidden=!!q.meta;
  $('trace').hidden=$('slip').hidden=$('why').hidden=!q.meta;
@@ -192,9 +304,10 @@ function question(n){
  $('stops').innerHTML=q.frames.map(([word],j)=>'<button aria-label="第'+(j+1)+'步 '+word+'"><small>0'+(j+1)+'</small>'+word+'</button>').join('');
  $('explain').innerHTML=q.frames.map(([word,math,why],j)=>'<div class="line"><i>0'+(j+1)+'</i><b>'+stepText(math)+'</b><p>'+stepText(why)+'</p></div>').join('');
  [...$('stops').children].forEach((el,j)=>el.onclick=()=>seek(stops[j]));
- locationForQuestion();
+ labView();locationForQuestion();
  markLabel();board(false);
  if(window.scrollY>0)window.scrollTo(0,0);
+ if(activeLab()){t=0;return}
  if(reduce?.matches){seek(stops[0])}else{render(0);if(!document.hidden)play();else sync()}
 }
 function locationForQuestion(){
@@ -208,6 +321,7 @@ function locationForQuestion(){
  else{query.set('q',old+1);write('last',old+1)}
  if(ch)query.set('ch',ch);
  if(group!=='all')query.set('group',group);
+ if(labs&&!experiment)query.set('view','paper');
  if(inClass)query.set('lesson',1);
  write('resume',q.id);
  try{history.replaceState(null,'',location.pathname+'?'+query.toString())}catch{}
@@ -223,15 +337,15 @@ function list(g,c){
  for(const [key,[id,label]] of Object.entries(groups)){
   const b=$(id);
   b.setAttribute('aria-pressed',String(g===key));b.textContent=label+' '+pool(key).length;
-  b.onclick=()=>list(key,c)
+  b.onclick=()=>list(key,key.startsWith('theme')?0:c)
  }
  $('guide').textContent=({
-  all:'先选章节，再挑一个容易想错的地方。想看出处，点题目右上角。',
+  all:'可以按章节找题，也可以直接进球馆、去户外或拆一件东西。',
   source:'公开试卷和讲评文章都可以查出处。题目下方会标清错法的来历。',
   errors:'专看有材料记录的误解、课堂回答、讲评错例和试卷里给出的错误步骤。',
   mock:'数学教室两份模拟卷里的精选题。点击题目右上角，可回到原卷。',
   marked:'把没想通的一步留在这里。下次可以只翻这些题。'
- })[g];
+ })[g]||'可以跨章挑一个场景。点“原题讲解”看题目条件和林老师的三步板书。';
  $('chapters').innerHTML=['全册',...'一二三四五六'].map((label,k)=>{
   const n=pool(g,k).length;
   return '<button aria-pressed="'+(k===c)+'" '+(n?'':'disabled')+' aria-label="'+(k?chapter(k):'全册')+' '+n+'题">'+(k?label+'章':label)+'<small>'+n+'</small></button>'
@@ -240,14 +354,14 @@ function list(g,c){
  const rows=names.map((_,h)=>{
   if(c&&h+1!==c)return '';
   const part=source.filter(a=>a.ch===h+1);
-  const links=part.map((a,j)=>'<button data-i="'+items.indexOf(a)+'"'+(q===a?' aria-current="true"':'')+'><small>'+pad(j+1)+'</small><span>'+a.title+'</span>'+(marked.has(a.id)?icon('bookmark'):'')+'<em data-kind="'+(a.meta?.type||'mock')+'">'+tagFor(a)+'</em></button>').join('');
+  const links=part.map((a,j)=>'<button data-i="'+items.indexOf(a)+'"'+(q===a?' aria-current="true"':'')+'><small>'+pad(j+1)+'</small><span>'+(labs?.all[a.id]?'<i>'+labs.all[a.id].place+'</i>':'')+a.title+'</span>'+(marked.has(a.id)?icon('bookmark'):'')+'<em data-kind="'+(a.meta?.type||'mock')+'">'+tagFor(a)+'</em></button>').join('');
   return links?'<section class="unit"><h3>'+chapter(h+1)+'<span>'+part.length+' 题</span></h3>'+links+'</section>':''
  });
  $('catalog').innerHTML=rows.join('')||'<p class="empty">还没标记题目。想再看哪一道，点题目上方的书签就能留在这里。</p>';
- $('catalog').querySelectorAll('button').forEach(b=>b.onclick=()=>{group=g;ch=c;drawer.close();question(+b.dataset.i)});
+ $('catalog').querySelectorAll('button').forEach(b=>b.onclick=()=>{group=g;ch=c;drawer.close();if(g.startsWith('theme'))experiment=true;question(+b.dataset.i)});
  drawer.scrollTop=0;$('catalog').scrollTop=0
 }
-$('choose').onclick=$('counter').onclick=()=>{stop();list(group,ch);drawer.showModal();drawer.scrollTop=0};
+$('choose').onclick=$('counter').onclick=()=>{stop();grab=null;list(group,ch);drawer.showModal();drawer.scrollTop=0};
 $('hide').onclick=()=>drawer.close();
 for(const d of [drawer,$('evidence')])d.onclick=e=>{if(e.target!==d)return;const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()};
 function zoom(){
@@ -260,6 +374,11 @@ $('zoom').onclick=zoom;
 document.addEventListener('keydown',e=>{
  if(drawer.open||$('evidence').open||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){if(big)zoom();else stop();return}
+ if(activeLab()){
+  if(e.target===$('knob'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();readLab(value+(e.key==='ArrowRight'?1:-1)*setting.step)}
+  return
+ }
  if(e.target===$('scrub'))return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(stops[Math.min(2,Math.max(0,phase+(e.key==='ArrowRight'?1:-1)))])}
  if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}
