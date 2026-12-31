@@ -199,10 +199,92 @@ lab('b3',4,'符号拆解台','bench','哪一组负号能成对？','逐个拨过
 });
 
 // Chapter 3. Prices and concrete dimensions are tagged as trials in the interface.
-lab('squares',2,'拼装台 · 方砖','bench','先平方，还是先做差？','黄色正方形边长 y＝2。改变绿色正方形的边长 x，右边另拼一个边长等于两者之差的绝对值的正方形。','边长 x',[1,6,1,3],[['一样长',2],['长 1 格',3],['长 3 格',5]],v=>{
- const t=abs(v-2);
- return [panel(48,144,804,340)+tiles(90,370-35*v,v,v,'mint',35,33)+text(332,310,'＋',white,40)+tiles(370,300,2,2,'gold',35,33)+line(499,173,499,460,'#ffffff55',2)+tiles(682-17*t,370-35*t,t,t,'steel',35,33)+text(684,196,'差的平方',white,30)+text(265,420,'平方和　'+(v*v+4),mint,32)+text(684,420,t*t+' 格',ice,34),'平方和 '+(v*v+4)+'，差的平方 '+t*t,v+'² ＋ 2² ＝ '+(v*v+4)+'，('+v+'−2)² ＝ '+t*t,'“平方和”是两个面积相加。“差的平方”要先算差，再平方。','把平方和写成 ('+v+'＋2)² 会多算 '+4*v+' 格。',v+' 格']
-});
+// In the sum modes the two rectangular bays each hold x*y studs.
+// In the difference modes cut the smaller square out of the larger one;
+// the sign for x<y belongs to the comparison, never to a physical area.
+function brickPlan(x,kind){
+ const y=2,add=kind<2,size=add?x+y:Math.max(x,y),h=abs(x-y);
+ const corner=add?x:h,wingArea=corner*(size-corner),solid=kind===1||kind===2;
+ const cells=[];
+ for(let i=0;i<size;i++)for(let j=0;j<size;j++){
+  const ix=i<corner,jy=j<corner;
+  const wing=ix!==jy;
+  const type=wing?'coral':ix?(add||x>y?'jade':'honey'):(add?'honey':'gap');
+  cells.push({i,j,wing,type,on:type!=='gap'&&(!wing||solid)})
+ }
+ return {cells,size,solid,add,h,wingArea,total:[x*x+y*y,(x+y)**2,x*x-y*y,h*h][kind]}
+}
+const brickColors={
+ jade:['#75f7d1','#14ac92','#0b7d76','#c2ffe7'],honey:['#ffdc72','#df8a33','#b46524','#fff3b3'],
+ coral:['#ff947b','#df5745','#ad3c36','#ffd5aa']
+};
+function buildBricks(plan,yaw,seated){
+ const {size,cells}=plan,unit=276/size,pitch=42*rad;
+ const cam=project(yaw,42,unit,286,327),projectPoint=cam.draw;
+ const slab=(x,y,w,z)=>[[x,y,z],[x+w,y,z],[x+w,y+w,z],[x,y+w,z]];
+ const sides=(upper,lower,c1,c2,stroke)=>[0,1,2,3].map(i=>{
+  const j=(i+1)%4;
+  if([ -cam.forward[1],cam.forward[0],cam.forward[1],-cam.forward[0] ][i]<=0)return '';
+  return poly([upper[i],upper[j],lower[j],lower[i]].map(projectPoint),i%2?c1:c2,stroke,1)
+ }).join('');
+ const half=size/2,base=z=>slab(-half-.07,-half-.07,size+.14,z);
+ let s=oval(286,455,184,30,'#06101555')+sides(base(0),base(-17/unit),'#274753','#19353e',ink)+poly(base(0).map(projectPoint),'#34505a','#b9d3ce',2.5);
+ const bHeight=Math.min(22,unit*.36),studH=Math.min(6,unit*.1),r=unit*.26;
+ cells.sort((a,b)=>(a.i-b.i)*cam.forward[0]+(a.j-b.j)*cam.forward[1]);
+ for(const c of cells){
+  const tile=slab(c.i-half+.03,c.j-half+.03,.94,0);
+  s+=poly(tile.map(projectPoint),c.wing?'#1b343f':'#1a2c31',c.wing?'#f99d76aa':'#647d87',1.4);
+  if(c.wing&&!seated){
+   const [u,v]=projectPoint([c.i-half+.5,c.j-half+.5,0]);
+   s+=oval(u,v,r,r*Math.sin(pitch),'#2f505a','#748e92',1.4)
+  }
+ }
+ for(const {i,j,type,wing} of cells){
+  if(type==='gap'||(wing&&seated<=0))continue;
+  const [top,sideA,sideB,gloss]=brickColors[type],height=wing?(1-seated)*90:0;
+  const level=z=>slab(i-half+.023,j-half+.023,.954,(height+z)/unit);
+  const face=level(bHeight),[u,v]=projectPoint([i-half+.5,j-half+.5,(height+bHeight)/unit]);
+  const ry=r*Math.sin(pitch);
+  let brick=sides(face,level(0),sideA,sideB,ink)+poly(face.map(projectPoint),top,gloss,1.4)
+    +oval(u,v,r,ry,sideA,sideB,1)+oval(u,v-studH,r,ry,top,gloss,1.45)
+    +oval(u-r*.22,v-studH-ry*.41,r*.42,ry*.22,gloss);
+  if(wing&&seated<1)brick='<g opacity="'+Math.min(1,seated*2)+'">'+brick+'</g>';
+  s+=brick
+ }
+ return s
+}
+const brickKinds=['平方和','和的平方','平方差','差的平方'];
+function bricksLab(x,{kind=0,yaw=30,seated}){
+ const p=brickPlan(x,kind),a=p.wingArea,extra=2*a,h=p.h,smaller=x<2;
+ const formula=[x+'² ＋ 2²','('+x+' ＋ 2)²',x+'² − 2²','('+x+' − 2)²'][kind];
+ const bottom=[a+' ＋ '+a+' 格空着','补进 '+a+' ＋ '+a+' 格',x===2?'两块一样大':smaller?'黄块多 '+(-p.total)+' 格':'绿块多 '+p.total+' 格','新边长 '+h+' 格'][kind];
+ const art=buildBricks(p,yaw,seated??Number(p.solid))+panel(535,136,331,346)
+  +text(701,184,brickKinds[kind],white,35,291)
+  +line(568,221,834,221,'#ffffff44',2)+text(701,266,formula,ice,37,290)
+  +text(701,342,n(p.total)+(p.total<0?'':' 格'),kind===1?red:mint,61,287)
+  +tag(701,431,bottom,kind===1?'gold':'mint',291,30,55);
+ const result=[
+  '两块共 '+p.total+' 格，缺口还有 '+extra+' 格',
+  '补齐两块长方形，多了 '+extra+' 格',
+  smaller?'绿色比黄色少 '+(-p.total)+' 格，差是 '+n(p.total):h?'拿走黄色占的 4 格，还剩 '+p.total+' 格':'两个面积一样大，差是 0',
+  h?'只留边长 '+h+' 的小正方形，共 '+p.total+' 格':'两条边一样长，相差 0 格'
+ ][kind];
+ const phrase=[
+  '先分别搭 '+x+'×'+x+' 和 2×2 的正方形。点积木把两个缺口补上，再数一次。',
+  '红色两片各有 '+x+'×2＝'+a+' 格。先把边长加起来再围正方形，比平方和多了 '+extra+' 格。',
+  x===2?'两块刚好重合。改成 3 格，再看看减掉一角后留下什么形状。':
+   smaller?'绿块只有 1 格，黄块有 4 格。图中 3 格是黄块多出的部分。按绿色减黄色，结果记 −3。':
+   '从绿色大方块中拿走 2×2 的角。余下的是曲尺形。点一下模型，看看只留边长差的小正方形还剩多少。',
+  x===2?'边长差为 0，没有砖留下。试着把绿色边长调到 3 格。':
+   '先算 '+x+'−2＝'+n(x-2)+'。画出的正方形边长取这个差的绝对值 '+h+'，面积是 '+p.total+'。点模型再对照平方差。'
+ ][kind];
+ const trap=p.add?'“平方和”先分别平方。写成和的平方，会把两个缺口也铺满。':
+  '“差的平方”先作差，整个差都要平方。'+(h===0?'这次两个算式碰巧都得 0，换个边长再看。':'这一组数，平方差是 '+n(x*x-4)+'，差的平方是 '+h*h+'。');
+ return [art,result,formula+' ＝ '+n(p.total),phrase,trap,x+' 格']
+}
+lab('squares',2,'积木基地 · 拆拼','bench','换个顺序，格子怎么变了？','绿块边长 x，黄块边长 2。点积木拆拼，左右拖动旋转。比较下面四个名称，先做哪一步？','边长 x',[1,6,1,3],[['1 格',1],['2 格',2],['3 格',3]],bricksLab);
+all.squares.kinds=brickKinds;
+all.squares.dragHint='点积木拆拼 · 拖动旋转';
 lab('negative',4,'运算机 · 负数输入','bench','把负数放进平方格','把输入的 x 代入 x²−3x−4。移到负数一侧，看看前两项各是什么符号。','输入 x',[-4,4,1,-1],[['原题 −1',-1],['换成 0',0],['换成 1',1]],v=>[chain([br(v)+'²','−3×'+br(v),'− 4'],'输出 '+n(v*v-3*v-4)),v<0?'负数的平方变成正数':'平方这一项不会小于 0',n(v*v)+' ＋ '+br(-3*v)+' − 4 ＝ '+n(v*v-3*v-4),'替换每一个 x 时，把整个数用括号包好。','原题第一项是 (−1)²，写成 −1² 会把 1 算成 −1。']);
 lab('block',2,'模块工坊 · 整体代入','base','一块模块，能直接搬几次？','把 x²＋2x 打包成一块，已知这一整块的值是 2。先搬几块，再统一减 3。','模块数',[1,4,1,2],[['搬一块',1],['原题两块',2],['搬四块',4]],v=>{
  const s=seq(v,i=>{const x=450+(i-(v-1)*.5)*191;return rect(x-87,186,174,172,'slate',19,'#ade2e4',3)+text(x,232,'x²＋2x',white,32)+text(x,304,'2',gold,56)});
@@ -395,10 +477,83 @@ lab('build',2,'搭建营地 · 两队合作','base','甲先建 5 天，还差多
  return rect(x,y,72,48,i<20?'gold':i<done?(i-20)%7<4?'mint':ice:'#13333cac',6,white,1)+text(x+36,y+24,i<20?'甲':i<done?(i-20)%7<4?'甲':'乙':'',ink,22)});
  return [s,done===48?'甲板铺满了':'还剩 '+(48-done)+' 块','20 ＋ (4＋3) × '+v+' ＝ '+done,'12 天和 16 天都是单独做完全程的时间。换算成每天的进度，再把两队相加。','合作天数从乙加入那天开始。前面的 5 天只算甲的进度。',v+' 天']
 });
-lab('glasses',2,'装备工厂 · 护目镜','bench','镜框和镜腿，怎样刚好配套？','调动 45 名工人。每人每天能做 100 个框或 160 条镜腿。每副要一个框和两条腿。','做框人数',[0,45,1,15],[['15 人',15],['20 人',20],['25 人',25]],v=>{
- let a=100*v,b=80*(45-v),gap=b-a;
- return [bars('镜框可配',a,'镜腿可配',b,'副',4500,'做框 '+v+' 人　做腿 '+(45-v)+' 人'),gap===0?'刚好组装 2000 副':gap>0?'多出 '+2*gap+' 条镜腿':'多出 '+(-gap)+' 个镜框',a+' 个框，'+2*b+' 条腿 ÷ 2 ＝ '+b+' 副','两条腿才够一副。看两条进度是否一样长。45 人中，做框的每多一人，做腿的就少一人。','直接对比框和腿的件数，会把一条腿当一副。',v+' 人']
-});
+// A workday has two linked staffing counts. Sketched parts on the conveyor
+// illustrate a single fitting; quantities always refer to the entire day.
+function production(x){
+ const frames=100*x,legs=160*(45-x),pairs=Math.min(frames,legs/2);
+ return {frames,legs,pairs,extraFrames:frames-pairs,extraLegs:legs-2*pairs}
+}
+const station=(cx,cy,scale,s,angle=0)=>group(s,'translate('+cx+' '+cy+') rotate('+angle+') scale('+scale+')');
+function framePart(){
+ const lens=(l)=>rect(l,-32,87,67,'#82e2e8bb',24,'#061923',15)+rect(l,-32,87,67,'#a7e7e863',24,'#74e6d7',8)
+  +path('M'+(l+15)+' -4 l16 -14 M'+(l+28)+' 0 l18 -17','#e7fffdc9',5);
+ return path('M-26 -4 Q0 -27 26 -4','#0a121d',19)+path('M-26 -4 Q0 -27 26 -4','#74e6d7',11)
+  +lens(-102)+lens(15)+[-1,1].map(k=>dot(k*105,-15,7,gold,ink,3)).join('')
+}
+function armPart(side){
+ const s='M0 0 L'+(side*19)+' -55 q'+(side*6)+' -18 '+(side*22)+' -15 l'+(side*16)+' 6';
+ return path(s,'#181b22',18)+path(s,'#ffb644',11)+path('M0 0 L'+(side*15)+' -44','#ffeb93',3)+dot(0,0,6,white,ink,2)
+}
+function operator(color){
+ return oval(0,60,50,9,'#03181a99')+rect(-29,25,23,31,'slate',5,ink,3)+rect(6,25,23,31,'slate',5,ink,3)
+ +rect(-36,47,30,14,'#152335',6,'#8093a0')+rect(6,47,30,14,'#152335',6,'#8093a0')
+ +rect(-43,0,86,32,'steel',16,ink,3)+rect(-31,-4,62,45,color,12,ink,3)
+ +line(-18,2,-18,34,white,5)+line(18,2,18,34,white,5)+line(-28,23,28,23,white,4)
+ +dot(-38,26,9,'#e5f0d9',ink,2)+dot(38,26,9,'#e5f0d9',ink,2)
+ +rect(-31,-56,62,63,'#eaa26c',23,ink,3)+rect(-34,-40,68,28,'#102539',12,'#b3d7e0',3)
+ +line(-23,-22,-14,-31,'#b9eaff',4)+line(-12,-21,-3,-30,'#b9eaff',4)
+ +path('M-8 -6 Q0 0 8 -6',ink,2)+path('M-34 -44 Q-33 -78 0 -78 Q33 -78 34 -44 Z',ink,3,color)
+ +rect(-6,-77,12,29,color,5,'#fbffff99')+rect(-40,-52,80,12,color,5,ink,2)
+}
+function assemblyLab(x,{phase=1}){
+ const {frames,legs,pairs,extraFrames,extraLegs}=production(x),short=2000-pairs;
+ const plate=framePart(),one=armPart(1);
+ const belt=(y,kind)=>{
+  const frame=!kind,col=frame?mint:gold,staff=frame?x:45-x;
+  let s=panel(34,y-77,404,157)+station(97,y+4,.95,operator(frame?'mint':'gold'))
+   +text(158,y-40,(frame?'镜框 ':'镜腿 ')+staff+' 人',col,30,145,'start')+text(417,y-40,(frame?frames+' 个':legs+' 条'),white,30,134,'end')
+   +rect(150,y-5,268,63,'#071a23',19,'#8fabad',3)
+   +seq(14,j=>rect(157+((18*j+phase*72)%252),y+1,9,52,'#344854',4))
+   +line(168,y-4,402,y-4,'#bfdbd9',2)+line(165,y+60,404,y+60,'#628890',3);
+  if(!staff)return s+text(284,y+27,'停线',red,32);
+  return s+seq(3,i=>frame?station(198+i*84,y+26,.324,plate):station(178+i*83,y+38,.66,one,29)+station(195+i*83,y+47,.66,one,29))
+ };
+ const fp=ramp(phase,0,.43),ap=ramp(phase,.32,.9);
+ let s=belt(210,0)+belt(396,1)
+   +panel(460,133,409,343)+text(665,175,'组装台　1 框 ＋ 2 腿',white,30,370)
+   +rect(480,213,370,167,'#17333f',21,'#426675',2)
+   +seq(10,i=>line(497+i*37,226,497+i*37,369,'#ceeafb1a',1.6))
+   +seq(4,i=>line(492,241+i*36,840,241+i*36,'#ceeafb1a',1.6))
+   +oval(664,351,139,17,'#031a2899');
+ // One set moves off each line. Temples anchor exactly at the two hinge studs.
+ if(legs){
+  for(const side of [-1,1]){
+   const j=664+105*side,ty=frames?303:325,tx=frames?j:664+side*53;
+   const u=400+(tx-400)*ap+side*45*Math.sin(pi*ap);
+   const v=427+(ty-427)*ap-63*Math.sin(pi*ap);
+   s+=station(u,v,.55+.45*ap,armPart(side),side*45*(1-ap))
+  }
+ }
+ if(frames)s+=station(402+262*fp,233+85*fp-36*Math.sin(pi*fp),.37+.63*fp,plate);
+ if(phase>.9&&pairs)for(const j of [559,769])s+=dot(j,303,4,gold,ink,1.3);
+ const extra=extraFrames?'剩 '+extraFrames+' 个镜框':extraLegs?'剩 '+extraLegs+' 条镜腿':'两种零件都用完';
+ if(extraFrames||extraLegs){
+  s+=extraFrames?seq(3,i=>station(516,442-14*i,.32,plate)):
+   seq(3,i=>station(481+13*i,441,.72,one,29));
+  s+=tag(709,426,extra,'gold',279,30,59)
+ }else s+=tag(665,426,extra,'mint',358,31,59);
+ const diff=x-20;
+ let hint=diff===0?'用手点上排工人，把一人从镜腿调到镜框。多了 100 个框，成品会跟着多吗？':
+  diff>0?'和 20 人做框时比，多了 '+diff*100+' 个框，却少了 '+diff*160+' 条镜腿。两条腿配一副，所以少装 '+short+' 副。':
+  '镜框只够装 '+pairs+' 副。镜腿再多，也得等框。点上排，把一人调回去做框。';
+ return [s,diff?'日产 '+pairs+' 副，比 20 人做框少 '+short+' 副':'刚好配套，每天装好 2000 副',
+  '框够 '+frames+' 副，腿够 '+legs+' ÷ 2 ＝ '+legs/2+' 副',hint,
+  '目的是配成整副。每副要两条腿，按“镜框数 × 2 ＝ 镜腿数”分工。组装台只演示一副。',x+' 人']
+}
+lab('glasses',2,'小厂长 · 眼镜装配线','base','多派一人做框，成品反而变少？','45 名工人分两组。每人每天做 100 个镜框或 160 条镜腿。点一排工人，就从另一排调来 1 人。','做框人数',[0,45,1,20],[['19 人',19],['20 人',20],['21 人',21],['25 人',25]],assemblyLab);
+all.glasses.motion={duration:2900,play:'看组装',label:(t,x)=>!x?'缺镜框':x===45?'缺镜腿':t<.32?'送入镜框':t<.9?'装两条腿':'装好一副'};
+all.glasses.dragHint='点工人调人 · 拖动分组';
+all.glasses.transfer=(u,v)=>u>=28&&u<450&&v>=121&&v<=482?(v<=301?1:-1):0;
 lab('hotel',2,'集训营 · 分宿舍','base','多出 7 人，还是空出一间？','先改一改房间数。每间 7 人时再加上外面的 7 人，每间 9 人时要先留出一整间。','房间数',[4,10,1,7],[['试 6 间',6],['试 8 间',8],['试 9 间',9]],v=>{
  const a=7*v+7,b=9*(v-1);
  let row=(y,t,c)=>seq(v,i=>rect(108+i*69,y,59,73,i<t?c:'#ffffff12',6,'#ffffff9c')+text(137+i*69,y+35,i<t?(c==='mint'?7:9):'空',i<t?ink:gold,28));
@@ -467,11 +622,103 @@ lab('leaf',1,'自然观察 · 剪叶实验','path','剪掉叶尖，换掉哪条�
  const left=edge(97,x),right=edge(x,797);
  return [panel(48,125,804,379)+poly(left,'#8bcd70','#d6ffc7',3)+poly(right,'#a8833a',gold,6)+line(84,309,x,309,ink,4)+seq(5,i=>{let a=168+i*67;return [1,-1].map(s=>line(a,309,a+34,309+s*h(a)*.76,'#366142',3)).join('')})+line(x,309-u,x,309+u,mint,8)+text(x,309-u-19,'A',mint,27)+text(x,309+u+19,'B',mint,27)+text(230,464,'绿色直切　黄色绕行',white,26),'从 A 到 B，直切更短','新周长 ＝ 旧周长 − 绕行边长 ＋ AB','摸一圈左侧的边缘。没变的部分不必再比，只用比较被换掉的那一段。','“两点确定一条直线”只讲唯一性。比较路的长短要用两点之间线段最短。',v+'%']
 });
-lab('fold',2,'折纸台 · 翻一角','bench','看着像直角，能写 90° 吗？','先沿 EB 把左角折过去，再沿 EC 折右角。沿用 64° 的左角，调整纸张宽度改变右角，观察两层重叠的角。原题重叠 18°。','右侧角度',[27,49,1,35],[['重叠很小',28],['原题 18°',35],['重叠变宽',45]],v=>{
- const E=[236,177],a=170/Math.tan(64*rad),d=170/Math.tan(v*rad),A=[236-a,177],D=[236+d,177],B=[A[0],347],C=[D[0],347],F=direction(E,a,-52),G=direction(E,d,-2*v);
- const s=panel(34,127,832,370)+poly([A,B,C,D],'#f3f2d9',white)+poly([E,B,F],'#f9ba43cc')+poly([E,C,G],'#4bbce9a8')+poly([E,F,direction(E,a/Math.cos((2*v-52)*rad),-2*v)],'#ec6051bb','none')+line(...B,...E,ink,3,'5 5')+line(...E,...C,ink,3,'5 5')+arc(E,68,-52,-2*v,'#b5290c',6)+arc(E,96,0,-v,'#007061',5)+text(E[0],151,'E',white,26)+text(A[0]-18,170,'A',white,25)+text(F[0]+22,F[1]-3,'A′',ink,21)+text(G[0]+24,G[1]+6,'D′',white,23)+text(B[0]-20,351,'B',white,25)+text(C[0]+22,353,'C',white,25)+text(D[0]+20,179,'D',white,25);
- return [s+tag(713,223,'左折 128°','gold',229)+tag(713,307,'右折 '+2*v+'°',ice,229)+tag(713,391,'重叠 '+(2*v-52)+'°',red,229),'∠DEC＝'+v+'°，重叠 '+(2*v-52)+'°','128° ＋ '+2*v+'° − 180° ＝ '+(2*v-52)+'°','折痕两边角度相同。重叠部分被算了两次，拼成平角时只扣回一次。','∠BEC 此时是 '+(116-v)+'°。把它直接看成 90°，就满足不了题设的重叠量。',v+'°']
-});
+// Rotate each triangular flap around its own rigid crease. The final
+// orthogonal view is the only view used for the numerical angle markings.
+function hingePoint(p,axis,f){
+ const t=dot3(p,axis)/dot3(axis,axis),foot=axis.map(c=>c*t);
+ const h=Math.hypot(p[0]-foot[0],p[1]-foot[1]);
+ return [foot[0]+(p[0]-foot[0])*Math.cos(pi*f),
+         foot[1]+(p[1]-foot[1])*Math.cos(pi*f),h*Math.sin(pi*f)]
+}
+const ramp=(p,a,b)=>{const t=Math.max(0,Math.min(1,(p-a)/(b-a)));return t*t*(3-2*t)};
+function paperGeometry(v,p){
+ const a=1/Math.tan(64*rad),d=1/Math.tan(v*rad),E=[0,0,0];
+ const A=[-a,0,0],B=[-a,1,0],C=[d,1,0],D=[d,0,0];
+ const left=ramp(p,.04,.44),right=ramp(p,.54,.96);
+ const F=hingePoint(A,B,left),G=hingePoint(D,C,right);
+ return {a,d,E,A,B,C,D,F,G,left,right,inside:116-v,delta:2*v-52}
+}
+// Intersect two triangular flaps only in the flat, closed position.
+// In particular a shared edge must not be painted as a red area.
+function commonPaper(E,B,F,C,G){
+ const side=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ const sign=Math.sign(side(E,C,G));let region=[E,B,F];
+ for(const [a,b] of [[E,C],[C,G],[G,E]]){
+  const next=[];
+  region.forEach((P,i)=>{
+   const Q=region[(i+1)%region.length],u=sign*side(a,b,P),v=sign*side(a,b,Q);
+   if(u>=0)next.push(P);
+   if(u*v<0)next.push(cross(P,Q,u/(u-v)))
+  });
+  region=next
+ }
+ return region
+}
+function foldLab(v,{phase=1}){
+ const {a,d,E,A,B,C,D,F,G,left,right,inside,delta}=paperGeometry(v,phase);
+ const done=right===1,goal=delta===18,coincide=delta===0;
+ const span=Math.max(1,2*Math.cos(v*rad)**2);
+ const k=Math.min(238,448/(a+d),276/span),tilt=26*rad*Math.sin(phase*pi);
+ const O=[296+k*(a-d)/2,312-k*span/2+20*Math.sin(phase*pi)];
+ const draw=([x,y,z])=>[O[0]+k*x,O[1]+k*(y*Math.cos(tilt)-z*Math.sin(tilt))];
+ const tri=(pts,c,edge,w=2)=>poly(pts.map(draw),c,edge,w);
+ const corner=(p,s,dx,dy,c=white)=>{
+  let [x,y]=draw(p);return dot(x,y,5,c,ink,2)+text(x+dx,y+dy,s,c,28)
+ };
+ const label=delta<0?'相隔 '+(-delta)+'°':'重叠 '+delta+'°';
+ const phaseLabel=phase<.04?'先找折痕':left<1?'沿 EB 折左角':right===0?'左角折好了':'沿 EC 折右角';
+ let art=panel(29,126,534,374)+tri([A,B,C,D],'#b1dad413','#bed3ce78',2)
+  +tri([E,B,C],'#fff4d3','#fff6d9',3);
+ // Soft ground shadows follow the rising tips, not the flat starting corners.
+ for(const [edge,p] of [[B,F],[C,G]]){
+  art+=tri([E,edge,[p[0]+p[2]*.12,p[1]+p[2]*.15,0]],'#00192333','none',0)
+ }
+ art+=tri([E,B,F],left<.5?'#fff1b2':'#f7b843','#ffe191',3)
+   +tri([E,C,G],right<.5?'#beeaff':'#50bee7d9','#c6f4ff',3);
+ if(done&&delta>0)art+=tri(commonPaper(E,B,F,C,G),'#ff694e','#9d2716',2);
+ for(const x of [B,C])art+=line(...draw(E),...draw(x),ink,4,'8 6');
+ if(coincide){
+  const u=B.map(t=>t*.15/Math.hypot(...B)),w=C.map(t=>t*.15/Math.hypot(...C));
+  art+=poly([draw(E),draw(u),draw(plus(u,w)),draw(w)],'#ffffffaa',ink,2.8)
+ }
+ if(done&&coincide)art+=line(...draw(E),...draw(F),white,4,'7 5');
+ art+=corner(E,'E',0,-24)+corner(A,'A',-16,-15,gold)+corner(D,'D',15,-15,ice)
+   +corner(B,'B',-12,23)+corner(C,'C',12,23);
+ for(const [point,name,show,color,dx,dy] of [[F,'A′',left===1,gold,26,-14],[G,'D′',right===1,ice,24,19]]){
+  if(!show)continue;
+  const [u,w]=draw(point);
+  art+=dot(u,w,6,color,ink,2.4)+dot(u+dx,w+dy,20,ink,'none')+text(u+dx,w+dy,name,color,25)
+ }
+ // The magnifier uses the actual rays leaving E, including the zero-angle case.
+ const center=[721,266],basis=-90+(52+2*v)/2;
+ const end=deg=>direction(center,95,basis-deg);
+ art+=panel(580,126,289,374)+text(724,163,'∠BEC  '+inside+'°',inside===90?gold:white,31,255);
+ if(done){
+  art+=dot(...center,81,'#102f36','#a2c8ce6b',2)+seq(24,i=>line(...direction(center,74,i*15),...direction(center,80,i*15),'#b1cbd1a8',2));
+  if(delta)art+=poly([center,end(52),end(2*v)],delta>0?'#ff6f55':'#fff3c7','none',0);
+  art+=line(...center,...end(52),gold,6)+line(...center,...end(2*v),ice,5,coincide?'6 6':'')+dot(...center,7,white)
+    +text(722,221,coincide?'两边贴合':'放大看 E',white,24,155);
+  art+=text(720,387,label,delta>0?red:white,34,245)
+ }else{
+  art+=text(722,231,'左角  '+Math.round(left*100)+'%',gold,30)
+   +text(722,292,'右角  '+Math.round(right*100)+'%',ice,30)
+   +text(722,365,'压平后量角',white,28)
+ }
+ art+=tag(724,452,done&&goal?'符合题意':'目标重叠 18°',done&&goal?'mint':'gold',231,29,55);
+ let tip=!done?'左边以 EB 为轴，右边以 EC 为轴。用下方进度条来回折，等两角压平再量重叠。':
+  coincide?'看，折痕垂直时，两条边正好贴在一起。题目要的红色 18° 去哪儿了？把右角调大一点。':
+  delta<0?'连边都没有碰到，中间还留着缝。把右角调到 26°，看看缝会不会刚好消失。':
+  goal?'红色部分被两边各算一次。左边转过 128°，右边还要转 180°＋18°−128°＝70°。折痕平分这个角，得到 35°。':
+  '右角每加 1°，折过去就多转 2°。现在'+(delta<18?'还差 '+(18-delta):'多了 '+(delta-18))+'°，应该往哪边调？';
+ return [art,!done?phaseLabel:goal?'重叠 18°，右角是 35°':coincide?'两条折痕垂直，重叠 0°':label+'，目标是重叠 18°',
+  !done?'∠BEC ＝ 180° − 64° − '+v+'° ＝ '+inside+'°':
+  delta<0?'空隙 ＝ 180° − 128° − '+2*v+'° ＝ '+(-delta)+'°':
+  '128° ＋ '+2*v+'° − 180° ＝ '+delta+'°',tip,
+  '长方形四个角是直角，E 却在边上。左角 64° 折过来转了 128°，右边也要算两次。',v+'°']
+}
+lab('fold',2,'折纸台 · 找重叠','bench','两条折痕真的垂直吗？','左边 ∠BEA 固定为 64°。改变纸张宽度，调节右角 ∠DEC，让两层纸重叠 18°。虚线是折痕。','右角',[20,49,1,26],[['猜直角',26],['试 30°',30],['试 35°',35]],foldLab);
+all.fold.dragHint='拖动回放 · 点纸折叠';
+all.fold.motion={duration:4200,play:'折一遍',label:t=>t<.04?'摊开':t<.44?'折左角':t<.54?'左角压平':t<.96?'折右角':'两角压平'};
 lab('a4',2,'纸模工坊 · 包装盒','bench','“东”折起后，和谁面对面？','按住“江”，把左右两翼和前后两面立起来，再让“水”盖上。金色两块随折痕转动。','折起角度',[0,90,1,35],[['摊开',0],['半折',45],['合拢',90]],v=>{
  const f=v*rad,cam=project(8+v*.34,74-v*.44,116,397+v*.68,315+v*.50);
  let s=window.FloatLab.faces(f,Math.max(0,v*2-90)*rad,f).map(([name,vs,type])=>{
