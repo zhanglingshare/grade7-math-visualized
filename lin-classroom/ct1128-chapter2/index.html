@@ -1,432 +1,151 @@
-<!doctype html><html lang="zh-CN"><head><link rel="icon" type="image/svg+xml" href="/grade7-math-visualized/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>林老师 · 第二章 有理数的运算</title><link rel="stylesheet" href="./form-entry.css?v=153a"><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,.card,a{transition:transform .12s ease,background .2s ease,border-color .2s ease}button:active,.card:active,a:active{transform:scale(.965)}html{color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at top,#213f50,#0c1826 65%);color:#edf5f8;font:15px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100dvh}main{max-width:900px;margin:auto;padding:12px 14px 28px}button,a,input{font:inherit}button,a.link{border:1px solid #48677b;color:inherit;background:#1a3446;border-radius:11px;padding:10px 13px;min-height:44px;cursor:pointer;text-decoration:none;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6c777;outline-offset:3px}button.primary{background:#f6c777;color:#142532;border-color:#f6c777;font-weight:750}button:disabled{opacity:.45}header,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}header{min-height:45px}header small,.muted{color:#a5beca}h1{font-size:clamp(25px,5vw,37px);margin:8px 0}h2{font-size:20px;margin:5px 0}p{line-height:1.6;margin:7px 0}.hero{display:flex;gap:15px;align-items:center;padding:14px;border:1px solid #456478;border-radius:18px;background:#1c3547}.hero img{width:94px;height:116px;object-fit:cover;object-position:50% 18%;border-radius:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:14px 0}.card{display:block;text-align:left;padding:9px;background:#132b3b}.card svg{width:100%;display:block}.card b{display:block;margin-top:4px}.card small{color:#a6bfcc}.track{height:4px;background:#345264;border-radius:5px;overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:#f6c777}.problem{font-size:14px;line-height:1.6;padding:9px 11px;border-left:3px solid #f6c777;background:#172c3a;border-radius:8px;margin:7px 0}.scene{border:1px solid #3e657b;border-radius:16px;background:#0d2231;overflow:hidden;box-shadow:0 12px 35px #0004}.scene svg{display:block;width:100%;height:auto;max-height:52dvh;min-height:185px}.controls{display:flex;align-items:center;gap:8px;padding:6px 10px}.controls input{flex:1;min-width:0;accent-color:#f6c777}.controls button{font-size:12px;min-height:38px;padding:6px 9px}.formula{border-top:1px solid #365565;padding:10px 12px;font-size:clamp(15px,3.8vw,22px);color:#a9efc9;font-weight:650;line-height:1.5}.teacher{display:flex;gap:10px;align-items:center;padding:10px 0}.teacher img{width:54px;height:68px;object-fit:cover;object-position:50% 18%;border-radius:11px}.teacher strong{color:#f6c777;font-size:12px}.teacher p{font-size:14px;margin:2px 0}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{flex:1;min-width:80px}.choices .correct{border-color:#77e5ba;background:#205747}.choices .wrong{border-color:#f3ad97;background:#56352e}.status{min-height:24px;color:#f6c777;font-size:13px;margin:6px 0}.bottom{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.bottom button{flex:1}.tag{font-size:12px;color:#9fbdcb;letter-spacing:.04em}.modal{position:fixed;inset:0;z-index:20;overflow:auto;background:#0c1826;padding:16px}.modal article{max-width:760px;margin:auto}.modal svg{width:100%;max-height:60dvh}.modal p{font-size:17px}.modal[hidden],[hidden]{display:none!important}@media(max-width:420px){main{padding:8px 9px 16px}.hero img{width:75px;height:95px}.teacher img{width:48px;height:58px}.teacher p{font-size:13px}.scene svg{max-height:43dvh}.problem{font-size:13px}.bottom button{font-size:13px}.cards{gap:8px}.controls{padding:5px 8px}}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.scene svg{max-height:52dvh}} 
-.map-world{display:grid;gap:8px}.map-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 5px}.map-heading h1{font-size:27px;margin:0}.map-heading p{color:#626b64;font-size:13px;margin:2px 0}.map-overline{font-size:11px;color:#986023}.map-progress{text-align:right}.map-progress b,.map-progress small{display:block}.map-progress b{font-size:23px;color:#287b65}.map-progress small{font-size:10px;color:#626b64}
-.map-canvas{position:relative;display:grid;gap:12px;padding:12px 10px;background:radial-gradient(ellipse at 50% 10%,#f9f8f2,#f3f2eb 65%);border:1px solid #c1c7bc;border-radius:16px}
-.map-trunk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#986023;padding:4px}.map-trunk span{border:1px solid #8e8057;border-radius:20px;padding:5px 9px;background:#f4eee0}.map-trunk i{width:12px;height:1px;background:#b69d67}
-.map-island{position:relative;padding:0 0 0 11px;border-left:1px solid var(--island)}.map-island-title{font-size:13px;color:var(--island);font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:6px}.map-hub{width:9px;height:9px;border-radius:50%;background:var(--island);box-shadow:0 0 12px var(--island);margin-left:-16px}.map-island-title small{margin-left:auto;font-size:10px;color:#626b64;font-weight:400}.map-branch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.map-node{min-height:34px!important;padding:4px 3px!important;font-size:11px!important;white-space:normal;text-align:left;display:flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--island) 50%,#243e49);border-radius:7px;background:#f7f6ef;color:#303832}.map-dot{width:8px;height:8px;border-radius:50%;background:var(--island);color:#132b35;flex:none;font-size:8px;line-height:8px;text-align:center}.map-guide{display:flex;align-items:center;gap:9px;padding:4px}
-.lin-primary{width:100%;min-height:52px;background:#efca83!important;color:#172533!important;border:0!important;font-weight:800;font-size:16px}.map-guide img{width:42px;height:52px;object-fit:cover;border-radius:10px}.map-guide b{font-size:11px;color:#39433c}.map-guide p{font-size:12px;margin:2px 0;color:#303832}.map-node .map-dot{display:grid;place-items:center}
-#mode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch6-3d-cta{display:inline-flex;align-items:center;gap:7px;border:1px solid #7fdcff;background:linear-gradient(135deg,#176a8c,#1fa98f);color:#f2fbff;font-weight:800;font-size:14px;border-radius:11px;padding:9px 14px;min-height:44px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(31,169,143,.28);touch-action:manipulation}
-.ch6-3d-cta svg{width:18px;height:18px;flex:none}
-.ch6-3d-cta:active{transform:scale(.965)}
-@media(max-width:560px){main:has(#home:not([hidden])) header #mode{display:none}}
-@media(max-width:420px){.ch6-3d-cta{padding:8px 11px;font-size:13px;gap:5px}.ch6-3d-cta svg{width:16px;height:16px}}
-/* Only the map's dark margins need light type. */
-.map-heading p,.map-progress small,.map-guide p{color:#c2d5dc}
-.map-heading .map-overline,.map-guide b{color:#f6c777}
-.map-progress b{color:#83efce}
-.map-world .map-node{min-height:42px!important;font-size:clamp(11px,3vw,14px)!important}
-.map-world .map-node .map-dot{font-size:9px;width:10px;height:10px}
-.map-world .map-island-title{font-size:14px}
-@media(max-width:350px){main:has(#home:not([hidden])) header{gap:4px}header a.link,header #voice{padding:8px 7px;font-size:13px}}
-
-
-/* ---- 第五章 ---- */
-.book-pair.textbook a.form-entry{cursor:pointer}
-.book-pair.textbook .form-entry img{border-radius:12px;box-shadow:0 5px 12px #01101e66}
-
-</style><style>#voice{display:none!important}</style>
-<script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
-<style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
-</head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
-<script>/* audio-shim-v3 */
-/* audio-shim-v3 */
-(function(){
- try{
-  if(window.__linTTSv3)return;window.__linTTSv3=true;
-  var MAP={"峰玮，先别急着算。左括号，负5，右括号加左括号，负3，右括号 等于多少？":"audio/x/ff050f89ba36.mp3","同号两数相加，取相同的符号，绝对值相加；异号两数相加，取绝对值较大加数的符号，绝对值相减":"audio/x/a40c2d5321dd.mp3","峰玮，现在自己判断一下。先想清楚数量关系，再选答案。":"audio/x/b165681d8e56.mp3","同号相加，符号不变，绝对值相加。异号相加，取绝对值较大数的符号，绝对值相减。异号相加先比绝对值，谁的绝对值大就给谁定符号。板书：同号：符号不变；5加3等于8 → 负8；答：负8":"audio/x/3bad09cc7c63.mp3","峰玮，换一个条件。左括号，负3，右括号加5 等于多少？":"audio/x/85b79b387ccb.mp3","峰玮，再来一道优秀题。计算 左括号，负2分之1，右括号加左括号，正3除以2，右括号":"audio/x/e15b768d75a8.mp3","异号相加先比绝对值，谁的绝对值大就给谁定符号。":"audio/x/1d34019d6466.mp3","答对了。5的绝对值大于负3的绝对值，取正号，5减去3等于2。":"audio/x/a60e8709d96b.mp3","答对了。左绝对值符号，2分之3，右绝对值符号大于左绝对值符号，负2分之1，右绝对值符号，取正号，2分之3减去2分之1等于1。":"audio/x/c1ba6926a8bd.mp3","峰玮，先别急着算。8加左括号，负6，右括号加左括号，负8，右括号 等于多少？":"audio/x/56739a996d61.mp3","加法交换律和结合律成立，可以把互为相反数或能凑整的数先加起来":"audio/x/6c9fc5c4a33f.mp3","把 8 与 负8 先配对，得 0。正数聚一起，负数聚一起。把能凑整、互为相反数的先加，符号和绝对值分开算。板书：8加左括号，负8，右括号等于0；0加左括号，负6，右括号等于负6；答：负6":"audio/x/345bd8470bad.mp3","峰玮，换一个条件。16加左括号，负25，右括号加24加左括号，负35，右括号 等于多少？":"audio/x/8df391b64f7d.mp3","峰玮，再来一道优秀题。10 袋小麦以 50乘以k乘以g 为标准，偏差分别为 正0点五，正0点五，正0点八，负0点五，正0点六，正0点七，负0点八，负0点六，正0点九，正0点四。偏差之和是多少 k乘以g？":"audio/x/4b2d76733154.mp3","把能凑整、互为相反数的先加，符号和绝对值分开算。":"audio/x/bc609f640de8.mp3","答对了。左括号，16加24，右括号加左中括号，左括号，负25，右括号加左括号，负35，右括号，右中括号等于40减去60等于负20。":"audio/x/da0431737d57.mp3","答对了。把相反数配对：0点五减去0点五等于0，0点八减去0点八等于0，0点六减去0点六等于0，剩下 0点五加0点七加0点九加0点四等于2点五。":"audio/x/d86d61f1a7da.mp3","峰玮，先别急着算。3减去左括号，负3，右括号 等于多少？":"audio/x/90cff84a096b.mp3","减去一个数，等于加这个数的相反数":"audio/x/ced61ae90ce7.mp3","减 负3 就是加 正3。减 7 就是加 负7。把减法全变加法：减号变加号，减数变相反数。板书：3减去左括号，负3，右括号等于3加3；等于6；答：6":"audio/x/b928085569c7.mp3","峰玮，换一个条件。0减去7 等于多少？":"audio/x/370bf4253f17.mp3","峰玮，再来一道优秀题。7点二减去左括号，负4点八，右括号 等于多少？":"audio/x/30a8c6912ae0.mp3","把减法全变加法：减号变加号，减数变相反数。":"audio/x/55c2bb938032.mp3","答对了。0减去7等于0加左括号，负7，右括号等于负7。":"audio/x/820d71ee10f7.mp3","答对了。7点二减去左括号，负4点八，右括号等于7点二加4点八等于12。":"audio/x/fab581bc771b.mp3","峰玮，先别急着算。左括号，负20，右括号加左括号，正3，右括号减去左括号，负5，右括号减去左括号，正7，右括号 等于多少？":"audio/x/0d60f16bfb7f.mp3","加减混合运算可以统一成加法，再按加法运算律计算":"audio/x/ff969fd54437.mp3","减 负5 变加 正5，减 正7 变加 负7。同号聚在一起。先把正数和负数分别相加，再做一次减法。板书：负20加3加5减去7；等于左括号，负20减去7，右括号加左括号，3加5，右括号；等于负27加8等于负19":"audio/x/e49763080f84.mp3","峰玮，换一个条件。14减去25加12减去17 等于多少？":"audio/x/bec0318cb653.mp3","峰玮，再来一道优秀题。负2点四加3点五减去4点六加3点五 等于多少？":"audio/x/8eefdf96b890.mp3","先把正数和负数分别相加，再做一次减法。":"audio/x/1440e9a19adc.mp3","答对了。14加12减去25减去17等于26减去42等于负16。":"audio/x/2a54cb446e2f.mp3","答对了。正数 3点五加3点五等于7，负数 负2点四减去4点六等于负7，7减去7等于0。":"audio/x/637990b1bf60.mp3","峰玮，先别急着算。6乘以左括号，负9，右括号 等于多少？":"audio/x/6caa1c323b66.mp3","两数相乘，同号得正、异号得负，积的绝对值等于绝对值的积":"audio/x/0fc5789fd71e.mp3","异号得负，绝对值相乘。同号得正。先把符号定下来，再把绝对值相乘；分数相乘分子乘分子、分母乘分母。板书：异号得负；6乘以9等于54 → 负54；答：负54":"audio/x/85f418599871.mp3","峰玮，换一个条件。左括号，负2分之1，右括号乘以左括号，负2，右括号 等于多少？":"audio/x/981b243d32fa.mp3","峰玮，再来一道优秀题。左括号，负3分之2，右括号乘以左括号，负7分之5，右括号 等于多少？":"audio/x/477615d1b162.mp3","先把符号定下来，再把绝对值相乘；分数相乘分子乘分子、分母乘分母。":"audio/x/48bdc589a32f.mp3","答对了。左括号，负2分之1，右括号乘以左括号，负2，右括号等于正一乘以左括号，2分之1乘以2，右括号等于1。":"audio/x/179ae2909958.mp3","答对了。同号得正：左括号，3分之2，右括号乘以左括号，7分之5，右括号等于21分之10。":"audio/x/eba40147613c.mp3","峰玮，先别急着算。负5 的倒数是多少？":"audio/x/95333d456a3c.mp3","乘积是 1 的两个数互为倒数":"audio/x/b880a21fe9b9.mp3","把分子分母颠倒，符号不变。负0点二五等于负4分之1，颠倒过来。先化成分数，再把分子分母颠倒，符号不变。板书：负5等于负1分之5；颠倒：负5分之1；答：负5分之1":"audio/x/7e03b00fdb39.mp3","峰玮，换一个条件。负0点二五 的倒数是多少？":"audio/x/8cc95e1e2210.mp3","峰玮，再来一道优秀题。a 的倒数是 负3分之2，a 是多少？":"audio/x/fc429d325aa3.mp3","先化成分数，再把分子分母颠倒，符号不变。":"audio/x/33b305a95249.mp3","答对了。负0点二五等于负4分之1，倒数是 负4。":"audio/x/93eb9e3d44e7.mp3","答对了。a 与 负3分之2 互为倒数，a等于负2分之3。":"audio/x/930249ebc6cb.mp3","峰玮，先别急着算。2乘以3乘以0点五乘以左括号，负7，右括号 等于多少？":"audio/x/98b8adb3ce70.mp3","乘法交换律、结合律、分配律仍成立；几个数相乘，负因数个数决定积的符号":"audio/x/47e2cf65570a.mp3","先用交换律把 2 与 0点五 配对。三个负因数，积为负。多个数相乘：先数负因数的个数定符号，再把绝对值相乘。板书：左括号，2乘以0点五，右括号等于1；3乘以左括号，负7，右括号等于负21；1乘以左括号，负21，右括号等于负21":"audio/x/43dda26a767d.mp3","峰玮，换一个条件。左括号，负2，右括号乘以3乘以左括号，负4，右括号乘以左括号，负5，右括号 等于多少？":"audio/x/a322b2b8f688.mp3","峰玮，再来一道优秀题。左括号，负2分之3，右括号乘以左括号，负4分之5，右括号乘以左括号，15分之8，右括号乘以左括号，负2，右括号 等于多少？":"audio/x/c155ecede43f.mp3","多个数相乘：先数负因数的个数定符号，再把绝对值相乘。":"audio/x/19ee545b9dc8.mp3","答对了。负因数 3 个→积为负；左括号，2乘以3乘以4乘以5，右括号等于120，得 负120。":"audio/x/83ca5be9c239.mp3","答对了。前两个相乘得 8分之15，乘 15分之8 得 1，再乘 负2 得 负2。":"audio/x/b76161ced28e.mp3","峰玮，先别急着算。左括号，负36，右括号除以9 等于多少？":"audio/x/dec9ca48beaf.mp3","除以一个不等于0的数，等于乘这个数的倒数；同号得正，异号得负":"audio/x/1d242760b109.mp3","异号得负，绝对值相除。除以 0点一三 等于乘 13分之100。除号变乘号，除数变倒数，再定符号。板书：异号得负；9分之36等于4 → 负4；答：负4":"audio/x/3081bda283f9.mp3","峰玮，换一个条件。左括号，负6点五，右括号除以0点一三 等于多少？":"audio/x/edb59a6a9763.mp3","峰玮，再来一道优秀题。左括号，负4分之3，右括号除以左括号，负8分之9，右括号 等于多少？":"audio/x/54d399d5a045.mp3","除号变乘号，除数变倒数，再定符号。":"audio/x/7bc878c6719e.mp3","答对了。左括号，负6点五，右括号除以0点一三等于负一乘以左括号，0点一三分之6点五，右括号等于负50。":"audio/x/ffe7d1b29e34.mp3","答对了。同号得正：左括号，4分之3，右括号乘以左括号，9分之8，右括号等于36分之24等于3分之2。":"audio/x/365c07778699.mp3","峰玮，先别急着算。左括号，负45，右括号除以左括号，负12，右括号 化简是多少？":"audio/x/f73fddb7d522.mp3","分数化简：同号得正；乘除混合先把除法化为乘法，再定符号":"audio/x/e97ac56dd1b7.mp3","分子分母都是负数，结果为正。除以 负2分之1 就是乘 负2。把除法都变成乘倒数，再数负号定符号。板书：左括号，负45，右括号除以左括号，负12，右括号等于12分之45；约分得 4分之15；答：4分之15":"audio/x/3b9797d2d8fe.mp3","峰玮，换一个条件。左括号，负12，右括号除以左括号，负4，右括号除以左括号，负2分之1，右括号 等于多少？":"audio/x/6bb340ca53b2.mp3","峰玮，再来一道优秀题。负2点五除以左括号，8分之5，右括号乘以左括号，负4分之1，右括号 等于多少？":"audio/x/bccca4df1ce4.mp3","把除法都变成乘倒数，再数负号定符号。":"audio/x/f94928217789.mp3","答对了。左括号，负12，右括号除以左括号，负4，右括号等于3，3除以左括号，负2分之1，右括号等于3乘以左括号，负2，右括号等于负6。":"audio/x/f8f94a2b432c.mp3","答对了。负2点五除以左括号，8分之5，右括号等于负4，再乘 负4分之1 得 1。":"audio/x/0941d674d388.mp3","峰玮，先别急着算。负8加4除以左括号，负2，右括号 等于多少？":"audio/x/9051230ce0f5.mp3","没有括号时先乘除后加减，同级运算从左到右":"audio/x/6ee65e9c93b4.mp3","先算 4除以左括号，负2，右括号等于负2。先算乘法和除法两部分。先用乘除把式子缩成加减，再算。板书：4除以左括号，负2，右括号等于负2；负8加左括号，负2，右括号等于负10；答：负10":"audio/x/edf6e293c087.mp3","峰玮，换一个条件。左括号，负7，右括号乘以左括号，负5，右括号减去90除以左括号，负15，右括号 等于多少？":"audio/x/8e1738275dfa.mp3","峰玮，再来一道优秀题。6减去左括号，负12，右括号除以左括号，负3，右括号 等于多少？":"audio/x/85aaeb178957.mp3","先用乘除把式子缩成加减，再算。":"audio/x/3931aa9ec167.mp3","答对了。35减去左括号，负6，右括号等于35加6等于41。":"audio/x/67d5efae4039.mp3","答对了。左括号，负12，右括号除以左括号，负3，右括号等于4，6减去4等于2。":"audio/x/f2d67ce1b358.mp3","峰玮，先别急着算。以负4为底数，指数为3的幂 等于多少？":"audio/x/07f089951a2d.mp3","求 n 个相同因数的积的运算叫乘方，负数奇次幂为负，偶次幂为正":"audio/x/8484be683a34.mp3","负数的奇次幂是负数。负数的偶次幂是正数。先看指数的奇偶定符号，再算底数绝对值的乘方。板书：以负4为底数，指数为3的幂等于左括号，负4，右括号乘以左括号，负4，右括号乘以左括号，负4，右括号；符号：奇次幂为负；4的立方等于64 → 负64":"audio/x/bd754b6470c2.mp3","峰玮，换一个条件。以负2为底数，指数为4的幂 等于多少？":"audio/x/dfe55c3cf417.mp3","峰玮，再来一道优秀题。左括号，负3分之2，右括号的立方 等于多少？":"audio/x/2d33a40c85a2.mp3","先看指数的奇偶定符号，再算底数绝对值的乘方。":"audio/x/c64881917ea2.mp3","答对了。以负2为底数，指数为4的幂等于左括号，负2，右括号乘以左括号，负2，右括号乘以左括号，负2，右括号乘以左括号，负2，右括号等于16。":"audio/x/f3ed830c719c.mp3","答对了。负数的奇次幂是负数：左括号，3分之2，右括号的立方等于27分之8，得 负27分之8。":"audio/x/ff6586ba86e3.mp3","峰玮，先别急着算。2乘以以负3为底数，指数为3的幂减去4乘以左括号，负3，右括号加15 等于多少？":"audio/x/052784731151.mp3","混合运算顺序：先乘方，再乘除，最后加减，有括号先算括号":"audio/x/0be5cda9c7f5.mp3","先算 以负3为底数，指数为3的幂等于负27。以负1为底数，指数为10的幂等于1，以负2为底数，指数为3的幂等于负8。先算乘方，再乘除，最后加减；注意 4的平方的相反数 与 以负4为底数，指数为2的幂 不一样。板书：以负3为底数，指数为3的幂等于负27；2乘以左括号，负27，右括号加12加15；等于负54加27等于负27":"audio/x/386dc26430ef.mp3","峰玮，换一个条件。以负1为底数，指数为10的幂乘以2加以负2为底数，指数为3的幂除以4 等于多少？":"audio/x/a89d39cf7365.mp3","峰玮，再来一道优秀题。以负2为底数，指数为3的幂加左括号，负3，右括号乘以左括号，4的平方的相反数加2，右括号减去以负3为底数，指数为2的幂除以左括号，负2，右括号 等于多少？":"audio/x/18b537282541.mp3","先算乘方，再乘除，最后加减；注意 4的平方的相反数 与 以负4为底数，指数为2的幂 不一样。":"audio/x/75d52ca739c2.mp3","答对了。1乘以2加左括号，负8，右括号除以4等于2减去2等于0。":"audio/x/bf2bbe4f8457.mp3","答对了。等于负8加左括号，负3，右括号乘以左括号，负14，右括号减去9除以左括号，负2，右括号等于负8加42加4点五等于38点五。":"audio/x/3f1dbba78751.mp3","峰玮，先别急着算。696000等于6点九六乘以10的n次方，n 是多少？":"audio/x/f3277e3ca7a5.mp3","把一个大于10的数表示成 a乘以10的n次方 的形式，其中 1小于或等于a小于10，n 为正整数":"audio/x/36331c3d8834.mp3","696000 有 6 位，n等于位数负1。300000000 有 9 位。看原来是几位整数，n 就等于位数减 1。板书：696000 是 6 位整数；n等于6减去1等于5；答：5":"audio/x/464bd5878789.mp3","峰玮，换一个条件。300000000等于3乘以10的n次方，n 是多少？":"audio/x/3ec33f4efb74.mp3","峰玮，再来一道优秀题。负567000000等于负5点六七乘以10的n次方，n 是多少？":"audio/x/291f286e37e5.mp3","看原来是几位整数，n 就等于位数减 1。":"audio/x/2be1f5d4ae33.mp3","答对了。9 位整数，n等于9减去1等于8。":"audio/x/bd9a20506f87.mp3","答对了。567000000 是 9 位整数，n等于9减去1等于8，符号照抄。":"audio/x/26983f8cbbcc.mp3","峰玮，先别急着算。0点零一五八 精确到 0点零零一 是多少？":"audio/x/97eeb435adfc.mp3","近似数与准确数的接近程度用精确度表示，按四舍五入取近似数":"audio/x/6acb49311135.mp3","精确到千分位，看万分位：8 入。精确到十分位，看百分位：0 舍。精确到哪一位，就看那一位后面的一位，四舍五入。板书：精确到 0点零零一；看万分位：8 入；0点零一五 → 0点零一六":"audio/x/5005f937263c.mp3","峰玮，换一个条件。1点八零四 精确到 0点一 是多少？":"audio/x/4b08236161d3.mp3","峰玮，再来一道优秀题。0点零五七一 精确到 0点一 是多少？":"audio/x/606afacecfdb.mp3","精确到哪一位，就看那一位后面的一位，四舍五入。":"audio/x/6f2450b9547a.mp3","答对了。1点八零四约等于1点八。":"audio/x/a50205032350.mp3","答对了。精确到 0点一 看百分位：5 入，0点零五七一约等于0点一。":"audio/x/a5df8d0279f6.mp3","峰玮，先别急着算。用 1～9 填成的三阶幻方，每行的和是多少？":"audio/x/1d66569c4da0.mp3","幻方中每一横行、每一竖列、每条对角线上的数之和都相等":"audio/x/12f47861afe9.mp3","1～9 的总和除以 3 就是每行的和。负4 到 4 的总和是多少？幻和 等于 九个数总和 除以3；中心数 等于 幻和 除以3。板书：总和 45；3分之45等于15；答：15":"audio/x/9da5ccc83abc.mp3","峰玮，换一个条件。把 负4～4 填成幻方，每行的和是多少？":"audio/x/f601348f4e8c.mp3","峰玮，再来一道优秀题。用 1～9 的三阶幻方，中心数是多少？":"audio/x/70fa1c120192.mp3","幻和 等于 九个数总和 除以3；中心数 等于 幻和 除以3。":"audio/x/d001469fa0fa.mp3","答对了。负4加…正4等于0，每行 0。":"audio/x/23f30975fa87.mp3","答对了。1～9 的幻和是 15，中心数是 3分之15等于5。":"audio/x/fd26da614c01.mp3","答对了。接着，我们看看为什么。":"audio/x/4210b694d9f2.mp3","再看看题目，别着急。":"audio/x/28ed43c703a6.mp3"};
-  var NORM={};
-  (function(){
-   for(var k in MAP){
-    var n=k.replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
-    if(n&&!NORM[n])NORM[n]=MAP[k];
-   }
-  })();
-  function fuzzy(t){
-   var n=(t||'').replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
-   if(!n)return null;
-   if(NORM[n])return NORM[n];
-   if(n.length>=3){
-    for(var k in NORM){if(k.length>n.length&&k.indexOf(n)===0)return NORM[k]}
-   }
-   return null;
-  }
-  var NativeSS=window.speechSynthesis||null;
-  var NativeUtt=window.SpeechSynthesisUtterance||null;
-
-  /* ---------- utterance ---------- */
-  function LinUtt(text){
-   var self=this;
-   this.text=text==null?'':String(text);
-   this.lang='zh-CN';this.rate=1;this.pitch=1;this.volume=1;this.voice=null;
-   this.onstart=null;this.onend=null;this.onerror=null;this.onpause=null;this.onresume=null;this.onboundary=null;this.onmark=null;
-   this.__ev={};
-   this.addEventListener=function(t,f){if(!f)return;(self.__ev[t]=self.__ev[t]||[]).push(f)};
-   this.removeEventListener=function(t,f){var a=self.__ev[t]||[],i=a.indexOf(f);if(i>=0)a.splice(i,1)};
-   this.dispatchEvent=function(ev){var t=ev&&ev.type,h=self['on'+t];if(typeof h==='function'){try{h.call(self,ev)}catch(e){}}var a=self.__ev[t]||[];for(var i=0;i<a.length;i++){try{a[i].call(self,ev)}catch(e){}}return true};
-  }
-  try{window.SpeechSynthesisUtterance=LinUtt}catch(e){}
-
-  /* ---------- audio element (reused) ---------- */
-  var el=null,active=null,token=0;
-  function audioEl(){if(!el){el=new Audio();el.preload='auto';try{el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','')}catch(e){}}return el}
-  function stopAudio(){token++;if(active){var a=active;active=null;try{a.__linStop=1;a.onended=null;a.onerror=null;a.pause()}catch(e){}}}
-  function log(a,b,c){try{window.__linLog&&window.__linLog(a,b,c)}catch(e){}}
-  function fire(u,t){log('fire:'+t,u.text);try{u.dispatchEvent({type:t,charIndex:0,elapsedTime:0,name:''})}catch(e){}}
-
-  function playFile(file,u,onFail){
-   var a=new Audio(),finished=false,guard=0;
-   active=a;
-   function clearGuard(){if(guard){clearTimeout(guard);guard=0}}
-   function done(ok){
-    if(finished)return;finished=true;clearGuard();
-    if(active===a)active=null;
-    try{a.onended=null;a.onerror=null;a.pause()}catch(e){}
-    log(ok?'audio-end':'audio-fail',u.text);
-    if(ok){fire(u,'end')}else{onFail&&onFail()}
-   }
-   a.onended=function(){done(true)};
-   a.onerror=function(){done(false)};
-   a.preload='auto';
-   try{a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','')}catch(e){}
-   try{a.src=file}catch(e){done(false);return}
-   a.onloadedmetadata=function(){
-    clearGuard();
-    var d=0;try{d=a.duration}catch(e){}
-    guard=setTimeout(function(){done(true)},(isFinite(d)&&d>0)?d*1000+1200:9000);
-   };
-   guard=setTimeout(function(){done(true)},9000);
-   fire(u,'start');
-   var p=null;
-   try{p=a.play()}catch(e){done(false);return}
-   if(p&&p.then){p.catch(function(){if(finished||a.__linStop)return;done(false)})}
-  }
-
-  function playSeq(files,u){
-   fire(u,'start');
-   var i=0,stopped=false;
-   function next(){
-    if(i>=files.length){fire(u,'end');return}
-    var a=new Audio(),f=files[i++],settled=false;
-    active=a;
-    function clearG(){if(a.__g){clearTimeout(a.__g);a.__g=0}}
-    function ok(){if(settled)return;settled=true;clearG();if(active===a)active=null;try{a.onended=null;a.onerror=null;a.pause()}catch(e){}next()}
-    function bad(){if(settled)return;settled=true;clearG();if(active===a)active=null;fire(u,'end')}
-    a.onended=ok;a.onerror=bad;a.preload='auto';
-    try{a.setAttribute('playsinline','');a.src=f}catch(e){bad();return}
-    a.onloadedmetadata=function(){clearG();var d=0;try{d=a.duration}catch(e){}a.__g=setTimeout(ok,(isFinite(d)&&d>0)?d*1000+1200:9000)};
-    a.__g=setTimeout(ok,9000);
-    var p=null;try{p=a.play()}catch(e){bad();return}
-    if(p&&p.then)p.catch(function(){if(a.__linStop||settled)return;bad()});
-   }
-   next();
-  }
-
-  function silent(u){
-   fire(u,'start');
-   var n=(u.text||'').length||1;
-   setTimeout(function(){fire(u,'end')},Math.min(6000,Math.max(350,n*130)));
-  }
-
-  function nativeFallback(u){
-   if(!NativeSS||!NativeUtt){silent(u);return}
-   var started=false,finished=false,nu=null;
-   function fin(){if(finished)return;finished=true;fire(u,'end')}
-   try{
-    nu=new NativeUtt(u.text);
-    nu.lang=u.lang||'zh-CN';nu.rate=u.rate||1;nu.pitch=u.pitch||1;nu.volume=u.volume==null?1:u.volume;
-    if(u.voice){try{nu.voice=u.voice}catch(e){}}
-    nu.onstart=function(){if(finished)return;started=true;fire(u,'start')};
-    nu.onend=function(){fin()};
-    nu.onerror=function(){fin()};
-    NativeSS.speak(nu)
-   }catch(e){silent(u);return}
-   setTimeout(function(){
-    if(!started&&!finished){finished=true;try{NativeSS.cancel()}catch(e){}fire(u,'start');setTimeout(function(){fire(u,'end')},150)}
-   },900);
-  }
-
-  function speak(u){
-   stopAudio();
-   if(!u){return}
-   var file=MAP[u.text];
-   if(!file&&u.text){
-    var parts=(u.text.match(/[^。！？；，、]+[。！？；，、]*/g)||[]).filter(function(x){return x&&x.trim()});
-    if(parts.length>1){
-     var fs=[];
-     for(var i2=0;i2<parts.length;i2++){var f2=MAP[parts[i2]];if(!f2){fs=null;break}fs.push(f2)}
-     if(fs){log('hit-seq',u.text);playSeq(fs,u);return}
-    }
-   }
-   if(!file){file=fuzzy(u.text);if(file)log('hit-fuzzy',u.text)}
-   log(file?'hit':'miss',u.text);
-   if(file){playFile(file,u,function(){nativeFallback(u)});return}
-   nativeFallback(u);
-  }
-
-  var FAKE=[{name:'Xiaoxiao Lin Audio',lang:'zh-CN',localService:false,default:true,voiceURI:'lin-audio'}];
-  var synth={
-   speaking:false,pending:false,paused:false,onvoiceschanged:null,
-   getVoices:function(){return FAKE.slice()},
-   speak:function(u){synth.pending=true;speak(u);synth.pending=false},
-   cancel:function(){stopAudio();if(NativeSS){try{NativeSS.cancel()}catch(e){}}},
-   pause:function(){synth.paused=true;if(active){try{active.pause()}catch(e){}}},
-   resume:function(){synth.paused=false;if(active){try{active.play()}catch(e){}}},
-   addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return true}
-  };
-  var replaced=false;
-  try{Object.defineProperty(window,'speechSynthesis',{value:synth,configurable:true,writable:true})}catch(e){}
-  try{replaced=(window.speechSynthesis===synth)}catch(e){}
-  if(!replaced){try{window.speechSynthesis=synth;replaced=(window.speechSynthesis===synth)}catch(e){}}
-  if(!replaced&&NativeSS){
-   try{
-    NativeSS.speak=function(u){synth.speak(u)};
-    NativeSS.cancel=function(){synth.cancel()};
-    NativeSS.getVoices=function(){return FAKE.slice()};
-    NativeSS.pause=function(){synth.pause()};
-    NativeSS.resume=function(){synth.resume()};
-    replaced=true;
-   }catch(e){}
-  }
-
-  /* ---------- 手势内预热媒体许可（临时元素，不干扰播放元素） ---------- */
-  try{
-   var unlocked=false;
-   function unlock(){
-    if(unlocked)return;unlocked=true;
-    try{var a=new Audio("data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==");a.play&&a.play().then(function(){try{a.pause()}catch(e){}}).catch(function(){})}catch(e){}
-   }
-   document.addEventListener('pointerdown',unlock,true);
-   document.addEventListener('touchstart',unlock,true);
-   document.addEventListener('click',unlock,true);
-  }catch(e){}
- }catch(e){}
-})();
-
-</script>
-<script>
-"use strict";
-/* 声音门控已移除：语音默认开启 */
-const portrait={base:"./portrait.jpg"};
-const L=[["2.1.1", "有理数的加法法则", "c2k01", "(−5)+(−3) 等于多少？", "同号两数相加，取相同的符号，绝对值相加；异号两数相加，取绝对值较大加数的符号，绝对值相减", "同号相加，符号不变，绝对值相加。异号相加，取绝对值较大数的符号，绝对值相减。异号相加先比绝对值，谁的绝对值大就给谁定符号。", "同号：符号不变；5+3=8 → −8；答：−8", "-8", "-8|8|-2", "(−3)+5 等于多少？", "2", "2|8|-2", "|5|>|−3|，取正号，5−3=2。", "计算 (−1/2)+(+3/2)", "1", "1|1/2|2", "|3/2|>|−1/2|，取正号，3/2−1/2=1。", "|−3|=3，|5|=5；5−3=2，取正号；答：2", "25–27", "", "异号相加先比绝对值，谁的绝对值大就给谁定符号。", ["motion", 0, -5, -3], ["cards", "(−1/2)+(+3/2)", "3/2 − 1/2 = 1"]], ["2.1.1", "加法交换律、结合律与简便计算", "c2k02", "8+(−6)+(−8) 等于多少？", "加法交换律和结合律成立，可以把互为相反数或能凑整的数先加起来", "把 8 与 −8 先配对，得 0。正数聚一起，负数聚一起。把能凑整、互为相反数的先加，符号和绝对值分开算。", "8+(−8)=0；0+(−6)=−6；答：−6", "-6", "-6|10|2", "16+(−25)+24+(−35) 等于多少？", "-20", "-20|20|-60", "(16+24)+[(−25)+(−35)]=40−60=−20。", "10 袋小麦以 50 kg 为标准，偏差分别为 +0.5，+0.5，+0.8，−0.5，+0.6，+0.7，−0.8，−0.6，+0.9，+0.4。偏差之和是多少 kg？", "2.5", "2.5|6.3|-2.5", "把相反数配对：0.5−0.5=0，0.8−0.8=0，0.6−0.6=0，剩下 0.5+0.7+0.9+0.4=2.5。", "(16+24)+[(−25)+(−35)]；=40−60=−20；答：−20", "28–30", "", "把能凑整、互为相反数的先加，符号和绝对值分开算。", ["cards", "8+(−6)+(−8)", "16+(−25)+24+(−35)", "凑整、配对"], ["offset", 50, 50.5, 49.5]], ["2.1.2", "有理数的减法法则", "c2k03", "3−(−3) 等于多少？", "减去一个数，等于加这个数的相反数", "减 −3 就是加 +3。减 7 就是加 −7。把减法全变加法：减号变加号，减数变相反数。", "3−(−3)=3+3；=6；答：6", "6", "6|0|-6", "0−7 等于多少？", "-7", "-7|7|0", "0−7=0+(−7)=−7。", "7.2−(−4.8) 等于多少？", "12", "12|2.4|-12", "7.2−(−4.8)=7.2+4.8=12。", "0−7=0+(−7)；=−7；答：−7", "31", "", "把减法全变加法：减号变加号，减数变相反数。", ["temp", -3, 3], ["temp", 7.2, -4.8]], ["2.1.2", "加减混合运算：统一为加法", "c2k04", "(−20)+(+3)−(−5)−(+7) 等于多少？", "加减混合运算可以统一成加法，再按加法运算律计算", "减 −5 变加 +5，减 +7 变加 −7。同号聚在一起。先把正数和负数分别相加，再做一次减法。", "−20+3+5−7；=(−20−7)+(3+5)；=−27+8=−19", "-19", "-19|-29|-5", "14−25+12−17 等于多少？", "-16", "-16|-40|18", "14+12−25−17=26−42=−16。", "−2.4+3.5−4.6+3.5 等于多少？", "0", "0|-3.5|-7", "正数 3.5+3.5=7，负数 −2.4−4.6=−7，7−7=0。", "14+12=26，−25−17=−42；26−42=−16；答：−16", "32–33", "", "先把正数和负数分别相加，再做一次减法。", ["coins", -20, 3, 5, -7], ["coins", -2.4, 3.5, -4.6, 3.5]], ["2.2.1", "有理数的乘法法则", "c2k05", "6×(−9) 等于多少？", "两数相乘，同号得正、异号得负，积的绝对值等于绝对值的积", "异号得负，绝对值相乘。同号得正。先把符号定下来，再把绝对值相乘；分数相乘分子乘分子、分母乘分母。", "异号得负；6×9=54 → −54；答：−54", "-54", "-54|54|-45", "(−1/2)×(−2) 等于多少？", "1", "1|-1|2", "(−1/2)×(−2)=+(1/2×2)=1。", "(−2/3)×(−5/7) 等于多少？", "10/21", "10/21|-10/21|14/15", "同号得正：(2/3)×(5/7)=10/21。", "同号得正；1/2×2=1；答：1", "38–39", "", "先把符号定下来，再把绝对值相乘；分数相乘分子乘分子、分母乘分母。", ["mul", -2, 3], ["mul", -3, 5]], ["2.2.1", "倒数", "c2k06", "−5 的倒数是多少？", "乘积是 1 的两个数互为倒数", "把分子分母颠倒，符号不变。−0.25=−1/4，颠倒过来。先化成分数，再把分子分母颠倒，符号不变。", "−5 = −5/1；颠倒：−1/5；答：−1/5", "-1/5", "-1/5|1/5|5", "−0.25 的倒数是多少？", "-4", "-4|4|0.25", "−0.25=−1/4，倒数是 −4。", "a 的倒数是 −2/3，a 是多少？", "-3/2", "-3/2|-2/3|3/2", "a 与 −2/3 互为倒数，a = −3/2。", "−0.25 = −1/4；倒数：−4；答：−4", "40", "", "先化成分数，再把分子分母颠倒，符号不变。", ["fraction", 2, 1, -1, 1], ["fraction", 3, 2, -2, 3]], ["2.2.1", "乘法运算律与多个有理数相乘", "c2k07", "2×3×0.5×(−7) 等于多少？", "乘法交换律、结合律、分配律仍成立；几个数相乘，负因数个数决定积的符号", "先用交换律把 2 与 0.5 配对。三个负因数，积为负。多个数相乘：先数负因数的个数定符号，再把绝对值相乘。", "(2×0.5)=1；3×(−7)=−21；1×(−21)=−21", "-21", "-21|21|-42", "(−2)×3×(−4)×(−5) 等于多少？", "-120", "-120|120|-40", "负因数 3 个→积为负；(2×3×4×5)=120，得 −120。", "(−3/2)×(−5/4)×(8/15)×(−2) 等于多少？", "-2", "-2|2|1", "前两个相乘得 15/8，乘 8/15 得 1，再乘 −2 得 −2。", "3 个负因数 → 负；2×3×4×5=120；答：−120", "41–42", "", "多个数相乘：先数负因数的个数定符号，再把绝对值相乘。", ["cards", "2×3×0.5×(−7)", "(−2)×3×(−4)×(−5)", "先定符号，再算绝对值"], ["cards", "(−3/2)×(−5/4)", "×8/15", "×(−2)"]], ["2.2.2", "有理数的除法法则", "c2k08", "(−36)÷9 等于多少？", "除以一个不等于0的数，等于乘这个数的倒数；同号得正，异号得负", "异号得负，绝对值相除。除以 0.13 等于乘 100/13。除号变乘号，除数变倒数，再定符号。", "异号得负；36÷9=4 → −4；答：−4", "-4", "-4|4|-1/4", "(−6.5)÷0.13 等于多少？", "-50", "-50|50|-5", "(−6.5)÷0.13=−(6.5÷0.13)=−50。", "(−3/4)÷(−9/8) 等于多少？", "2/3", "2/3|-2/3|3/2", "同号得正：(3/4)×(8/9)=24/36=2/3。", "6.5÷0.13 = 650÷13 = 50；异号 → −50；答：−50", "43–44", "", "除号变乘号，除数变倒数，再定符号。", ["cards", "8÷(−4)=8×(−1/4)", "(−36)÷9", "同号得正，异号得负"], ["cards", "(−3/4)÷(−9/8)", "=(−3/4)×(−8/9)", "=2/3"]], ["2.2.2", "分数的化简与乘除混合运算", "c2k09", "(−45)/(−12) 化简是多少？", "分数化简：同号得正；乘除混合先把除法化为乘法，再定符号", "分子分母都是负数，结果为正。除以 −1/2 就是乘 −2。把除法都变成乘倒数，再数负号定符号。", "(−45)÷(−12)=45÷12；约分得 15/4；答：15/4", "15/4", "15/4|-15/4|15/12", "(−12)÷(−4)÷(−1/2) 等于多少？", "-6", "-6|6|-3/2", "(−12)÷(−4)=3，3÷(−1/2)=3×(−2)=−6。", "−2.5÷(5/8)×(−1/4) 等于多少？", "1", "1|-1|25/64", "−2.5÷(5/8)=−4，再乘 −1/4 得 1。", "(−12)÷(−4)=3；3÷(−1/2)=3×(−2)=−6；答：−6", "44–46", "", "把除法都变成乘倒数，再数负号定符号。", ["cards", "(−45)/(−12)", "(−12)÷(−4)÷(−1/2)", "除法转乘法"], ["cards", "−2.5÷(5/8)", "=−4", "×(−1/4)=1"]], ["2.2.2", "有理数的加减乘除混合运算", "c2k10", "−8+4÷(−2) 等于多少？", "没有括号时先乘除后加减，同级运算从左到右", "先算 4÷(−2)=−2。先算乘法和除法两部分。先用乘除把式子缩成加减，再算。", "4÷(−2)=−2；−8+(−2)=−10；答：−10", "-10", "-10|2|-6", "(−7)×(−5)−90÷(−15) 等于多少？", "41", "41|29|-29", "35−(−6)=35+6=41。", "6−(−12)÷(−3) 等于多少？", "2", "2|10|-6", "(−12)÷(−3)=4，6−4=2。", "(−7)×(−5)=35；90÷(−15)=−6；35−(−6)=41", "46", "", "先用乘除把式子缩成加减，再算。", ["priority", "−8+4÷(−2)", "(−7)×(−5)−90÷(−15)", "先乘除，后加减"], ["priority", "6−(−12)÷(−3)", "6−4=2"]], ["2.3.1", "乘方：底数、指数与符号规律", "c2k11", "(−4)³ 等于多少？", "求 n 个相同因数的积的运算叫乘方，负数奇次幂为负，偶次幂为正", "负数的奇次幂是负数。负数的偶次幂是正数。先看指数的奇偶定符号，再算底数绝对值的乘方。", "(−4)³=(−4)×(−4)×(−4)；符号：奇次幂为负；4³=64 → −64", "-64", "-64|64|-12", "(−2)⁴ 等于多少？", "16", "16|-16|-8", "(−2)⁴=(−2)×(−2)×(−2)×(−2)=16。", "(−2/3)³ 等于多少？", "-8/27", "-8/27|8/27|-8/3", "负数的奇次幂是负数：(2/3)³=8/27，得 −8/27。", "4 个 (−2) 相乘；符号：偶次幂为正；2⁴=16 → 16", "51–52", "", "先看指数的奇偶定符号，再算底数绝对值的乘方。", ["power", -2, 4], ["power", -0.6666666666666666, 3]], ["2.3.1", "含乘方的混合运算", "c2k12", "2×(−3)³−4×(−3)+15 等于多少？", "混合运算顺序：先乘方，再乘除，最后加减，有括号先算括号", "先算 (−3)³=−27。(−1)¹⁰=1，(−2)³=−8。先算乘方，再乘除，最后加减；注意 −4² 与 (−4)² 不一样。", "(−3)³=−27；2×(−27)+12+15；=−54+27=−27", "-27", "-27|81|-51", "(−1)¹⁰×2+(−2)³÷4 等于多少？", "0", "0|-4|4", "1×2+(−8)÷4=2−2=0。", "(−2)³+(−3)×(−4²+2)−(−3)²÷(−2) 等于多少？", "38.5", "38.5|54.5|-57.5", "=−8+(−3)×(−14)−9÷(−2)=−8+42+4.5=38.5。", "(−1)¹⁰=1，(−2)³=−8；1×2+(−8)÷4=2−2=0；答：0", "52–53", "", "先算乘方，再乘除，最后加减；注意 −4² 与 (−4)² 不一样。", ["priority", "2×(−3)³−4×(−3)+15", "(−1)¹⁰×2+(−2)³÷4", "先乘方，再乘除，最后加减"], ["priority", "(−2)³+(−3)×(−4²+2)", "−(−3)²÷(−2)"]], ["2.3.2", "科学记数法", "c2k13", "696000=6.96×10ⁿ，n 是多少？", "把一个大于10的数表示成 a×10ⁿ 的形式，其中 1≤a<10，n 为正整数", "696000 有 6 位，n=位数−1。300000000 有 9 位。看原来是几位整数，n 就等于位数减 1。", "696000 是 6 位整数；n = 6 − 1 = 5；答：5", "5", "5|3|6", "300000000=3×10ⁿ，n 是多少？", "8", "8|9|6", "9 位整数，n=9−1=8。", "−567000000=−5.67×10ⁿ，n 是多少？", "8", "8|9|6", "567000000 是 9 位整数，n=9−1=8，符号照抄。", "300000000 是 9 位整数；n = 9 − 1 = 8；答：8", "54–55", "", "看原来是几位整数，n 就等于位数减 1。", ["scale", 696000, 6.96, 5], ["scale", 567000000, 5.67, 8]], ["2.3.3", "近似数与精确度", "c2k14", "0.0158 精确到 0.001 是多少？", "近似数与准确数的接近程度用精确度表示，按四舍五入取近似数", "精确到千分位，看万分位：8 入。精确到十分位，看百分位：0 舍。精确到哪一位，就看那一位后面的一位，四舍五入。", "精确到 0.001；看万分位：8 入；0.015 → 0.016", "0.016", "0.016|0.015|0.02", "1.804 精确到 0.1 是多少？", "1.8", "1.8|1.804|2", "1.804≈1.8。", "0.0571 精确到 0.1 是多少？", "0.1", "0.1|0.0|0.06", "精确到 0.1 看百分位：5 入，0.0571≈0.1。", "精确到 0.1；看百分位：0 舍；1.804 → 1.8", "55–56", "", "精确到哪一位，就看那一位后面的一位，四舍五入。", ["round", 0.0158, 0.001], ["round", 0.0571, 0.1]], ["数学活动", "数学活动：三阶幻方", "c2k15", "用 1～9 填成的三阶幻方，每行的和是多少？", "幻方中每一横行、每一竖列、每条对角线上的数之和都相等", "1～9 的总和除以 3 就是每行的和。−4 到 4 的总和是多少？幻和 = 九个数总和 ÷ 3；中心数 = 幻和 ÷ 3。", "总和 45；45 ÷ 3 = 15；答：15", "15", "15|45|5", "把 −4～4 填成幻方，每行的和是多少？", "0", "0|15|10", "−4+…+4=0，每行 0。", "用 1～9 的三阶幻方，中心数是多少？", "5", "5|15|10", "1～9 的幻和是 15，中心数是 15÷3=5。", "−4+…+4=0；每行 0；答：0", "58", "", "幻和 = 九个数总和 ÷ 3；中心数 = 幻和 ÷ 3。", ["magic", "8", "3", "4", "1", "5", "9", "6", "7", "2"], ["magic", "8", "3", "4", "1", "5", "9", "6", "7", "2"]]];
-const initial=[0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const gold='#986023',blue='#397ca2',green='#287b65',red='#b44958',ink='#303832',dim='#626b64';
-function text(x,y,s,c=ink,z=15){return '<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+z+'" font-weight="700">'+esc(s)+'</text>'}
-function rect(x,y,w,h,c='#e1e7e0',r=8){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+r+'" fill="'+c+'"/>'}
-function line(x,y,X,Y,c=dim,w=2){return '<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}
-function tile(x,y,w,s,c='#dbe5e8'){return rect(x,y,w,38,c)+text(x+w/2,y+24,s,ink,14)}
-function circle(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
-
-
-const ART=(function(){
-const gold='#f1cf83',blue='#7cd1eb',green='#9de2b6',red='#ff9e8b',ink='#e9f2f8',dim='#a1bdc9';
-function text(x,y,s,c=ink,z=15){return '<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+z+'" font-weight="700">'+esc(s)+'</text>'}
-function rect(x,y,w,h,c='#284858',r=8){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+r+'" fill="'+c+'"/>'}
-function line(x,y,X,Y,c=dim,w=2){return '<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}
-function tile(x,y,w,s,c='#315568'){return rect(x,y,w,38,c)+text(x+w/2,y+24,s,ink,14)}
-function circle(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
-
-function art(k,v,t=0,f='',challenge=false,si=0){
-let s=rect(0,0,360,238,'#102633',0),add=x=>s+=x,[type,...vs]=v,n=vs.map(Number),[a,b,c]=n;
-const fmt=x=>String(Number.isFinite(x)?Math.round(x*10000)/10000:x);
-const lab=(x,y,z,col=ink,sz=13)=>add(text(x,y,z,col,sz)),cap=z=>lab(180,226,z,dim,12);
-const axis=(nums,y=132)=>{let max=Math.max(2,...nums.filter(Number.isFinite).map(Math.abs));max=max<=10?Math.ceil(max+.1):Math.ceil(max/5)*5;let p=x=>180+x*145/max;add(line(22,y,339,y,dim,2)+'<path d="M339 '+(y-5)+'l10 5-10 5" fill="'+dim+'"/>');let tick=max<=10?1:Math.ceil(max/5);for(let z=-Math.floor(max/tick)*tick;z<=max;z+=tick){add(line(p(z),y-5,p(z),y+5,dim));if(tick>1||z%2===0||max<5)lab(p(z),y+20,z,dim,10)}return p};
-const dot=(x,y,z,col=blue)=>{add(circle(x,y,7,col));if(z!==null)lab(x,y-12,z,col,12)};
-const arrow=(x,y,X,Y,col)=>{add(line(x,y,X,Y,col,4));let q=Math.atan2(Y-y,X-x);add('<path d="M'+X+' '+Y+'L'+(X-9*Math.cos(q-.45))+' '+(Y-9*Math.sin(q-.45))+'L'+(X-9*Math.cos(q+.45))+' '+(Y-9*Math.sin(q+.45))+'Z" fill="'+col+'"/>')};
-if(['axis','mirror','distance','motion','guess'].includes(type)){let range=n.slice(),z=a;if(type==='mirror')range.push(-a);if(type==='motion'){for(let x of n.slice(1)){z+=x;range.push(z)}}let p=axis(range);
-if(type==='axis'){n.forEach((x,j)=>dot(p(x),132,fmt(x),j%2?gold:blue));cap('原点 · 正方向 · 单位长度')}
-if(type==='mirror'){dot(p(a),132,fmt(a));add(line(180,40,180,132,gold,2));if(!challenge){let x=p(a)+(p(-a)-p(a))*t;dot(x,77,t>.98?fmt(-a):'镜像',green);add(line(180,77,x,77,green,2))}cap('原点对称：方向翻转，距离相同')}
-if(type==='distance'){dot(p(a),132,fmt(a));dot(p(b),132,fmt(b),gold);add(line(p(a),80,p(a)+(p(b)-p(a))*t,80,green,4));cap('观察两点间的距离')}
-if(type==='motion'){dot(p(a),132,fmt(a));let cur=a,arr=n.slice(1);arr.forEach((x,i)=>{let frac=Math.max(0,Math.min(challenge?.85:1,t*arr.length-i));if(frac>0)arrow(p(cur),62+i%3*22,p(cur+x*frac),62+i%3*22,x>=0?green:red);cur+=x});if(!challenge){let pos=a+arr.reduce((sum,x,i)=>sum+x*Math.max(0,Math.min(1,t*arr.length-i)),0);dot(p(pos),132,t>.99?fmt(pos):null,gold)}lab(180,28,'起点 '+a+' · 变化 '+arr.join('，'),ink,12);cap('从起点沿方向移动')}
-if(type==='guess'){add(rect(p(a),94,p(b)-p(a),19,'#426579',4));let mid=Math.floor((a+b)/2);dot(p(mid),132,'中间值',gold);if(!challenge&&Number.isFinite(c)){let lo=c>mid?mid+1:a,hi=c<mid?mid-1:b;add(rect(p(lo),94,(p(hi)-p(lo))*t,19,green,4))}cap('比较大小，逐步缩小范围')}
-}else if(type==='temp'){let max=Math.max(5,...n.map(Math.abs)),p=x=>114-x*80/max;add(rect(35,26,27,177,'#345768',14)+line(48,36,48,196,dim,4)+circle(48,196,14,red));add(line(23,114,332,114,gold,2));lab(76,109,'0',gold);n.forEach((z,i)=>{let x=116+i*77,y=p(z);add(rect(x-16,Math.min(y,114),32,Math.max(2,Math.abs(y-114))*Math.max(.1,t),z<0?blue:red,3));lab(x,Math.max(15,Math.min(210,y+(z<0?16:-7))),fmt(z),ink,14)});cap('相对基准：向上为正，向下为负')}
-else if(type==='offset'){let arr=n.slice(1),mx=Math.max(.001,...arr.map(x=>Math.abs(x-a)));add(line(180,34,180,210,gold,2));lab(180,24,'标准 '+fmt(a),gold);arr.slice(0,7).forEach((z,i)=>{let y=39+i*24,x=(z-a)*116/mx*(.15+.85*t);add(rect(Math.min(180,180+x),y,Math.max(2,Math.abs(x)),18,z>=a?green:red,3));lab(z>=a?Math.min(326,199+x):Math.max(33,161+x),y+13,fmt(z),ink,11)});cap('标准值是分界，偏差有方向和大小')}
-else if(type==='lock'){let cx=180,cy=113,rot=n.reduce((sum,x,i)=>sum+x*Math.max(0,Math.min(1,t*n.length-i)),0);add(circle(cx,cy,77,'#345b6e')+circle(cx,cy,48,'#15323f'));for(let i=0;i<40;i++){let q=(i-rot)*Math.PI/20-Math.PI/2,co=Math.cos(q),sn=Math.sin(q);add(line(cx+co*65,cy+sn*65,cx+co*76,cy+sn*76,dim));if(i%5===0)lab(cx+co*55,cy+sn*55+4,i>20?i-40:i,ink,10)}add('<path d="M180 21l-8 14h16Z" fill="'+gold+'"/>');lab(180,118,vs.join('  '),gold);cap('逆时针为正，顺时针为负')}
-else if(type==='coins'){let rows=n.slice(0,8);rows.forEach((z,j)=>{let y=29+j*Math.min(44,170/rows.length),color=z<0?red:green;lab(45,y+14,fmt(z),color,12);let count=Math.min(12,Math.ceil(Math.abs(z)));for(let i=0;i<count;i++){let op=challenge?1:.2+.8*Math.max(0,Math.min(1,t*count-i+1));add('<g opacity="'+op+'">'+circle(90+i*20,y+8,8,color)+text(90+i*20,y+12,z<0?'−':'+','#112733',12)+'</g>')}});cap('正负筹码：同号合并，异号抵消')}
-else if(type==='mul'){let rows=[3,2,1,0,-1,-2,-3],ii=Math.min(6,Math.floor(t*7));lab(180,22,'固定乘数 '+a+' · 观察乘数递减',gold);let p=axis([a*3,-a*3,a*b],150);rows.forEach((z,j)=>{let x=29+j*50;add(rect(x-20,38,41,46,j===ii?'#537658':'#2b4d60',4));lab(x,55,z,ink,13);if(!challenge&&j<=ii)lab(x,73,fmt(a*z),gold,12)});if(!challenge)dot(p(a*rows[ii]),150,fmt(a*rows[ii]),green);cap('固定乘数，积保持规律变化')}
-else if(type==='fraction'){for(let j=0;j<Math.min(2,Math.ceil(n.length/2));j++){let x=n[j*2],y=n[j*2+1]||1,yy=55+j*75,count=Math.min(26,Math.abs(y)),filled=Math.min(count,Math.abs(x));lab(57,yy+18,x+'/'+y,gold,14);for(let i=0;i<count;i++)add(rect(105+i*220/count,yy,218/count,30,i<filled*(challenge?1:t)?(x/y<0?red:green):'#345567',2))}cap('分数单位 · 符号 · 等价变换')}
-else if(type==='distribute'){let w=220,split=w*Math.abs(b)/(Math.abs(b)+Math.abs(c)||1);add(rect(68,60,split,91,blue,2)+rect(68+split,60,w-split,91,c<0?red:green,2));lab(45,110,a,gold);lab(68+split/2,50,b);lab(68+split+(w-split)/2,50,c);if(!challenge&&t>.5)lab(180,183,a+'×('+b+') + '+a+'×('+c+')',gold,16);cap('每一项都要乘，不能漏项')}
-else if(type==='power'){let count=Math.min(12,Math.max(1,b));lab(180,30,'底数 '+a+' · 指数 '+b,gold,16);for(let i=0;i<count;i++){let x=20+i*320/count;add(rect(x,65,316/count,47,i<t*count||challenge?'#467368':'#284858',6));lab(x+158/count,94,'('+a+')',ink,Math.min(15,26/count+9))}if(!challenge){let j=Math.max(1,Math.min(count,Math.floor(t*count)));lab(180,170,'已乘 '+j+' 个因数',green);lab(180,195,'当前积 '+fmt(a**j),gold,20)}cap('乘方是重复相乘')}
-else if(type==='scale'){let raw=String(vs[0]),digits=raw.replace('-','');lab(180,48,raw,gold,25);for(let i=0;i<Math.min(11,digits.length);i++){let x=30+i*27;add(rect(x,65,24,42,'#36596b',4));lab(x+12,92,digits[i],ink,15)}if(!challenge){lab(180,145,'小数点移动 '+Math.floor(t*Math.abs(c))+' 位',blue,15);if(t>.85)lab(180,185,vs[1]+' × 10^'+c,green,22)}cap('系数绝对值在1与10之间')}
-else if(type==='round'){let unit=b||1,lo=Math.floor(a/unit+1e-9)*unit,hi=lo+unit,p=x=>45+270*(x-lo)/unit;add(line(45,126,315,126,dim,3));dot(45,126,String(Number(lo.toPrecision(10))));dot(315,126,String(Number(hi.toPrecision(10))));dot(180,126,'中点',gold);dot(Math.max(45,Math.min(315,p(a))),70,String(a),red);if(!challenge&&t>.7)arrow(Math.max(45,Math.min(315,p(a))),80,a-lo<unit/2-1e-10?45:315,114,green);cap('观察准确值离哪个相邻数更近')}
-else if(type==='magic'){for(let i=0;i<9;i++){let x=105+i%3*50,y=20+Math.floor(i/3)*54;add(rect(x,y,46,49,i===4?'#52765b':'#355669',4));lab(x+23,y+30,vs[i]??'?',ink,18)}if(!challenge){let y=20+Math.min(2,Math.floor(t*3))*54;add('<rect x="102" y="'+y+'" width="151" height="50" rx="5" fill="none" stroke="'+gold+'" stroke-width="3"/>')}cap('每行、每列、对角线之和相等')}
-else if(type==='base'){let ds=String(vs[1]??'0').split(''),w=Math.min(65,310/ds.length),x=(360-w*ds.length)/2;lab(180,24,a+'进制 · 每位权重',gold,16);ds.forEach((z,j)=>{let xx=x+j*w;add(rect(xx,43,w-4,57,z==='0'?'#2c4e60':'#427868',5));lab(xx+(w-4)/2,79,z,ink,20);let weight=a**(ds.length-j-1);lab(xx+(w-4)/2,124,weight,dim,12);if(!challenge&&t*ds.length>j)lab(xx+(w-4)/2,154,Number(z)*weight,green,12)});cap('逢基数进一，从个位开始')}
-else if(type==='baseadd'){let len=Math.max(...vs.map(x=>String(x).length)),w=Math.min(38,300/len);lab(180,25,'按位对齐',gold,16);vs.forEach((z,j)=>String(z).padStart(len,'0').split('').forEach((d,i)=>{let x=180+(i-len/2)*w,y=45+j*53;add(rect(x,y,w-3,46,'#345b6a',4));lab(x+(w-3)/2,y+29,d,ink,19)}));add(line(25,151,335,151,dim));if(!challenge){let j=Math.min(len-1,Math.floor(t*len));add(rect(180+(len-1-j-len/2)*w,158,w-3,34,green,4))}cap('从右向左逐位计算，检查进位')}
-else{let arr=vs.slice(0,9),cols=type==='cards'?Math.min(3,arr.length):type==='sequence'?Math.min(4,arr.length):1,ww=320/cols;arr.forEach((z,j)=>{let x=20+j%cols*ww,y=25+Math.floor(j/cols)*Math.min(56,176/Math.ceil(arr.length/cols));add(rect(x,y,ww-5,44,!challenge&&Math.floor(t*arr.length)===j?'#547657':'#2d5061',5));lab(x+(ww-5)/2,y+27,z,ink,Math.max(10,Math.min(18,Math.floor((ww-9)/Math.max(1,String(z).length))*1.5)))});cap(type==='priority'?'先括号、乘方，再乘除，最后加减':type==='sequence'?'观察相邻项的变化':'逐项观察并建立联系')}
-return '<svg viewBox="0 0 360 238" role="img" aria-label="数学原理演示">'+s+'</svg>'
-}
-const paper4={bg:'#f3f2eb',ink:'#303832',blue:'#397ca2',green:'#287b65',ochre:'#986023',red:'#b44958',line:'#aab4ab',purple:'#7656a8'};
-function paperize(svg){
- const P=paper4,parse=h=>{let t=h.slice(1);if(t.length===3)t=t.split('').map(c=>c+c).join('');return t.length===6?[0,2,4].map(i=>parseInt(t.slice(i,i+2),16)):null};
- const color=(h,type)=>{const rgb=parse(h);if(!rgb)return h;let [r,g,b]=rgb,lum=.2126*r+.7152*g+.0722*b,spread=Math.max(...rgb)-Math.min(...rgb);
-  if(type==='text'){if(spread<35||lum>195&&spread<65)return P.ink;if(r>g*1.15&&r>b*1.15&&g<b*1.2)return P.red;if(r>b*1.25&&g>b*1.1)return P.ochre;if(g>r*1.1&&g>b*1.03)return P.green;return P.blue}
-  if(type==='stroke')return spread<35?P.line:r>b*1.25&&g>b*1.1?P.ochre:g>r*1.1&&g>b*1.03?P.green:r>g*1.25?P.red:P.blue;
-  if(lum<95)return spread<20?'#e6e8df':r>b*1.2?'#eee3d0':g>r*1.15?'#dce9df':'#dbe5e8';
-  if(lum>210&&spread<35)return '#faf9f3';
-  return r>b*1.25&&g>b*1.1?'#d6b478':g>r*1.1&&g>b*1.03?'#9bc3ad':r>g*1.25?'#dba2a7':b>g*1.15&&r>g*1.1?'#bcaad7':'#9dbfce';
- };
- let n=0;return svg.replace(/<(text|rect|path|circle|ellipse|line|polygon|polyline)\b[^>]*>/g,(tag,k)=>{
-   const first=k==='rect'&&n++===0&&/width="360"/.test(tag)&&/height="23[0-9]"/.test(tag);
-   return tag.replace(/\b(fill|stroke)="(#[\da-fA-F]{3,6}|white|black)"/g,(_,attr,h)=>attr+'="'+(first&&attr==='fill'?P.bg:h==='white'?k==='text'?P.ink:'#faf9f3':h==='black'?P.ink:color(h,k==='text'?'text':attr))+'"');
- });
-}
-const _art=art;return function(v,p){return paperize(_art("",v,p,"",false,0))};
-})();
-function art(k,v,t=0,f="",challenge=false,si=0){return ART(v,t==null?0:t);}
-function mathSpeakV2(value){
- const supers="⁰¹²³⁴⁵⁶⁷⁸⁹ᵐᵏⁿˣ",sup=c=>[...c].map(x=>("0123456789mknx"[supers.indexOf(x)]||x)).join(""),digits="零一二三四五六七八九";
- const num=s=>s.replace(/\d+\.\d+/g,m=>{let [a,b]=m.split(".");return a+"点"+[...b].map(x=>digits[+x]).join("")});
- const op={"+":"加","-":"减去","*":"乘以","/":"除以","=":"等于","≠":"不等于","≈":"约等于","<":"小于",">":"大于","≤":"小于或等于","≥":"大于或等于",":":"比","±":"正负"};
- const pow=e=>e==="2"?"平方":e==="3"?"立方":e+"次方";
- const src=String(value??"").replace(/[－﹣−]/g,"-").replace(/＋/g,"+").replace(/＝/g,"=").replace(/％/g,"%").replace(/｜/g,"|").replace(/／/g,"/").replace(/．/g,".").replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)).replace(/×/g,"*").replace(/÷/g,"/").replace(/\bpi\b/gi,"π")
- .replace(/(\d)\s+km\/h\b/g,"$1千米每小时").replace(/(\d)\s+(km|cm|mm|m)([²³]?)(?![A-Za-z])/g,(_,n,u,p)=>n+(p==="²"?"平方":p==="³"?"立方":"")+({km:"千米",cm:"厘米",mm:"毫米",m:"米"}[u]))
- .replace(/[（(](cm|mm|km|m)([²³])[)）]/g,(_,u,p)=>"（"+(p==="²"?"平方":"立方")+({km:"千米",cm:"厘米",mm:"毫米",m:"米"}[u])+"）").replace(/℃/g,"摄氏度").replace(/℉/g,"华氏度");
- function read(raw){
-  let s=raw.replace(/（/g,"(").replace(/）/g,")").replace(/［/g,"[").replace(/］/g,"]").replace(/\s/g,"").replace(/·/g,"*");
-  if(/^[A-Za-z]{5,}$/.test(s))return raw;
-  const t=s.match(new RegExp("\\d+(?:\\.\\d+)?|["+supers+"]+|[A-Za-zπ]|[+\\-*/^%=≠≈<>≤≥:()\\[\\]{}|±√]","g"))||[];
-  if(t.join("")!==s)throw Error("token");
-  let i=0;const peek=()=>t[i],eat=()=>t[i++],N=(k,a,b,c)=>({k,a,b,c});
-  function atom(){let v=eat();if(v==null)throw Error("atom");if(["(","[","{"].includes(v)){let n=rel();if(eat()!=={"(":")","[":"]","{":"}"}[v])throw Error("group");return N("group",n,v)}if(v==="|"){let n=rel();if(eat()!=="|")throw Error("abs");return N("abs",n)}if(v==="√")return N("sqrt",atom());if(/^\d/.test(v))return N("num",v);if(/^[A-Za-zπ]$/.test(v))return N("var",v);throw Error("atom")}
-  function power(){let n=atom();while(peek()&&new RegExp("^["+supers+"]+$").test(peek()))n=N("pow",n,N("num",sup(eat())));if(peek()==="^"){eat();n=N("pow",n,unary())}if(peek()==="%"){eat();n=N("pct",n)}return n}
-  function unary(){if(["+","-","±"].includes(peek())){let v=eat();return N("unary",unary(),v)}return power()}
-  function product(){let n=unary();while(i<t.length){let v=peek();if(v==="*"||v==="/"){eat();n=N("op",n,unary(),v)}else if(/^(?:\d|[a-zA-Zπ(\[{√])/.test(v))n=N("op",n,unary(),"*");else break}return n}
-  function sum(){let n=product();while(["+","-"].includes(peek())){let v=eat();n=N("op",n,product(),v)}return n}
-  function rel(){let n=sum();while(["=","≠","≈","<",">","≤","≥",":"].includes(peek())){let v=eat();n=N("op",n,sum(),v)}return n}
-  let tree=rel();if(i!==t.length)throw Error("tail");
-  function say(n){
-   if(n.k==="num")return num(n.a);if(n.k==="var")return n.a==="π"?"圆周率":n.a;
-   if(n.k==="group"){let [a,b]={"(":["左括号","右括号"],"[":["左中括号","右中括号"],"{":["左大括号","右大括号"]}[n.b];return a+"，"+say(n.a)+"，"+b}
-   if(n.k==="abs")return ["num","var","unary"].includes(n.a.k)?say(n.a)+"的绝对值":"左绝对值符号，"+say(n.a)+"，右绝对值符号";
-   if(n.k==="sqrt")return "根号"+say(n.a);if(n.k==="pct")return "百分之"+say(n.a);
-   if(n.k==="unary"){if(n.b==="±")return "正负"+say(n.a);if(n.b==="+")return ["num","pct"].includes(n.a.k)?"正"+say(n.a):"正一乘以"+say(n.a);if(["num","pct"].includes(n.a.k))return "负"+say(n.a);if(["pow","var"].includes(n.a.k))return say(n.a)+"的相反数";return "负一乘以"+say(n.a)}
-   if(n.k==="pow"){let e=say(n.b);if(n.a.k==="group"&&n.a.a.k==="unary"&&n.a.a.b==="-")return "以"+say(n.a.a)+"为底数，指数为"+e+"的幂";return say(n.a)+"的"+pow(e)}
-   if(n.k==="op"){if(n.c==="/"&&n.b.k==="num"&&n.a.k==="num")return say(n.b)+"分之"+say(n.a);if(n.c==="/"&&n.b.k==="num"&&n.a.k==="unary"&&n.a.b==="-"&&n.a.a.k==="num")return "负"+say(n.b)+"分之"+say(n.a.a);if(n.c==="*"&&n.a.k==="unary"&&n.a.b==="-"&&n.a.a.k==="var")return "负一乘以"+say(n.a.a)+"乘以"+say(n.b);return say(n.a)+op[n.c]+say(n.b)}
-   throw Error("render")
-  }return say(tree)
- }
- const pattern=new RegExp("[A-Za-zπ0-9"+supers+"+\\-*/^%=≠≈<>≤≥:()\\[\\]{}|±√（）［］.·\\s]+","g");
- return src.replace(pattern,(raw,offset)=>{
-  const trimmed=raw.trim();if(!trimmed)return raw;
-  const prefix=raw.match(/^\s*/)[0],suffix=raw.match(/\s*$/)[0];let core=trimmed,trail="";
-  while(core.endsWith(".")){trail+=".";core=core.slice(0,-1)}
-  if(!core)return raw;
-  if(!/[A-Za-zπ0-9]/.test(core))return prefix+core.replace(/[+\-*/=≠≈<>≤≥±]/g,c=>op[c])+trail+suffix;
-  try{return prefix+read(core)+trail+suffix}catch{
-   if(/^[*/=<>≤≥≠≈:]/.test(core)){try{return prefix+op[core[0]]+read(core.slice(1))+trail+suffix}catch{}}
-   if(/[=+*/<>≤≥≠≈:]$/.test(core)){try{return prefix+read(core.slice(0,-1))+op[core.at(-1)]+trail+suffix}catch{}}
-   return prefix+num(core.replace(/[+\-*/=≠≈<>≤≥:±]/g,(c,j)=>c==="-"?(j===0||/[=(+*/\-（]/.test(core[j-1])?"负":"减去"):c==="+"?(j===0?"正":"加"):op[c]).replace(/\^(\d+)/g,(_,n)=>"的"+pow(n)).replace(new RegExp("["+supers+"]+","g"),m=>"的"+pow(sup(m))).replace(/%/g,"百分号").replace(/\|/g,"绝对值符号").replace(/π/g,"圆周率").replace(/[（(]/g,"左括号，").replace(/[）)]/g,"，右括号").replace(/\[/g,"左中括号，").replace(/\]/g,"，右中括号"))+trail+suffix
-  }
- }).replace(/–/g,"至")
-}
-
-
-
-
-
-const $=id=>document.getElementById(id),SYNC_END=0,TOTAL=15,start=0,end=TOTAL;
-let idx=start,stage=0,p=0,voice=true,raf=0,answered=false,utterance;
-try{sessionStorage.removeItem('lin2-form-muted')}catch(_){}
-const phases=["01 读懂题意","02 看懂变化","03 基础 · 自己判断","04 讲清讲透","05 中级 · 换个条件","06 优秀 · 再来一题","07 回顾"];
-function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
-function say(t,force=false){stopVoice();if(!voice&&!force)return;if(!("speechSynthesis"in window))return;let s=mathSpeakV2(String(t));utterance=new SpeechSynthesisUtterance(s);utterance.lang="zh-CN";utterance.rate=.84;const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("zh"));if(v.length)utterance.voice=v.find(x=>/Ting|Xiaoxiao|女|Female/i.test(x.name))||v[0];speechSynthesis.speak(utterance)}
-function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="播放变化"}
-function draw(){const l=L[idx];const v=stage>=5?l[22]:l[21];$("drawing").innerHTML=art(l[2],v,p,'',stage>=5);$("range").value=Math.round(p*100)}
-const CARDS=[
- {k:0,sec:"2.1.1",page:25,title:"有理数的加法",act:"同号异号相加",img:"./k1.webp",cls:""},
- {k:2,sec:"2.1.2",page:31,title:"有理数的减法",act:"减变加",img:"./k2.webp",cls:"plane-entry"},
- {k:3,sec:"2.1.2",page:32,title:"加减混合运算",act:"筹码相加",img:"./k3.webp",cls:"solid-entry"},
- {k:4,sec:"2.2.1",page:38,title:"有理数的乘法",act:"定符号相乘",img:"./k4.webp",cls:"pattern-entry"},
- {k:10,sec:"2.3.1",page:51,title:"乘方",act:"连乘起来",img:"./k5.webp",cls:"surfaces-entry"},
- {k:12,sec:"2.3.2",page:54,title:"科学记数法",act:"移动小数点",img:"./k6.webp",cls:"views-entry"}
-];
-function home(){
- stop();stopVoice();
- $("lesson").hidden=true;$("home").hidden=false;
- let done={};
- try{done=JSON.parse(localStorage.getItem("lin2-done-v1")||"{}")}catch(e){}
- const islands=[
-  {name:"有理数的加减",color:"#397ca2",ids:[0, 1, 2, 3]},
-  {name:"有理数的乘除",color:"#287b65",ids:[4, 5, 6, 7, 8, 9]},
-  {name:"乘方与近似数",color:"#a76b2b",ids:[10, 11, 12, 13]},
-  {name:"数学活动",color:"#7656a8",ids:[14]}
- ];
- const short={"0": "加法法则", "1": "运算律", "2": "减法法则", "3": "加减混合", "4": "乘法法则", "5": "倒数", "6": "乘法运算律", "7": "除法法则", "8": "分数化简", "9": "四则混合", "10": "乘方", "11": "乘方混合", "12": "科学记数法", "13": "近似数", "14": "幻方"};
- const all=islands.flatMap(function(g){return g.ids});
- const completed=all.filter(function(i){return done[i]}).length;
- function node(i,c){return '<button class="map-node" style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
- const cards=CARDS.map(function(c){return '<a class="form-entry '+c.cls+'" href="#kp" data-k="'+c.k+'"><span class="form-info"><small>'+c.sec+'　<span>教材</span>第 '+c.page+' 页<span>　·　动态演示</span></small><b>'+c.title+'</b><span class="form-launch">'+c.act+'　→</span></span><img src="'+c.img+'" alt="" width="480" height="317"></a>'}).join("");
- const html='<article class="map-world">'+
-  '<div class="map-heading"><div><div class="map-overline">七年级上册 · 第二章</div><h1>有理数运算</h1><p>先定符号，再算数值</p></div>'+
-  '<div class="map-progress"><b>'+completed+' / '+all.length+'</b><small>已完成</small></div></div>'+
-  '<div class="book-pair textbook">'+cards+'</div>'+
-  '<div class="map-canvas">'+
-  '<div class="map-trunk"><span>定符号</span><i></i><span>算数值</span><i></i><span>运算律</span></div>'+
-  islands.map(function(g){return '<section class="map-island" style="--island:'+g.color+'"><div class="map-island-title"><span class="map-hub"></span>'+g.name+'<small>'+g.ids.filter(function(i){return done[i]}).length+'/'+g.ids.length+'</small></div><div class="map-branch">'+g.ids.map(function(i){return node(i,g.color)}).join("")+'</div></section>';}).join("")+
-  '</div>'+
-  '<div class="map-guide"><img alt="林老师" src="'+portrait.base+'"><div><b>林老师</b><p>从符号出发，一步一步把运算算对。</p></div></div>'+
-  '<button id="lin-start" class="lin-primary">开始同步训练 · 加法法则</button>'+
-  '</article>';
- $("home").innerHTML=html;
- $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};
- $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i>=19){location.href="./challenge.html?q="+(i-19);return;}idx=i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
- $("home").querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(e){e.preventDefault();idx=+b.dataset.k;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
-}
-function textFor(l){const s=String(l[5]).replace(/[。！？\s]+$/,'');return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚数量关系，再选答案。",s+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
-function render(){stop();answered=false;const l=L[idx];
- $("name").textContent=l[0]+"　"+l[1]+" · 教材"+l[18]+"页";
- $("phase").textContent=phases[stage];
- $("progress").textContent=(idx-start+1)+" / "+(end-start);
- $("bar").style.width=((stage+1)/7*100)+"%";
- $("problem").textContent=stage===4?l[9]:(stage>=5?l[13]:l[3]);
- $("formula").hidden=!(stage===3||stage===6);
- $("formula").textContent=stage===3?l[6]:l[17];
- $("speech").textContent=textFor(l);
- $("status").textContent="";
- $("choices").innerHTML="";
- $("prev").disabled=stage===0;
- $("next").disabled=stage===2||stage===4||stage===5;
- $("next").textContent=stage===6?(idx===end-1?"完成训练":"下一题"):(stage===1?"我看懂了，试一试":(stage===2||stage===4||stage===5)?"先回答":"继续");
- if(stage===2||stage===4||stage===5){
-  const answer=stage===2?l[7]:stage===4?l[10]:l[14];
-  const optStr=stage===2?l[8]:stage===4?l[11]:l[15];
-  const explain=stage===2?"":stage===4?l[12]:l[16];
-  for(const option of optStr.split("|")){
-   const b=document.createElement("button");
-   b.textContent=option;
-   b.onclick=()=>{
-    if(answered)return;
-    if(option===answer){
-     answered=true;b.classList.add("correct");
-     $("status").textContent="答对了！"+(explain||"接着说清楚为什么。");
-     $("next").disabled=false;$("next").textContent="继续";
-     say("答对了。"+(explain||"接着，我们看看为什么。"));
-    }else{
-     b.classList.add("wrong");
-     $("status").textContent="再读一遍条件，特别留意数量关系。";
-     say("再看看题目，别着急。");
-    }
-   };
-   $("choices").appendChild(b);
-  }
- }
- draw();say(textFor(l));}
-$("avatar").src=portrait.base;
-$("mode").textContent="运算 · 15关";
-$("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin2-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};
-$("back").onclick=home;
-$("replay").onclick=()=>say(textFor(L[idx]),true);
-$("prev").onclick=()=>{if(stage>0){stage--;render()}};
-$("next").onclick=()=>{if(stage===2||stage===4||stage===5){if(!answered)return}if(stage<6){stage++;if(stage===1||stage===3||stage===4||stage===5)p=initial[idx];render()}else{try{const d=JSON.parse(localStorage.getItem("lin2-done-v1")||"{}");d[idx]=true;localStorage.setItem("lin2-done-v1",JSON.stringify(d))}catch{}if(idx+1<end){idx++;stage=0;p=initial[idx];render()}else home()}};
-$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};
-$("reset").onclick=()=>{stop();p=initial[idx];draw()};
-$("play").onclick=()=>{if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
-window.addEventListener("pagehide",()=>{stop();stopVoice()});
-home();
-/* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
-(function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
-
-
-</script><script src="../everyday/entry.js?v=1" data-chapter="2"></script>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ece4d2">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>第二章 有理数的运算 · 林老师数学教室</title>
+<link rel="stylesheet" href="../everyday/life.css?v=3">
+<style>
+body{background:radial-gradient(ellipse at 8% 0%,#fffcf6,transparent 71%),linear-gradient(134deg,#f8f6ef,#ede7d9)}
+main{display:block;max-width:900px;margin:auto;padding-bottom:28px}
+.lead{font-size:clamp(16px,1.3vw,20px);color:#6a5c44;margin:6px 0 18px;line-height:1.6}
+.card{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:14px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;text-decoration:none;color:inherit;box-shadow:0 10px 24px #6543210b;white-space:normal;transition:transform .12s ease}
+.card:hover{filter:brightness(.985)}.card:active{transform:scale(.985)}
+.card img{width:160px;height:104px;object-fit:cover;border-radius:14px;border:1px solid #e3d9c4;flex:none;background:#f3ecdc}
+.card .badge{width:96px;height:104px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid #e3d9c4;background:linear-gradient(150deg,#fff7e6,#f2e7cf);font:800 30px/1 "STSong","Songti SC",serif;color:#0f5a4c}
+.card .txt{flex:1;min-width:0;display:block;text-align:left}
+.card small{display:block;color:#0f5a4c;font-weight:700;font-size:13px;letter-spacing:.04em}
+.card b{display:block;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(19px,1.9vw,26px);margin:3px 0 4px;color:#21302d}
+.card p{font-size:15px;color:#6a5c44;line-height:1.55;margin:0}
+.card i{font-style:normal;font-size:30px;color:#0f5a4c;flex:none}
+h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(20px,2vw,26px);margin:26px 0 4px;color:#21302d}
+.listNote{font-size:13.5px;color:#7b6c53;margin:0 0 12px;line-height:1.6}
+.secbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.secbar a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #cfc3a6;background:#fffdf4;color:#0f5a4c;font-size:13.5px;font-weight:700;text-decoration:none;line-height:1.2}
+.secbar a:hover{background:#f4ecd7}.secbar a b{font-weight:800;margin-right:4px}
+.sec{margin:0 0 16px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 24px #6543210b;scroll-margin-top:10px}
+.sec h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;color:#21302d;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(18px,1.8vw,23px)}
+.sec h3 b{color:#0f5a4c;font-weight:800}
+.sec h3 small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;font-weight:700;color:#7b6c53;letter-spacing:.02em}
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:9px;margin-top:12px}
+.q{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:13px;border:1px solid #e4dcc9;background:#fffef9;text-decoration:none;color:inherit;transition:transform .12s ease,background .15s ease}
+.q:hover{background:#fdf6e4}.q:active{transform:scale(.985)}
+.q span{font-size:12px;color:#0f5a4c;font-weight:800;letter-spacing:.03em}
+.q b{font-size:14.5px;font-weight:700;color:#21302d;line-height:1.45}
+.q em{font-style:normal;font-size:12.5px;color:#8a7a5c;line-height:1.45}
+@media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .badge{width:100%;height:74px}.card i{display:none}.quiz{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg class="icons" width="0" height="0" aria-hidden="true"><symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol></svg>
+<div class="shell">
+<header><a id="back" href="../../hub.html"><svg><use href="#left"/></svg><span>数学教室</span></a>
+<h1>第二章 · 有理数的运算</h1></header>
+<main>
+<p class="lead">冷库出库、零钱账单、水库放水、折纸……把加减乘除、乘方、科学记数法和近似数放进真实场景，拖一拖、点一点，看每一步运算对应什么。</p>
+<a class="card" href="../everyday/?c=2">
+ <span class="badge">生活</span>
+ <span class="txt"><small>2.1.1 加法法则</small><b>生活里的数学</b><p>从零下到零上，升了几度？拖动终温，看温度计上走了几格。</p></span><i>›</i>
+</a>
+<a class="card" href="labs/lab.html?m=0">
+ <span class="badge">实验</span>
+ <span class="txt"><small>2.1–2.3 · 有理数的运算</small><b>运算实验室</b><p>15 个关卡：冷库出库、文具店四笔账、冰箱冷冻室、零钱账单、超市冷库、裁布条、物流仓库、水库放水、冷库降温速度、自驾油箱、折纸、游戏厅计分、光速、快递电子秤、三阶幻方。</p></span><i>›</i>
+</a>
+<a class="card" href="../mistakes/?ch=2">
+ <span class="badge">易错</span>
+ <span class="txt"><small>本章易错题</small><b>第二章 · 易错题</b><p>减负数走反方向、奇数个负号、乘除顺序、括号漏乘、平方管错对象——8 道错题能拆能听，另有 2 道期末原题讲解。</p></span><i>›</i>
+</a>
+<a class="card" href="../semester1/">
+ <span class="badge">期末</span>
+ <span class="txt"><small>卷一 / 卷二 · 第 11、16、2、3 题等</small><b>第一学期模拟卷</b><p>卷一 / 卷二，读题、想法、解题、避坑四步看一道题，带晓晓读题和讲解。</p></span><i>›</i>
+</a>
+<h2 class="listTitle">按小节找题</h2>
+<p class="listNote">全章 32 条，每条点开就是那道题：运算实验室 15 · 生活里的数学 1 · 易错题 10 · 期末卷一、卷二 6。</p>
+<ul class="secbar" aria-label="按小节跳转">
+ <li><a href="#s211"><b>2.1.1</b>有理数的加法</a></li>
+ <li><a href="#s212"><b>2.1.2</b>有理数的减法</a></li>
+ <li><a href="#s221"><b>2.2.1</b>有理数的乘法</a></li>
+ <li><a href="#s222"><b>2.2.2</b>有理数的除法</a></li>
+ <li><a href="#s231"><b>2.3.1</b>有理数的乘方</a></li>
+ <li><a href="#s232"><b>2.3.2</b>科学记数法</a></li>
+ <li><a href="#s233"><b>2.3.3</b>近似数</a></li>
+ <li><a href="#sact"><b>活动</b>数学活动</a></li>
+</ul>
+<section class="sec" id="s211">
+ <h3><b>2.1.1 有理数的加法</b><small>同号、异号相加、运算律 · 3 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="../everyday/?c=2"><span>生活里的数学</span><b>从零下到零上，升了几度？</b><em>2.1.1 加法法则 · 调参数发现规律</em></a>
+  <a class="q" href="labs/lab.html?m=0"><span>运算 · 2.1.1 加法法则</span><b>上午出库 5 箱，下午又出库 x 箱</b><em>超市冷库 · 出库单 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=1"><span>运算 · 2.1.1 加法运算律</span><b>四笔账，怎样算最快？</b><em>校门口文具店 · 收款记录 · 点选</em></a>
+ </div>
+</section>
+<section class="sec" id="s212">
+ <h3><b>2.1.2 有理数的减法</b><small>减负数变加、加减混合 · 4 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=2"><span>运算 · 2.1.2 减法法则</span><b>冷藏 3℃、冷冻 −3℃，温差多少？</b><em>厨房 · 冰箱温度 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=3"><span>运算 · 2.1.2 加减混合</span><b>前三笔对上了，最后一笔扣多少？</b><em>手机 · 零钱账单 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=subtract"><span>易错题 · 动手拆错</span><b>−1 再减 1，会到 0 吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;q=2"><span>易错题 · 原题讲解</span><b>减去负数往哪走</b><em>期末原题 · 四步讲透</em></a>
+ </div>
+</section>
+<section class="sec" id="s221">
+ <h3><b>2.2.1 有理数的乘法</b><small>乘法法则、倒数、多个数相乘 · 5 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=4"><span>运算 · 2.2.1 乘法法则</span><b>每天降 9℃，几天降了 54℃？</b><em>超市冷库 · 温度表 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=5"><span>运算 · 2.2.1 倒数</span><b>长 5 分米，面积正好 1 平方分米</b><em>裁缝铺 · 长方形布条 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=6"><span>运算 · 2.2.1 多个数相乘</span><b>四张单据的积，符号怎么定？</b><em>物流仓库 · 四张单据 · 点选</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=factor"><span>易错题 · 动手拆错</span><b>奇数个负号就够了吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=spread"><span>易错题 · 动手拆错</span><b>−42 要送到哪几项？</b><em>卷中找错</em></a>
+ </div>
+</section>
+<section class="sec" id="s222">
+ <h3><b>2.2.2 有理数的除法</b><small>除法法则、分数化简、混合运算 · 9 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=7"><span>运算 · 2.2.2 除法法则</span><b>每天降 0.13 米，几天降 6.5 米？</b><em>水库 · 水位标尺 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=8"><span>运算 · 2.2.2 分数的化简</span><b>12 小时降 45℃，每小时降多少？</b><em>冷库 · 温度曲线 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=9"><span>运算 · 2.2.2 混合运算</span><b>45 L 油，开几小时剩 27 L？</b><em>加油站 · 自驾出发 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=order"><span>易错题 · 动手拆错</span><b>乘除排一起，先算谁？</b><em>卷中找错</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=cancel"><span>易错题 · 动手拆错</span><b>这两个 92，合起来是多少？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=boat"><span>易错题 · 动手拆错</span><b>回到附近，油也省了吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=16"><span>期末卷A 第 16 题</span><b>混合运算的顺序</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=16"><span>期末卷B 第 16 题</span><b>分数混合运算</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=8"><span>期末卷B 第 8 题</span><b>读懂新运算</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+<section class="sec" id="s231">
+ <h3><b>2.3.1 有理数的乘方</b><small>乘方、含乘方的混合运算 · 5 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=10"><span>运算 · 2.3.1 乘方</span><b>对折几次，层数到 64 层？</b><em>教室 · 折纸实验 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=11"><span>运算 · 2.3.1 含乘方的混合运算</span><b>这一局最后得多少分？</b><em>游戏厅 · 闯关计分 · 点选</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=power"><span>易错题 · 动手拆错</span><b>为什么会算出 9？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;q=3"><span>易错题 · 原题讲解</span><b>平方管到负号了吗</b><em>期末原题 · 四步讲透</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=3"><span>期末卷B 第 3 题</span><b>负号和平方</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+<section class="sec" id="s232">
+ <h3><b>2.3.2 科学记数法</b><small>a×10ⁿ 的写法 · 4 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=12"><span>运算 · 2.3.2 科学记数法</span><b>光每秒走 3 亿米，写成 3×10ⁿ</b><em>天文馆 · 光速屏 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=power10"><span>易错题 · 动手拆错</span><b>488.5 万里的“万”呢？</b><em>讲评错例</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=11"><span>期末卷A 第 11 题</span><b>大数缩写</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=2"><span>期末卷B 第 2 题</span><b>数字里有几个零</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+<section class="sec" id="s233">
+ <h3><b>2.3.3 近似数</b><small>四舍五入、精确度 · 1 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=13"><span>运算 · 2.3.3 近似数</span><b>1.804 千克精确到 0.1 千克</b><em>快递驿站 · 电子秤 · 点选</em></a>
+ </div>
+</section>
+<section class="sec" id="sact">
+ <h3><b>活动 数学活动</b><small>三阶幻方 · 1 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=14"><span>运算 · 数学活动</span><b>1～9 填三阶幻方，每行和是多少？</b><em>数学活动室 · 九宫格 · 拖滑杆</em></a>
+ </div>
+</section>
+</main>
+</div>
+</body>
+</html>

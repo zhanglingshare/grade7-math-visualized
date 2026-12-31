@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ece4d2">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<title>代数式实验室 · 第三章 · 林老师数学教室</title>
+<link rel="stylesheet" href="../../everyday/life.css?v=3">
+<link rel="stylesheet" href="lab.css?v=1">
+</head>
+<body data-lesson="solve">
+<svg class="icons" width="0" height="0" aria-hidden="true">
+ <symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+ <symbol id="resume" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+ <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17h6c0-4 4-4 4-9a7 7 0 0 0-14 0c0 5 4 5 4 9ZM10 21h4"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="wide" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+</svg>
+<div class="shell">
+<header><a id="back" href="../"><svg><use href="#left"/></svg><span>第三章</span></a>
+<h1>代数式实验室</h1><span id="unit">3.1–3.2 · 代数式</span>
+<button id="choose" aria-haspopup="dialog"><svg><use href="#grid"/></svg>换个实验</button></header>
+<main>
+ <section id="experiment" aria-label="方程场景与操作">
+  <div id="view">
+   <div class="sceneTitle"><p id="kind"></p><h2 id="title"></h2></div>
+   <div id="draw" role="img"></div>
+   <button id="zoom" title="放大画面" aria-label="放大画面"><svg><use href="#wide"/></svg></button>
+   <button id="say" title="林老师读题" aria-label="林老师读题"><svg><use href="#spk"/></svg></button>
+  </div>
+  <div id="tools">
+   <div class="bar">
+    <button id="play"></button>
+    <label for="drag" id="sliderTitle"></label>
+    <input id="drag" type="range" step="1">
+    <output id="value" for="drag"></output>
+    <button id="restore" aria-label="复位" title="复位"><svg><use href="#reset"/></svg></button>
+   </div>
+   <div id="choices" aria-label="试几个数"></div>
+  </div>
+ </section>
+ <section class="paper" aria-label="课件原题">
+   <div class="meta"><b id="source"></b><a id="train" href="../">回本课<svg><use href="#right"/></svg></a></div>
+   <p id="question"></p>
+ </section>
+ <section class="board" aria-label="同步板书">
+  <div class="boardHead"><b>林老师的板书</b><span id="now"></span></div>
+  <div id="work"></div>
+  <p id="conclusion"></p>
+ </section>
+ <aside id="tip">
+  <h3><svg><use href="#bulb"/></svg>易错提醒</h3>
+  <p id="hint"></p><button id="switch" aria-pressed="false"></button>
+ </aside>
+ <nav class="footer" aria-label="实验导航">
+  <button id="prev"><svg><use href="#left"/></svg>上一个</button>
+  <a id="review" href="../../mistakes/">本章易错题</a>
+  <button id="next">下一个<svg><use href="#right"/></svg></button>
+ </nav>
+</main>
+</div>
+<dialog id="menu" aria-labelledby="mTitle">
+ <div class="head"><h2 id="mTitle">代数式实验室 · 7 个场景</h2><button id="close" aria-label="关闭选单"><svg><use href="#x"/></svg></button></div>
+ <div id="lessons"></div>
+ <p>选自第三章 3.1 列代数式（书写、意义、反比例）与 3.2 代数式的值（求值、公式、规律）。拖滑杆或点选，看式子里的字母取不同值时结果怎么变。</p>
+</dialog>
+<script src="lab-voice.js?v=1"></script>
+<script src="lab-art.js?v=1"></script>
+<script src="lab.js?v=1"></script>
+</body>
+</html>

@@ -1,758 +1,104 @@
-<!doctype html><html lang="zh-CN"><head><link rel="icon" type="image/svg+xml" href="/grade7-math-visualized/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>林老师 · 第三章 代数式</title><link rel="stylesheet" href="./form-entry.css?v=153a"><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,.card,a{transition:transform .12s ease,background .2s ease,border-color .2s ease}button:active,.card:active,a:active{transform:scale(.965)}html{color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at top,#213f50,#0c1826 65%);color:#edf5f8;font:15px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100dvh}main{max-width:900px;margin:auto;padding:12px 14px 28px}button,a,input{font:inherit}button,a.link{border:1px solid #48677b;color:inherit;background:#1a3446;border-radius:11px;padding:10px 13px;min-height:44px;cursor:pointer;text-decoration:none;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6c777;outline-offset:3px}button.primary{background:#f6c777;color:#142532;border-color:#f6c777;font-weight:750}button:disabled{opacity:.45}header,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}header{min-height:45px}header small,.muted{color:#a5beca}h1{font-size:clamp(25px,5vw,37px);margin:8px 0}h2{font-size:20px;margin:5px 0}p{line-height:1.6;margin:7px 0}.hero{display:flex;gap:15px;align-items:center;padding:14px;border:1px solid #456478;border-radius:18px;background:#1c3547}.hero img{width:94px;height:116px;object-fit:cover;object-position:50% 18%;border-radius:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:14px 0}.card{display:block;text-align:left;padding:9px;background:#132b3b}.card svg{width:100%;display:block}.card b{display:block;margin-top:4px}.card small{color:#a6bfcc}.track{height:4px;background:#345264;border-radius:5px;overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:#f6c777}.problem{font-size:14px;line-height:1.6;padding:9px 11px;border-left:3px solid #f6c777;background:#172c3a;border-radius:8px;margin:7px 0}.scene{border:1px solid #3e657b;border-radius:16px;background:#0d2231;overflow:hidden;box-shadow:0 12px 35px #0004}.scene svg{display:block;width:100%;height:auto;max-height:52dvh;min-height:185px}.controls{display:flex;align-items:center;gap:8px;padding:6px 10px}.controls input{flex:1;min-width:0;accent-color:#f6c777}.controls button{font-size:12px;min-height:38px;padding:6px 9px}.formula{border-top:1px solid #365565;padding:10px 12px;font-size:clamp(15px,3.8vw,22px);color:#a9efc9;font-weight:650;line-height:1.5}.teacher{display:flex;gap:10px;align-items:center;padding:10px 0}.teacher img{width:54px;height:68px;object-fit:cover;object-position:50% 18%;border-radius:11px}.teacher strong{color:#f6c777;font-size:12px}.teacher p{font-size:14px;margin:2px 0}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{flex:1;min-width:80px}.choices .correct{border-color:#77e5ba;background:#205747}.choices .wrong{border-color:#f3ad97;background:#56352e}.status{min-height:24px;color:#f6c777;font-size:13px;margin:6px 0}.bottom{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.bottom button{flex:1}.tag{font-size:12px;color:#9fbdcb;letter-spacing:.04em}.modal{position:fixed;inset:0;z-index:20;overflow:auto;background:#0c1826;padding:16px}.modal article{max-width:760px;margin:auto}.modal svg{width:100%;max-height:60dvh}.modal p{font-size:17px}.modal[hidden],[hidden]{display:none!important}@media(max-width:420px){main{padding:8px 9px 16px}.hero img{width:75px;height:95px}.teacher img{width:48px;height:58px}.teacher p{font-size:13px}.scene svg{max-height:43dvh}.problem{font-size:13px}.bottom button{font-size:13px}.cards{gap:8px}.controls{padding:5px 8px}}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.scene svg{max-height:52dvh}} 
-.map-world{display:grid;gap:8px}.map-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 5px}.map-heading h1{font-size:27px;margin:0}.map-heading p{color:#626b64;font-size:13px;margin:2px 0}.map-overline{font-size:11px;color:#986023}.map-progress{text-align:right}.map-progress b,.map-progress small{display:block}.map-progress b{font-size:23px;color:#287b65}.map-progress small{font-size:10px;color:#626b64}
-.map-canvas{position:relative;display:grid;gap:12px;padding:12px 10px;background:radial-gradient(ellipse at 50% 10%,#f9f8f2,#f3f2eb 65%);border:1px solid #c1c7bc;border-radius:16px}
-.map-trunk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#986023;padding:4px}.map-trunk span{border:1px solid #8e8057;border-radius:20px;padding:5px 9px;background:#f4eee0}.map-trunk i{width:12px;height:1px;background:#b69d67}
-.map-island{position:relative;padding:0 0 0 11px;border-left:1px solid var(--island)}.map-island-title{font-size:13px;color:var(--island);font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:6px}.map-hub{width:9px;height:9px;border-radius:50%;background:var(--island);box-shadow:0 0 12px var(--island);margin-left:-16px}.map-island-title small{margin-left:auto;font-size:10px;color:#626b64;font-weight:400}.map-branch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.map-node{min-height:34px!important;padding:4px 3px!important;font-size:11px!important;white-space:normal;text-align:left;display:flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--island) 50%,#243e49);border-radius:7px;background:#f7f6ef;color:#303832}.map-dot{width:8px;height:8px;border-radius:50%;background:var(--island);color:#132b35;flex:none;font-size:8px;line-height:8px;text-align:center}.map-guide{display:flex;align-items:center;gap:9px;padding:4px}
-.lin-primary{width:100%;min-height:52px;background:#efca83!important;color:#172533!important;border:0!important;font-weight:800;font-size:16px}.map-guide img{width:42px;height:52px;object-fit:cover;border-radius:10px}.map-guide b{font-size:11px;color:#39433c}.map-guide p{font-size:12px;margin:2px 0;color:#303832}.map-node .map-dot{display:grid;place-items:center}
-#mode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch6-3d-cta{display:inline-flex;align-items:center;gap:7px;border:1px solid #7fdcff;background:linear-gradient(135deg,#176a8c,#1fa98f);color:#f2fbff;font-weight:800;font-size:14px;border-radius:11px;padding:9px 14px;min-height:44px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(31,169,143,.28);touch-action:manipulation}
-.ch6-3d-cta svg{width:18px;height:18px;flex:none}
-.ch6-3d-cta:active{transform:scale(.965)}
-@media(max-width:560px){main:has(#home:not([hidden])) header #mode{display:none}}
-@media(max-width:420px){.ch6-3d-cta{padding:8px 11px;font-size:13px;gap:5px}.ch6-3d-cta svg{width:16px;height:16px}}
-/* Only the map's dark margins need light type. */
-.map-heading p,.map-progress small,.map-guide p{color:#c2d5dc}
-.map-heading .map-overline,.map-guide b{color:#f6c777}
-.map-progress b{color:#83efce}
-.map-world .map-node{min-height:42px!important;font-size:clamp(11px,3vw,14px)!important}
-.map-world .map-node .map-dot{font-size:9px;width:10px;height:10px}
-.map-world .map-island-title{font-size:14px}
-@media(max-width:350px){main:has(#home:not([hidden])) header{gap:4px}header a.link,header #voice{padding:8px 7px;font-size:13px}}
-
-
-/* ---- 第五章 ---- */
-.book-pair.textbook a.form-entry{cursor:pointer}
-.book-pair.textbook .form-entry img{border-radius:12px;box-shadow:0 5px 12px #01101e66}
-
-</style><style>#voice{display:none!important}</style>
-<script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
-<style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
-</head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
-<script>/* audio-shim-v3 */
-/* audio-shim-v3 */
-(function(){
- try{
-  if(window.__linTTSv3)return;window.__linTTSv3=true;
-  var MAP={"峰玮，先别急着算。下列式子中，是代数式的有（填序号）：① 3乘以x加1 ② 2加3等于5 ③ a ④ x大于2 ⑤ 0":"audio/x/ffe3bfeaee27.mp3","认准什么是代数式；数字与字母相乘的规范写法。":"audio/x/7189974bad5b.mp3","峰玮，现在自己判断一下。先想清楚数量关系，再选答案。":"audio/x/b165681d8e56.mp3","用运算符号把数与字母连接起来的式子，叫做代数式。单独一个数或一个字母，也是代数式；带等号、大于小于号的不是。0 是一个数，a 是一个字母。单个数字、单个字母，都可以看成代数式。数与字母相乘，乘号省略，数写在字母前面。板书：代数式不含等号、不等号":"audio/x/3e225855bb15.mp3","峰玮，换一个条件。下列写法中，不符合规范的是（填序号）：① 1乘以a ② a乘以b ③ 3除以x ④ 2乘以左括号，a加b，右括号":"audio/x/926d8c732ee8.mp3","峰玮，再来一道优秀题。一个两位数，十位数字是 a，个位数字是 b，用代数式表示这个两位数。":"audio/x/c8f30772ecf2.mp3","答对了。数字 1 应省略、乘号应省略、除法应写成分数；④ 的括号符合规范。故 ①②③ 不规范。":"audio/x/74599e2c2833.mp3","答对了。十位上的 a 表示 a 个十，即 10乘以a；个位 b 表示 b 个一，合起来是 10乘以a加b。":"audio/x/a898ac243a85.mp3","峰玮，先别急着算。温度是 t 摄氏度，下降 3 摄氏度 以后，温度是（ ）摄氏度。":"audio/x/2877b8fae700.mp3","把文字条件逐句翻译成代数式；先抓基准量，注意整体加括号。":"audio/x/beb8b4aa9758.mp3","“x 的 3 倍”写作 3乘以x，不写成 x乘以3。“比 x 大 3”就是 x 加 3。“a 与 b 的和”这是一个整体。整体再乘 2，必须加括号：2乘以左括号，a加b，右括号。先找基准量 a，再看是它的几倍、多几还是少几。板书：8加2点四乘以左括号，x减去3，右括号":"audio/x/c79d97b133aa.mp3","峰玮，换一个条件。甲数是 x，乙数比甲数的 2 倍少 3，乙数是（ ）。":"audio/x/96d6b429b11a.mp3","峰玮，再来一道优秀题。某市出租车起步价 8 元左括号，3 千米及以内），超过 3 千米的部分每千米 2点四 元。行驶 x 千米左括号，x大于3，右括号应付车费（ ）元。":"audio/x/b3128fef979f.mp3","答对了。甲数的 2 倍是 2乘以x，再少 3，写作 2乘以x减去3。":"audio/x/beb28cedd11a.mp3","答对了。前 3 千米付 8 元，超出 左括号，x减去3，右括号 千米，每千米 2点四 元，共 8加2点四乘以左括号，x减去3，右括号 元。":"audio/x/effe0bbf2847.mp3","峰玮，先别急着算。代数式 3乘以x减去1 的意义是左括号， ，右括号A. x 的 3 倍与 1 的差 B. x 与 1 的差的 3 倍":"audio/x/c9c95938d4c5.mp3","说出一个代数式表示的数量关系，也能给代数式配上实际情境。":"audio/x/8573f6adeb26.mp3","2乘以a 表示 a 的 2 倍。后面 正3，就是再加上 3。2乘以左括号，a加3，右括号 先算括号里 a加3，再乘 2。括号改变运算顺序，也改变了意义。买东西时，单价乘数量就是总价。板书：3乘以a加2乘以b等于a的3倍正一乘以b的2倍":"audio/x/23510acd0002.mp3","峰玮，换一个条件。代数式 3乘以a加2乘以b 的意义是左括号， ，右括号A. a 的 3 倍与 b 的 2 倍的和 B. a 的 2 倍与 b 的 3 倍的和 C. a 与 b 的和的 5 倍":"audio/x/273db536ea67.mp3","峰玮，再来一道优秀题。甲有 a 元，乙比甲的 2 倍多 3 元。代数式 2乘以a加3 表示左括号， ，右括号A. 乙的钱数 B. 甲乙两人的钱数":"audio/x/0fd82a516625.mp3","答对了。3乘以a 是 a 的 3 倍，2乘以b 是 b 的 2 倍，相加就是它们的和，选 A。":"audio/x/d85e1292e3c0.mp3","答对了。乙比甲的 2 倍多 3 元，就是 2乘以a加3，所以它表示乙的钱数，选 A。":"audio/x/dbab6b285605.mp3","峰玮，先别急着算。已知 x乘以y等于20，则 x 与 y 成（ ）比例关系。":"audio/x/8ee3e5117859.mp3","两个量的积一定，它们成反比例；只看“一个变大另一个变小”不算。":"audio/x/5d33849c9baa.mp3","两个量的积始终等于同一个数，就成反比例。x乘以y等于12，x 从 1 变到 4，y 从 12 变到 3，积一直 12。两个量的比值始终不变，是正比例。y等于3乘以x 时，y 除以 x 恒为 3。周长 12 的长方形，长加宽的和固定为 6。板书：x乘以y等于k乘以左括号，k不等于0，右括号⇒反比例":"audio/x/05f95af0c475.mp3","峰玮，换一个条件。下表给出了 x 与 y 的对应值：x 为 1、2、4、5 时，y 为 20、10、5、4。y 与 x 成什么比例关系？":"audio/x/385e03cfa9e7.mp3","峰玮，再来一道优秀题。一个长方体的体积是 60立方厘米，底面积 S 与高 h 满足 S乘以h等于60。S 与 h 成反比例吗？":"audio/x/6de0adbc9c67.mp3","答对了。逐列相乘：1乘以20等于2乘以10等于4乘以5等于5乘以4等于20，积一定，成反比例。":"audio/x/c3d224f265f9.mp3","答对了。底面积与高的积恒为 60，积一定，所以 S 与 h 成反比例。":"audio/x/1bf3249347f4.mp3","峰玮，先别急着算。当 x等于3 时，代数式 2乘以x加1 的值是（ ）。":"audio/x/eb911983fefb.mp3","把字母换成给定的数，按运算顺序算出结果；负数代入要加括号。":"audio/x/3dc82823b855.mp3","把字母换成给定的数，原来的式子就变成了数的算式。例如 x等于2 时，3乘以x减去1 就是 3乘以2减去1。负数代入时，要连同负号一起加括号。a等于负2 时，a的平方等于左括号，负2，右括号乘以左括号，负2，右括号等于4。先算乘方、乘法，再算加减。板书：2乘以x加1等于7乘以左括号，x等于3，右括号":"audio/x/ece19f980639.mp3","峰玮，换一个条件。当 a等于负2，b等于3 时，代数式 a的平方减去2乘以a乘以b 的值是（ ）。":"audio/x/9f51dce435b7.mp3","峰玮，再来一道优秀题。已知当 x等于2 时，代数式 3乘以x加a 的值为 5，求 a 的值。":"audio/x/8e90e8d85b4b.mp3","答对了。a的平方等于以负2为底数，指数为2的幂等于4，2乘以a乘以b等于2乘以左括号，负2，右括号乘以3等于负12，所以 a的平方减去2乘以a乘以b等于4减去左括号，负12，右括号等于16。":"audio/x/e424a3b614a6.mp3","答对了。代入 x等于2：3乘以2加a等于5，即 6加a等于5，所以 a等于负1。":"audio/x/f7b3748806b6.mp3","峰玮，先别急着算。三角形的底 a等于6，高 h等于4，用公式 S等于½a乘以h 求面积，结果是（ ）。":"audio/x/19627c929e9f.mp3","把数值代进面积、体积等公式里计算，结果按题目要求保留 圆周率 或单位。":"audio/x/a10e81bf0b36.mp3","三角形面积公式是 S等于½a乘以h。底 a等于4，高 h等于5，代入得 ½乘以4乘以5。圆环面积公式是 S等于圆周率乘以左括号，R的平方减去r的平方，右括号。外半径 R等于5，内半径 r等于3，代入得 圆周率乘以左括号，25减去9，右括号。圆柱体积公式是 V等于圆周率乘以r的平方乘以h。板书：S等于圆周率乘以左括号，R的平方减去r的平方，右括号":"audio/x/f530e5c697f6.mp3","峰玮，换一个条件。圆环的外半径 R等于5，内半径 r等于3，用公式 S等于圆周率乘以左括号，R的平方减去r的平方，右括号 求面积，结果是（ ）（保留 圆周率，右括号。":"audio/x/280a01eabc19.mp3","峰玮，再来一道优秀题。一根空心钢管，外半径 R等于3厘米，内半径 r等于1厘米，长 a等于10厘米，用公式 V等于圆周率乘以左括号，R的平方减去r的平方，右括号乘以a 求体积，结果是左括号， ，右括号cm的立方左括号，保留 圆周率，右括号。":"audio/x/4c7ec6b4a3e8.mp3","答对了。S等于圆周率乘以左括号，5的平方减去3的平方，右括号等于圆周率乘以左括号，25减去9，右括号等于16乘以圆周率。":"audio/x/201060929db0.mp3","答对了。V等于圆周率左括号，3的平方减去1的平方，右括号乘以10等于圆周率乘以8乘以10等于80圆周率左括号，立方厘米）。":"audio/x/0e523dcfab6f.mp3","峰玮，先别急着算。按规律摆三角形，用火柴根数依次是 3、5、7、…，第 n 个图形用（ ）根火柴。":"audio/x/099d63fc3306.mp3","从具体图形或数列中看“每次加几”，用含 n 的代数式表示第 n 个的量。":"audio/x/9225e799b524.mp3","搭 1 个三角形用 3 根火柴，2 个用 5 根，3 个用 7 根。每多搭 1 个就多 2 根，所以是 2乘以n 再多 1。把 n等于10 代入 2乘以n加1。2乘以10加1等于21。偶数依次是 2, 4, 6, …，第 n 个偶数是 2乘以n。板书：2乘以n加1":"audio/x/89e5c5790e60.mp3","峰玮，换一个条件。第 n 个偶数是 2乘以n，那么第 10 个偶数是（ ）。":"audio/x/e2128b4e7f81.mp3","峰玮，再来一道优秀题。正方形点阵的格点数满足 1加3加5加…正一乘以左括号，2乘以n减去1，右括号等于n的平方。当 n等于12 时，和是（ ）。":"audio/x/df205ac4ed51.mp3","答对了。把 n等于10 代入 2乘以n：2乘以10等于20。":"audio/x/1eaa98a70fc9.mp3","答对了。代入 n等于12：12的平方等于144。":"audio/x/f181b42b87eb.mp3","答对了。接着，我们看看为什么。":"audio/x/4210b694d9f2.mp3","再看看题目，别着急。":"audio/x/28ed43c703a6.mp3"};
-  var NORM={};
-  (function(){
-   for(var k in MAP){
-    var n=k.replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
-    if(n&&!NORM[n])NORM[n]=MAP[k];
-   }
-  })();
-  function fuzzy(t){
-   var n=(t||'').replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
-   if(!n)return null;
-   if(NORM[n])return NORM[n];
-   if(n.length>=3){
-    for(var k in NORM){if(k.length>n.length&&k.indexOf(n)===0)return NORM[k]}
-   }
-   return null;
-  }
-  var NativeSS=window.speechSynthesis||null;
-  var NativeUtt=window.SpeechSynthesisUtterance||null;
-
-  /* ---------- utterance ---------- */
-  function LinUtt(text){
-   var self=this;
-   this.text=text==null?'':String(text);
-   this.lang='zh-CN';this.rate=1;this.pitch=1;this.volume=1;this.voice=null;
-   this.onstart=null;this.onend=null;this.onerror=null;this.onpause=null;this.onresume=null;this.onboundary=null;this.onmark=null;
-   this.__ev={};
-   this.addEventListener=function(t,f){if(!f)return;(self.__ev[t]=self.__ev[t]||[]).push(f)};
-   this.removeEventListener=function(t,f){var a=self.__ev[t]||[],i=a.indexOf(f);if(i>=0)a.splice(i,1)};
-   this.dispatchEvent=function(ev){var t=ev&&ev.type,h=self['on'+t];if(typeof h==='function'){try{h.call(self,ev)}catch(e){}}var a=self.__ev[t]||[];for(var i=0;i<a.length;i++){try{a[i].call(self,ev)}catch(e){}}return true};
-  }
-  try{window.SpeechSynthesisUtterance=LinUtt}catch(e){}
-
-  /* ---------- audio element (reused) ---------- */
-  var el=null,active=null,token=0;
-  function audioEl(){if(!el){el=new Audio();el.preload='auto';try{el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','')}catch(e){}}return el}
-  function stopAudio(){token++;if(active){var a=active;active=null;try{a.__linStop=1;a.onended=null;a.onerror=null;a.pause()}catch(e){}}}
-  function log(a,b,c){try{window.__linLog&&window.__linLog(a,b,c)}catch(e){}}
-  function fire(u,t){log('fire:'+t,u.text);try{u.dispatchEvent({type:t,charIndex:0,elapsedTime:0,name:''})}catch(e){}}
-
-  function playFile(file,u,onFail){
-   var a=new Audio(),finished=false,guard=0;
-   active=a;
-   function clearGuard(){if(guard){clearTimeout(guard);guard=0}}
-   function done(ok){
-    if(finished)return;finished=true;clearGuard();
-    if(active===a)active=null;
-    try{a.onended=null;a.onerror=null;a.pause()}catch(e){}
-    log(ok?'audio-end':'audio-fail',u.text);
-    if(ok){fire(u,'end')}else{onFail&&onFail()}
-   }
-   a.onended=function(){done(true)};
-   a.onerror=function(){done(false)};
-   a.preload='auto';
-   try{a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','')}catch(e){}
-   try{a.src=file}catch(e){done(false);return}
-   a.onloadedmetadata=function(){
-    clearGuard();
-    var d=0;try{d=a.duration}catch(e){}
-    guard=setTimeout(function(){done(true)},(isFinite(d)&&d>0)?d*1000+1200:9000);
-   };
-   guard=setTimeout(function(){done(true)},9000);
-   fire(u,'start');
-   var p=null;
-   try{p=a.play()}catch(e){done(false);return}
-   if(p&&p.then){p.catch(function(){if(finished||a.__linStop)return;done(false)})}
-  }
-
-  function playSeq(files,u){
-   fire(u,'start');
-   var i=0,stopped=false;
-   function next(){
-    if(i>=files.length){fire(u,'end');return}
-    var a=new Audio(),f=files[i++],settled=false;
-    active=a;
-    function clearG(){if(a.__g){clearTimeout(a.__g);a.__g=0}}
-    function ok(){if(settled)return;settled=true;clearG();if(active===a)active=null;try{a.onended=null;a.onerror=null;a.pause()}catch(e){}next()}
-    function bad(){if(settled)return;settled=true;clearG();if(active===a)active=null;fire(u,'end')}
-    a.onended=ok;a.onerror=bad;a.preload='auto';
-    try{a.setAttribute('playsinline','');a.src=f}catch(e){bad();return}
-    a.onloadedmetadata=function(){clearG();var d=0;try{d=a.duration}catch(e){}a.__g=setTimeout(ok,(isFinite(d)&&d>0)?d*1000+1200:9000)};
-    a.__g=setTimeout(ok,9000);
-    var p=null;try{p=a.play()}catch(e){bad();return}
-    if(p&&p.then)p.catch(function(){if(a.__linStop||settled)return;bad()});
-   }
-   next();
-  }
-
-  function silent(u){
-   fire(u,'start');
-   var n=(u.text||'').length||1;
-   setTimeout(function(){fire(u,'end')},Math.min(6000,Math.max(350,n*130)));
-  }
-
-  function nativeFallback(u){
-   if(!NativeSS||!NativeUtt){silent(u);return}
-   var started=false,finished=false,nu=null;
-   function fin(){if(finished)return;finished=true;fire(u,'end')}
-   try{
-    nu=new NativeUtt(u.text);
-    nu.lang=u.lang||'zh-CN';nu.rate=u.rate||1;nu.pitch=u.pitch||1;nu.volume=u.volume==null?1:u.volume;
-    if(u.voice){try{nu.voice=u.voice}catch(e){}}
-    nu.onstart=function(){if(finished)return;started=true;fire(u,'start')};
-    nu.onend=function(){fin()};
-    nu.onerror=function(){fin()};
-    NativeSS.speak(nu)
-   }catch(e){silent(u);return}
-   setTimeout(function(){
-    if(!started&&!finished){finished=true;try{NativeSS.cancel()}catch(e){}fire(u,'start');setTimeout(function(){fire(u,'end')},150)}
-   },900);
-  }
-
-  function speak(u){
-   stopAudio();
-   if(!u){return}
-   var file=MAP[u.text];
-   if(!file&&u.text){
-    var parts=(u.text.match(/[^。！？；，、]+[。！？；，、]*/g)||[]).filter(function(x){return x&&x.trim()});
-    if(parts.length>1){
-     var fs=[];
-     for(var i2=0;i2<parts.length;i2++){var f2=MAP[parts[i2]];if(!f2){fs=null;break}fs.push(f2)}
-     if(fs){log('hit-seq',u.text);playSeq(fs,u);return}
-    }
-   }
-   if(!file){file=fuzzy(u.text);if(file)log('hit-fuzzy',u.text)}
-   log(file?'hit':'miss',u.text);
-   if(file){playFile(file,u,function(){nativeFallback(u)});return}
-   nativeFallback(u);
-  }
-
-  var FAKE=[{name:'Xiaoxiao Lin Audio',lang:'zh-CN',localService:false,default:true,voiceURI:'lin-audio'}];
-  var synth={
-   speaking:false,pending:false,paused:false,onvoiceschanged:null,
-   getVoices:function(){return FAKE.slice()},
-   speak:function(u){synth.pending=true;speak(u);synth.pending=false},
-   cancel:function(){stopAudio();if(NativeSS){try{NativeSS.cancel()}catch(e){}}},
-   pause:function(){synth.paused=true;if(active){try{active.pause()}catch(e){}}},
-   resume:function(){synth.paused=false;if(active){try{active.play()}catch(e){}}},
-   addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return true}
-  };
-  var replaced=false;
-  try{Object.defineProperty(window,'speechSynthesis',{value:synth,configurable:true,writable:true})}catch(e){}
-  try{replaced=(window.speechSynthesis===synth)}catch(e){}
-  if(!replaced){try{window.speechSynthesis=synth;replaced=(window.speechSynthesis===synth)}catch(e){}}
-  if(!replaced&&NativeSS){
-   try{
-    NativeSS.speak=function(u){synth.speak(u)};
-    NativeSS.cancel=function(){synth.cancel()};
-    NativeSS.getVoices=function(){return FAKE.slice()};
-    NativeSS.pause=function(){synth.pause()};
-    NativeSS.resume=function(){synth.resume()};
-    replaced=true;
-   }catch(e){}
-  }
-
-  /* ---------- 手势内预热媒体许可（临时元素，不干扰播放元素） ---------- */
-  try{
-   var unlocked=false;
-   function unlock(){
-    if(unlocked)return;unlocked=true;
-    try{var a=new Audio("data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==");a.play&&a.play().then(function(){try{a.pause()}catch(e){}}).catch(function(){})}catch(e){}
-   }
-   document.addEventListener('pointerdown',unlock,true);
-   document.addEventListener('touchstart',unlock,true);
-   document.addEventListener('click',unlock,true);
-  }catch(e){}
- }catch(e){}
-})();
-
-</script>
-<script>
-"use strict";
-/* 声音门控已移除：语音默认开启 */
-const portrait={base:"./portrait.jpg"};
-const L=[["3.1", "代数式的概念与书写", "ch3", "下列式子中，是代数式的有（填序号）：① 3x+1 ② 2+3=5 ③ a ④ x>2 ⑤ 0", "认准什么是代数式；数字与字母相乘的规范写法。", "用运算符号把数与字母连接起来的式子，叫做代数式。单独一个数或一个字母，也是代数式；带等号、大于小于号的不是。0 是一个数，a 是一个字母。单个数字、单个字母，都可以看成代数式。数与字母相乘，乘号省略，数写在字母前面。", "代数式不含等号、不等号", "①③⑤", "①③⑤|①③④|①②⑤", "下列写法中，不符合规范的是（填序号）：① 1·a ② a×b ③ 3÷x ④ 2(a+b)", "①②③", "①②③|①②④|①③④", "数字 1 应省略、乘号应省略、除法应写成分数；④ 的括号符合规范。故 ①②③ 不规范。", "一个两位数，十位数字是 a，个位数字是 b，用代数式表示这个两位数。", "10a+b", "10a+b|ab|a+b", "十位上的 a 表示 a 个十，即 10a；个位 b 表示 b 个一，合起来是 10a+b。", "数字与字母相乘，数字在前，省略×", "69–70", "", "认准什么是代数式；数字与字母相乘的规范写法。", {"kind": "table", "rows": [["式子", "① 3x+1", "② 2+3=5", "③ a", "④ x>2", "⑤ 0"], ["是代数式", "是", "不是", "是", "不是", "是"]], "label": "有等号、不等号的不是代数式"}, {"kind": "table", "rows": [["数位", "十位 a", "个位 b"], ["数值", "10a", "b"]], "label": "两位数的值 = 十位数字×10 + 个位数字"}], ["3.1", "列代数式", "ch3", "温度是 t ℃，下降 3 ℃ 以后，温度是（ ）℃。", "把文字条件逐句翻译成代数式；先抓基准量，注意整体加括号。", "“x 的 3 倍”写作 3x，不写成 x3。“比 x 大 3”就是 x 加 3。“a 与 b 的和”这是一个整体。整体再乘 2，必须加括号：2(a+b)。先找基准量 a，再看是它的几倍、多几还是少几。", "8+2.4(x−3)", "t−3", "t−3|3−t|t+3", "甲数是 x，乙数比甲数的 2 倍少 3，乙数是（ ）。", "2x−3", "2x−3|x−3|2x+3", "甲数的 2 倍是 2x，再少 3，写作 2x−3。", "某市出租车起步价 8 元（3 千米及以内），超过 3 千米的部分每千米 2.4 元。行驶 x 千米（x>3）应付车费（ ）元。", "8+2.4(x−3)", "8+2.4(x−3)|8+2.4x|2.4x", "前 3 千米付 8 元，超出 (x−3) 千米，每千米 2.4 元，共 8+2.4(x−3) 元。", "逐句翻译，抓基准量，整体加括号", "71–73", "", "把文字条件逐句翻译成代数式；先抓基准量，注意整体加括号。", {"kind": "table", "rows": [["原来的温度", "t"], ["下降后", "t−3"]], "label": "下降就是减去"}, {"kind": "table", "rows": [["里程", "前 3 千米", "超出 x−3 千米"], ["车费", "8 元", "2.4(x−3) 元"]], "label": "分段计费：把两段加起来"}], ["3.1", "代数式的意义", "ch3", "代数式 3x−1 的意义是（ ）A. x 的 3 倍与 1 的差 B. x 与 1 的差的 3 倍", "说出一个代数式表示的数量关系，也能给代数式配上实际情境。", "2a 表示 a 的 2 倍。后面 +3，就是再加上 3。2(a+3) 先算括号里 a+3，再乘 2。括号改变运算顺序，也改变了意义。买东西时，单价乘数量就是总价。", "3a+2b=a的3倍+b的2倍", "A", "A|x与1的差的3倍|x的3倍与1的和", "代数式 3a+2b 的意义是（ ）A. a 的 3 倍与 b 的 2 倍的和 B. a 的 2 倍与 b 的 3 倍的和 C. a 与 b 的和的 5 倍", "A", "A|a的2倍与b的3倍的和|a与b的和的5倍", "3a 是 a 的 3 倍，2b 是 b 的 2 倍，相加就是它们的和，选 A。", "甲有 a 元，乙比甲的 2 倍多 3 元。代数式 2a+3 表示（ ）A. 乙的钱数 B. 甲乙两人的钱数", "A", "A|甲乙两人的钱数|乙比甲多的钱数", "乙比甲的 2 倍多 3 元，就是 2a+3，所以它表示乙的钱数，选 A。", "按运算顺序读；可配实际情境", "71", "", "说出一个代数式表示的数量关系，也能给代数式配上实际情境。", {"kind": "table", "rows": [["式子", "3x−1"], ["意义", "x 的 3 倍与 1 的差"]], "label": "按运算顺序读式子"}, {"kind": "table", "rows": [["甲", "a 元"], ["乙", "2a+3 元"]], "label": "先定基准量，再列式"}], ["3.1", "反比例关系", "ch3", "已知 xy=20，则 x 与 y 成（ ）比例关系。", "两个量的积一定，它们成反比例；只看“一个变大另一个变小”不算。", "两个量的积始终等于同一个数，就成反比例。xy=12，x 从 1 变到 4，y 从 12 变到 3，积一直 12。两个量的比值始终不变，是正比例。y=3x 时，y 除以 x 恒为 3。周长 12 的长方形，长加宽的和固定为 6。", "xy=k（k≠0）⇒反比例", "反比例", "反比例|正比例|不成比例", "下表给出了 x 与 y 的对应值：x 为 1、2、4、5 时，y 为 20、10、5、4。y 与 x 成什么比例关系？", "反比例", "反比例|正比例|不成比例", "逐列相乘：1×20=2×10=4×5=5×4=20，积一定，成反比例。", "一个长方体的体积是 60 cm³，底面积 S 与高 h 满足 Sh=60。S 与 h 成反比例吗？", "成", "成|不成|成正比例", "底面积与高的积恒为 60，积一定，所以 S 与 h 成反比例。", "乘积一定，则成反比例", "73–75", "", "两个量的积一定，它们成反比例；只看“一个变大另一个变小”不算。", {"kind": "ratioRay", "rows": [["x", "1", "2", "4", "5"], ["y", "20", "10", "5", "4"], ["xy", "20", "20", "20", "20"]]}, {"kind": "ratioRay", "rows": [["h", "1", "2", "3", "4"], ["S", "60", "30", "20", "15"], ["Sh", "60", "60", "60", "60"]]}], ["3.2", "代数式的值", "ch3", "当 x=3 时，代数式 2x+1 的值是（ ）。", "把字母换成给定的数，按运算顺序算出结果；负数代入要加括号。", "把字母换成给定的数，原来的式子就变成了数的算式。例如 x=2 时，3x−1 就是 3×2−1。负数代入时，要连同负号一起加括号。a=−2 时，a²=(−2)×(−2)=4。先算乘方、乘法，再算加减。", "2x+1=7（x=3）", "7", "7|6|8", "当 a=−2，b=3 时，代数式 a²−2ab 的值是（ ）。", "16", "16|8|-8", "a²=(−2)²=4，2ab=2×(−2)×3=−12，所以 a²−2ab=4−(−12)=16。", "已知当 x=2 时，代数式 3x+a 的值为 5，求 a 的值。", "−1", "−1|1|11", "代入 x=2：3×2+a=5，即 6+a=5，所以 a=−1。", "先代入，再按运算顺序计算；负数加括号", "79–80", "", "把字母换成给定的数，按运算顺序算出结果；负数代入要加括号。", {"kind": "table", "rows": [["x", "3"], ["2x+1", "2×3+1=7"]], "label": "代入后按顺序计算"}, {"kind": "table", "rows": [["代入 x=2", "3×2+a=5"], ["6+a=5", "a=−1"]], "label": "先把已知代入，再解出字母"}], ["3.2", "用公式求值", "ch3", "三角形的底 a=6，高 h=4，用公式 S=½ah 求面积，结果是（ ）。", "把数值代进面积、体积等公式里计算，结果按题目要求保留 π 或单位。", "三角形面积公式是 S=½ah。底 a=4，高 h=5，代入得 ½×4×5。圆环面积公式是 S=π(R²−r²)。外半径 R=5，内半径 r=3，代入得 π(25−9)。圆柱体积公式是 V=πr²h。", "S=π(R²−r²)", "12", "12|24|48", "圆环的外半径 R=5，内半径 r=3，用公式 S=π(R²−r²) 求面积，结果是（ ）（保留 π）。", "16π", "16π|4π|34π", "S=π(5²−3²)=π(25−9)=16π。", "一根空心钢管，外半径 R=3 cm，内半径 r=1 cm，长 a=10 cm，用公式 V=π(R²−r²)a 求体积，结果是（ ）cm³（保留 π）。", "80π", "80π|40π|8π", "V=π(3²−1²)×10=π×8×10=80π（cm³）。", "代入公式计算，按需保留π或单位", "80–82", "", "把数值代进面积、体积等公式里计算，结果按题目要求保留 π 或单位。", {"kind": "table", "rows": [["公式", "S=½ah"], ["代入", "½×6×4=12"]], "label": "别忘记乘二分之一"}, {"kind": "table", "rows": [["公式", "V=π(R²−r²)a"], ["代入", "π(9−1)×10=80π"]], "label": "底面积乘长"}], ["3.2", "用代数式表示规律", "ch3", "按规律摆三角形，用火柴根数依次是 3、5、7、…，第 n 个图形用（ ）根火柴。", "从具体图形或数列中看“每次加几”，用含 n 的代数式表示第 n 个的量。", "搭 1 个三角形用 3 根火柴，2 个用 5 根，3 个用 7 根。每多搭 1 个就多 2 根，所以是 2n 再多 1。把 n=10 代入 2n+1。2×10+1=21。偶数依次是 2, 4, 6, …，第 n 个偶数是 2n。", "2n+1", "2n+1", "2n+1|2n|2n+3", "第 n 个偶数是 2n，那么第 10 个偶数是（ ）。", "20", "20|10|12", "把 n=10 代入 2n：2×10=20。", "正方形点阵的格点数满足 1+3+5+…+(2n−1)=n²。当 n=12 时，和是（ ）。", "144", "144|23|24", "代入 n=12：12²=144。", "看每次加几，用含n式子表示第n个", "83", "", "从具体图形或数列中看“每次加几”，用含 n 的代数式表示第 n 个的量。", {"kind": "table", "rows": [["n", "1", "2", "3", "n"], ["根数", "3", "5", "7", "2n+1"]], "label": "每次加 2"}, {"kind": "table", "rows": [["n", "1", "2", "3", "12"], ["和", "1", "4", "9", "144"]], "label": "奇数之和 = n²"}]];
-const initial=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const gold='#986023',blue='#397ca2',green='#287b65',red='#b44958',ink='#303832',dim='#626b64';
-function text(x,y,s,c=ink,z=15){return '<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+z+'" font-weight="700">'+esc(s)+'</text>'}
-function rect(x,y,w,h,c='#e1e7e0',r=8){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+r+'" fill="'+c+'"/>'}
-function line(x,y,X,Y,c=dim,w=2){return '<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}
-function tile(x,y,w,s,c='#dbe5e8'){return rect(x,y,w,38,c)+text(x+w/2,y+24,s,ink,14)}
-function circle(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
-
-
-const ART=(function(){
-function stick(x,y,c,dir,phase,label,active=true){
- const a=active?Math.sin(phase):0,b=active?Math.cos(phase):0;
- const bounce=active?-Math.abs(b)*2.3:0;
- const coat=c==='#ff6857'?'#f3a659':'#83d0e7',light=c==='#ff6857'?'#ffe2b5':'#d7f3ff',dark=c==='#ff6857'?'#a75b38':'#427c9b';
- const foot=(xx,yy,i)=>{const q=active?Math.sin(phase+i*Math.PI):0,lift=active?Math.max(0,Math.cos(phase+i*Math.PI))*5:0;return `<path d="M${xx} ${yy} Q${xx+q*4} -10 ${xx+q*7} ${-2-lift}" stroke="${coat}" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="${xx+q*7+1}" cy="${-2-lift}" rx="4.7" ry="2.8" fill="${light}"/>`};
- return `<g transform="translate(${x},${y})" class="mathCat"><ellipse cx="0" cy="2" rx="17" ry="3" fill="${c}" opacity=".2"/><g transform="scale(${dir},1)" ><path d="M-12 -23 Q-29 ${-27+a*5} -26 ${-43+a*4} Q-24 ${-51+a*4} -17 ${-49+a*3}" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-12 -23 Q-29 ${-27+a*5} -26 ${-43+a*4} Q-24 ${-51+a*4} -17 ${-49+a*3}" stroke="${coat}" stroke-width="4.5" fill="none" stroke-linecap="round"/>${foot(-9,-18,0)}${foot(9,-18,1)}<g transform="translate(0,${bounce})"><ellipse cx="-3" cy="-26" rx="16" ry="15" fill="${coat}" stroke="${dark}" stroke-width="1.2"/><ellipse cx="4" cy="-25" rx="8" ry="11" fill="${light}" opacity=".92"/><path d="M-12 -36 l4 7 M-4 -39 l3 8" stroke="${dark}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><g transform="translate(8,-43)"><path d="M-13 -4 L-14 -20 Q-13 -22 -10 -19 L-3 -13 M5 -13 L13 -21 Q16 -22 16 -18 L16 -3" fill="${coat}" stroke="${dark}" stroke-width="1.2" stroke-linejoin="round"/><path d="M-11 -15 L-10 -7 L-5 -11 M9 -12 L13 -16 L13 -6" fill="#e9a5ac"/><ellipse cx="0" cy="0" rx="16" ry="14" fill="${coat}" stroke="${dark}" stroke-width="1.2"/><path d="M-4 -12 l1 5 M2 -13 l0 5 M8 -11 l-2 4" stroke="${dark}" stroke-width="1.7" stroke-linecap="round" opacity=".7"/><ellipse cx="-6" cy="3" rx="6" ry="5" fill="${light}"/><ellipse cx="5" cy="3" rx="6" ry="5" fill="${light}"/><ellipse cx="-6" cy="-3" rx="2.3" ry="3.2" fill="#222c35"/><ellipse cx="6" cy="-3" rx="2.3" ry="3.2" fill="#222c35"/><circle cx="-5.3" cy="-4" r=".9" fill="white"/><circle cx="6.7" cy="-4" r=".9" fill="white"/><path d="M-2 1 Q0 -1 2 1 L0 3Z" fill="#ce7480"/><path d="M0 3 Q-2 6 -5 4 M0 3 Q2 6 5 4" stroke="#68464b" stroke-width=".8" fill="none"/><path d="M-10 3 l-8 -2 M-10 6 l-7 2 M10 3 l8 -2 M10 6 l7 2" stroke="${light}" stroke-width=".9" stroke-linecap="round"/></g><path d="M-1 -36 Q5 -33 12 -36" stroke="${c}" stroke-width="3" fill="none"/><circle cx="9" cy="-33" r="2.6" fill="#f6cb75"/></g>${foot(-13,-16,1)}${foot(12,-16,0)}</g>${text(0,-76,label,c,14)}<circle cx="0" cy="0" r="2" fill="${c}"/></g>`;
-}
-
-const D=[{"title":"代数式的概念与书写","sec":"3.1","pages":"69–70","problem":"认准什么是代数式；数字与字母相乘的规范写法。","routes":[{"name":"认式子","steps":[{"a":"用运算符号把数与字母连接起来的式子，叫做代数式。","b":"单独一个数或一个字母，也是代数式；带等号、大于小于号的不是。","q":"2+3=5 是代数式吗？","ans":["不是","否"],"v":{"kind":"table","rows":[["式子","3x+1","2+3=5"],["是代数式吗","是","不是"]],"label":"带等号的不是代数式"}},{"a":"0 是一个数，a 是一个字母。","b":"单个数字、单个字母，都可以看成代数式。","q":"0 是代数式吗？","ans":["是","是代数式"],"v":{"kind":"table","rows":[["式子","a","0","x>2"],["是代数式吗","是","是","不是"]],"label":"单个字母或数也是代数式"}}]},{"name":"规范写","steps":[{"a":"数与字母相乘，乘号省略，数写在字母前面。","b":"数字 1 与字母相乘，1 省略不写。","q":"1×a 简写成什么？","ans":["a"],"v":{"kind":"table","rows":[["原式","1×a","a×b"],["规范写法","a","ab"]],"label":"乘号省略，数在前"}},{"a":"除法写成除以一个数的分数形式。","b":"和或差作为一个整体去乘，要加括号。","q":"3÷(x−1) 按规范应写成分数形式，分母是 x−1，分子是几？","ans":["3","三"],"v":{"kind":"table","rows":[["原式","3÷(x−1)","(a+b)×2"],["规范写法","3/(x−1)","2(a+b)"]],"label":"除法写成分数，整体要加括号"}}]}],"practice":[{"level":"基础","q":"【基础】下列式子中，是代数式的有（填序号）：① 3x+1 ② 2+3=5 ③ a ④ x>2 ⑤ 0","ans":["①③⑤","1 3 5","①③⑤"],"why":"代数式不含等号、不等号；单独一个数或字母也是代数式，所以 ①③⑤ 是。","v":{"kind":"table","rows":[["式子","① 3x+1","② 2+3=5","③ a","④ x>2","⑤ 0"],["是代数式","是","不是","是","不是","是"]],"label":"有等号、不等号的不是代数式"}},{"level":"中级","q":"【中级】下列写法中，不符合规范的是（填序号）：① 1·a ② a×b ③ 3÷x ④ 2(a+b)","ans":["①②③","1 2 3","①、②、③","①②③"],"why":"数字 1 应省略、乘号应省略、除法应写成分数；④ 的括号符合规范。故 ①②③ 不规范。","v":{"kind":"table","rows":[["原式","1·a","a×b","3÷x","2(a+b)"],["规范写法","a","ab","3/x","2(a+b)"]],"label":"乘号省略，除法写成分数"}},{"level":"优秀","q":"【优秀】一个两位数，十位数字是 a，个位数字是 b，用代数式表示这个两位数。","ans":["10a+b","10a + b"],"why":"十位上的 a 表示 a 个十，即 10a；个位 b 表示 b 个一，合起来是 10a+b。","v":{"kind":"table","rows":[["数位","十位 a","个位 b"],["数值","10a","b"]],"label":"两位数的值 = 十位数字×10 + 个位数字"}}]},{"title":"列代数式","sec":"3.1","pages":"71–73","problem":"把文字条件逐句翻译成代数式；先抓基准量，注意整体加括号。","routes":[{"name":"逐句翻译","steps":[{"a":"“x 的 3 倍”写作 3x，不写成 x3。","b":"“比 x 大 3”就是 x 加 3。","q":"“x 的 3 倍减去 2”的代数式是什么？","ans":["3x−2","3x-2"],"v":{"kind":"table","rows":[["文字","x 的 3 倍","比 x 大 3"],["代数式","3x","x+3"]],"label":"倍数写在前面，和差写在后面"}},{"a":"“a 与 b 的和”这是一个整体。","b":"整体再乘 2，必须加括号：2(a+b)。","q":"“a 与 b 的和的 2 倍”的代数式是什么？","ans":["2(a+b)","2（a+b）"],"v":{"kind":"table","rows":[["文字","a 与 b 的和的 2 倍"],["代数式","2(a+b)"]],"label":"和作为一个整体，要加括号"}}]},{"name":"抓基准量","steps":[{"a":"先找基准量 a，再看是它的几倍、多几还是少几。","b":"“比 a 的 2 倍少 3”写作 2a−3。","q":"“比 a 的 2 倍少 3”的代数式是什么？","ans":["2a−3","2a-3"],"v":{"kind":"table","rows":[["文字","a 的 2 倍","比 a 的 2 倍少 3"],["代数式","2a","2a−3"]],"label":"先乘倍，再加减"}},{"a":"单价乘数量等于总价。","b":"几样东西的总价，就分别列式再相加。","q":"每支笔 x 元，买 3 支共多少元？","ans":["3x","3x元"],"v":{"kind":"table","rows":[["物品","笔 x 元/支 × 3 支"],["总价","3x"]],"label":"单价 × 数量 = 总价"}}]}],"practice":[{"level":"基础","q":"【基础】温度是 t ℃，下降 3 ℃ 以后，温度是（　）℃。","ans":["t−3","t-3"],"why":"下降就是减，下降 3 ℃ 就是 t 减 3，写作 t−3。","v":{"kind":"table","rows":[["原来的温度","t"],["下降后","t−3"]],"label":"下降就是减去"}},{"level":"中级","q":"【中级】甲数是 x，乙数比甲数的 2 倍少 3，乙数是（　）。","ans":["2x−3","2x-3"],"why":"甲数的 2 倍是 2x，再少 3，写作 2x−3。","v":{"kind":"table","rows":[["甲数","x"],["乙数","2x−3"]],"label":"先乘倍，再减"}},{"level":"优秀","q":"【优秀】某市出租车起步价 8 元（3 千米及以内），超过 3 千米的部分每千米 2.4 元。行驶 x 千米（x>3）应付车费（　）元。","ans":["8+2.4(x−3)","8+2.4(x-3)","2.4(x−3)+8","2.4(x-3)+8"],"why":"前 3 千米付 8 元，超出 (x−3) 千米，每千米 2.4 元，共 8+2.4(x−3) 元。","v":{"kind":"table","rows":[["里程","前 3 千米","超出 x−3 千米"],["车费","8 元","2.4(x−3) 元"]],"label":"分段计费：把两段加起来"}}]},{"title":"代数式的意义","sec":"3.1","pages":"71","problem":"说出一个代数式表示的数量关系，也能给代数式配上实际情境。","routes":[{"name":"读式子","steps":[{"a":"2a 表示 a 的 2 倍。","b":"后面 +3，就是再加上 3。","q":"代数式 2a+3 表示：A. a 的 2 倍与 3 的和　B. a 与 3 的和的 2 倍","ans":["A","a"],"v":{"kind":"table","rows":[["式子","2a","2a+3"],["意义","a 的 2 倍","a 的 2 倍与 3 的和"]],"label":"先读乘法，再读加减"}},{"a":"2(a+3) 先算括号里 a+3，再乘 2。","b":"括号改变运算顺序，也改变了意义。","q":"代数式 2(a+3) 表示：A. a 的 2 倍与 3 的和　B. a 与 3 的和的 2 倍","ans":["B","b"],"v":{"kind":"table","rows":[["式子","2a+3","2(a+3)"],["意义","a 的 2 倍再加 3","a 与 3 的和的 2 倍"]],"label":"括号决定先算什么"}}]},{"name":"配情境","steps":[{"a":"买东西时，单价乘数量就是总价。","b":"每支笔 x 元，5 支就是 5x 元。","q":"5x 可以表示：A. 5 支每支 x 元的笔的总价　B. 每支 5 元买 x 支的总价","ans":["A","a"],"v":{"kind":"table","rows":[["情境","单价 x 元，买 5 支"],["数量关系","5x"]],"label":"单价 × 数量 = 总价"}},{"a":"“一半”就是乘二分之一，“一半”也可以写成除以 2。","b":"a 与 b 的积的一半写作 ab÷2。","q":"a、b 两个数的积的一半：A. (a+b)÷2　B. ab÷2","ans":["B","b"],"v":{"kind":"table","rows":[["文字","a 与 b 的积的一半"],["代数式","ab÷2"]],"label":"先求积，再取一半"}}]}],"practice":[{"level":"基础","q":"【基础】代数式 3x−1 的意义是（　）A. x 的 3 倍与 1 的差　B. x 与 1 的差的 3 倍","ans":["A","a"],"why":"3x 是 x 的 3 倍，再减 1，即 x 的 3 倍与 1 的差，选 A。","v":{"kind":"table","rows":[["式子","3x−1"],["意义","x 的 3 倍与 1 的差"]],"label":"按运算顺序读式子"}},{"level":"中级","q":"【中级】代数式 3a+2b 的意义是（　）A. a 的 3 倍与 b 的 2 倍的和　B. a 的 2 倍与 b 的 3 倍的和　C. a 与 b 的和的 5 倍","ans":["A","a"],"why":"3a 是 a 的 3 倍，2b 是 b 的 2 倍，相加就是它们的和，选 A。","v":{"kind":"table","rows":[["式子","3a","2b","3a+2b"],["意义","a 的 3 倍","b 的 2 倍","两式的和"]],"label":"逐项读，再读运算"}},{"level":"优秀","q":"【优秀】甲有 a 元，乙比甲的 2 倍多 3 元。代数式 2a+3 表示（　）A. 乙的钱数　B. 甲乙两人的钱数","ans":["A","a"],"why":"乙比甲的 2 倍多 3 元，就是 2a+3，所以它表示乙的钱数，选 A。","v":{"kind":"table","rows":[["甲","a 元"],["乙","2a+3 元"]],"label":"先定基准量，再列式"}}]},{"title":"反比例关系","sec":"3.1","pages":"73–75","problem":"两个量的积一定，它们成反比例；只看“一个变大另一个变小”不算。","routes":[{"name":"看积定","steps":[{"a":"两个量的积始终等于同一个数，就成反比例。","b":"xy=12，x 从 1 变到 4，y 从 12 变到 3，积一直 12。","q":"xy=12 时，x 与 y 成什么比例关系？","ans":["反比例","成反比例"],"v":{"kind":"ratioRay","rows":[["x","1","2","3","4"],["y","12","6","4","3"],["xy","12","12","12","12"]]}},{"a":"两个量的比值始终不变，是正比例。","b":"y=3x 时，y 除以 x 恒为 3。","q":"y=3x 中 y 与 x 成什么比例关系？","ans":["正比例","成正比例"],"v":{"kind":"ratioRay","rows":[["x","1","2","3"],["y","3","6","9"],["y÷x","3","3","3"]]}}]},{"name":"辨真假","steps":[{"a":"周长 12 的长方形，长加宽的和固定为 6。","b":"长 1、2、3 对应宽 5、4、3，长乘宽是 5、8、9，积不固定。","q":"周长固定的长方形，长与宽成反比例吗？","ans":["不成","否","不是","不成反比例"],"v":{"kind":"rects","pairs":[[1,5],[2,4],[3,3]],"label":"长宽和固定，面积不固定"}},{"a":"面积 12 的长方形，长乘宽恒为 12。","b":"1×12、2×6、3×4，积都是 12。","q":"面积固定的长方形，长与宽成反比例吗？","ans":["成","是","成反比例"],"v":{"kind":"rects","pairs":[[1,12],[2,6],[3,4]],"label":"面积恒为 12"}}]}],"practice":[{"level":"基础","q":"【基础】已知 xy=20，则 x 与 y 成（　）比例关系。","ans":["反比例","反","成反比例"],"why":"x 与 y 的积是定值 20，所以成反比例。","v":{"kind":"ratioRay","rows":[["x","1","2","4","5"],["y","20","10","5","4"],["xy","20","20","20","20"]]}},{"level":"中级","q":"【中级】下表给出了 x 与 y 的对应值：x 为 1、2、4、5 时，y 为 20、10、5、4。y 与 x 成什么比例关系？","ans":["反比例","成反比例"],"why":"逐列相乘：1×20=2×10=4×5=5×4=20，积一定，成反比例。","v":{"kind":"ratioRay","rows":[["x","1","2","4","5"],["y","20","10","5","4"],["xy","20","20","20","20"]]}},{"level":"优秀","q":"【优秀】一个长方体的体积是 60 cm³，底面积 S 与高 h 满足 Sh=60。S 与 h 成反比例吗？","ans":["成","是","成反比例"],"why":"底面积与高的积恒为 60，积一定，所以 S 与 h 成反比例。","v":{"kind":"ratioRay","rows":[["h","1","2","3","4"],["S","60","30","20","15"],["Sh","60","60","60","60"]]}}]},{"title":"代数式的值","sec":"3.2","pages":"79–80","problem":"把字母换成给定的数，按运算顺序算出结果；负数代入要加括号。","routes":[{"name":"代入求值","steps":[{"a":"把字母换成给定的数，原来的式子就变成了数的算式。","b":"例如 x=2 时，3x−1 就是 3×2−1。","q":"当 x=2 时，3x−1 的值是多少？","ans":["5"],"v":{"kind":"table","rows":[["x","2"],["3x−1","3×2−1=5"]],"label":"把字母换成数"}},{"a":"负数代入时，要连同负号一起加括号。","b":"a=−2 时，a²=(−2)×(−2)=4。","q":"当 a=−2 时，a² 的值是多少？","ans":["4"],"v":{"kind":"table","rows":[["a","−2"],["a²","(−2)²=4"]],"label":"负数代入要加括号"}}]},{"name":"按顺序算","steps":[{"a":"先算乘方、乘法，再算加减。","b":"a=3，b=−1 时，a+2b=3+2×(−1)。","q":"当 a=3，b=−1 时，a+2b 的值是多少？","ans":["1"],"v":{"kind":"table","rows":[["a、b","a=3, b=−1"],["a+2b","3+2×(−1)=1"]],"label":"先乘后加"}},{"a":"分数代入，先约分再计算更简便。","b":"x=½ 时，4x=4×½=2。","q":"当 x=½ 时，4x 的值是多少？","ans":["2"],"v":{"kind":"table","rows":[["x","½"],["4x","4×½=2"]],"label":"分数代入直接约分"}}]}],"practice":[{"level":"基础","q":"【基础】当 x=3 时，代数式 2x+1 的值是（　）。","ans":["7"],"why":"把 x=3 代入：2×3+1=7。","v":{"kind":"table","rows":[["x","3"],["2x+1","2×3+1=7"]],"label":"代入后按顺序计算"}},{"level":"中级","q":"【中级】当 a=−2，b=3 时，代数式 a²−2ab 的值是（　）。","ans":["16"],"why":"a²=(−2)²=4，2ab=2×(−2)×3=−12，所以 a²−2ab=4−(−12)=16。","v":{"kind":"table","rows":[["a²","(−2)²=4"],["2ab","2×(−2)×3=−12"],["a²−2ab","4+12=16"]],"label":"注意负负得正"}},{"level":"优秀","q":"【优秀】已知当 x=2 时，代数式 3x+a 的值为 5，求 a 的值。","ans":["−1","-1"],"why":"代入 x=2：3×2+a=5，即 6+a=5，所以 a=−1。","v":{"kind":"table","rows":[["代入 x=2","3×2+a=5"],["6+a=5","a=−1"]],"label":"先把已知代入，再解出字母"}}]},{"title":"用公式求值","sec":"3.2","pages":"80–82","problem":"把数值代进面积、体积等公式里计算，结果按题目要求保留 π 或单位。","routes":[{"name":"面积公式","steps":[{"a":"三角形面积公式是 S=½ah。","b":"底 a=4，高 h=5，代入得 ½×4×5。","q":"底 4、高 5 的三角形面积是多少？","ans":["10"],"v":{"kind":"table","rows":[["公式","S=½ah"],["代入","½×4×5=10"]],"label":"底乘高的一半"}},{"a":"圆环面积公式是 S=π(R²−r²)。","b":"外半径 R=5，内半径 r=3，代入得 π(25−9)。","q":"R=5、r=3 的圆环面积是多少（保留 π）？","ans":["16π"],"v":{"kind":"table","rows":[["公式","S=π(R²−r²)"],["代入","π(25−9)=16π"]],"label":"大圆面积减小圆面积"}}]},{"name":"体积公式","steps":[{"a":"圆柱体积公式是 V=πr²h。","b":"半径 r=2，高 h=5，代入得 π×4×5。","q":"r=2、h=5 的圆柱体积是多少（保留 π）？","ans":["20π"],"v":{"kind":"table","rows":[["公式","V=πr²h"],["代入","π×2²×5=20π"]],"label":"底面积乘高"}},{"a":"梯形面积公式是 S=½(a+b)h。","b":"上底 a=2，下底 b=4，高 h=3，代入得 ½×6×3。","q":"a=2、b=4、h=3 的梯形面积是多少？","ans":["9"],"v":{"kind":"table","rows":[["公式","S=½(a+b)h"],["代入","½×(2+4)×3=9"]],"label":"上下底之和乘高的一半"}}]}],"practice":[{"level":"基础","q":"【基础】三角形的底 a=6，高 h=4，用公式 S=½ah 求面积，结果是（　）。","ans":["12"],"why":"S=½×6×4=12。","v":{"kind":"table","rows":[["公式","S=½ah"],["代入","½×6×4=12"]],"label":"别忘记乘二分之一"}},{"level":"中级","q":"【中级】圆环的外半径 R=5，内半径 r=3，用公式 S=π(R²−r²) 求面积，结果是（　）（保留 π）。","ans":["16π"],"why":"S=π(5²−3²)=π(25−9)=16π。","v":{"kind":"table","rows":[["公式","S=π(R²−r²)"],["代入","π(25−9)=16π"]],"label":"先算平方差"}},{"level":"优秀","q":"【优秀】一根空心钢管，外半径 R=3 cm，内半径 r=1 cm，长 a=10 cm，用公式 V=π(R²−r²)a 求体积，结果是（　）cm³（保留 π）。","ans":["80π"],"why":"V=π(3²−1²)×10=π×8×10=80π（cm³）。","v":{"kind":"table","rows":[["公式","V=π(R²−r²)a"],["代入","π(9−1)×10=80π"]],"label":"底面积乘长"}}]},{"title":"用代数式表示规律","sec":"3.2","pages":"83","problem":"从具体图形或数列中看“每次加几”，用含 n 的代数式表示第 n 个的量。","routes":[{"name":"看图形","steps":[{"a":"搭 1 个三角形用 3 根火柴，2 个用 5 根，3 个用 7 根。","b":"每多搭 1 个就多 2 根，所以是 2n 再多 1。","q":"搭 n 个三角形要用多少根火柴？","ans":["2n+1"],"v":{"kind":"table","rows":[["三角形个数","1","2","3"],["火柴根数","3","5","7"]],"label":"每次多 2 根，从 3 起"}},{"a":"把 n=10 代入 2n+1。","b":"2×10+1=21。","q":"n=10 时需要多少根火柴？","ans":["21"],"v":{"kind":"table","rows":[["n","10"],["2n+1","2×10+1=21"]],"label":"代入求值"}}]},{"name":"看差值","steps":[{"a":"偶数依次是 2, 4, 6, …，第 n 个偶数是 2n。","b":"奇数依次是 1, 3, 5, …，第 n 个奇数是 2n−1。","q":"第 5 个奇数是多少？","ans":["9"],"v":{"kind":"table","rows":[["n","1","2","3","4","5"],["2n−1","1","3","5","7","9"]],"label":"奇数 = 2n−1"}},{"a":"三个连续整数，中间一个是 n。","b":"前一个是 n−1，后一个是 n+1，三个相加得 3n。","q":"中间是 n 的三个连续整数的和是多少？","ans":["3n"],"v":{"kind":"table","rows":[["三个连续整数","n−1","n","n+1"],["和","3n"]],"label":"首尾相加正好是中间数的 2 倍"}}]}],"practice":[{"level":"基础","q":"【基础】按规律摆三角形，用火柴根数依次是 3、5、7、…，第 n 个图形用（　）根火柴。","ans":["2n+1"],"why":"每次多 2 根，第 n 个是 2n+1。","v":{"kind":"table","rows":[["n","1","2","3","n"],["根数","3","5","7","2n+1"]],"label":"每次加 2"}},{"level":"中级","q":"【中级】第 n 个偶数是 2n，那么第 10 个偶数是（　）。","ans":["20"],"why":"把 n=10 代入 2n：2×10=20。","v":{"kind":"table","rows":[["n","1","2","3","10"],["2n","2","4","6","20"]],"label":"代入 n 求值"}},{"level":"优秀","q":"【优秀】正方形点阵的格点数满足 1+3+5+…+(2n−1)=n²。当 n=12 时，和是（　）。","ans":["144"],"why":"代入 n=12：12²=144。","v":{"kind":"table","rows":[["n","1","2","3","12"],["和","1","4","9","144"]],"label":"奇数之和 = n²"}}]}];
-const $=id=>document.getElementById(id),root=$('screen'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const bg='#102531',gold='#f0c87e',blue='#8bd5e8',green='#8dcba7',red='#e99b8f',white='#e5eff4',dim='#345364';
-const text=(x,y,v,c=white,z=14,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" font-weight="600" text-anchor="${anchor}">${esc(v)}</text>`;
-const R=(x,y,w,h,c=dim,r=4,stroke='none')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${c}" stroke="${stroke}"/>`;
-const path=(d,c=gold,w=2,fill='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="${fill}"/>`;
-const ln=(x,y,X,Y,c=gold,w=2)=>path(`M${x} ${y}L${X} ${Y}`,c,w);
-const circle=(x,y,r,c=gold,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="${sw}"/>`;
-const el=(x,y,rx,ry,c,stroke='none')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${stroke}"/>`;
-const alpha=(s,p)=>`<g opacity="${Math.max(0,Math.min(1,p))}">${s}</g>`,cl=p=>Math.max(0,Math.min(1,p)),ease=p=>p*p*(3-2*p),mix=(x,y,p)=>x+(y-x)*p;
-const block=(x,y,v,c=dim,w=64,h=36)=>R(x-w/2,y-h/2,w,h,c,6)+text(x,y+5,v,white,String(v).length>8?12:16);
-const arrow=(x,y,X,Y,c=gold,w=2)=>{const a=Math.atan2(Y-y,X-x);return ln(x,y,X,Y,c,w)+path(`M${X-8*Math.cos(a-.5)} ${Y-8*Math.sin(a-.5)}L${X} ${Y}L${X-8*Math.cos(a+.5)} ${Y-8*Math.sin(a+.5)}`,c,w)};
-const cat=(x,y,p,dir=1,c='#ff6857',scale=.64)=>`<g transform="translate(${x},${y}) scale(${scale})">${stick(0,0,c,dir,p*10,'',p>0&&p<1)}</g>`;
-const label=(s,y=226,c=gold,z=13)=>text(180,y,s,c,z);
-const wrap=(s,background=bg)=>`<svg viewBox="0 0 360 240" role="img" aria-label="数学过程演示">${R(0,0,360,240,background,0)}${s}</svg>`;
-function renderArt(v,p=0,reveal=false,practice=false){p=cl(p);let t=ease(p),s='',k=v.kind,add=x=>s+=x;
-// The scene definitions below have explicit mathematical operands. The shared primitives draw geometry; each branch implements its own action.
-if(k==='formula'){
- let a=v.before,b=v.after,ts=q=>String(q).match(/\d+(?:\.\d+)?%?|[A-Za-zπ]+|[²³]|[+−–×÷*/=≈()（）→,，、-]|[^\s\dA-Za-zπ²³+−–×÷*/=≈()（）→,，、-]+/gu)||[String(q)];
- function layout(q){let ar=ts(q),ww=ar.map(z=>Math.max(1,[...z].length)*12+5),sum=ww.reduce((a,b)=>a+b,0),k=Math.min(1,315/sum),x=180-sum*k/2;return ar.map((v,i)=>{let w=ww[i]*k,p={v,x:x+w/2,w};x+=w;return p})}
- let A=layout(a),B=layout(b),used=new Set(),map=B.map(o=>{let j=A.findIndex((a,i)=>!used.has(i)&&a.v===o.v);if(j>=0)used.add(j);return j});
- add(R(10,42,340,48,'#254553',8)+R(10,134,340,52,'#25463d',8));
- A.forEach((o,i)=>{add(text(o.x,71,o.v,used.has(i)?blue:gold,Math.min(21,Math.max(10,o.w/Math.max(1,[...o.v].length)*1.4))))});
- if(!practice||reveal){add(arrow(180,96,180,96+32*t,white,1.5));B.forEach((o,i)=>{let j=map[i],f=cl(t*1.7-i*.05),x=j>=0?mix(A[j].x,o.x,f):o.x,y=j>=0?mix(71,165,f):165;add(alpha(text(x,y,o.v,j>=0?blue:gold,Math.min(21,Math.max(10,o.w/Math.max(1,[...o.v].length)*1.4))),j>=0?cl(f*3):f));});}
- add(cat(34+50*t,209,p));if(v.note)add(label(v.note,226,blue,Math.min(12,Math.max(9,310/(String(v.note).length||1)))));
-}
-else if(k==='grid'){let n=v.n,m=v.m,d=Math.min(28,300/n,150/m),x=(360-n*d)/2,y=32,by=v.by==='col';for(let j=0;j<m;j++)for(let i=0;i<n;i++){let idx=by?i*m+j:j*n+i;add(R(x+i*d,y+j*d,d-2,d-2,idx<Math.ceil(n*m*t)?'#59977f':'#294a59',2))}add(cat(30+Math.min(285,n*d)*t,208,p));add(label(v.label||'单位面积排列'))}
-else if(k==='groups'){let groups=v.groups,tot=groups.reduce((a,x)=>a+x[1],0),idx=0;let cols=Math.min(5,Math.max(1,tot)),w=Math.min(62,300/cols-4);for(let g=0;g<groups.length;g++){let [val,n]=groups[g];for(let j=0;j<n;j++,idx++){let x=30+(idx%cols)*(300/cols)+150/cols,y=55+Math.floor(idx/cols)*47;let f=cl(t*tot-idx);add(alpha(block(x,y,val,g%2?'#88694b':'#447a83',w),.18+.82*f));}}add(cat(25+270*t,208,p));add(label(v.caption||'相同数量分组'))}
-else if(k==='partition'){let n=v.count,w=306/n;add(R(27,44,306,38,'#416576',7)+text(180,69,'总量 '+v.total,white,16));for(let i=0;i<n;i++){let f=cl(t*n-i),x=27+i*w,yy=mix(44,111,f);add(alpha(R(x,yy,w-2,38,i%2?'#87724d':'#4c8b78',2),f));add(alpha(ln(x,109,x,158,gold,1),f));if(w>36)add(alpha(text(x+w/2,136,'一组',white,11),f));}add(label(v.label||'等量分组',211,blue,12));add(label('分组依据：'+v.unit,231,gold,11))}
-else if(k==='bars'){let vals=v.vals,max=Math.max(...vals.map(Math.abs),1),h=Math.min(50,166/vals.length);vals.forEach((a,i)=>{let y=32+i*h;add(text(12,y+13,v.labels[i],white,12,'start'));add(R(112,y+1,195,18,'#2b4352',3)+R(112,y+1,195*Math.abs(a)/max*t,18,i%2?'#678fa7':'#5f9c7b',3));if(!v.hide&&(!practice||reveal))add(alpha(text(348,y+14,a,white,12,'end'),t))});add(label(v.caption||('对齐起点，比较'+(v.unit||'数量')),224,blue,12))}
-else if(k==='fraction'){add(R(70,32,220,142,'#223e4e',8)+text(180,80,v.num,gold,25)+ln(110,99,110+140*t,99,white,3)+text(180,137,v.den,blue,25));if(v.other&&(!practice||reveal))add(alpha(label('= '+v.other,196,green,19),t));add(label(v.caption||'分数线表示除法',224,blue,12))}
-else if(k==='classify'){add(text(92,28,'代数式',green,16)+text(270,28,'不是代数式',red,16));v.left.forEach((x,i)=>add(block(mix(180,92,t),65+i*44,x,'#3c695b',124)));v.right.forEach((x,i)=>add(block(mix(180,270,t),65+i*44,x,'#75555c',124)));add(label(v.caption,224,blue,12))}
-else if(k==='brackets'){let n=v.groups,ww=300/n;for(let i=0;i<n;i++){let x=30+i*ww,f=cl(t*n-i);add(alpha(R(x,49,ww-8,122,'#213d4c',9,gold),.2+.8*f));add(alpha(block(x+(ww-8)/2,85,v.value||'a','#477d8c',ww-18),f));let count=v.inside;for(let j=0;j<count;j++){let d=(ww-18)/Math.max(count,1);add(alpha(R(x+5+j*d,115,d-3,28,'#926b43',3)+text(x+5+(j+.5)*d,134,v.symbol||'1',white,12),f))}}add(label(v.label||'每个括号是一个整体',219,blue,13));add(cat(24+220*t,199,p))}
-else if(k==='flow'){let n=v.items.length,w=300/n;for(let i=0;i<n;i++){let x=30+(i+.5)*w;let f=cl(t*n-i);if(i)add(alpha(arrow(x-w/2-9,102,x-w/2+10,102),f));add(alpha(block(x,102,v.items[i],i%2?'#82694a':'#3b7180',w-10,49),.15+.85*f))}add(cat(25+275*t,197,p));add(label(v.label||'运算顺序',226,blue,12))}
-else if(k==='axis'){let lo=v.lo,hi=v.hi,X=n=>23+(n-lo)*314/(hi-lo),y=153;add(arrow(17,y,344,y,white,1.5));let st=hi-lo>30?10:hi-lo>15?5:1;for(let n=Math.ceil(lo/st)*st;n<=hi;n+=st){add(ln(X(n),y-5,X(n),y+5,blue,1)+text(X(n),y+21,n,v.parity?(n%2?gold:blue):white,10))}let q=mix(v.start,v.end,t);add(circle(X(v.start),y,5,green)+ln(X(v.start),y-19,X(q),y-19,gold,4)+cat(X(q),y,p,v.end>=v.start?1:-1));if(!practice||reveal)add(text(X(q),96,Math.round(q*100)/100,white,15));add(label(v.label||'方向和距离',225,blue,13))}
-else if(k==='percent'){for(let i=0;i<10;i++){let cut=i>=v.keep,dy=cut?45*t:0;add(R(20+i*32,75+dy,28,70,cut?'#855a56':'#4a8a73',3)+text(34+i*32,113+dy,'1份',white,10))}add(label(v.label||'原价分成10份',217,blue,13));add(cat(25+275*t,202,p))}
-else if(k==='travel'){let X=25+305*t;add(R(20,118,320,31,'#395363',5));for(let i=0;i<10;i++)add(ln(25+i*31,134,40+i*31,134,'#c7b786',2));add(R(X-20,100,40,25,'#bd9458',6)+circle(X-12,127,5,'#20313b')+circle(X+12,127,5,'#20313b'));add(text(25,175,'起点',white,12)+text(332,175,'终点',white,12)+text(180,58,v.dist+' km',gold,21)+text(180,86,v.speed+' km/h',blue,16));if(!practice||reveal)add(label(v.label+' · '+(Math.round(v.time*100)/100)+'小时',226,white,12));else add(label(v.label))}
-else if(k==='skewer'){let n=v.n,m=v.m,cols=Math.min(n,8),rows=Math.ceil(n/cols),height=rows===1?125:68;for(let i=0;i<n;i++){let x=28+(i%cols)*(304/Math.max(cols-1,1)),y=35+Math.floor(i/cols)*86;add(ln(x,y,x,y+height+10,'#ba9968',3));for(let j=0;j<m;j++){let f=cl(t*n*m-i*m-j);add(alpha(circle(x,y+8+j*height/Math.max(m-1,1),Math.min(12,height/Math.max(m,1)*.41),'#d7836e'),.15+.85*f))}}add(label(v.label||'每串数量相同',224,blue,12))}
-else if(k==='table'){let rows=v.rows,n=Math.max(...rows.map(r=>r.length)),w=336/n,h=Math.min(45,176/rows.length);rows.forEach((r,j)=>r.forEach((a,i)=>{let x=12+i*w,y=25+j*h;let f=i===0?1:cl(t*(n-1)-(i-1));add(R(x,y,w-2,h-2,j===0?'#395b70':'#263e4b',4)+alpha(text(x+(w-2)/2,y+h/2+5,a,i===0?gold:white,Math.min(14,(w-8)/Math.max(2,String(a).length)*1.5)),.2+.8*f))}));add(label(v.label||'对照同列的数量关系',225,blue,12))}
-else if(k==='tanks'){let A=v.areas,n=A.length,max=Math.max(...A.map(a=>v.volume/a)),slot=326/n;A.forEach((a,i)=>{let x=17+(i+.5)*slot,w=Math.min(slot-8,Math.sqrt(a)*8),h=v.volume/a*145/max,base=187,fluid=h*t;add(R(x-w/2,31,w,156,'#223d49',0,'#7598a8')+R(x-w/2+1,base-fluid,w-2,fluid,'#3fabc7',0)+el(x,base-fluid,w/2-1,3,'#8fd7e3'));add(text(x,207,a+' cm²',white,11));if((!practice||reveal)&&(!v.hide||reveal)&&t>.96)add(text(x,Math.max(23,base-fluid-8),v.volume/a+' cm',blue,11));if(i===v.highlight)add(path(`M${x-w/2-3} 29h${w+6}v160h-${w+6}Z`,gold,1.5))});add(label('每个容器的水体积 '+v.volume+' cm³',232,gold,12))}
-else if(k==='rects'){let pairs=v.pairs,slot=340/pairs.length;let d=Math.min(94/Math.max(...pairs.flat()),24);pairs.forEach(([a,b],i)=>{let x=10+slot*(i+.5),w=a*d,h=b*d;add(R(x-w/2,110-h/2,w,h,'#4d8c71',1)+path(`M${x-w/2} ${110+h/2}h${w}`,gold,2));add(text(x,185,a+' × '+b,white,14));if(!practice||reveal)add(alpha(text(x,205,'面积 '+a*b,blue,12),cl(t*3-i)))});add(label(v.label,231,gold,12))}
-else if(k==='pairs'){let n=v.n;for(let i=0;i<n;i++){let x=27+i*77;add(circle(x,93,11,blue)+circle(mix(x+50,x+28,t),93,11,blue)+alpha(path(`M${x-14} 72H${x+43}V115H${x-14}Z`,gold,1.3),t))}if(v.extra)add(circle(180,160,12,red)+text(180,186,'剩1个',red,13));add(label('每两个一组',225,blue,13))}
-else if(k==='digits'){let n=v.digits.length,w=300/n;v.digits.forEach((a,i)=>{let x=30+(i+.5)*w,weight=10**(n-i-1);add(block(x,54,a,i===v.focus?'#8c704a':'#3d6c80',w-10,48)+text(x,105,weight===100?'百位':weight===10?'十位':'个位',blue,13));let f=i<=v.focus?cl(t*(v.focus+1)-i):0;add(alpha(arrow(x,115,x,144)+block(x,167,weight===1?a:weight+'×'+a,'#427964',w-10),f))});add(label('按数位的实际数值相加',224,blue,13))}
-else if(k==='stairs'){for(let i=0;i<v.rows;i++){let y=40+i*41;add(R(45,y,132,27,'#477b8d',4)+text(108,y+18,v.base,white,13));for(let j=0;j<i;j++)add(alpha(R(182+j*26,y,23,27,'#a8804e',3)+text(193+j*26,y+18,'1',white,12),cl(t*v.rows-i+1)));add(text(20,y+18,i+1,white,12))}add(label('序号从1开始',222,blue,12))}
-else if(k==='fractionblocks'){let W=v.wholes,H=v.halves,N=W*2+H,cols=Math.min(10,N),d=Math.min(29,310/Math.max(cols,1));for(let i=0;i<N;i++){let x=25+(i%cols)*d,y=58+Math.floor(i/cols)*44;add(alpha(R(x,y,d-2,36,i<W*2?'#4f8d79':'#b38555',3)+text(x+(d-2)/2,y+22,'½',white,15),cl(t*N-i)*.82+.18));if(i<W*2&&i%2===1)add(path(`M${x-d} ${y-3}H${x+d-2}`,blue,2))}add(label('统一为二分之一的单位',225,blue,13))}
-else if(k==='squareCompare'){let a=v.a,b=v.b,d=28,x=36,y=35;if(v.joined){let n=a+b;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let same=i<a&&j<a||i>=a&&j>=a;add(R(x+i*d,y+j*d,d-2,d-2,same?(i<a?'#527e9b':'#5d9672'):'#c09054',2));}add(alpha(text(263,91,'两块新增',gold,13)+text(263,114,'a×b',gold,16),t));}else{for(let j=0;j<a;j++)for(let i=0;i<a;i++)add(R(x+i*d,y+j*d,d-2,d-2,'#527e9b',2));for(let j=0;j<b;j++)for(let i=0;i<b;i++)add(alpha(R(182+i*d,45+j*d,d-2,d-2,'#5d9672',2),cl(t*b*b-j*b-i)*.8+.2));}add(label('平方结构示意（正长度）',225,blue,12))}
-else if(k==='shape'){let x=62,y=39,w=v.shape==='square'?140:236,h=140;if(v.shape==='square')x=110;add(R(x,y,w,h,'#253e4b',1,'#7c9ba5'));if(v.mode==='edge'){let pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];for(let i=0;i<4;i++){let f=cl(t*4-i);add(ln(pts[i][0],pts[i][1],mix(pts[i][0],pts[i+1][0],f),mix(pts[i][1],pts[i+1][1],f),i%2?blue:gold,4))}}else{for(let i=0;i<8;i++)add(alpha(R(x+i*w/8+1,y+1,w/8-2,h-2,'#518a70',0),cl(t*8-i)))}add(text(x+w/2,y-8,v.a,gold,14)+text(x+w+17,y+h/2,v.b,blue,14)+label(v.mode==='edge'?'沿外边界测量':'覆盖内部面积',226,blue,13))}
-else if(k==='cube'){if(v.mode==='net'){let d=43,faces=[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],x=93,y=39;faces.forEach(([a,b],i)=>{let xx=mix(180-d/2,x+a*d,t),yy=mix(91,y+b*d,t);add(R(xx,yy,d-1,d-1,['#75a4b4','#678e9e','#4d7c91','#79a68b','#578f78','#ad9569'][i],1,white)+text(xx+d/2,yy+d/2+4,v.a+'²',white,11))});add(label('六个相同的正方形面',225,blue,13))}else{let n=v.n||3,d=Math.min(25,138/n),ox=180,oy=175;for(let z=0;z<n;z++){let f=cl(t*n-z);for(let j=n-1;j>=0;j--)for(let i=0;i<n;i++){let x=ox+(i-j)*d,y=oy-(i+j)*d*.48-z*d;let q=`M${x} ${y-d}l${d} ${-d*.48}l${d} ${d*.48}l-${d} ${d*.48}Z`;add(alpha(path(q,'#abc6c6',.8,'#6b9a9b')+path(`M${x} ${y-d}v${d}l${d} ${d*.48}v-${d}Z`,'#78999f',.7,'#456a7a')+path(`M${x+d} ${y-d+d*.48}l${d} ${-d*.48}v${d}l-${d} ${d*.48}Z`,'#78999f',.7,'#517f82'),f))}}add(label('每层底面积 × 层数（示意）',225,blue,12))}}
-else if(k==='pool'){let x=70,y=55,w=190,h=126,depth=42,fill=v.drain?mix(1,v.fill,t):v.fill*t;add(path(`M${x} ${y}l${depth} -24h${w}l-${depth} 24Z`,'#8bacb7',1,'#2c4b5b')+R(x,y,w,h,'#213b4b',0,'#7e9daa')+path(`M${x+w} ${y}l${depth} -24v${h}l-${depth} 24Z`,'#8bacb7',1,'#2a4654'));add(R(x+1,y+h-fill*h,w-2,fill*h,'#42a5c8',0)+path(`M${x+w} ${y+h-fill*h}l${depth} -24v${fill*h}l-${depth} 24Z`,'#78c7da',1,'#2f82a4')+path(`M${x} ${y+h-fill*h}l${depth} -24h${w}l-${depth} 24Z`,'#8cdeee',1,'#60bdd6'));add(text(165,203,'底边 '+v.a,blue,13)+text(320,116,'高 '+v.h,gold,12));add(label(v.fill<1?'只保留三分之一的水深':'容积＝底面积×高',230,blue,12))}
-else if(k==='track'){let x1=104,x2=256,y=102,r=46,mode=v.mode;let straightT=mode==='straight'?t:0,merge=mode==='merge'?t:0;add(ln(x1,y-r-14*straightT,x2,y-r-14*straightT,blue,4)+ln(x1,y+r+14*straightT,x2,y+r+14*straightT,blue,4));let a=mix(x1,180,merge),b=mix(x2,180,merge);add(path(`M${a} ${y-r}A${r} ${r} 0 0 0 ${a} ${y+r}`,gold,4)+path(`M${b} ${y-r}A${r} ${r} 0 0 1 ${b} ${y+r}`,gold,4));if(mode==='walk'){let per=2*(x2-x1)+2*Math.PI*r,d=t*per,xx,yy,dir=1;if(d<x2-x1){xx=x1+d;yy=y-r}else if((d-=x2-x1)<Math.PI*r){let a=-Math.PI/2+d/r;xx=x2+r*Math.cos(a);yy=y+r*Math.sin(a)}else if((d-=Math.PI*r)<x2-x1){xx=x2-d;yy=y+r;dir=-1}else{d-=x2-x1;let a=Math.PI/2+d/r;xx=x1+r*Math.cos(a);yy=y+r*Math.sin(a);dir=-1}add(cat(xx,yy,p,dir))}add(text(180,27,'直道 '+v.a,blue,14)+text(180,180,'弯道直径 '+v.b,gold,14));add(label(mode==='merge'?'两个半圆平移成整圆':mode==='straight'?'两条直道单独计数':'沿四段路径走一圈',226,blue,12))}
-else if(k==='triangle'){let x=48,y=173,w=245,h=125,cx=110,cy=140,r=19;add(path(`M${x} ${y}L${x} ${y-h}L${x+w} ${y}Z`,'#8dbbd0',2,'#4b8296'));if(v.mode==='double'){let f=t;add(alpha(path(`M${x} ${y-h}L${x+w} ${y-h}L${x+w} ${y}Z`,gold,1.5,'#b49158'),f));add(path(`M${x} ${y-h}H${x+w}V${y}H${x}Z`,white,1.2))}else{let f=v.mode==='restore'?1-t:t;add(circle(cx,cy,r,bg,'#b0c8c9',1));add(circle(cx+f*153,cy-f*84,r,'#dfac65',gold,1));add(text(cx+f*153,cy-f*84+5,v.r,white,12))}add(text(x-18,111,v.a,blue,14)+text(180,193,v.b,blue,14));add(label(v.mode==='double'?'两个相同三角形拼成长方形':v.mode==='restore'?'圆片放回，面积复原':'从整体中取出圆片',225,blue,12))}
-else if(k==='ring'){let x=110,y=116,R0=76,r=Number(v.R)>0&&Number(v.r)>0?R0*Number(v.r)/Number(v.R):43;r=Math.min(R0-1,Math.max(8,r));add(circle(x,y,R0,'#c6a16a',gold,1.5));if(v.mode==='remove'){add(circle(x,y,r,bg,'#a3c6d0',1)+circle(x+150*t,y,r,'#5d8e9b',blue,1));}add(ln(x,y,x+R0*t,y,gold,2)+alpha(text(x+R0-12,y-10,v.R,white,12),t));if(v.mode==='remove')add(ln(x+150*t,y,x+150*t+r,y,blue,2)+text(x+150*t+r-8,y+17,v.r,white,12));add(label(v.mode==='remove'?'大圆面积扣除小圆面积':'从圆心描出外半径',225,blue,12))}
-else if(k==='pipe'){let x=111,y=114,rx=29,ry=59,len=v.mode==='extend'?mix(12,194,t):v.mode==='solid'?mix(12,166,t):166,ratio=Number(v.R)>0&&Number(v.r)>0?cl(Number(v.r)/Number(v.R)):.5;ratio=Math.min(.95,Math.max(.08,ratio));let rx2=rx*ratio,ry2=ry*ratio;add(R(x,y-ry,len,ry*2,'#607e8c',0)+el(x+len,y,rx,ry,'#607e8c','#a0b9c0')+el(x,y,rx,ry,'#a6b9c1','#d3e2e3'));if(v.mode!=='solid'){add(el(x,y,rx2,ry2,bg,blue));if(v.mode==='extract'){let d=t*72;add(alpha(R(x-d,y-ry2,d,ry2*2,'#a28a62',0)+el(x-d,y,rx2,ry2,'#d3b97a'),t))}}add(text(x+len/2,193,'长 '+v.a,blue,13)+text(x-14,40,v.R==='R'?'外半径 R':'R='+v.R,gold,13));if(v.mode!=='solid')add(text(258,40,v.r==='r'?'内半径 r':'r='+v.r,blue,13));add(label(v.mode==='extend'?'圆环截面沿长度方向延伸':v.mode==='extract'?'内圆柱沿轴线抽离（局部示意）':'外圆柱从底面延伸',226,blue,12))}
-else if(k==='cone'){let x=100,y=175,rx=59,ry=20,top=38;add(path(`M${x-rx} ${y}L${x} ${top}L${x+rx} ${y}Z`,'#9bbfca',1,'#59879a')+el(x,y,rx,ry,'#76a9b4','#b6d9e0'));add(ln(x,y,x+rx,y,gold,2)+text(x+29,y-8,v.r,gold,13)+ln(x,y,x,top,blue,1)+text(x-13,104,v.h,white,13));if(v.mode==='compare'){let X=263;add(R(X-50,top,100,y-top,'#2b485a',0,'#93b7c1')+el(X,top,50,17,'#34586a','#93b7c1')+R(X-49,y-(y-top)/3*t,98,(y-top)/3*t,'#56a9bc',0)+el(X,y,50,17,'#4d97ab'));}else add(alpha(el(x,y,rx*t,ry*t,'#a9d0ac'),.5));add(label(v.mode==='compare'?'圆锥体积是等底等高圆柱的1/3':'先算圆形底面积',225,blue,12))}
-else if(k==='triSticks'){let n=v.n,d=Math.min(100,590/(n+1)),x=24,y=154,h=d*.86;let points=Array.from({length:n+2},(_,i)=>[x+i*d/2,y-(i%2)*h]);for(let i=0;i<n;i++){let f=cl(t*n-i),A=points[i],B=points[i+1],C=points[i+2],col=i===0?gold:blue;add(alpha(ln(A[0],A[1],C[0],C[1],col,5)+ln(B[0],B[1],C[0],C[1],col,5),f*.8+.2));if(i===0)add(ln(A[0],A[1],B[0],B[1],gold,5));else if(v.mode==='shared')add(alpha(ln(A[0]+3,A[1],B[0]+3,B[1],red,2),f));}add(cat(22+Math.min(290,n*d/2)*t,194,p));add(label(v.mode==='shared'?'相邻三角形共用一边':'第一个3根，后续每个新增2根',227,blue,12))}
-else if(k==='growth'){let n=v.n,d=Math.min(29,151/n);if(v.mode==='difference'){let dd=Math.min(25,126/n);for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++)add(R(26+i*dd,48+j*dd,dd-2,dd-2,'#4e8596',2));for(let j=0;j<n;j++)for(let i=0;i<n;i++)add(R(195+i*dd,48+j*dd,dd-2,dd-2,j===n-1||i===n-1?'#bc9457':'#4e8596',2));add(text(86,29,(n-1)+'×'+(n-1),blue,13)+text(255,29,n+'×'+n,gold,13)+alpha(arrow(145,113,187,113),t));add(label('两个整体相减',226,blue,12))}else{let x=180-n*d/2,y=31;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let edge=i===n-1||j===n-1,idx=j*n+i;let f=edge?cl(t*n*n-idx):1;add(alpha(R(x+i*d,y+j*d,d-2,d-2,edge?'#e0b16d':'#4e8596',2),edge?.14+.86*f:1))}add(label('旧方形保留，只添加L形边框',224,blue,12))}}
-else if(k==='border'){let n=v.n,d=Math.min(28,148/(n-1)),x=180-(n-1)*d/2,y=40;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let edge=i===0||j===0||i===n-1||j===n-1;if(!edge)continue;let corner=(i===0||i===n-1)&&(j===0||j===n-1),side=j>0&&j<n-1,col=v.mode==='corners'&&corner?red:(side?blue:gold),dx=v.mode==='sides'&&side?(i===0?-22:22)*t:0,dy=v.mode==='sides'&&!side?(j===0?-12:12)*t:0;add(circle(x+i*d+dx,y+j*d+dy,Math.min(8,d*.37),col));if(corner&&v.mode==='corners')add(alpha(circle(x+i*d,y+j*d,Math.min(11,d*.48),'none',red,1.5),t));}add(label(v.mode==='corners'?'四角可能被重复计数':'上下两边、左右中段分离',225,blue,12))}
-else if(k==='network'){let n=v.n,pts=Array.from({length:n},(_,i)=>[180+83*Math.sin(i*2*Math.PI/n),112-83*Math.cos(i*2*Math.PI/n)]);let es=[];for(let j=1;j<n;j++)for(let i=0;i<j;i++)if(v.mode!=='star'||i===0)es.push([i,j]);es.forEach(([i,j],h)=>{let a=pts[i],b=pts[j],f=cl(t*es.length-h);add(ln(a[0],a[1],mix(a[0],b[0],f),mix(a[1],b[1],f),v.mode==='star'?gold:blue,1.7));if(v.mode==='pair'&&f>0)add(alpha(arrow(b[0]+4,b[1],a[0]+4,a[1],gold,1),1-t))});pts.forEach(([x,y],i)=>add(circle(x,y,15,'#31596a',blue,1)+text(x,y+5,i+1,white,12)));add(label(v.mode==='star'?'先观察一队与其他队的关系':v.mode==='pair'?'双向记录合为一场':'逐队加入，新增连线',229,blue,12))}
-else if(k==='matchsum'){let n=v.n,d=45;for(let i=1;i<n;i++){let x=180+(i-n/2)*d;add(block(x,69,i,'#437e89',d-4)+alpha(block(x,129,n-i,'#8e6d46',d-4),t));add(alpha(text(x,178,n,green,15),t))}add(label('上下配对，每列合计n',226,blue,12))}
-else if(k==='cipher'){let n=v.nums.length,w=320/n;v.nums.forEach((a,i)=>{let x=20+(i+.5)*w,f=i<=v.focus?cl(t*(v.focus+1)-i):0,b=a%2?a+1:a/2;add(block(x,46,a,'#406c7c',w-7)+alpha(arrow(x,66,x,93),f)+alpha(block(x,113,a%2?'+1':'÷2','#876a46',w-7),f));if(!practice||reveal)add(alpha(arrow(x,134,x,155)+block(x,176,b+' → '+String.fromCharCode(64+b),'#487e65',w-7),f))});add(label('奇数加1，偶数除以2',228,blue,12))}
-else if(k==='shade'){let x=92,y=35,d=164,a=Number(v.a)||6,b=Number(v.b)||2,dx=d*4/a,dy=d*b/a,E=[x+d-dx,y],F=[x+d,y+dy];add(R(x,y,d,d,'#2e4a5b',0,white)+path(`M${x} ${y}L${x+d} ${y}L${x+d} ${y+d}Z`,blue,1.4,'#568b9c'));let cut=`M${E[0]} ${E[1]}L${x+d} ${y}L${F[0]} ${F[1]}Z`;if(v.mode==='half'||v.mode==='subtract'){add(alpha(path(`M${x} ${y}V${y+d}H${x+d}Z`,white,1,'#8e7652'),1-t));}else{add(path(cut,white,1,bg)+`<g transform="translate(${42*t},${-17*t})">${path(cut,gold,1,'#b18b56')}</g>`)}add(ln(x,y,x+d,y+d,white,1.4)+text(x-9,y-5,'A',white,12)+text(x-9,y+d+12,'B',white,12)+text(x+d+9,y+d+12,'C',white,12)+text(x+d+9,y-6,'D',white,12)+text(E[0]+dx/2,y-9,'4',gold,12)+text(x+d+15,y+dy/2,v.b,blue,12)+text(x+d/2,y+d+16,v.a,blue,12));add(label(v.mode==='cut'?'大三角形扣去右上角小三角形':'对角线将正方形平分',232,blue,12))}
-else if(k==='orchard'){let n=v.seconds,w=310/n;for(let i=0;i<n;i++){let x=25+i*w,f=cl(t*n-i);add(R(x,45,w-2,126,'#294a40',3));for(let j=0;j<5;j++){let yy=56+j*23;add(R(x+1,yy,w-4,21,f>j/5?'#568f6c':'#345847',2));if(w>18)add(circle(x+w/2,yy+10,4,'#d88e65'))}add(alpha(R(x+1,45,w-4,126,'none',2,blue),f));if(i%2===0)add(text(x+w/2,184,i+1,white,10))}let x=25+w/2+cl(t)*(310-w);add(R(x-13,17,26,20,'#8daeb8',4)+circle(x-7,37,4,'#647583')+circle(x+7,37,4,'#647583')+ln(x,36,x,45,gold,2));add(label(v.label,220,blue,12))}
-else if(k==='harvest'){let mode=v.mode;let catX=37+50*t;
- const robot=(x,y,a)=>{let ex=x+24*Math.cos(a),ey=y-36+16*Math.sin(a);return R(x-30,y-16,60,26,'#698e9d',6)+circle(x-18,y+12,6,'#244250')+circle(x+18,y+12,6,'#244250')+ln(x,y-16,x-14,y-48,gold,7)+ln(x-14,y-48,ex,ey,gold,7)+circle(x-14,y-48,5,'#bfd3d4')+circle(ex,ey+5,6,'#d98765')};
- if(mode==='cycles'){add(robot(73,101,-Math.PI/2+t*Math.PI)+R(121,107,44,25,'#8c6f4d',4)+circle(143,106,6,'#d98765'));for(let j=0;j<8;j++){let x=28+j*38;add(R(x,160,34,27,j<Math.ceil(t*8)?'#4e8b74':'#2d4d5c',3)+text(x+17,178,j+1,white,12))}add(text(244,76,'1个 / 8秒',blue,18)+text(244,103,'一小时：3600秒',white,13));add(label('3600 ÷ 8',225,gold,16))}
- else if(mode==='counts'){add(robot(73,86,-1)+cat(77,160,p));let vals=[450,720];vals.forEach((a,i)=>{let yy=72+i*76;add(R(125,yy-14,202,28,'#294a5b',3)+R(125,yy-14,202*a/720*t,28,i?'#6b9a7a':'#b28b56',3));if(t>.9)add(text(125+202*a/720-4,yy+5,a,white,14,'end'))});add(text(30,113,'机械手',gold,11,'start')+text(30,187,'工人',blue,11,'start'));add(label(v.label,226,blue,12))}
- else {add(robot(62,94,-1+t)+cat(62,184,p));for(let j=0;j<8;j++)add(R(119+j*27,48,24,30,j===0?'#b28b56':'#315364',3));for(let j=0;j<5;j++)add(R(119+j*43,137,39,30,j===0?'#68a080':'#315364',3));add(path(`M119 86H${119+213*t}`,gold,3)+path(`M119 175H${119+213*t}`,blue,3));add(text(223,103,'每只：1/8 个/秒',gold,13)+text(223,194,'工人：1/5 个/秒',blue,13));add(label('机械手 m 只：m/8 个/秒',226,white,14))}}
-else if(k==='snow'){let plans=[[5000,52],[5200,50],[6500,40]];plans.forEach(([rate,days],i)=>{let y=36+i*60,f=cl(t*3-i);add(text(16,y+13,rate+' /天',blue,12,'start')+R(102,y,220,22,'#2c4b5a',4)+R(102,y,220*days/52*f,22,'#82b9c8',4));if(f>.96)add(text(105+220*days/52,y+17,days+'天',white,12,'end'));add(text(102,y+39,'总量260000 m³',white,11,'start'))});add(label(v.label,229,gold,13))}
-else if(k==='converge'){add(block(79,65,'1','#896c48',84)+block(79,175,'4','#487885',84)+block(280,120,'2','#4a7c65',84));add(arrow(125,65,mix(125,235,t),mix(65,120,t),gold,3)+arrow(125,175,mix(125,235,t),mix(175,120,t),blue,3)+text(164,63,'+1',gold,14)+text(165,183,'÷2',blue,14));add(label(v.label,225,white,13))}
-
-else if(k==='pipeSection'){
- // Camera turns from a longitudinal pipe to its front face, then projects its circular cross-section.
- let x=mix(82,180,t),rx=mix(24,68,t),ry=68,len=165*(1-t);
- add(path(`M${x} 42H${x+len}A${rx} ${ry} 0 0 1 ${x+len} 178H${x}Z`,blue,1,'#527184'));
- add(el(x,110,rx,ry,'#c4a16d',gold)+el(x,110,rx*.5,ry*.5,bg,blue));
- add(ln(x,110,x+rx,110,gold)+ln(x,110,x,110-ry*.5,blue)+text(x+rx*.72,100,'R',gold)+text(x+10,88,'r',blue));
- add(alpha(label('端面是圆环，不是整圆',210),t));
-}
-else if(k==='trackUnroll'){
- let x=96,y=90,w=168,r=42;add(path(`M${x} ${y-r}H${x+w}A${r} ${r} 0 0 1 ${x+w} ${y+r}H${x}A${r} ${r} 0 0 1 ${x} ${y-r}`,dim,7));
- add(ln(x,y-r-12*t,x+w,y-r-12*t,blue,4)+ln(x,y+r+12*t,x+w,y+r+12*t,blue,4));
- add(alpha(circle(180,90,r,'none',gold,4),t));
- add(text(180,28,'a',blue)+text(180,152,'a',blue)+alpha(text(180,95,'πb',gold,17),t));
- add(alpha(label('两段直线 + 一个圆周',211),t));
-}
-else if(k==='trackRounding'){
- let X=n=>32+(n-299)*296;add(ln(32,135,328,135,white));for(let n=0;n<=10;n++){let x=32+n*29.6;add(ln(x,130,x,141,blue,1));if(n%5===0)add(text(x,159,(299+n/10).toFixed(1),white,11))}
- add(text(180,40,'134.6 + 165.164 = 299.764',white,17)+ln(X(299.5),86,X(299.5),135,gold,2)+text(X(299.5),75,'中点',gold,12));
- let a=X(299.764),b=mix(a,X(300),t);add(circle(a,135,5,blue)+arrow(a,106,b,106,gold,2)+cat(b,129,p));if(reveal)add(text(314,187,'300 m',green,16));add(label('取最接近的整数',224));
-}
-else if(k==='trackWalkLedger'){
- const segs=[[45,52,130,52],[130,52,130,110],[130,110,45,110],[45,110,45,52]];let names=['a','πb/2','a','πb/2'];add(path('M45 52H130A29 29 0 0 1 130 110H45A29 29 0 0 1 45 52',dim,5));
- for(let i=0;i<4;i++){let f=cl(t*4-i),x=190,y=35+i*39;let v=segs[i];if(i%2===0)add(ln(v[0],v[1],mix(v[0],v[2],f),v[1],blue,4));else if(f>0)add(alpha(path(i===1?'M130 52A29 29 0 0 1 130 110':'M45 110A29 29 0 0 1 45 52',gold,4),f));add(alpha(block(x,y,names[i],i%2?'#82694a':'#3b7180',112,29),f))}add(label('沿跑道依次累计四段',223));
-}
-else if(k==='triangleMeasure'){
- let x=29,y=175,w=225,h=133;add(path(`M${x} ${y}V${y-h}L${x+w} ${y}Z`,blue,2,'#568b91')+circle(80,137,19,bg,gold));
- add(text(48,76,'10',blue)+text(147,194,'17.3',blue)+text(81,143,'r=2',gold,10));
- add(alpha(circle(mix(80,295,t),mix(137,77,t),19,'#bc9262',gold),t));add(alpha(text(284,113,'12.56',gold,13),t));add(text(170,26,'三角形 86.5 cm²',white,15));if(reveal)add(label('剩余 73.94 cm²',219,green,16));else add(label('整体面积减去孔的面积',219));
-}
-else if(k==='squareDifference'){
- let x=81,y=26,d=11;for(let j=0;j<15;j++)for(let i=0;i<15;i++){let cut=i<10&&j<10;add(R(x+i*d,y+j*d,d-1,d-1,cut?'#997451':'#55928a',1));if(cut&&j*10+i<t*100)add(R(x+i*d,y+j*d,d-1,d-1,bg,1))}add(text(41,91,'15²',blue,14)+text(293,91,'10²',gold,14));add(label(reveal?'225−100=125':'先比较两个半径的平方',224));
-}
-else if(k==='ringPiScale'){
- let x=79,y=105;add(circle(x,y,58,'#c9a66c',gold)+circle(x,y,58*2/3,bg,blue));add(text(79,29,'面积中的平方差',blue,12));
- add(arrow(142,105,142+40*t,105,gold,2)+alpha(block(258,83,'125','#3b7180',88),t)+alpha(text(258,122,'× 3.14',gold,20),t));if(reveal)add(alpha(text(258,158,'392.5',green,22),t));add(label('先算平方差，再乘圆周率',224));
-}
-else if(k==='shadeNumeric'||k==='shadeComplement'){
- let x=94,y=24,d=156;let bx=x+d,by=y+d,top=x+d-104,off=52;
- add(R(x,y,d,d,'#284552',0,blue)+path(`M${x} ${y}L${bx} ${by}L${bx} ${y+off}L${top} ${y}Z`,blue,1,'#5c9d91'));
- if(k==='shadeNumeric'){
- add(alpha(path(`M${x} ${y}H${bx}V${by}Z`,gold,1,'#9c8254'),1-t));add(alpha(path(`M${top} ${y}H${bx}V${y+off}Z`,red,1,'#a97564'),1-t));add(text(180,206,reveal?'18−4=14':'大三角形18，小三角形4',gold,14));
- }else{
- add(path(`M${x} ${y}V${by}H${bx}Z`,blue,1,'#405c6c'));add(alpha(path(`M${top} ${y}H${bx}V${y+off}Z`,red,1,'#a97564'),t));add(text(180,206,reveal?'a²/2−2b':'从整块土地扣去两块白区',gold,14));
- }add(text(180,18,k==='shadeNumeric'?'a=6':'a',blue,13)+text(225,42,'4',gold,12)+text(275,57,k==='shadeNumeric'?'b=2':'b',gold,12));
-}
-else if(k==='growthSubtract'){
- const d=25,x=43,y=48;for(let j=0;j<4;j++)for(let i=0;i<4;i++){let old=i<3&&j<3;let dx=old?mix(0,172,t):0;add(R(x+i*d+dx,y+j*d,d-2,d-2,old?'#497b8e':'#b88d55',2))}add(text(93,25,'新图：4×4',blue)+text(260,25,'旧图：3×3',blue));add(label('把旧图整体移开，只留下新增部分',207));if(reveal)add(label('(n+1)²−n²',228,green));
-}
-else if(k==='stickOverlap'){
- let pts=[[30,132],[65,68],[100,132],[135,68],[170,132],[205,68]],N=4;
- for(let i=0;i<N;i++){let [x,y]=pts[i],[u,v]=pts[i+1],[xx,yy]=pts[i+2];add(ln(x,y,xx,yy,blue,4)+ln(x,y,u,v,gold,4)+ln(u,v,xx,yy,gold,4));if(i>0)add(alpha(ln(x,y-7,u,v-7,red,3),1-t))}
- add(text(180,175,'4个三角形，3条共用边',white,14));add(label(reveal?'3n−(n−1)=2n+1':'重复统计的边只留下1根',225));
-}
-
-else if(k==='orchardTime'){
- // A strip of 5 square metres is copied once per second, then the clock count becomes symbolic.
- for(let j=0;j<3;j++){let x=25+j*108;add(alpha(R(x,48,95,102,'#345c4a',5),.35+.65*cl(t*3-j)));for(let h=0;h<5;h++)add(alpha(R(x+8,56+h*17,79,14,'#75a879',2),cl(t*3-j)));add(text(x+47,167,j===2?'第 t 秒':'第 '+(j+1)+' 秒',blue,12));}add(text(225,112,'…',white,25)+cat(24+72*t,200,p));add(label(reveal?'5×t = 5t':'每秒一组5平方米，组数用t表示',228));
-}
-else if(k==='harvestDifference'){
- add(text(90,26,'m个机械手',blue)+text(270,26,'工人',gold));for(let j=0;j<3;j++){let x=33+j*42;add(R(x,44,31,75,'#355766',5)+path(`M${x+15} 54l-7 22 19 10`,blue,5)+circle(x+22,92,6,red))}add(text(95,139,'每手450个',blue));add(R(237,45,66,74,'#6b644d',8)+text(270,86,'720',gold,20));add(arrow(270,133,mix(270,185,t),169,gold));add(alpha(block(100,172,'450m','#426e7a',120),t));add(alpha(text(180,177,'−',red,23)+block(266,172,'720','#82694a',88),t));add(label(reveal?'450m−720':'两边先分别累计，再相减',228));
-}
-else if(k==='efficiencyClock'){
- add(circle(64,95,49,'#254552',blue,2)+ln(64,95,64+34*Math.sin(t*Math.PI*2),95-34*Math.cos(t*Math.PI*2),gold,3)+text(64,154,'共同工作1小时',blue,11));add(text(231,50,'每秒数量差',white));add(block(187,89,'m/8','#416f7d',76)+text(237,95,'−',red,22)+block(289,89,'1/5','#82694a',76));add(alpha(arrow(228,114,228,151),t)+alpha(block(228,175,'×3600','#4c7867',120),t));add(label(reveal?'3600(m/8−1/5)':'先比每秒效率，再乘共同时间',228));
-}
-else if(k==='swapCoefficient'){
- let x=mix(103,236,t),X=mix(236,103,t);add(block(x,84,'a','#427b89',64)+block(X,84,'3','#886b47',64)+alpha(text(170,91,'×',gold,26),1-t));add(arrow(103,130,236,130,blue)+arrow(236,157,103,157,gold));add(cat(26+65*t,205,p));if(reveal)add(alpha(text(180,201,'3a',green,27),t));add(label('交换乘法因子，数写在字母前',231));
-}
-else if(k==='exponentLift'){
- add(block(103,114,'a','#427b89',65)+alpha(text(180,120,'×',gold,24),1-t));add(alpha(block(mix(257,103,t),114,'a','#427b89',65),1-t));add(alpha(text(141,87,'2',gold,22),t));add(alpha(text(180,179,'两个相同因子',blue),t));if(reveal)add(label('a²，不是2a',226,green,16));else add(label('因子数量写到右上角',226));
-}
-else if(k==='orderedDifference'){
- add(block(88,72,'−a','#426c83',100)+block(272,72,'b','#856949',100));add(ln(229,92,315,92,gold,2));add(alpha(R(231,104,41,39,'#856949',3)+R(274,104,41,39,dim,3),t));add(alpha(text(251,129,'b/2',white,13),t));add(arrow(251,147,mix(251,265,t),175,gold));add(block(91,176,'−a','#426c83',100)+text(180,183,'−',red,25)+alpha(block(267,176,'b/2','#856949',100),t));add(label('前者减后者，位置不能颠倒',226));
-}
-else if(k==='couponCut'){
- add(R(30,55,300,44,'#304954',4));for(let i=0;i<8;i++)add(R(30+i*30,55,28,44,'#548d76',2));add(text(150,83,'折后价 0.8a',white));add(alpha(arrow(270,112,270,154,gold),t));add(R(222,154+15*t,98,33,'#9c685a',5)+text(271,176+15*t,'优惠券10元',white,13));add(cat(42+110*t,194,p));add(label(reveal?'0.8a−10':'折后再扣10元，示意块不按金额比例',228,blue,11));
-}
-else if(k==='interestRate'){
- add(R(34,42,292,48,'#426b76',6)+text(180,70,'本金 a 元',white,20));let marks=[0,25,50,75,100];marks.forEach((v,i)=>{let x=32+i*74;add(ln(x,106,x,119,blue,1)+text(x,133,v+'%',blue,11))});add(R(32,101,296,9,dim,3)+R(32,101,296*.0275*t,9,gold,2));add(arrow(40,138,95,163,gold));add(alpha(block(180,178,'每100元利息2.75元','#806b49',242),t));add(label(reveal?'0.0275a':'百分之二点七五 = 0.0275',228));
-}
-else if(k==='interestCash'){
- for(let j=0;j<3;j++){let x=65+j*115;add(R(x-41,44,82,79,'#365c60',5)+text(x,64,'第'+(j+1)+'年',blue,12));for(let n=0;n<11;n++)add(alpha(circle(x-26+(n%4)*17,80+Math.floor(n/4)*13,6,'#bb995c'),cl(t*3-j)));add(alpha(text(x,143,'27.5元',gold,16),cl(t*3-j)));}add(arrow(65,152,160,179)+arrow(295,152,200,179)+alpha(block(180,192,reveal?'82.5元':'三年利息合计','#426c5b',170),t));add(label('三年分别按1000元本金计算',228));
-}
-else if(k==='timeFraction'){
- add(text(180,26,'把3小时换成以77为分母的时间',blue,13));let dx=1.24;for(let r=0;r<3;r++){add(R(29,47+r*35,77*dx,24,'#568d83',2)+text(140,65+r*35,'77/77',white,13))}add(arrow(155,99,210,99,gold));add(R(225,47,105,94,'#315563',4)+R(225,47,105,94*231/240,'#568d83',4)+alpha(R(225,47+94*231/240,105,94*9/240,red,1),t)+text(277,39,'240/77',white,15));add(alpha(text(180,183,'240−231 = 9',gold,19),t));add(label(reveal?'9/77 小时':'同分母才能直接相减',228));
-}
-else if(k==='snowInvariant'){
- let pairs=[[5000,52],[5200,50],[6500,40]],v=pairs[Math.min(2,Math.floor(t*3))],w=v[0]/6500*240,h=v[1]/52*111;add(R(180-w/2,145-h,w,h,'#4a8d9e',3)+text(180,145-h-10,v[0]+' m³/天',blue,15)+text(180,163,v[1]+' 天',gold,15));add(text(180,192,v[0]+' × '+v[1],white,20));add(label(reveal?'= 260000 m³ · 反比例':'矩形面积始终表示同一总量',228));
-}
-else if(k==='waterInvariant'){
- let X=mix(10,60,t),Y=300/X,w=Math.sqrt(X)*20,h=Y*4;add(R(180-w/2,172-130,w,130,'#203d4a',0,blue)+R(180-w/2+1,172-h,w-2,h,'#459dc1',0)+el(180,172-h,w/2-1,4,'#92dced'));add(text(180,29,'同一份水：300 cm³',gold,17)+text(180,190,'底面积 x = '+X.toFixed(1),blue,13)+text(180,208,'水高 y = '+Y.toFixed(1),white,13));add(label(reveal?'xy=300':'底面积变大，水高变小',231));
-}
-else if(k==='seatGrowth'){
- for(let j=0;j<4;j++){let y=39+j*39;add(R(25,y,105,27,'#427686',3)+text(77,y+18,'a 个',white,13));for(let h=0;h<j;h++)add(alpha(R(134+h*29,y,25,27,'#b58b55',3)+text(146+h*29,y+18,'1',white,12),cl(t*4-j+1)));add(text(310,y+18,'第'+(j+1)+'排',blue,12));}add(text(245,201,'… 第n排',gold,14));add(label(reveal?'a+n−1':'从第一排到第n排，共增加n−1次',228));
-}
-else if(k==='ballClasses'){
- for(let j=0;j<15;j++){let x=28+(j%5)*66,y=38+Math.floor(j/5)*53;add(R(x-12,y-13,60,43,'#254b5c',3));for(let h=0;h<5;h++)add(alpha(circle(x+(h%3)*17,y+Math.floor(h/3)*17,7,'#d5b577'),cl(t*15-j)))}add(label(reveal?'15×5 = 75':'15个班，每班5球；备用20球另算',228));
-}
-else if(k==='ballIncrease'){
- add(R(25,42,310,58,'#3e716b',6)+text(180,76,'原来95个',white,24));for(let j=0;j<5;j++){let x=35+j*64;for(let h=0;h<5;h++)add(alpha(circle(x+(h%3)*15,128+Math.floor(h/3)*18,6,gold),cl(t*5-j)));add(text(x+15,169,'新班'+(j+1),blue,10))}add(arrow(180,176,180,198,gold));add(label(reveal?'95+25=120':'只补5个新班，每班5个',228));
-}
-else if(k==='subFraction'){
- for(let j=0;j<2;j++){let x=45+j*60;add(block(x,77,t<.4?'x':'1','#427f8c',47))}add(text(145,83,'+',white,23));for(let j=0;j<3;j++){let x=190+j*65;add(circle(x,77,20,'#344f5d',blue)+alpha(path(`M${x} 57A20 20 0 0 1 ${x} 97L${x} 57Z`,gold,1,'#b78a50'),cl(t*3-j))+text(x,120,t<.25?'y':'1/2',white,13))}add(alpha(text(180,176,'2×1 + 3×(1/2)',gold,20),t));add(label('x与y分别代入，不能用同一个数替换',228,blue,12));
-}
-else if(k==='halfMerge'){
- for(let j=0;j<7;j++){let x=25+(j%4)*77,y=55+Math.floor(j/4)*67;let a=mix(x,28+j*44,t),b=mix(y,165,t);add(path(`M${a-15} ${b-18}A18 18 0 0 1 ${a-15} ${b+18}Z`,j<4?blue:gold,2,j<4?'#4b8291':'#ad8652'))}add(text(85,27,'4个半',blue)+text(275,27,'3个半',gold));add(label(reveal?'7/2 = 3.5':'统一成半个单位，再合并',228));
-}
-else if(k==='negativeSquare'){
- add(block(82,72,'a','#436e82',75)+text(82,38,'原字母',blue));add(arrow(126,72,195,72,gold));add(alpha(block(263,72,'(−3)','#855e62',110),t));add(alpha(text(180,143,'(−3) × (−3)',gold,24),t));for(let j=0;j<9;j++){let x=120+j%3*25,y=160+Math.floor(j/3)*19;add(alpha(R(x,y,18,15,'#568d76',2),cl(t*9-j)))}add(label(reveal?'(−3)×(−3)=9':'负数整体平方，两个负因子相乘得正',232,blue,11));
-}
-else if(k==='thirdsMerge'){
- for(let j=0;j<9;j++){let x=26+j%5*59,y=39+Math.floor(j/5)*44;for(let h=0;h<3;h++)add(R(x+h*17,y,15,28,'#4e8991',2));}add(text(180,130,'9个整体 = 27个三分之一',blue,14));for(let j=0;j<2;j++)add(alpha(R(170+j*19,148+20*(1-t),16,29,'#b99057',2),t));add(label(reveal?'27/3+2/3=29/3':'减负数变加法，分数单位统一',228));
-}
-else if(k==='signedSumSquare'){
- let x=63,y=85;for(let j=0;j<3;j++)add(alpha(block(x+j*76,y,'+1','#487c83',52),j<2?1-t:1));for(let j=0;j<2;j++)add(alpha(block(x+j*76,139,'−1','#95665f',52),1-t));for(let j=0;j<2;j++)add(alpha(ln(x+j*76,108,x+j*76,118,red,3),1-t));add(alpha(R(260,113,48,48,'#528b77',1)+text(284,143,'1²',white,15),t));add(label(reveal?'(3−2)²=1':'先抵消两对正负单位，再平方',228));
-}
-else if(k==='cubeFaces'){
- const pos=[[100,100],[156,100],[212,100],[268,100],[156,44],[156,156]];pos.forEach(([x,y],j)=>{let f=cl(t*6-j);add(R(mix(180,x,f)-26,mix(100,y,f)-26,52,52,'#477c80',2,blue)+alpha(text(x,y+5,'a²',white,15),f))});add(label(reveal?'6a²':'展开为六个全等正方形',228));
-}
-else if(k==='poolLayers'){
- for(let j=0;j<3;j++){let y=65+j*40;add(path(`M95 ${y}l80 -28 80 28 -80 28Z`,blue,1,j===2?'#458eab':'#294858'));add(alpha(text(175,y+6,'3×3',white,14),cl(t*3-j)))}add(text(287,98,'h=6',blue)+text(287,151,'水深2',gold));add(alpha(arrow(259,151,259,175,gold),t));add(label(reveal?'9×2=18':'只取底层三分之一高度',228));
-}
-else if(k==='coneGroups'){
- for(let j=0;j<3;j++){let x=67+j*112;add(R(x-45,65,90,78,'#294d60',5,blue));for(let h=0;h<15;h++)add(alpha(R(x-38+h%5*15,75+Math.floor(h/5)*19,12,15,'#5295a6',2),cl(t*3-j)));add(alpha(text(x,165,'75',white,18),cl(t*3-j)))}add(text(180,30,'225 = 75 + 75 + 75',gold,17)+text(180,190,'每小块代表5',blue,11)+alpha(arrow(180,154,180,182,gold),t));add(label(reveal?'75×16 = 1200':'先除以3，再乘高16（尚未乘π）',228,blue,12));
-}
-else if(k==='piParts'){
- add(text(180,26,'1200 × (3 + 0.14)',gold,20));add(R(28,65,270,49,'#4a8290',3)+R(298,65,12.6,49,'#b58b55',2));add(text(160,95,'3',white,24)+text(313,55,'0.14',gold,11));add(alpha(arrow(160,118,104,151,blue)+block(104,174,'3600','#426e7a',120),cl(t*2)));add(alpha(arrow(305,118,260,151,gold)+block(260,174,'168','#82694a',106),cl(t*2-1)));add(label(reveal?'3600+168=3768':'分开计算整数部分与小数部分',228));
-}
-else if(k==='cornerDeduct'){
- const n=5,x=110,y=44,dd=35;for(let j=0;j<n;j++){add(circle(x+j*dd,y,9,blue)+circle(x+j*dd,y+(n-1)*dd,9,blue)+circle(x,y+j*dd,9,gold)+circle(x+(n-1)*dd,y+j*dd,9,gold))}for(let [a,b] of [[x,y],[x+140,y],[x,y+140],[x+140,y+140]])add(alpha(circle(a+8*t,b-8*t,8,red),1-t));add(label(reveal?'4(n+1)−4=4n':'四角各多算一次，移除4枚重复棋子',228));
-}
-else if(k==='borderSplit'){
- for(let j=0;j<5;j++){let x=110+j*35;add(circle(x,mix(45,45,t),9,blue)+circle(x,mix(185,78,t),9,blue))}for(let j=1;j<4;j++){let y=45+j*35;add(circle(mix(110,120+(j-1)*35,t),mix(y,132,t),9,gold)+circle(mix(250,120+(j-1)*35,t),mix(y,165,t),9,gold))}add(alpha(text(50,66,'上下边',blue,12)+text(49,154,'去掉角的侧边',gold,10),t));add(label(reveal?'2(n+1)+2(n−1)=4n':'上下边完整，两侧只取中间棋子',228));
-}
-else if(k==='fruitDivide'){
- for(let j=0;j<16;j++){let x=25+(j%8)*44,y=31+Math.floor(j/8)*85,f=cl(t*16-j);add(ln(x,y,x,y+73,gold,2));for(let h=0;h<8;h++)add(alpha(circle(x,y+4+h*9,3.9,'#d78370'),.25+.75*f))}add(circle(146,207,6,red)+circle(166,207,6,red)+text(223,211,'剩2颗',gold,12));add(label(reveal?'128÷16=8':'128颗分给16串，逐串计数',232));
-}
-else if(k==='fruitCheck'){
- for(let j=0;j<16;j++){let x=22+j%8*40,y=33+Math.floor(j/8)*40,f=cl(t*16-j);add(R(x,y,36,33,'#305161',3)+alpha(text(x+18,y+21,'8',gold,15),f));}add(alpha(arrow(180,116,180,138,blue)+block(133,163,'128颗','#497b78',140),t));add(alpha(circle(239,163,8,red)+circle(261,163,8,red)+text(250,190,'剩2颗',gold,12),t));add(label(reveal?'16×8+2=130':'乘回16串，再加上两颗余数',228));
-}
-else if(k==='temperatureReverse'){
- add(text(180,29,'华氏温度逆向换算',blue,15));add(block(67,75,'−4°F','#477a89',103)+arrow(123,75,219,75,gold)+alpha(block(282,75,'−36','#84694a',102),t)+text(170,59,'减32',gold,12));add(arrow(282,101,282,145,gold)+alpha(text(245,128,'÷1.8',blue,14),t));let v=mix(-36,-20,t);add(R(48,161,228,16,dim,5)+R(48,161,228*(v+40)/40,16,'#4b94b1',5)+text(162,193,'−40              0',blue,12));add(label(reveal?'−20°C':'先减32，再除以1.8',228));
-}
-else if(k==='wholeTake'){
- for(let j=0;j<2;j++){let x=80+j*190;add(R(x-58,43,116,78,'#2a4d58',8,blue));for(let h=0;h<3;h++){let last=j===1&&h===2;add(alpha(circle(mix(x-28+h*28,100+(j*3+h)*32,t)+(last?38*cl(t*2-1):0),mix(82,161,t)-(last?25*cl(t*2-1):0),10,last?'#d08b76':'#7eae8c'),last?1-.7*cl(t*2-1):1));}add(text(x,32,'整盒 = 3',blue,13))}add(label(reveal?'6−1=5':'打开两盒，合为6个单位，再移走1个',228));
-}
-else if(k==='wholeRename'){
- add(R(24,42,147,70,'#35586b',7,blue)+text(97,82,'x + 2y',white,23));add(arrow(177,78,251,78,gold));add(block(286,78,'T','#82694a',70)+text(286,112,'T=3',gold,13));for(let j=0;j<2;j++)add(alpha(block(105+j*90,163,'T','#82694a',68),cl(t*2-j)));add(alpha(text(279,169,'−1',red,22),t));add(label(reveal?'2T−1':'换名只是把同一个整体简记',228));
-}
-else if(k==='pipeDaily'){
- add(R(25,64,310,35,'#497584',4)+text(180,87,'全长2 km',white,17));for(let j=0;j<5;j++){let x=25+j*62,f=cl(t*5-j);add(alpha(R(x,125,59,35,'#609b8a',3)+text(x+29,147,'0.4',white,12),f));add(alpha(ln(x,105,x,119,gold,2),f))}add(label(reveal?'2/d 千米/天':'示例5天等分；一般d天，除以d',228));
-}
-else if(k==='bookPages'){
- for(let j=0;j<14;j++){let x=23+(j%7)*47,y=38+Math.floor(j/7)*72;add(R(x,y,36,50,'#3c6575',3)+alpha(R(x+5,y+4,29,44,'#c8c5a5',2),cl(t*14-j))+text(x+18,y+29,'18',cl(t*14-j)>.5?'#223f48':white,12))}add(text(180,193,'14天 × 18页/天',gold,18));add(label(reveal?'全书252页':'把14份相同的每日阅读量合并',228));
-}
-else if(k==='productionCut'){
- for(let j=0;j<2;j++)add(R(32+j*150,48,145,52,'#508576',4)+text(104+j*150,79,'n 件',white,21));add(arrow(180,109,180,139,gold));add(R(32,153,295,35,'#508576',4)+alpha(R(272,153+18*t,55,35,'#92625a',4)+text(299,176+18*t,'10件',white,12),t));add(label(reveal?'2n−10':'两份原量，再减固定10件（非比例示意）',228,blue,11));
-}
-else if(k==='markupCut'){
- add(R(25,45,250,45,'#4d7d89',4)+text(150,73,'进价 x',white,20));add(alpha(R(275,45,25,45,'#b48a50',3),t)+text(287,32,'+10%',gold,11));add(arrow(162,99,162,139,gold));add(R(25,148,275,35,'#508576',3)+alpha(block(273,166+16*t,'−80','#92625a',70),t));add(label(reveal?'1.1x−80':'先按1.1倍标价，再降80元',228));
-}
-else if(k==='timeSymbol'){
- for(let j=0;j<2;j++){let y=63+j*89;add(R(28,y,304,14,'#476979',3)+R(28,y,304*t,14,j?gold:blue,3));add(text(40,y-9,j?'乙 b':'甲 a',j?gold:blue,13,'start')+text(318,y-9,'同一路程 s',white,13,'end'));add(alpha(text(180,y+36,j?'s/b':'s/a',white,22),t))}add(label(reveal?'s/b−s/a':'乙时间减甲时间，a>b>0',228));
-}
-else if(k==='timeMinutes'){
- let x=28,w=100;for(let j=0;j<3;j++){add(R(x+j*w,57,w-3,30,'#8a7250',4)+text(x+j*w+48,77,'1小时',white,12));add(R(x+j*w,112,w-3,30,j<2?'#4b8790':dim,4));if(j===2)add(R(x+j*w,112,48,30,'#4b8790',4))}add(alpha(R(278,151,48,26,'#b88850',4)+text(302,169,'半小时',white,11),t));add(arrow(302,180,302,199,gold));add(label(reveal?'0.5小时=30分钟':'对齐起点，多出的半小时换成分钟',228));
-}
-
-
-else if(k==='checkout'){
- for(let i=0;i<2;i++){let x=45+i*61;add(el(x,74,24,13,'#b88c56',gold)+text(x,109,'4元',gold,13));}for(let i=0;i<3;i++){let x=211+i*51;add(R(x-12,48,24,43,'#659eaf',5)+R(x-7,41,14,8,blue,2)+text(x,109,'3元',blue,13));}add(alpha(block(80,155,'2×4','#82694a',120)+block(262,155,'3×3','#426e7a',120),t));add(alpha(text(180,162,'+',gold,23),t));add(label(reveal?'8+9=17元':'两类商品分别结算再相加',228));
-}
-else if(k==='discountCoins'){
- for(let j=0;j<10;j++){let x=35+(j%5)*72,y=56+Math.floor(j/5)*70;let f=cl(t*3-(j-7));let cut=j>=7;add(alpha(circle(x+(cut?15*f:0),y+(cut?30*f:0),23,cut?'#a06d58':'#b79860',gold)+text(x+(cut?15*f:0),y+5+(cut?30*f:0),'10元',white,12),cut?1-.75*f:1))}add(text(180,184,'先移走2枚，再移走1枚',blue,14));add(label(reveal?'100−20−10=70':'每枚表示10元，优惠顺序不能错',228));
-}
-else if(k==='interestYears'){
- for(let i=0;i<3;i++){let x=35+i*112,f=cl(t*3-i);add(R(x,65,96,91,'#254b59',6,blue)+text(x+48,87,'第'+(i+1)+'年',white,14)+alpha(text(x+48,126,'2.75%',gold,19),f));}add(ln(83,161,83,180,blue)+ln(195,161,195,180,blue)+ln(307,161,307,180,blue)+ln(83,180,307,180,blue));add(label(reveal?'3×2.75%=8.25%':'相同本金，三份相同年利率相加',228));
-}
-else if(k==='skewerDouble'){
- for(let i=0;i<4;i++){let x=65+i*78,f=i<2?1:t;add(alpha(ln(x,48,x,177,gold,3),f));for(let j=0;j<5;j++)add(alpha(circle(x,60+j*24,9,'#d7816d'),f));}add(arrow(143,191,299,191,blue));add(label(reveal?'2倍：10→20颗':'串数加倍，每串5颗不变',228));
-}
-else if(k==='snowTiles'){
- const pairs=[[5000,52],[5200,50],[6500,40]];for(let i=0;i<3;i++){let x=17+i*114,y=43;add(text(x+53,29,pairs[i][0]+' × '+pairs[i][1],blue,12));for(let j=0;j<26;j++){let xx=x+j%5*20,yy=y+Math.floor(j/5)*20;add(R(xx,yy,18,18,j<cl(t*3-i)*26?'#91cedb':'#2b4a59',2))}add(alpha(text(x+53,183,'260000',gold,15),cl(t*3-i)))}add(label('每格1万立方米，三个总量相同',228));
-}
-else if(k==='waterCompare'){
- let x=95,X=255;add(R(70,36,50,150,'#254451',0,blue)+R(70,186-150*t,50,150*t,'#4399bb',0)+R(194,36,122,150,'#254451',0,blue)+R(194,186-25*t,122,25*t,'#4399bb',0));add(text(x,204,'10×30',blue,15)+text(X,204,'60×5',blue,15));add(alpha(text(180,27,'同样300 cm³',gold,18),t));add(label('水位相差6倍，底面积也相差6倍',228));
-}
-else if(k==='sumNotProduct'){
- for(let j=0;j<2;j++){let a=j?3:2,b=j?3:4,x=j?218:35;for(let r=0;r<b;r++)for(let c=0;c<a;c++)add(R(x+c*25,49+r*25,22,22,r*a+c<Math.ceil(t*a*b)?(j?'#a88b58':'#4c8f8e'):dim,2));add(text(x+40,171,a+'+'+b+'=6',blue,14));add(alpha(text(x+40,193,a+'×'+b+'='+a*b,gold,15),t))}add(label(reveal?'和相同，积不同 → 非反比例':'和相同不代表积相同',228));
-}
-else if(k==='seatIndex'){
- add(ln(30,120,330,120,white,2));for(let i=1;i<=19;i++){let x=30+(i-1)*300/18;add(ln(x,113,x,127,blue,1));if(i===1||i===10||i===19)add(text(x,148,i,blue,12));if(i>1&&i<=1+18*t)add(R(x-13,88,13,20,'#b38c57',2));}add(cat(30+300*t,112,p));add(text(180,55,'从第1排到第19排',gold,18));add(label(reveal?'19−1=18次':'不是增加19次；数间隔而非序号',228));
-}
-else if(k==='ballReserve'){
- add(R(22,42,210,105,'#335c69',6)+text(127,62,'各班75个',white,16));for(let i=0;i<75;i++)add(circle(32+i%15*13,76+Math.floor(i/15)*14,4.7,blue));add(R(mix(250,22,t),mix(42,157,t),88,44,'#806949',5)+text(mix(294,66,t),mix(30,153,t),'备用20',gold,12));for(let i=0;i<20;i++)add(circle(mix(257+i%10*8,30+i%10*8,t),mix(53+Math.floor(i/10)*18,168+Math.floor(i/10)*18,t),3.6,gold));add(label(reveal?'75+20=95':'备用球另加，不能乘以班级数',228));
-}
-else if(k==='triangleRestore'){
- add(path('M28 179V37L270 179Z',blue,2,'#51858b')+circle(85,144,19,bg,gold));add(circle(mix(307,85,t),mix(69,144,t),19,'#c09a63',gold));add(alpha(text(293,35,'孔12.56',gold,12),1-t)+text(186,205,'剩余73.94',blue,15));add(label(reveal?'73.94+12.56=86.5':'将圆孔放回原位，复原三角形',228));
-}
-else if(k==='readingRatio'){
- for(let j=0;j<3;j++){let x=44+j*99;for(let h=0;h<6;h++)add(R(x+h%3*21,58+Math.floor(h/3)*26,18,23,'#528b87',2));}add(text(180,35,'甲每天18页：3组，每组6页',blue,14));for(let j=0;j<2;j++){let x=90+j*99;for(let h=0;h<6;h++)add(alpha(R(x+h%3*21,139+Math.floor(h/3)*26,18,23,'#b08a56',2),cl(t*2-j)));}add(label(reveal?'18×2/3=12页':'时间变3/2倍，每天页数变2/3',228));
-}
-else if(k==='markupLedger'){
- let vals=['200','+20','−80'],colors=['#426f80','#4c8972','#986456'];for(let i=0;i<3;i++){let y=41+i*49,f=cl(t*3-i);add(alpha(block(83,y+18,vals[i],colors[i],99),f));add(alpha(text(224,y+22,['原进价','加10%进价','扣80元'][i],white,15),f))}add(ln(27,183,332,183,gold));add(label(reveal?'200+20−80=140元':'从基准金额逐项记账',228));
-}
-else if(k==='shadeWhole'){
- let x=99,y=22,d=156;add(R(x,y,d,d,'#568b90',0,blue)+path(`M${x} ${y}L${x+d} ${y+d}L${x} ${y+d}Z`,blue,1,'#a5b5b4'));let dx=-60*t,dy=22*t;add(path(`M${x+dx} ${y+dy}L${x+d+dx} ${y+d+dy}L${x+dx} ${y+d+dy}Z`,blue,1,'#a5b5b4'));add(alpha(path(`M${x} ${y}L${x+d} ${y+d}L${x} ${y+d}Z`,dim,1,bg),t));add(text(180,208,'a² − a²/2',white,17));add(label(reveal?'剩余 a²/2':'整体扣去左下半块',228));
-}
-
-else if(k==='orchardSurvey'){
- // Six survey passes, each maps ten seconds to 50 square metres.
- add(text(180,22,'果园俯视 · 每段10秒',blue,15));for(let j=0;j<6;j++){let x=20+j*55,f=cl(t*6-j);add(R(x,45,49,135,'#264c43',4));for(let i=0;i<5;i++)for(let h=0;h<2;h++){let X=x+14+h*22,Y=57+i*26;add(circle(X,Y,7,'#4a805a')+circle(X+2,Y-2,2,'#d68165'))}add(alpha(R(x,45,49,135*f,'#77b28d',2),.45)+text(x+24,198,'50',gold,12));}add(cat(34+280*t,180,p));add(label('6段 × 每段50平方米',226));
-}
-else if(k==='surveyCut'||k==='surveyNine'){
- let nine=k==='surveyNine',n=nine?9:6,cols=nine?3:6,w=nine?96:48,h=nine?42:105;add(text(180,24,nine?'实际面积45平方米':'总面积 n 平方米（示意）',blue,15));for(let j=0;j<n;j++){let x=22+(j%cols)*(w+5),y=48+Math.floor(j/cols)*(h+5),f=cl(t*n-j);add(R(x,y,w,h,'#315e50',2,'#78ac8e')+R(x,y,w,h*f,'#6caa75',2)+text(x+w/2,y+(nine?16:h/2+5),'5 m²',white,12));if(nine)add(text(x+w/2,y+h-6,(j+1)+'秒',gold,10));}if(!nine)add(text(180,185,'每完成5平方米，时间增加1秒',blue,13));add(label(nine?'45 ÷ 5：数一数有几组':'时间 = 总面积 ÷ 每秒面积'));
-}
-else if(k==='denomGate'){
- add(text(180,24,'分数线把整个除数括起来',blue,14));add(block(180,68,'c','#52858a',92,44));add(ln(70,104,70+220*t,104,gold,4));let x=105+38*t,X=255-38*t;add(block(x,146,'a','#6d6851',52)+block(X,146,'b','#6d6851',52)+text(180,151,'×',gold,20));add(path(`M${x-31} 173v9H${X+31}v-9`,blue,2));add(label('c 除以 a 与 b 的积'));
-}
-else if(k==='bracketCount'||k==='bracketStacks'){
- let stack=k==='bracketStacks';add(text(180,23,stack?'两盒，每盒4+3':'先拿两个4，再添3个',blue,15));for(let j=0;j<2;j++){let x=20+j*170;if(stack)add(R(x,47,155,107,'#294c59',8,gold));for(let i=0;i<4;i++){let f=cl(t*4-i);add(alpha(circle(x+23+i*34,79,13,'#4f91a4',blue)+text(x+23+i*34,84,'1',white,12),.18+.82*f))}if(stack)for(let i=0;i<3;i++)add(alpha(circle(x+40+i*36,123,12,'#a37b50',gold)+text(x+40+i*36,128,'1',white,12),cl(t*2-.5)));}if(!stack)for(let i=0;i<3;i++)add(alpha(circle(136+i*44,153,15,'#a37b50',gold)+text(136+i*44,158,'1',white,12),cl(t*3-i)));add(label(stack?'每盒7个，复制两盒':'两个4之后，才加一次3'));
-}
-else if(k==='halfRibbon'){
- add(text(180,24,'一半意味着等分',blue,15));add(R(34,65,292,58,'#456e80',5)+text(180,99,'b',white,23));add(ln(180,56,180,56+78*t,gold,3));add(R(34,149,144,35,'#599580',3)+alpha(R(182,149-14*t,144,35,'#345664',3),1-t*.3));add(text(106,172,'b/2',white,17)+text(255,172,'另一半',blue,13));add(label('总量 b，等分2份'));
-}
-else if(k==='squareShare'){
- add(text(180,23,'先平方，再除以 b',blue,15));let d=114;add(R(24,52,d,d,'#4f8989',3,blue)+text(81,111,'a²',white,23)+text(81,45,'a',gold,13));for(let j=0;j<4;j++)add(ln(24+j*d/4,52,24+j*d/4,52+d,dim,1));add(arrow(143,110,183,110,gold));for(let j=0;j<4;j++)add(alpha(R(194+j*34,71,30,80,'#568d77',2)+text(209+j*34,116,'份',white,12),cl(t*4-j)));add(text(258,173,'b 份（以正整数4示意）',blue,13));add(label('每份 a²/b，b≠0'));
-}
-else if(k==='breadShelf'||k==='drinkRegister'||k==='stationery'){
- let bread=k==='breadShelf',pen=k==='stationery';add(R(18,33,324,145,'#263e47',8)+ln(20,115,340,115,'#937b5c',4));add(text(180,22,bread?'面包货架':pen?'文具店 · 同一数量结构':'结账台 · 两类商品',blue,15));for(let j=0;j<2;j++){let x=70+j*96,y=85+20*(1-t);if(pen){add(R(x-5,y-35,10,57,'#6cbbd0',2)+path(`M${x-5} ${y+22}l5 10l5 -10`,gold,1,'#d3b17a'));}else add(el(x,y,30,17,'#b88c56',gold)+path(`M${x-12} ${y-6}l8 5m3 -9l8 5`,gold,1));add(text(x,109,'a 元',white,13));}if(!bread)for(let j=0;j<3;j++){let x=212+j*44,y=145-36*cl(t*3-j);if(pen)add(R(x-15,y-15,30,38,'#7b9ba4',3)+ln(x-9,y-12,x-9,y+20,gold));else add(R(x-10,y-21,20,45,'#659faf',5)+R(x-6,y-26,12,7,blue,2));add(text(x,y+41,'b',white,12));}add(cat(35+130*t,200,p));add(label(bread?'两份单价 a':pen?'2支笔、3本书':'两类费用分别累计'));
-}
-else if(k==='interestCalendar'){
- add(text(180,24,'三年定期 · 每年本金不变',blue,15));for(let j=0;j<3;j++){let x=18+j*113,f=cl(t*3-j);add(R(x,48,100,125,'#345762',7,blue)+R(x,48,100,26,'#846a4a',7)+text(x+50,66,'第'+(j+1)+'年',white,13));add(text(x+50,103,'本金 a',white,14)+alpha(el(x+50,140,28,14,'#b39760',gold)+text(x+50,145,'2.75%',white,12),f));}add(label('三份利息相加，不计复利'));
-}
-else if(k==='routeRatio'||k==='speedDial'){
- let speed=k==='speedDial';add(text(180,22,speed?'路程不变 · 改变速度':'固定路程240 km',blue,15));add(R(22,57,316,15,'#385967',3));for(let j=0;j<6;j++)add(ln(22+j*63,55,22+j*63,75,white,1));add(cat(28+284*t,56,p));if(speed){add(circle(180,140,49,'#263f4d',blue,2));for(let j=0;j<7;j++){let z=-Math.PI+j*Math.PI/6;add(ln(180+39*Math.cos(z),140+39*Math.sin(z),180+46*Math.cos(z),140+46*Math.sin(z),gold,2));}let z=-2.4+t*.8;add(ln(180,140,180+38*Math.cos(z),140+38*Math.sin(z),gold,3)+text(180,166,'v+3',blue,17));}else{add(text(180,114,'路程 ÷ 每小时路程',gold,17)+block(180,158,'240 ÷ v','#416f7c',180));}add(label(speed?'新的速度整体作除数':'求走完同一路程需要的时间'));
-}
-else if(k==='skewerGraph'||k==='bonusGraph'||k==='ratioRay'){
- let bonus=k==='bonusGraph',ratio=k==='ratioRay',n=bonus?3:4,f=ratio?3:5;let X=x=>45+x*64,Y=y=>188-y*(ratio?12:7);add(arrow(45,188,329,188,white)+arrow(45,188,45,28,white));add(text(22,30,'y',blue,13)+text(332,207,'x',blue,13));for(let j=1;j<=n;j++){let y=f*j+(bonus?1:0),h=cl(t*n-j+1);add(ln(X(j),188,X(j),Y(y),dim,1)+alpha(circle(X(j),Y(y),6,bonus?red:green)+text(X(j),Y(y)-11,`(${j},${y})`,white,11),h));add(text(X(j),207,j,blue,11));}add(path(`M${X(0)} ${Y(bonus?1:0)}L${X(n*t)} ${Y(f*n*t+(bonus?1:0))}`,gold,2));add(label(bonus?'额外加1：比值不再固定':ratio?'每一份 x 对应3份 y':'串数增加，颗数按5倍增加'));
-}
-else if(k==='snowCalendar'){
- add(text(180,22,'260000 m³ · 5000 m³/天',blue,15));for(let j=0;j<52;j++){let x=25+j%13*24,y=45+Math.floor(j/13)*34;add(R(x,y,21,28,j<Math.ceil(t*52)?'#a1c9d5':'#314b5b',2)+text(x+10,y+18,j+1,j<Math.ceil(t*52)?'#183342':white,9));}add(cat(32+286*t,196,p));add(label('每个日历格完成5000立方米'));
-}
-else if(k==='tankLayers'||k==='tankStretch'){
- let stretch=k==='tankStretch';add(text(180,21,'相同水量：300 cm³',blue,15));if(stretch){let a=10+50*t,h=300/a,w=44*Math.sqrt(a/10),x=180-w/2,base=192;add(R(x,36,w,156,'#243e4d',2,blue)+R(x,base-h*4.7,w,h*4.7,'#419fbc',0));add(el(180,base-h*4.7,w/2,5,'#80c9de'));add(text(180,207,'底面积 '+a.toFixed(1)+' cm²',blue,12));add(text(278,104,'高 '+h.toFixed(1)+' cm',gold,13));}else{let w=100,x=118,base=184;add(R(x,37,w,147,'#284552',1,blue));for(let j=0;j<15;j++)add(R(x+1,base-(j+1)*8,w-2,7,j<Math.ceil(t*15)?'#509eb9':'#344e5a',1));add(text(58,119,'每层20',blue,12)+text(58,135,'cm³',blue,12)+text(278,124,'1 cm/层',gold,12));add(text(180,205,'底面积 20 cm²',blue,13));}add(label(stretch?'底面积扩大，高度同步缩小':'数水层：300 ÷ 20'));
-}
-else if(k==='seatRows'){
- add(text(180,22,'第19排 = 原有20座 + 新增18座',blue,14));for(let j=0;j<38;j++){let x=24+j%10*32,y=46+Math.floor(j/10)*36,f=j<20?1:cl(t*18-(j-20));add(alpha(R(x,y,25,22,j<20?'#568396':'#aa8656',4)+ln(x+3,y+24,x+22,y+24,white,1),f));}add(label('蓝色20座 · 金色18座'));
-}
-else if(k==='ballCourt'){
- add(text(180,22,'每班5个，另留20个',blue,15));for(let j=0;j<4;j++){let x=20+j*82;add(R(x,43,76,80,'#2d4b55',5,blue)+text(x+38,61,'第'+(j+1)+'班',white,11));for(let h=0;h<5;h++)add(alpha(circle(x+13+h%3*24,80+Math.floor(h/3)*25,8,'#e4aa69',gold),cl(t*4-j)));}for(let j=0;j<20;j++)add(circle(45+j%10*30,153+Math.floor(j/10)*23,8,'#73b5c8',blue));add(label('上方四班仅为 n 班示意'));
-}
-else if(k==='halfDiscs'||k==='halfTrain'||k==='halfCut'){
- let cut=k==='halfCut',train=k==='halfTrain';add(text(180,24,cut?'把整单位切成两个半':train?'把七个半单位连接':'三个半单位',blue,15));const semi=(x,y,r,c,flip=false)=>path(`M${x-r} ${y}A${r} ${r} 0 0 ${flip?0:1} ${x+r} ${y}Z`,gold,1,c);if(cut){for(let j=0;j<2;j++){let x=100+j*155;add(semi(x,102-20*t,43,'#548e83')+semi(x,102+20*t,43,'#548e83',true));add(text(x,180,'1 = 2个半',white,13));}}else{let n=train?7:3;for(let j=0;j<n;j++){let x=28+j*(train?47:100),y=121+(train&&j>=4?0:0);add(alpha(semi(x+(train?0:22),y,train?20:36,j<4&&train?'#568d9e':'#ae8556'),cl(t*n-j)));add(text(x+(train?0:22),157,'1/2',white,12));}}add(label(cut?'两个整单位可以切成四个半':train?'先统一分数单位，再合并':'三个 1/2 相加'));
-}
-else if(k==='signQuotient'){
- add(text(180,25,'异号相除，商为负',blue,15));add(block(97,69,'+2','#4f826c',91)+block(263,69,'−3','#885b60',91)+text(180,75,'÷',gold,24));add(arrow(97,96,153,140,gold)+arrow(263,96,207,140,gold));add(alpha(block(180,164,'− 2/3','#805f5b',130,45),t));add(label('先判符号，再计算绝对值'));
-}
-else if(k==='zeroDivision'){
- add(text(180,24,'用乘法检验除法',blue,15));add(block(55,88,'0','#745a63',65)+text(122,95,'×',gold,24)+block(180,88,'任意数','#4e7487',90)+text(244,95,'=',white,22)+block(306,88,'0','#745a63',65));add(alpha(path('M30 139L330 139',red,3)+text(180,170,'不可能等于分子 2',red,20),t));add(label('因此不能用 0 作除数'));
-}
-else if(k==='twoSquares'){
- add(text(180,24,'先分别平方，再相加',blue,15));for(let j=0;j<9;j++)add(R(45+j%3*32,49+Math.floor(j/3)*32,29,29,j<Math.ceil(9*t)?'#538c9d':dim,2));for(let j=0;j<4;j++)add(R(240+j%2*32,76+Math.floor(j/2)*32,29,29,j<Math.ceil(4*t)?'#aa8558':dim,2));add(text(91,170,'3²',blue,20)+text(271,170,'(−2)²',gold,20)+text(180,102,'+',white,24));add(label('平方各自计算；不能先把底数相加'));
-}
-else if(k==='cipherGates'){
- add(text(180,24,'数字进入对应的奇偶门',blue,15));let vals=[26,2,19,7],out=[13,1,20,8];for(let j=0;j<4;j++){let y=44+j*42,f=cl(t*4-j);add(block(42,y+13,vals[j],dim,51,29)+arrow(73,y+13,114,y+13,blue)+block(180,y+13,vals[j]%2?'+1':'÷2',vals[j]%2?'#846c4b':'#426f82',82,30)+arrow(225,y+13,265,y+13,blue)+alpha(block(302,y+13,out[j],'#47816c',54,29),f));}add(label('每个数字单独选择规则'));
-}
-else if(k==='fruitRemove'||k==='fruitShare'){
- let share=k==='fruitShare';add(text(180,23,share?'实际用量均分成 b 串':'总量 a，移出剩余 c（示意）',blue,15));if(!share){add(R(28,44,190,128,'#4c6252',9,gold));for(let j=0;j<20;j++){let x=47+j%5*35,y=61+Math.floor(j/5)*29;add(circle(j>=17?mix(x,267+(j-17)*22,t):x,j>=17?mix(y,106,t):y,10,'#d47e69',gold));}add(text(123,192,'a−c（实际用量）',white,13)+text(286,135,'c',gold,16));}else{for(let j=0;j<4;j++){let x=56+j*82;add(ln(x,43,x,172,gold,3));for(let h=0;h<5;h++)add(alpha(circle(x,61+h*23,10,'#d47e69',gold),cl(t*5-h)));}add(text(180,198,'4串为 b 串的示意',blue,12));}add(label(share?'每串 = (a−c)/b':'未穿入的山楂不计入均分'));
-}
-else if(k==='wholeBalance'){
- add(text(180,23,'不同 x、y，同一个整体值',blue,14));let arr=[[1,1],[3,0]];for(let j=0;j<2;j++){let x=23+j*170;add(R(x,42,145,135,'#284a57',8,blue)+text(x+72,65,'x='+arr[j][0]+'，y='+arr[j][1],white,12));for(let h=0;h<3;h++)add(alpha(circle(x+36+h*37,108,14,h<arr[j][0]?'#6cabc0':'#bb9157'),cl(t*3-h)));add(text(x+72,153,'整体 = 3',gold,14));}add(label('结果相同是检验，不是一般证明'));
-}
-else if(k==='pipeCut'||k==='pipeScale'){
- let scale=k==='pipeScale';add(text(180,23,scale?'2千米 = 2000米':'2千米管道，按天均分',blue,15));add(R(23,83,314,38,'#47778d',3,blue)+R(23,90,314,9,'#83b8c4',1));for(let j=1;j<5;j++)add(ln(23+j*62.8,70,23+j*62.8,70+64*cl(t*5-j+1),gold,2));for(let j=0;j<5;j++)add(text(54+j*62.8,150,scale?'400 m':'第'+(j+1)+'段',white,12));if(scale)add(text(180,181,'400 m = 0.4 km',green,18));else add(text(180,181,'5段示意 d=5',blue,13));add(label(scale?'每份长度：2000 ÷ 5':'每天的长度 = 2/d 千米'));
-}
-else if(k==='bookCalendar'||k==='bookRate'||k==='bookInvariant'){
- let cal=k==='bookCalendar',inv=k==='bookInvariant';add(text(180,23,'同一本书：252页',blue,16));if(cal){for(let j=0;j<21;j++){let x=30+j%7*43,y=46+Math.floor(j/7)*47;add(R(x,y,37,41,j<Math.ceil(t*21)?'#54897a':dim,4)+text(x+18,y+14,'第'+(j+1)+'天',white,9)+text(x+18,y+31,'12页',gold,11));}}else if(inv){for(let j=0;j<2;j++){let n=j?21:14,d=j?12:18,x=j?201:27,w=132/n,h=102/d;for(let a=0;a<n;a++)for(let b=0;b<d;b++)add(R(x+a*w,54+b*h,w-.6,h-.6,a*d+b<Math.ceil(252*t)?(j?'#a98d59':'#548d87'):dim,0));add(text(x+66,178,`${n}×${d}`,gold,16));}}else{add(R(50,43,260,132,'#5a7880',5));for(let j=0;j<8;j++)add(ln(69,55+j*15,290,55+j*15,white,1));add(R(50,43,260*t,132,'#659988',3)+text(180,114,'252 页',white,23));add(text(180,194,'分到 x 天',gold,17));}add(label(cal?'每天12页，连续21天':inv?'形状不同，格数始终252':'每日页数 = 252/x'));
-}
-else if(k==='productionLedger'){
- add(text(180,23,'产量：原量 + 增量 − 固定扣除',blue,14));for(let j=0;j<2;j++){let x=35+j*170;add(R(x,47,130,110,'#355f64',8,blue));for(let h=0;h<6;h++)add(R(x+15+h%3*36,60+Math.floor(h/3)*40,31,31,'#7c9a76',3));add(text(x+65,178,j?'增加 n':'原有 n',white,13));}add(alpha(block(180,205,'−10','#915d57',82,30),t));
-}
-
-else throw Error('missing scene '+k);
-const palettes={orchardSurvey:'#152f2b',surveyCut:'#152f2b',surveyNine:'#152f2b',breadShelf:'#302923',drinkRegister:'#302923',stationery:'#25303e',interestCalendar:'#252a38',snowCalendar:'#182e40',tankLayers:'#142b3e',tankStretch:'#142b3e',skewerGraph:'#182939',bonusGraph:'#26273b',seatRows:'#302b39',ballCourt:'#19342d',halfDiscs:'#29283b',halfTrain:'#252b3d',halfCut:'#29283b',cipherGates:'#251e3a',fruitRemove:'#352b27',fruitShare:'#352b27',pipeCut:'#25313a',pipeScale:'#25313a',bookCalendar:'#2a3035',bookRate:'#2a3035',bookInvariant:'#2a3035'};
-return wrap(s,palettes[k]||bg)
-}
-const paper4={bg:'#f3f2eb',ink:'#303832',blue:'#397ca2',green:'#287b65',ochre:'#986023',red:'#b44958',line:'#aab4ab',purple:'#7656a8'};
-function paperize(svg){
- const P=paper4,parse=h=>{let t=h.slice(1);if(t.length===3)t=t.split('').map(c=>c+c).join('');return t.length===6?[0,2,4].map(i=>parseInt(t.slice(i,i+2),16)):null};
- const color=(h,type)=>{const rgb=parse(h);if(!rgb)return h;let [r,g,b]=rgb,lum=.2126*r+.7152*g+.0722*b,spread=Math.max(...rgb)-Math.min(...rgb);
-  if(type==='text'){if(spread<35||lum>195&&spread<65)return P.ink;if(r>g*1.15&&r>b*1.15&&g<b*1.2)return P.red;if(r>b*1.25&&g>b*1.1)return P.ochre;if(g>r*1.1&&g>b*1.03)return P.green;return P.blue}
-  if(type==='stroke')return spread<35?P.line:r>b*1.25&&g>b*1.1?P.ochre:g>r*1.1&&g>b*1.03?P.green:r>g*1.25?P.red:P.blue;
-  if(lum<95)return spread<20?'#e6e8df':r>b*1.2?'#eee3d0':g>r*1.15?'#dce9df':'#dbe5e8';
-  if(lum>210&&spread<35)return '#faf9f3';
-  return r>b*1.25&&g>b*1.1?'#d6b478':g>r*1.1&&g>b*1.03?'#9bc3ad':r>g*1.25?'#dba2a7':b>g*1.15&&r>g*1.1?'#bcaad7':'#9dbfce';
- };
- let n=0;return svg.replace(/<(text|rect|path|circle|ellipse|line|polygon|polyline)\b[^>]*>/g,(tag,k)=>{
-   const first=k==='rect'&&n++===0&&/width="360"/.test(tag)&&/height="23[0-9]"/.test(tag);
-   return tag.replace(/\b(fill|stroke)="(#[\da-fA-F]{3,6}|white|black)"/g,(_,attr,h)=>attr+'="'+(first&&attr==='fill'?P.bg:h==='white'?k==='text'?P.ink:'#faf9f3':h==='black'?P.ink:color(h,k==='text'?'text':attr))+'"');
- });
-}
-return function(v,p){return paperize(renderArt(v,p,false,true))};
-})();
-function art(k,v,t=0,f="",challenge=false,si=0){return ART(v,t==null?0:t);}
-function mathSpeakV2(value){
- const supers="⁰¹²³⁴⁵⁶⁷⁸⁹ᵐᵏⁿˣ",sup=c=>[...c].map(x=>("0123456789mknx"[supers.indexOf(x)]||x)).join(""),digits="零一二三四五六七八九";
- const num=s=>s.replace(/\d+\.\d+/g,m=>{let [a,b]=m.split(".");return a+"点"+[...b].map(x=>digits[+x]).join("")});
- const op={"+":"加","-":"减去","*":"乘以","/":"除以","=":"等于","≠":"不等于","≈":"约等于","<":"小于",">":"大于","≤":"小于或等于","≥":"大于或等于",":":"比","±":"正负"};
- const pow=e=>e==="2"?"平方":e==="3"?"立方":e+"次方";
- const src=String(value??"").replace(/[－﹣−]/g,"-").replace(/＋/g,"+").replace(/＝/g,"=").replace(/％/g,"%").replace(/｜/g,"|").replace(/／/g,"/").replace(/．/g,".").replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)).replace(/×/g,"*").replace(/÷/g,"/").replace(/\bpi\b/gi,"π")
- .replace(/(\d)\s+km\/h\b/g,"$1千米每小时").replace(/(\d)\s+(km|cm|mm|m)([²³]?)(?![A-Za-z])/g,(_,n,u,p)=>n+(p==="²"?"平方":p==="³"?"立方":"")+({km:"千米",cm:"厘米",mm:"毫米",m:"米"}[u]))
- .replace(/[（(](cm|mm|km|m)([²³])[)）]/g,(_,u,p)=>"（"+(p==="²"?"平方":"立方")+({km:"千米",cm:"厘米",mm:"毫米",m:"米"}[u])+"）").replace(/℃/g,"摄氏度").replace(/℉/g,"华氏度");
- function read(raw){
-  let s=raw.replace(/（/g,"(").replace(/）/g,")").replace(/［/g,"[").replace(/］/g,"]").replace(/\s/g,"").replace(/·/g,"*");
-  if(/^[A-Za-z]{5,}$/.test(s))return raw;
-  const t=s.match(new RegExp("\\d+(?:\\.\\d+)?|["+supers+"]+|[A-Za-zπ]|[+\\-*/^%=≠≈<>≤≥:()\\[\\]{}|±√]","g"))||[];
-  if(t.join("")!==s)throw Error("token");
-  let i=0;const peek=()=>t[i],eat=()=>t[i++],N=(k,a,b,c)=>({k,a,b,c});
-  function atom(){let v=eat();if(v==null)throw Error("atom");if(["(","[","{"].includes(v)){let n=rel();if(eat()!=={"(":")","[":"]","{":"}"}[v])throw Error("group");return N("group",n,v)}if(v==="|"){let n=rel();if(eat()!=="|")throw Error("abs");return N("abs",n)}if(v==="√")return N("sqrt",atom());if(/^\d/.test(v))return N("num",v);if(/^[A-Za-zπ]$/.test(v))return N("var",v);throw Error("atom")}
-  function power(){let n=atom();while(peek()&&new RegExp("^["+supers+"]+$").test(peek()))n=N("pow",n,N("num",sup(eat())));if(peek()==="^"){eat();n=N("pow",n,unary())}if(peek()==="%"){eat();n=N("pct",n)}return n}
-  function unary(){if(["+","-","±"].includes(peek())){let v=eat();return N("unary",unary(),v)}return power()}
-  function product(){let n=unary();while(i<t.length){let v=peek();if(v==="*"||v==="/"){eat();n=N("op",n,unary(),v)}else if(/^(?:\d|[a-zA-Zπ(\[{√])/.test(v))n=N("op",n,unary(),"*");else break}return n}
-  function sum(){let n=product();while(["+","-"].includes(peek())){let v=eat();n=N("op",n,product(),v)}return n}
-  function rel(){let n=sum();while(["=","≠","≈","<",">","≤","≥",":"].includes(peek())){let v=eat();n=N("op",n,sum(),v)}return n}
-  let tree=rel();if(i!==t.length)throw Error("tail");
-  function say(n){
-   if(n.k==="num")return num(n.a);if(n.k==="var")return n.a==="π"?"圆周率":n.a;
-   if(n.k==="group"){let [a,b]={"(":["左括号","右括号"],"[":["左中括号","右中括号"],"{":["左大括号","右大括号"]}[n.b];return a+"，"+say(n.a)+"，"+b}
-   if(n.k==="abs")return ["num","var","unary"].includes(n.a.k)?say(n.a)+"的绝对值":"左绝对值符号，"+say(n.a)+"，右绝对值符号";
-   if(n.k==="sqrt")return "根号"+say(n.a);if(n.k==="pct")return "百分之"+say(n.a);
-   if(n.k==="unary"){if(n.b==="±")return "正负"+say(n.a);if(n.b==="+")return ["num","pct"].includes(n.a.k)?"正"+say(n.a):"正一乘以"+say(n.a);if(["num","pct"].includes(n.a.k))return "负"+say(n.a);if(["pow","var"].includes(n.a.k))return say(n.a)+"的相反数";return "负一乘以"+say(n.a)}
-   if(n.k==="pow"){let e=say(n.b);if(n.a.k==="group"&&n.a.a.k==="unary"&&n.a.a.b==="-")return "以"+say(n.a.a)+"为底数，指数为"+e+"的幂";return say(n.a)+"的"+pow(e)}
-   if(n.k==="op"){if(n.c==="/"&&n.b.k==="num"&&n.a.k==="num")return say(n.b)+"分之"+say(n.a);if(n.c==="/"&&n.b.k==="num"&&n.a.k==="unary"&&n.a.b==="-"&&n.a.a.k==="num")return "负"+say(n.b)+"分之"+say(n.a.a);if(n.c==="*"&&n.a.k==="unary"&&n.a.b==="-"&&n.a.a.k==="var")return "负一乘以"+say(n.a.a)+"乘以"+say(n.b);return say(n.a)+op[n.c]+say(n.b)}
-   throw Error("render")
-  }return say(tree)
- }
- const pattern=new RegExp("[A-Za-zπ0-9"+supers+"+\\-*/^%=≠≈<>≤≥:()\\[\\]{}|±√（）［］.·\\s]+","g");
- return src.replace(pattern,(raw,offset)=>{
-  const trimmed=raw.trim();if(!trimmed)return raw;
-  const prefix=raw.match(/^\s*/)[0],suffix=raw.match(/\s*$/)[0];let core=trimmed,trail="";
-  while(core.endsWith(".")){trail+=".";core=core.slice(0,-1)}
-  if(!core)return raw;
-  if(!/[A-Za-zπ0-9]/.test(core))return prefix+core.replace(/[+\-*/=≠≈<>≤≥±]/g,c=>op[c])+trail+suffix;
-  try{return prefix+read(core)+trail+suffix}catch{
-   if(/^[*/=<>≤≥≠≈:]/.test(core)){try{return prefix+op[core[0]]+read(core.slice(1))+trail+suffix}catch{}}
-   if(/[=+*/<>≤≥≠≈:]$/.test(core)){try{return prefix+read(core.slice(0,-1))+op[core.at(-1)]+trail+suffix}catch{}}
-   return prefix+num(core.replace(/[+\-*/=≠≈<>≤≥:±]/g,(c,j)=>c==="-"?(j===0||/[=(+*/\-（]/.test(core[j-1])?"负":"减去"):c==="+"?(j===0?"正":"加"):op[c]).replace(/\^(\d+)/g,(_,n)=>"的"+pow(n)).replace(new RegExp("["+supers+"]+","g"),m=>"的"+pow(sup(m))).replace(/%/g,"百分号").replace(/\|/g,"绝对值符号").replace(/π/g,"圆周率").replace(/[（(]/g,"左括号，").replace(/[）)]/g,"，右括号").replace(/\[/g,"左中括号，").replace(/\]/g,"，右中括号"))+trail+suffix
-  }
- }).replace(/–/g,"至")
-}
-
-
-
-
-
-const $=id=>document.getElementById(id),SYNC_END=0,TOTAL=7,start=0,end=TOTAL;
-let idx=start,stage=0,p=0,voice=true,raf=0,answered=false,utterance;
-try{sessionStorage.removeItem('lin3-form-muted')}catch(_){}
-const phases=["01 读懂题意","02 看懂变化","03 基础 · 自己判断","04 讲清讲透","05 中级 · 换个条件","06 优秀 · 再来一题","07 回顾"];
-function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
-function say(t,force=false){stopVoice();if(!voice&&!force)return;if(!("speechSynthesis"in window))return;let s=mathSpeakV2(String(t));utterance=new SpeechSynthesisUtterance(s);utterance.lang="zh-CN";utterance.rate=.84;const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("zh"));if(v.length)utterance.voice=v.find(x=>/Ting|Xiaoxiao|女|Female/i.test(x.name))||v[0];speechSynthesis.speak(utterance)}
-function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="播放变化"}
-function draw(){const l=L[idx];const v=stage>=5?l[22]:l[21];$("drawing").innerHTML=art(l[2],v,p,'',stage>=5);$("range").value=Math.round(p*100)}
-const CARDS=[
- {k:0,sec:"3.1",page:69,title:"代数式的概念",act:"认式子",img:"./k1.webp",cls:""},
- {k:1,sec:"3.1",page:71,title:"列代数式",act:"逐句翻译",img:"./k2.webp",cls:"plane-entry"},
- {k:2,sec:"3.1",page:71,title:"代数式的意义",act:"读式子",img:"./k3.webp",cls:"solid-entry"},
- {k:3,sec:"3.1",page:73,title:"反比例关系",act:"看积定",img:"./k4.webp",cls:"pattern-entry"},
- {k:4,sec:"3.2",page:79,title:"代数式的值",act:"代入求值",img:"./k5.webp",cls:"surfaces-entry"},
- {k:6,sec:"3.2",page:83,title:"用代数式表示规律",act:"找规律",img:"./k6.webp",cls:"views-entry"}
-];
-function home(){
- stop();stopVoice();
- $("lesson").hidden=true;$("home").hidden=false;
- let done={};
- try{done=JSON.parse(localStorage.getItem("lin3-done-v1")||"{}")}catch(e){}
- const islands=[
-  {name:"认识代数式",color:"#397ca2",ids:[0, 1, 2, 3]},
-  {name:"代数式的值",color:"#287b65",ids:[4, 5, 6]}
- ];
- const short={"0": "代数式的概念", "1": "列代数式", "2": "代数式意义", "3": "反比例", "4": "代数式的值", "5": "公式求值", "6": "找规律"};
- const all=islands.flatMap(function(g){return g.ids});
- const completed=all.filter(function(i){return done[i]}).length;
- function node(i,c){return '<button class="map-node" style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
- const cards=CARDS.map(function(c){return '<a class="form-entry '+c.cls+'" href="#kp" data-k="'+c.k+'"><span class="form-info"><small>'+c.sec+'　<span>教材</span>第 '+c.page+' 页<span>　·　动态演示</span></small><b>'+c.title+'</b><span class="form-launch">'+c.act+'　→</span></span><img src="'+c.img+'" alt="" width="480" height="317"></a>'}).join("");
- const html='<article class="map-world">'+
-  '<div class="map-heading"><div><div class="map-overline">七年级上册 · 第三章</div><h1>代数式世界</h1><p>用字母把关系写下来</p></div>'+
-  '<div class="map-progress"><b>'+completed+' / '+all.length+'</b><small>已完成</small></div></div>'+
-  '<div class="book-pair textbook">'+cards+'</div>'+
-  '<div class="map-canvas">'+
-  '<div class="map-trunk"><span>用字母</span><i></i><span>列式子</span><i></i><span>求值</span></div>'+
-  islands.map(function(g){return '<section class="map-island" style="--island:'+g.color+'"><div class="map-island-title"><span class="map-hub"></span>'+g.name+'<small>'+g.ids.filter(function(i){return done[i]}).length+'/'+g.ids.length+'</small></div><div class="map-branch">'+g.ids.map(function(i){return node(i,g.color)}).join("")+'</div></section>';}).join("")+
-  '</div>'+
-  '<div class="map-guide"><img alt="林老师" src="'+portrait.base+'"><div><b>林老师</b><p>从文字到字母，一步一步学会列代数式。</p></div></div>'+
-  '<button id="lin-start" class="lin-primary">开始同步训练 · 代数式</button>'+
-  '</article>';
- $("home").innerHTML=html;
- $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};
- $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i>=19){location.href="./challenge.html?q="+(i-19);return;}idx=i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
- $("home").querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(e){e.preventDefault();idx=+b.dataset.k;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
-}
-function textFor(l){const s=String(l[5]).replace(/[。！？\s]+$/,'');return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚数量关系，再选答案。",s+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
-function render(){stop();answered=false;const l=L[idx];
- $("name").textContent=l[0]+"　"+l[1]+" · 教材"+l[18]+"页";
- $("phase").textContent=phases[stage];
- $("progress").textContent=(idx-start+1)+" / "+(end-start);
- $("bar").style.width=((stage+1)/7*100)+"%";
- $("problem").textContent=stage===4?l[9]:(stage>=5?l[13]:l[3]);
- $("formula").hidden=!(stage===3||stage===6);
- $("formula").textContent=stage===3?l[6]:l[17];
- $("speech").textContent=textFor(l);
- $("status").textContent="";
- $("choices").innerHTML="";
- $("prev").disabled=stage===0;
- $("next").disabled=stage===2||stage===4||stage===5;
- $("next").textContent=stage===6?(idx===end-1?"完成训练":"下一题"):(stage===1?"我看懂了，试一试":(stage===2||stage===4||stage===5)?"先回答":"继续");
- if(stage===2||stage===4||stage===5){
-  const answer=stage===2?l[7]:stage===4?l[10]:l[14];
-  const optStr=stage===2?l[8]:stage===4?l[11]:l[15];
-  const explain=stage===2?"":stage===4?l[12]:l[16];
-  for(const option of optStr.split("|")){
-   const b=document.createElement("button");
-   b.textContent=option;
-   b.onclick=()=>{
-    if(answered)return;
-    if(option===answer){
-     answered=true;b.classList.add("correct");
-     $("status").textContent="答对了！"+(explain||"接着说清楚为什么。");
-     $("next").disabled=false;$("next").textContent="继续";
-     say("答对了。"+(explain||"接着，我们看看为什么。"));
-    }else{
-     b.classList.add("wrong");
-     $("status").textContent="再读一遍条件，特别留意数量关系。";
-     say("再看看题目，别着急。");
-    }
-   };
-   $("choices").appendChild(b);
-  }
- }
- draw();say(textFor(l));}
-$("avatar").src=portrait.base;
-$("mode").textContent="代数式 · 7关";
-$("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin3-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};
-$("back").onclick=home;
-$("replay").onclick=()=>say(textFor(L[idx]),true);
-$("prev").onclick=()=>{if(stage>0){stage--;render()}};
-$("next").onclick=()=>{if(stage===2||stage===4||stage===5){if(!answered)return}if(stage<6){stage++;if(stage===1||stage===3||stage===4||stage===5)p=initial[idx];render()}else{try{const d=JSON.parse(localStorage.getItem("lin3-done-v1")||"{}");d[idx]=true;localStorage.setItem("lin3-done-v1",JSON.stringify(d))}catch{}if(idx+1<end){idx++;stage=0;p=initial[idx];render()}else home()}};
-$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};
-$("reset").onclick=()=>{stop();p=initial[idx];draw()};
-$("play").onclick=()=>{if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
-window.addEventListener("pagehide",()=>{stop();stopVoice()});
-home();
-/* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
-(function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
-
-
-</script><script src="../everyday/entry.js?v=1" data-chapter="3"></script>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ece4d2">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>第三章 代数式 · 林老师数学教室</title>
+<link rel="stylesheet" href="../everyday/life.css?v=3">
+<style>
+body{background:radial-gradient(ellipse at 8% 0%,#fffcf6,transparent 71%),linear-gradient(134deg,#f8f6ef,#ede7d9)}
+main{display:block;max-width:900px;margin:auto;padding-bottom:28px}
+.lead{font-size:clamp(16px,1.3vw,20px);color:#6a5c44;margin:6px 0 18px;line-height:1.6}
+.card{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:14px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;text-decoration:none;color:inherit;box-shadow:0 10px 24px #6543210b;white-space:normal;transition:transform .12s ease}
+.card:hover{filter:brightness(.985)}.card:active{transform:scale(.985)}
+.card img{width:160px;height:104px;object-fit:cover;border-radius:14px;border:1px solid #e3d9c4;flex:none;background:#f3ecdc}
+.card .badge{width:96px;height:104px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid #e3d9c4;background:linear-gradient(150deg,#fff7e6,#f2e7cf);font:800 30px/1 "STSong","Songti SC",serif;color:#0f5a4c}
+.card .txt{flex:1;min-width:0;display:block;text-align:left}
+.card small{display:block;color:#0f5a4c;font-weight:700;font-size:13px;letter-spacing:.04em}
+.card b{display:block;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(19px,1.9vw,26px);margin:3px 0 4px;color:#21302d}
+.card p{font-size:15px;color:#6a5c44;line-height:1.55;margin:0}
+.card i{font-style:normal;font-size:30px;color:#0f5a4c;flex:none}
+h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(20px,2vw,26px);margin:26px 0 4px;color:#21302d}
+.listNote{font-size:13.5px;color:#7b6c53;margin:0 0 12px;line-height:1.6}
+.secbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.secbar a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #cfc3a6;background:#fffdf4;color:#0f5a4c;font-size:13.5px;font-weight:700;text-decoration:none;line-height:1.2}
+.secbar a:hover{background:#f4ecd7}.secbar a b{font-weight:800;margin-right:4px}
+.sec{margin:0 0 16px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 24px #6543210b;scroll-margin-top:10px}
+.sec h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;color:#21302d;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(18px,1.8vw,23px)}
+.sec h3 b{color:#0f5a4c;font-weight:800}
+.sec h3 small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;font-weight:700;color:#7b6c53;letter-spacing:.02em}
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:9px;margin-top:12px}
+.q{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:13px;border:1px solid #e4dcc9;background:#fffef9;text-decoration:none;color:inherit;transition:transform .12s ease,background .15s ease}
+.q:hover{background:#fdf6e4}.q:active{transform:scale(.985)}
+.q span{font-size:12px;color:#0f5a4c;font-weight:800;letter-spacing:.03em}
+.q b{font-size:14.5px;font-weight:700;color:#21302d;line-height:1.45}
+.q em{font-style:normal;font-size:12.5px;color:#8a7a5c;line-height:1.45}
+@media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .badge{width:100%;height:74px}.card i{display:none}.quiz{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg class="icons" width="0" height="0" aria-hidden="true"><symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol></svg>
+<div class="shell">
+<header><a id="back" href="../../hub.html"><svg><use href="#left"/></svg><span>数学教室</span></a>
+<h1>第三章 · 代数式</h1></header>
+<main>
+<p class="lead">把「a 与 b 的和的 2 倍」写得更简洁，用含字母的式子表示数量、公式和规律——从出租车计价到修村道，拖一拖，看字母取不同值时结果怎么变。</p>
+<a class="card" href="../everyday/?c=3">
+ <span class="badge">生活</span>
+ <span class="txt"><small>3.1 列代数式</small><b>生活里的数学</b><p>打车时，哪一段另收费？拖动里程，看车费和计价器一起变。</p></span><i>›</i>
+</a>
+<a class="card" href="labs/lab.html?m=0">
+ <span class="badge">实验</span>
+ <span class="txt"><small>3.1–3.2 · 代数式</small><b>代数式实验室</b><p>7 个关卡：代数式书写、出租车计价、代数式的意义、修村道（反比例）、水果摊（代数式的值）、三角板求高、火柴棒摆正方形（规律）。</p></span><i>›</i>
+</a>
+<a class="card" href="../mistakes/?ch=3">
+ <span class="badge">易错</span>
+ <span class="txt"><small>本章易错题</small><b>第三章 · 易错题</b><p>平方和与和的平方、负数代入漏括号、一定要先求出 x 吗、两袋米平均单价——7 道错题能拆能听，另有 2 道期末原题讲解。</p></span><i>›</i>
+</a>
+<a class="card" href="../semester1/">
+ <span class="badge">期末</span>
+ <span class="txt"><small>卷一 / 卷二 · 第 6、21、4 题等</small><b>第一学期模拟卷</b><p>卷一 / 卷二，读题、想法、解题、避坑四步看一道题，带晓晓读题和讲解。</p></span><i>›</i>
+</a>
+<h2 class="listTitle">按小节找题</h2>
+<p class="listNote">全章 21 条，每条点开就是那道题：代数式实验室 7 · 生活里的数学 1 · 易错题 9 · 期末卷一、卷二 4。</p>
+<ul class="secbar" aria-label="按小节跳转">
+ <li><a href="#s31"><b>3.1</b>列代数式</a></li>
+ <li><a href="#s32"><b>3.2</b>代数式的值</a></li>
+</ul>
+<section class="sec" id="s31">
+ <h3><b>3.1 列代数式</b><small>书写规范、意义、反比例、规律 · 13 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="../everyday/?c=3"><span>生活里的数学</span><b>打车时，哪一段另收费？</b><em>3.1 列代数式 · 调参数发现规律</em></a>
+  <a class="q" href="labs/lab.html?m=0"><span>代数式 · 3.1 代数式的书写</span><b>「a 与 b 的和的 2 倍」怎么写？</b><em>数学教室 · 代数式书写 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=1"><span>代数式 · 3.1 列代数式</span><b>起步 8 元，超过 3 公里每公里 2.4 元</b><em>路边 · 出租车 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=2"><span>代数式 · 3.1 代数式的意义</span><b>3x−1 表示什么意思？</b><em>数学教室 · 代数式意义 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=3"><span>代数式 · 3.1 反比例关系</span><b>每天修 5 米，x 天修完 60 米</b><em>村口 · 修路工地 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=squares"><span>易错题 · 动手拆错</span><b>平方和，还是和的平方？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=window"><span>易错题 · 动手拆错</span><b>窗框中间那条要算吗？</b><em>卷中找错</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=price"><span>易错题 · 动手拆错</span><b>多买一套，反而更便宜？</b><em>卷中找错</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=growth"><span>易错题 · 动手拆错</span><b>增长 20%，现在一共多少？</b><em>卷中找错</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;q=4"><span>易错题 · 原题讲解</span><b>“再将结果”要加括号</b><em>期末原题 · 四步讲透</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;q=5"><span>易错题 · 原题讲解</span><b>涨两成再打八折</b><em>期末原题 · 四步讲透</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=6"><span>期末卷A 第 6 题</span><b>先后顺序</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=4"><span>期末卷B 第 4 题</span><b>价格先涨后降</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+<section class="sec" id="s32">
+ <h3><b>3.2 代数式的值</b><small>代入求值、公式、整体代入 · 8 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=4"><span>代数式 · 3.1 代数式的值</span><b>苹果 2 元一个，袋子 1 元，付了 7 元</b><em>水果摊 · 称重 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=5"><span>代数式 · 3.1 公式求值</span><b>底 6 厘米、面积 12 平方厘米，高多少？</b><em>教室 · 三角板 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=6"><span>代数式 · 3.1 用字母表示规律</span><b>摆 x 个相连正方形，用了 31 根小棒</b><em>数学活动室 · 火柴棒 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=rice"><span>易错题 · 动手拆错</span><b>两袋米能直接平均单价吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=negative"><span>易错题 · 动手拆错</span><b>负数换进 x，括号带了吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=3&amp;case=block"><span>易错题 · 动手拆错</span><b>一定要先求出 x 吗？</b><em>卷中找错</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=21"><span>期末卷A 第 21 题</span><b>方阵外面一圈点</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=21"><span>期末卷B 第 21 题</span><b>一排小正方形</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+</main>
+</div>
+</body>
+</html>

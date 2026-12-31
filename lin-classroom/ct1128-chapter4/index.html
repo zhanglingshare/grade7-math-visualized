@@ -1,628 +1,118 @@
-<!doctype html><html lang="zh-CN"><head><link rel="icon" type="image/svg+xml" href="/grade7-math-visualized/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>林老师 · 第四章 整式的加减</title><link rel="stylesheet" href="./form-entry.css?v=153a"><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,.card,a{transition:transform .12s ease,background .2s ease,border-color .2s ease}button:active,.card:active,a:active{transform:scale(.965)}html{color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at top,#213f50,#0c1826 65%);color:#edf5f8;font:15px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100dvh}main{max-width:900px;margin:auto;padding:12px 14px 28px}button,a,input{font:inherit}button,a.link{border:1px solid #48677b;color:inherit;background:#1a3446;border-radius:11px;padding:10px 13px;min-height:44px;cursor:pointer;text-decoration:none;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6c777;outline-offset:3px}button.primary{background:#f6c777;color:#142532;border-color:#f6c777;font-weight:750}button:disabled{opacity:.45}header,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}header{min-height:45px}header small,.muted{color:#a5beca}h1{font-size:clamp(25px,5vw,37px);margin:8px 0}h2{font-size:20px;margin:5px 0}p{line-height:1.6;margin:7px 0}.hero{display:flex;gap:15px;align-items:center;padding:14px;border:1px solid #456478;border-radius:18px;background:#1c3547}.hero img{width:94px;height:116px;object-fit:cover;object-position:50% 18%;border-radius:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:14px 0}.card{display:block;text-align:left;padding:9px;background:#132b3b}.card svg{width:100%;display:block}.card b{display:block;margin-top:4px}.card small{color:#a6bfcc}.track{height:4px;background:#345264;border-radius:5px;overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:#f6c777}.problem{font-size:14px;line-height:1.6;padding:9px 11px;border-left:3px solid #f6c777;background:#172c3a;border-radius:8px;margin:7px 0}.scene{border:1px solid #3e657b;border-radius:16px;background:#0d2231;overflow:hidden;box-shadow:0 12px 35px #0004}.scene svg{display:block;width:100%;height:auto;max-height:52dvh;min-height:185px}.controls{display:flex;align-items:center;gap:8px;padding:6px 10px}.controls input{flex:1;min-width:0;accent-color:#f6c777}.controls button{font-size:12px;min-height:38px;padding:6px 9px}.formula{border-top:1px solid #365565;padding:10px 12px;font-size:clamp(15px,3.8vw,22px);color:#a9efc9;font-weight:650;line-height:1.5}.teacher{display:flex;gap:10px;align-items:center;padding:10px 0}.teacher img{width:54px;height:68px;object-fit:cover;object-position:50% 18%;border-radius:11px}.teacher strong{color:#f6c777;font-size:12px}.teacher p{font-size:14px;margin:2px 0}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{flex:1;min-width:80px}.choices .correct{border-color:#77e5ba;background:#205747}.choices .wrong{border-color:#f3ad97;background:#56352e}.status{min-height:24px;color:#f6c777;font-size:13px;margin:6px 0}.bottom{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.bottom button{flex:1}.tag{font-size:12px;color:#9fbdcb;letter-spacing:.04em}.modal{position:fixed;inset:0;z-index:20;overflow:auto;background:#0c1826;padding:16px}.modal article{max-width:760px;margin:auto}.modal svg{width:100%;max-height:60dvh}.modal p{font-size:17px}.modal[hidden],[hidden]{display:none!important}@media(max-width:420px){main{padding:8px 9px 16px}.hero img{width:75px;height:95px}.teacher img{width:48px;height:58px}.teacher p{font-size:13px}.scene svg{max-height:43dvh}.problem{font-size:13px}.bottom button{font-size:13px}.cards{gap:8px}.controls{padding:5px 8px}}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.scene svg{max-height:52dvh}} 
-.map-world{display:grid;gap:8px}.map-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 5px}.map-heading h1{font-size:27px;margin:0}.map-heading p{color:#626b64;font-size:13px;margin:2px 0}.map-overline{font-size:11px;color:#986023}.map-progress{text-align:right}.map-progress b,.map-progress small{display:block}.map-progress b{font-size:23px;color:#287b65}.map-progress small{font-size:10px;color:#626b64}
-.map-canvas{position:relative;display:grid;gap:12px;padding:12px 10px;background:radial-gradient(ellipse at 50% 10%,#f9f8f2,#f3f2eb 65%);border:1px solid #c1c7bc;border-radius:16px}
-.map-trunk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#986023;padding:4px}.map-trunk span{border:1px solid #8e8057;border-radius:20px;padding:5px 9px;background:#f4eee0}.map-trunk i{width:12px;height:1px;background:#b69d67}
-.map-island{position:relative;padding:0 0 0 11px;border-left:1px solid var(--island)}.map-island-title{font-size:13px;color:var(--island);font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:6px}.map-hub{width:9px;height:9px;border-radius:50%;background:var(--island);box-shadow:0 0 12px var(--island);margin-left:-16px}.map-island-title small{margin-left:auto;font-size:10px;color:#626b64;font-weight:400}.map-branch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.map-node{min-height:34px!important;padding:4px 3px!important;font-size:11px!important;white-space:normal;text-align:left;display:flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--island) 50%,#243e49);border-radius:7px;background:#f7f6ef;color:#303832}.map-dot{width:8px;height:8px;border-radius:50%;background:var(--island);color:#132b35;flex:none;font-size:8px;line-height:8px;text-align:center}.map-guide{display:flex;align-items:center;gap:9px;padding:4px}
-.lin-primary{width:100%;min-height:52px;background:#efca83!important;color:#172533!important;border:0!important;font-weight:800;font-size:16px}.map-guide img{width:42px;height:52px;object-fit:cover;border-radius:10px}.map-guide b{font-size:11px;color:#39433c}.map-guide p{font-size:12px;margin:2px 0;color:#303832}.map-node .map-dot{display:grid;place-items:center}
-#mode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch6-3d-cta{display:inline-flex;align-items:center;gap:7px;border:1px solid #7fdcff;background:linear-gradient(135deg,#176a8c,#1fa98f);color:#f2fbff;font-weight:800;font-size:14px;border-radius:11px;padding:9px 14px;min-height:44px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(31,169,143,.28);touch-action:manipulation}
-.ch6-3d-cta svg{width:18px;height:18px;flex:none}
-.ch6-3d-cta:active{transform:scale(.965)}
-@media(max-width:560px){main:has(#home:not([hidden])) header #mode{display:none}}
-@media(max-width:420px){.ch6-3d-cta{padding:8px 11px;font-size:13px;gap:5px}.ch6-3d-cta svg{width:16px;height:16px}}
-/* Only the map's dark margins need light type. */
-.map-heading p,.map-progress small,.map-guide p{color:#c2d5dc}
-.map-heading .map-overline,.map-guide b{color:#f6c777}
-.map-progress b{color:#83efce}
-.map-world .map-node{min-height:42px!important;font-size:clamp(11px,3vw,14px)!important}
-.map-world .map-node .map-dot{font-size:9px;width:10px;height:10px}
-.map-world .map-island-title{font-size:14px}
-@media(max-width:350px){main:has(#home:not([hidden])) header{gap:4px}header a.link,header #voice{padding:8px 7px;font-size:13px}}
-
-
-/* ---- 第五章 ---- */
-.book-pair.textbook a.form-entry{cursor:pointer}
-.book-pair.textbook .form-entry img{border-radius:12px;box-shadow:0 5px 12px #01101e66}
-
-</style><style>#voice{display:none!important}</style>
-<script id="fw-voice-default-on">try{["lin1","lin2","lin3","lin4","lin5","lin6"].forEach(function(k){sessionStorage.removeItem(k+"-form-muted")})}catch(e){}</script>
-<style id="fw-hide-voice-toggle">#voice,#sound{display:none!important}</style>
-</head><body><main><header><a class="link" href="../math-home/">‹ 教室首页</a><small id="mode"></small><button id="voice">语音开启</button></header><section id="home"></section><section id="lesson" hidden><div class="row"><button id="back">‹ 题目</button><span class="tag" id="progress"></span><button id="replay">重听</button></div><div class="track"><i id="bar"></i></div><div class="tag" id="phase"></div><h2 id="name"></h2><div class="problem" id="problem"></div><div class="scene"><div id="drawing"></div><div class="controls"><button id="play">播放变化</button><input id="range" aria-label="方程变化" type="range" min="0" max="100" value="0"><button id="reset">复位</button></div><div id="formula" class="formula" hidden></div></div><div class="teacher"><img id="avatar" alt="林老师"><div><strong>林老师</strong><p id="speech"></p></div></div><div id="choices" class="choices"></div><div id="status" class="status" role="status"></div><div class="bottom"><button id="prev">上一步</button><button id="next" class="primary">继续</button></div></section></main>
-<script>/* audio-shim-v3 */
-/* audio-shim-v3 */
-(function(){
- try{
-  if(window.__linTTSv3)return;window.__linTTSv3=true;
-  var MAP={"峰玮，先别急着算。单项式 负4乘以a的平方乘以b的立方乘以c 的系数是多少？":"audio/x/e7a0b8282d06.mp3","先看负四，它是数字因数。负号也是系数的一部分。把负四这个数字因数与字母因数分开。":"audio/x/bdf6ecaabfb2.mp3","峰玮，现在自己判断一下。先想清楚数量关系，再选答案。":"audio/x/b165681d8e56.mp3","系数是乘在全部字母因数前的数字，负号属于这个数字。不要把指数二或三当成系数。次数不是最大指数，也不是字母种类数。把两个a、三个b和一个c逐个取出，数一数一共几个字母因子。板书：负4乘以a的平方乘以b的立方乘以c：系数负4，次数6":"audio/x/3a4160044869.mp3","峰玮，换一个条件。单项式 负4乘以a的平方乘以b的立方乘以c 的次数是多少？":"audio/x/ee6207ab7f3f.mp3","峰玮，再来一道优秀题。圆锥体积公式 圆周率乘以r的平方乘以h除以3 的次数是多少？":"audio/x/3b47a40d1e5f.mp3","先认单项式：数字因数是系数，所有字母的指数的和是次数。":"audio/x/304bb699a650.mp3","答对了。a有两个因子，b有三个因子，c有一个因子。二加三加一等于六。":"audio/x/fb3fff5a9228.mp3","答对了。数字因数是圆周率除以三，字母r的指数为二，h的指数为一，相加得三。":"audio/x/cf40baf6b828.mp3","峰玮，先别急着算。多项式 负5乘以a的平方乘以b加2乘以a乘以b减去b的4次方加7 的常数项是多少？":"audio/x/78e709950cdc.mp3","没有字母的项叫常数项。七单独进入常数区。":"audio/x/306820479df2.mp3","正七没有字母，其他三项含字母，所以只有正七是常数项。加减号连接各项，减去一项就是加上它的相反数。把负号和后面的项一起剪下来，不要丢失。板书：b的4次方的相反数次数最高；常数项7":"audio/x/fd95a452a498.mp3","峰玮，换一个条件。多项式 负5乘以a的平方乘以b加2乘以a乘以b减去b的4次方加7 的第一项是什么？":"audio/x/76723ed97c1e.mp3","峰玮，再来一道优秀题。多项式 负5乘以a的平方乘以b加2乘以a乘以b减去b的4次方加7 是几次多项式？":"audio/x/1e23a9dfc83a.mp3","几个单项式的和叫多项式；每一项连同它前面的符号，最高项的次数就是多项式的次数。":"audio/x/ee62aaef5e6f.mp3","答对了。第一项前面的负号不能扔掉。每个项都应连同自己的符号一起移动。":"audio/x/7c724804f685.mp3","答对了。负五a平方b的次数是三，二a乘以b的次数是二，负b四次方的次数是四，七是常数项次数为零。取最大的四，所以是四次多项式。":"audio/x/3627f6471f45.mp3","峰玮，先别急着算。x除以2 是单项式吗？":"audio/x/811e480be5f0.mp3","单项式是数与字母的积，单独的数或字母也是单项式。x除以2 就是二分之一乘 x：分母是数字二，不是字母。":"audio/x/95a9b386f625.mp3","分母是固定的数字二，二分之一是系数，字母x仍在分子，所以它是单项式。有分数不一定不是整式，关键看字母是否在分母。x除以2 可写成二分之一乘 x；2除以x 的分母含字母，不是整式。板书：x除以2是单项式；2除以x不是整式":"audio/x/2b5d8530745b.mp3","峰玮，换一个条件。2除以x 是整式吗？":"audio/x/3b0d0d511d0e.mp3","峰玮，再来一道优秀题。4乘以r的平方加3 属于单项式还是多项式？":"audio/x/0f7a51a349ce.mp3","单项式与多项式统称整式；字母在分母上的不是整式。":"audio/x/a0cb39eeb017.mp3","答对了。二除以x，未知字母在分母，不能写成数与字母的非负整数次幂的乘积。":"audio/x/0f4dd1e56b26.mp3","答对了。四r平方和三是两个单项式的和，因此是多项式。":"audio/x/1c6b6a5269a6.mp3","峰玮，先别急着算。前两年每年投放 a 辆共享单车，前两年一共投放多少辆？":"audio/x/5890c001cca2.mp3","前两年都是投放，每年 a 辆。两年的车队进入车库，把两个 a 相加。":"audio/x/436dc77d0c22.mp3","每一年都是a辆，两个a相加得到二a。看构件正面，先补成完整矩形。把缺口标成 d 乘 c，移走这一小块。板书：总积分等于3乘以a加2乘以b加c":"audio/x/b4cde4f61e3f.mp3","峰玮，换一个条件。鲁班锁构件的一个面是长 a、宽 b 的矩形，中间挖去长 d、宽 c 的矩形，剩下的面积是多少？":"audio/x/a9dbdfbe9c59.mp3","峰玮，再来一道优秀题。球队 3比1 胜 a 场、3比2 胜 b 场、2比3 负 c 场，分别积 3、2、1 分。三类积分一共是多少？":"audio/x/4cb7c2bc3d99.mp3","把图形和实际问题里的数量关系写成整式。":"audio/x/e262564d7f6b.mp3","答对了。完整矩形面积a乘以b，挖掉的矩形面积c乘以d，剩余面积为两者的差。":"audio/x/ef34c64f7846.mp3","答对了。三类场次分别乘各自每场积分，得到三a、二b、c。":"audio/x/074730c85107.mp3","峰玮，先别急着算。3乘以x乘以y的平方 与 负4乘以y的平方乘以x 是同类项吗？":"audio/x/99055cee8b2c.mp3","不要看系数，也不要只看次数。把字母按相同顺序排好，3乘以x乘以y的平方和负4乘以y的平方乘以x的字母指数完全一样。":"audio/x/41d495d449bb.mp3","把第二项的字母按x、y的顺序重排，两个字母的指数分别都为一和二。系数不同没有关系。3乘以x的平方乘以y和3乘以x乘以y的平方虽然次数都是3，却不是同类项。对照两个字母的指数，x和y的指数不一样。板书：3乘以x乘以y的平方与负4乘以y的平方乘以x是同类项":"audio/x/21523c64822b.mp3","峰玮，换一个条件。3乘以x的平方乘以y 与 3乘以x乘以y的平方 是同类项吗？":"audio/x/cdfef050c9ba.mp3","峰玮，再来一道优秀题。7 与 负2 是同类项吗？":"audio/x/79c955a70769.mp3","所含字母相同，并且相同字母的指数也相同，才是同类项。":"audio/x/99a3662a41ab.mp3","答对了。两个式子的总次数虽然同为三，x的指数和y的指数却分别不同，因此不是同类项。":"audio/x/9c6cd0527af7.mp3","答对了。常数项的字母部分都为空，任何两个常数项都是同类项。":"audio/x/07b5d11b2ee1.mp3","峰玮，先别急着算。合并同类项：72乘以a加120乘以a":"audio/x/5d70031590fe.mp3","两段路程分别是72乘以a和120乘以a。共同的因子a不变，路段首尾连接，只合并前面的系数。":"audio/x/6386ef4096bd.mp3","把a看成共同的时间因子。七十二个a加一百二十个a，就是一百九十二个a。按a的平方、b的平方、a乘以b三列记录系数，分别求和。a的平方列 4减去4等于0，b的平方列 3减去4等于负1，a乘以b列 2。板书：a乘以x加b乘以x等于左括号，a加b，右括号乘以x":"audio/x/a4cf952da9e1.mp3","峰玮，换一个条件。化简：4乘以a的平方加3乘以b的平方加2乘以a乘以b减去4乘以a的平方减去4乘以b的平方":"audio/x/1e6692aef770.mp3","峰玮，再来一道优秀题。化简：4乘以x的平方加2乘以x加7加3乘以x减去8乘以x的平方减去2":"audio/x/f4f250c57251.mp3","合并同类项：系数相加减，字母连同它的指数不变。":"audio/x/d98387eaef12.mp3","答对了。a平方的系数为零，b平方的系数为负一，a乘以b的系数为二，写成二a乘以b减b平方。":"audio/x/5581da6c6690.mp3","答对了。一次项二加三得到五，常数七减二得到五，三个组互不混合，得负四x平方加五x加五。":"audio/x/b374fbe15fdd.mp3","峰玮，先别急着算。先化简：2乘以x的平方减去5乘以x加x的平方加4乘以x减去3乘以x的平方减去2":"audio/x/1aa922360430.mp3","先看平方项：2加1减去3等于0，平方项全部消掉。剩下 负5乘以x加4乘以x等于x的相反数，常数 负2。":"audio/x/839907cac8e7.mp3","剩下负五x加四x等于负x，负二是常数项，不能与x合并，得负x减二。先把原式化简成 x的相反数减去2，现在才代入。将x换成二分之一，负2分之1减去2等于负2分之5。板书：x的相反数减去2；x等于2分之1⇒负2分之5":"audio/x/d9ca1738771f.mp3","峰玮，换一个条件。当 x等于2分之1 时，求 2乘以x的平方减去5乘以x加x的平方加4乘以x减去3乘以x的平方减去2 的值":"audio/x/cb868a4cfe0e.mp3","峰玮，再来一道优秀题。先化简，再求值：½x减去2乘以左括号，x减去y的平方除以3，右括号加左括号，负3乘以x除以2加y的平方除以3，右括号，其中 x等于负2，y等于3分之2。":"audio/x/1a08fea7ae58.mp3","先合并同类项把式子化到最简，再代入字母的值。":"audio/x/b7e9c38e378b.mp3","答对了。用二分之一替换x，负二分之一减二等于负二分之五。":"audio/x/639fd366e029.mp3","答对了。负三乘负二等于六，三分之二的平方为九分之四，合计九分之五十八。":"audio/x/b22a6578cf4a.mp3","峰玮，先别急着算。化简：正一乘以左括号，x减去3，右括号":"audio/x/48e56c342baa.mp3","括号前正号相当于乘一。打开括号，x和负3各自保留符号。":"audio/x/8371e3aad949.mp3","括号前的正号相当于正一乘整个括号，两项的符号保持原样。括号外的负号等于乘负一。负一不仅乘第一项x，还必须乘第二项负三。两个项都翻转符号，不能只变第一项。板书：a乘以左括号，b加c，右括号等于a乘以b加a乘以c":"audio/x/b30de486bdce.mp3","峰玮，换一个条件。化简：负一乘以左括号，x减去3，右括号":"audio/x/cb30ceaab12c.mp3","峰玮，再来一道优秀题。化简：左括号，4乘以y减去5，右括号减去3乘以左括号，1减去2乘以y，右括号":"audio/x/bd059093f75a.mp3","括号外的数要乘括号里的每一项；括号前是负号，每一项都要变号。":"audio/x/70101d8ff5ed.mp3","答对了。负一分别乘x和负三，得到负x和正三。两项都必须改变符号。":"audio/x/cdaa659fe3b3.mp3","答对了。去括号得到四y减五减三加六y，字母项合并为十y，常数项合并为负八。":"audio/x/a0e6e881dd85.mp3","峰玮，先别急着算。计算：左括号，2乘以x减去3乘以y，右括号加左括号，5乘以x加4乘以y，右括号":"audio/x/81d66a3ddc9a.mp3","加法不改变第二个括号里各项的符号。同类项分别排队：2乘以x加5乘以x 得 7乘以x，负3乘以y加4乘以y 得 y。":"audio/x/2b31f10a80b1.mp3","两个x加五个x得到七x，负三y加四y得到y。减去第二组要把括号里每一项都变号：4乘以a 变 负4乘以a，负5乘以b 变 正5乘以b。按字母列对齐：a 列 8减去4等于4，b 列 负7加5等于负2。板书：A减去左括号，B减去C，右括号等于A减去B加C":"audio/x/9111fc080332.mp3","峰玮，换一个条件。计算：左括号，8乘以a减去7乘以b，右括号减去左括号，4乘以a减去5乘以b，右括号":"audio/x/4bbee5e3e86c.mp3","峰玮，再来一道优秀题。化简：3乘以x的平方减去左中括号，7乘以x减去左括号，4乘以x减去3，右括号减去2乘以x的平方，右中括号":"audio/x/4151d09bd565.mp3","整式加减：有括号先去括号，再合并同类项。":"audio/x/07c2df08c90c.mp3","答对了。八a减四a为四a，负七b加五b为负二b，两个字母不同，不再合并。":"audio/x/3904b9a03c66.mp3","答对了。外层负号使三x变负三x、正三变负三、负二x平方变正二x平方；与原来三x平方合并为五x平方，得五x平方减三x减三。":"audio/x/c40db657fb37.mp3","峰玮，先别急着算。小盒长 a 宽 b 高 c，大盒长 1点五乘以a 宽 2乘以b 高 2乘以c。做这两个纸盒共用纸多少？（忽略接缝）":"audio/x/46dddcbefcb8.mp3","小盒表面积 2乘以a乘以b加2乘以b乘以c加2乘以c乘以a，大盒表面积 6乘以a乘以b加8乘以b乘以c加6乘以c乘以a。同种面相加：a乘以b乘以6加2等于8，b乘以c乘以8加2等于10，c乘以a乘以6加2等于8。":"audio/x/e50c17b9dd8c.mp3","相同面的系数分别相加，六加二为八、八加二为十、六加二为八。第二边 3乘以a加2乘以b减去2乘以a等于a加2乘以b；第三边 2乘以左括号，a加2乘以b，右括号加a减去b等于3乘以a加3乘以b。三边相加：a 的系数 3加1加3等于7，b 的系数 2加2加3等于7。板书：三角形周长等于7乘以a加7乘以b":"audio/x/f5bf9b5278d9.mp3","峰玮，换一个条件。三角形第一边 3乘以a加2乘以b，第二边比第一边短 2乘以a，第三边比第二边的 2 倍长 a减去b。求周长。":"audio/x/baf02e52c147.mp3","峰玮，再来一道优秀题。化简：5乘以a的立方减去左括号，a的平方减去3乘以a加3乘以a的立方，右括号加左括号，a的平方减去a减去2乘以a的立方，右括号减去2乘以a加2035":"audio/x/8c9880b60ec6.mp3","用整式的加减解决纸盒、周长、字母抵消等实际问题。":"audio/x/6e417c35c13c.mp3","答对了。三条边相加，a的系数为七，b的系数也为七，周长是七a加七b。":"audio/x/e5432e651db9.mp3","答对了。负a平方与正a平方抵消，一次项三a减a减二a也抵消，只剩常数二零三五。":"audio/x/9a78fb75c941.mp3","峰玮，先别急着算。两位数 10乘以a加b 拆成 9乘以a加左括号，a加b，右括号，被 3 整除要看哪一部分？":"audio/x/4c8a8634206d.mp3","一个十可以拆成9和1。十位a的10乘以a拆为9乘以a加a，9乘以a一定能被3整除。":"audio/x/17fc83576a39.mp3","十位贡献十a拆成九a加a，九a是三的倍数，是否整除只取决于a加b。原数10乘以a加b，交换后10乘以b加a。同一个a、b的贡献分别是11倍。板书：11乘以a加11乘以b等于11乘以左括号，a加b，右括号":"audio/x/a585013b78c7.mp3","峰玮，换一个条件。原数 10乘以a加b 与交换数位后的 10乘以b加a，两数之和是多少？":"audio/x/55018d7bb034.mp3","峰玮，再来一道优秀题。任意两位数与它交换数位后的数之和，能被 11 整除吗？":"audio/x/90d526ae40ce.mp3","用整式说明数位上的数字与整除的道理。":"audio/x/015897a2062d.mp3","答对了。十a加b与十b加a相加，a项是十一a，b项是十一b。":"audio/x/e4c7953980ab.mp3","答对了。两数之和可以写成十一乘a加b的和，a和b为整数，因此一定能被十一整除。":"audio/x/4fc0ad567af9.mp3","答对了。接着，我们看看为什么。":"audio/x/4210b694d9f2.mp3","再看看题目，别着急。":"audio/x/28ed43c703a6.mp3"};
-  var NORM={};
-  (function(){
-   for(var k in MAP){
-    var n=k.replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
-    if(n&&!NORM[n])NORM[n]=MAP[k];
-   }
-  })();
-  function fuzzy(t){
-   var n=(t||'').replace(/[，。！？；：、\s（）()"“”'‘’《》【】]+/g,'');
-   if(!n)return null;
-   if(NORM[n])return NORM[n];
-   if(n.length>=3){
-    for(var k in NORM){if(k.length>n.length&&k.indexOf(n)===0)return NORM[k]}
-   }
-   return null;
-  }
-  var NativeSS=window.speechSynthesis||null;
-  var NativeUtt=window.SpeechSynthesisUtterance||null;
-
-  /* ---------- utterance ---------- */
-  function LinUtt(text){
-   var self=this;
-   this.text=text==null?'':String(text);
-   this.lang='zh-CN';this.rate=1;this.pitch=1;this.volume=1;this.voice=null;
-   this.onstart=null;this.onend=null;this.onerror=null;this.onpause=null;this.onresume=null;this.onboundary=null;this.onmark=null;
-   this.__ev={};
-   this.addEventListener=function(t,f){if(!f)return;(self.__ev[t]=self.__ev[t]||[]).push(f)};
-   this.removeEventListener=function(t,f){var a=self.__ev[t]||[],i=a.indexOf(f);if(i>=0)a.splice(i,1)};
-   this.dispatchEvent=function(ev){var t=ev&&ev.type,h=self['on'+t];if(typeof h==='function'){try{h.call(self,ev)}catch(e){}}var a=self.__ev[t]||[];for(var i=0;i<a.length;i++){try{a[i].call(self,ev)}catch(e){}}return true};
-  }
-  try{window.SpeechSynthesisUtterance=LinUtt}catch(e){}
-
-  /* ---------- audio element (reused) ---------- */
-  var el=null,active=null,token=0;
-  function audioEl(){if(!el){el=new Audio();el.preload='auto';try{el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','')}catch(e){}}return el}
-  function stopAudio(){token++;if(active){var a=active;active=null;try{a.__linStop=1;a.onended=null;a.onerror=null;a.pause()}catch(e){}}}
-  function log(a,b,c){try{window.__linLog&&window.__linLog(a,b,c)}catch(e){}}
-  function fire(u,t){log('fire:'+t,u.text);try{u.dispatchEvent({type:t,charIndex:0,elapsedTime:0,name:''})}catch(e){}}
-
-  function playFile(file,u,onFail){
-   var a=new Audio(),finished=false,guard=0;
-   active=a;
-   function clearGuard(){if(guard){clearTimeout(guard);guard=0}}
-   function done(ok){
-    if(finished)return;finished=true;clearGuard();
-    if(active===a)active=null;
-    try{a.onended=null;a.onerror=null;a.pause()}catch(e){}
-    log(ok?'audio-end':'audio-fail',u.text);
-    if(ok){fire(u,'end')}else{onFail&&onFail()}
-   }
-   a.onended=function(){done(true)};
-   a.onerror=function(){done(false)};
-   a.preload='auto';
-   try{a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','')}catch(e){}
-   try{a.src=file}catch(e){done(false);return}
-   a.onloadedmetadata=function(){
-    clearGuard();
-    var d=0;try{d=a.duration}catch(e){}
-    guard=setTimeout(function(){done(true)},(isFinite(d)&&d>0)?d*1000+1200:9000);
-   };
-   guard=setTimeout(function(){done(true)},9000);
-   fire(u,'start');
-   var p=null;
-   try{p=a.play()}catch(e){done(false);return}
-   if(p&&p.then){p.catch(function(){if(finished||a.__linStop)return;done(false)})}
-  }
-
-  function playSeq(files,u){
-   fire(u,'start');
-   var i=0,stopped=false;
-   function next(){
-    if(i>=files.length){fire(u,'end');return}
-    var a=new Audio(),f=files[i++],settled=false;
-    active=a;
-    function clearG(){if(a.__g){clearTimeout(a.__g);a.__g=0}}
-    function ok(){if(settled)return;settled=true;clearG();if(active===a)active=null;try{a.onended=null;a.onerror=null;a.pause()}catch(e){}next()}
-    function bad(){if(settled)return;settled=true;clearG();if(active===a)active=null;fire(u,'end')}
-    a.onended=ok;a.onerror=bad;a.preload='auto';
-    try{a.setAttribute('playsinline','');a.src=f}catch(e){bad();return}
-    a.onloadedmetadata=function(){clearG();var d=0;try{d=a.duration}catch(e){}a.__g=setTimeout(ok,(isFinite(d)&&d>0)?d*1000+1200:9000)};
-    a.__g=setTimeout(ok,9000);
-    var p=null;try{p=a.play()}catch(e){bad();return}
-    if(p&&p.then)p.catch(function(){if(a.__linStop||settled)return;bad()});
-   }
-   next();
-  }
-
-  function silent(u){
-   fire(u,'start');
-   var n=(u.text||'').length||1;
-   setTimeout(function(){fire(u,'end')},Math.min(6000,Math.max(350,n*130)));
-  }
-
-  function nativeFallback(u){
-   if(!NativeSS||!NativeUtt){silent(u);return}
-   var started=false,finished=false,nu=null;
-   function fin(){if(finished)return;finished=true;fire(u,'end')}
-   try{
-    nu=new NativeUtt(u.text);
-    nu.lang=u.lang||'zh-CN';nu.rate=u.rate||1;nu.pitch=u.pitch||1;nu.volume=u.volume==null?1:u.volume;
-    if(u.voice){try{nu.voice=u.voice}catch(e){}}
-    nu.onstart=function(){if(finished)return;started=true;fire(u,'start')};
-    nu.onend=function(){fin()};
-    nu.onerror=function(){fin()};
-    NativeSS.speak(nu)
-   }catch(e){silent(u);return}
-   setTimeout(function(){
-    if(!started&&!finished){finished=true;try{NativeSS.cancel()}catch(e){}fire(u,'start');setTimeout(function(){fire(u,'end')},150)}
-   },900);
-  }
-
-  function speak(u){
-   stopAudio();
-   if(!u){return}
-   var file=MAP[u.text];
-   if(!file&&u.text){
-    var parts=(u.text.match(/[^。！？；，、]+[。！？；，、]*/g)||[]).filter(function(x){return x&&x.trim()});
-    if(parts.length>1){
-     var fs=[];
-     for(var i2=0;i2<parts.length;i2++){var f2=MAP[parts[i2]];if(!f2){fs=null;break}fs.push(f2)}
-     if(fs){log('hit-seq',u.text);playSeq(fs,u);return}
-    }
-   }
-   if(!file){file=fuzzy(u.text);if(file)log('hit-fuzzy',u.text)}
-   log(file?'hit':'miss',u.text);
-   if(file){playFile(file,u,function(){nativeFallback(u)});return}
-   nativeFallback(u);
-  }
-
-  var FAKE=[{name:'Xiaoxiao Lin Audio',lang:'zh-CN',localService:false,default:true,voiceURI:'lin-audio'}];
-  var synth={
-   speaking:false,pending:false,paused:false,onvoiceschanged:null,
-   getVoices:function(){return FAKE.slice()},
-   speak:function(u){synth.pending=true;speak(u);synth.pending=false},
-   cancel:function(){stopAudio();if(NativeSS){try{NativeSS.cancel()}catch(e){}}},
-   pause:function(){synth.paused=true;if(active){try{active.pause()}catch(e){}}},
-   resume:function(){synth.paused=false;if(active){try{active.play()}catch(e){}}},
-   addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return true}
-  };
-  var replaced=false;
-  try{Object.defineProperty(window,'speechSynthesis',{value:synth,configurable:true,writable:true})}catch(e){}
-  try{replaced=(window.speechSynthesis===synth)}catch(e){}
-  if(!replaced){try{window.speechSynthesis=synth;replaced=(window.speechSynthesis===synth)}catch(e){}}
-  if(!replaced&&NativeSS){
-   try{
-    NativeSS.speak=function(u){synth.speak(u)};
-    NativeSS.cancel=function(){synth.cancel()};
-    NativeSS.getVoices=function(){return FAKE.slice()};
-    NativeSS.pause=function(){synth.pause()};
-    NativeSS.resume=function(){synth.resume()};
-    replaced=true;
-   }catch(e){}
-  }
-
-  /* ---------- 手势内预热媒体许可（临时元素，不干扰播放元素） ---------- */
-  try{
-   var unlocked=false;
-   function unlock(){
-    if(unlocked)return;unlocked=true;
-    try{var a=new Audio("data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==");a.play&&a.play().then(function(){try{a.pause()}catch(e){}}).catch(function(){})}catch(e){}
-   }
-   document.addEventListener('pointerdown',unlock,true);
-   document.addEventListener('touchstart',unlock,true);
-   document.addEventListener('click',unlock,true);
-  }catch(e){}
- }catch(e){}
-})();
-
-</script>
-<script>
-"use strict";
-/* 声音门控已移除：语音默认开启 */
-const portrait={base:"./portrait.jpg"};
-const L=[["4.1", "单项式：系数与次数", "ch4", "单项式 −4a²b³c 的系数是多少？", "先看负四，它是数字因数。负号也是系数的一部分。把负四这个数字因数与字母因数分开。", "系数是乘在全部字母因数前的数字，负号属于这个数字。不要把指数二或三当成系数。次数不是最大指数，也不是字母种类数。把两个a、三个b和一个c逐个取出，数一数一共几个字母因子。", "−4a²b³c：系数−4，次数6", "-4", "-4|4|a²b³c", "单项式 −4a²b³c 的次数是多少？", "6", "6|5|3", "a有两个因子，b有三个因子，c有一个因子。二加三加一等于六。", "圆锥体积公式 πr²h/3 的次数是多少？", "3", "3|2|4", "数字因数是圆周率除以三，字母r的指数为二，h的指数为一，相加得三。", "数字因数是系数；字母指数和为次数", "89–90", "", "先认单项式：数字因数是系数，所有字母的指数的和是次数。", {"kind": "unique_coefficientLens", "factors": ["−4", "a", "a", "b", "b", "b", "c"], "mode": "coefficient"}, {"kind": "unique_coneDegree", "items": [["r", 2], ["h", 1]], "mode": "sum"}], ["4.1", "多项式：项、常数项与次数", "ch4", "多项式 −5a²b+2ab−b⁴+7 的常数项是多少？", "没有字母的项叫常数项。七单独进入常数区。", "正七没有字母，其他三项含字母，所以只有正七是常数项。加减号连接各项，减去一项就是加上它的相反数。把负号和后面的项一起剪下来，不要丢失。", "−b⁴次数最高；常数项7", "7", "7|-7|4", "多项式 −5a²b+2ab−b⁴+7 的第一项是什么？", "-5a²b", "-5a²b|5a²b|-5a²", "第一项前面的负号不能扔掉。每个项都应连同自己的符号一起移动。", "多项式 −5a²b+2ab−b⁴+7 是几次多项式？", "4", "4|3|2", "负五a平方b的次数是三，二ab的次数是二，负b四次方的次数是四，七是常数项次数为零。取最大的四，所以是四次多项式。", "每项连同符号；最高项次数就是多项式次数", "91", "", "几个单项式的和叫多项式；每一项连同它前面的符号，最高项的次数就是多项式的次数。", {"kind": "unique_constantIsland", "terms": ["−5a²b", "+2ab", "−b⁴", "+7"], "groups": [0, 0, 0, 1], "mode": "constant"}, {"kind": "unique_degreeMountain", "items": [["−5a²b", 3], ["2ab", 2], ["−b⁴", 4], ["7", 0]], "mode": "rank"}], ["4.1", "整式：单项式与多项式", "ch4", "x/2 是单项式吗？", "单项式是数与字母的积，单独的数或字母也是单项式。x/2 就是二分之一乘 x：分母是数字二，不是字母。", "分母是固定的数字二，二分之一是系数，字母x仍在分子，所以它是单项式。有分数不一定不是整式，关键看字母是否在分母。x/2 可写成二分之一乘 x；2/x 的分母含字母，不是整式。", "x/2是单项式；2/x不是整式", "是", "是|不是|是分式", "2/x 是整式吗？", "否", "否|是|是单项式", "二除以x，未知字母在分母，不能写成数与字母的非负整数次幂的乘积。", "4r²+3 属于单项式还是多项式？", "多项式", "多项式|单项式|二项式", "四r平方和三是两个单项式的和，因此是多项式。", "单项式与多项式是整式；分母含字母则非整式", "91–92", "", "单项式与多项式统称整式；字母在分母上的不是整式。", {"kind": "classify4", "items": ["4r²", "3", "x/2", "2a+1", "2/x"], "bins": [0, 0, 0, 1, 2]}, {"kind": "family", "items": ["4r²", "3", "4r²+3", "2/x"]}], ["4.1", "用整式表示数量关系", "ch4", "前两年每年投放 a 辆共享单车，前两年一共投放多少辆？", "前两年都是投放，每年 a 辆。两年的车队进入车库，把两个 a 相加。", "每一年都是a辆，两个a相加得到二a。看构件正面，先补成完整矩形。把缺口标成 d 乘 c，移走这一小块。", "总积分=3a+2b+c", "2a", "2a|a|a²", "鲁班锁构件的一个面是长 a、宽 b 的矩形，中间挖去长 d、宽 c 的矩形，剩下的面积是多少？", "ab-cd", "ab-cd|ab+cd|(a-d)(b-c)", "完整矩形面积ab，挖掉的矩形面积cd，剩余面积为两者的差。", "球队 3:1 胜 a 场、3:2 胜 b 场、2:3 负 c 场，分别积 3、2、1 分。三类积分一共是多少？", "3a+2b+c", "3a+2b+c|3a+2b-c|a+b+c", "三类场次分别乘各自每场积分，得到三a、二b、c。", "找数量关系，用字母表示后写成整式", "92–94", "", "把图形和实际问题里的数量关系写成整式。", {"kind": "ledger4", "items": ["+a", "+a"], "mode": "bike"}, {"kind": "score", "items": [["3:1胜", "a", "3"], ["3:2胜", "b", "2"], ["2:3负", "c", "1"]]}], ["4.2", "同类项的识别", "ch4", "3xy² 与 −4y²x 是同类项吗？", "不要看系数，也不要只看次数。把字母按相同顺序排好，3xy²和−4y²x的字母指数完全一样。", "把第二项的字母按x、y的顺序重排，两个字母的指数分别都为一和二。系数不同没有关系。3x²y和3xy²虽然次数都是3，却不是同类项。对照两个字母的指数，x和y的指数不一样。", "3xy²与−4y²x是同类项", "是", "是|否，字母顺序不同|否，系数不同", "3x²y 与 3xy² 是同类项吗？", "否", "否|是，都有x和y|是，次数相同", "两个式子的总次数虽然同为三，x的指数和y的指数却分别不同，因此不是同类项。", "7 与 −2 是同类项吗？", "是", "是|否，没有字母|否，常数项不是同类项", "常数项的字母部分都为空，任何两个常数项都是同类项。", "所含字母相同，相同字母的指数也相同", "95", "", "所含字母相同，并且相同字母的指数也相同，才是同类项。", {"kind": "fingerprint", "items": ["3xy²", "−4y²x"], "keys": [["x¹", "y²"], ["x¹", "y²"]]}, {"kind": "unique_fingerprintSort", "terms": ["3xy²", "−4y²x", "3x²y", "5xy", "7", "−2"], "groups": [0, 0, 1, 2, 3, 3], "mode": "sort"}], ["4.2", "合并同类项", "ch4", "合并同类项：72a+120a", "两段路程分别是72a和120a。共同的因子a不变，路段首尾连接，只合并前面的系数。", "把a看成共同的时间因子。七十二个a加一百二十个a，就是一百九十二个a。按a²、b²、ab三列记录系数，分别求和。a²列 4−4=0，b²列 3−4=−1，ab列 2。", "ax+bx=(a+b)x", "192a", "192a|192|192a²", "化简：4a²+3b²+2ab−4a²−4b²", "2ab-b²", "2ab-b²|2ab|2ab+b²", "a平方的系数为零，b平方的系数为负一，ab的系数为二，写成二ab减b平方。", "化简：4x²+2x+7+3x−8x²−2", "-4x²+5x+5", "-4x²+5x+5|4x²+5x+5|-4x²+5x+9", "一次项二加三得到五，常数七减二得到五，三个组互不混合，得负四x平方加五x加五。", "系数相加减，字母连同指数不变", "95–96", "", "合并同类项：系数相加减，字母连同它的指数不变。", {"kind": "roadJoin4"}, {"kind": "unique_groupArithmetic", "headers": ["x²", "x", "常数"], "rows": [["4", "2", "7"], ["−8", "3", "−2"]], "result": ["−4", "5", "5"]}], ["4.2", "先化简，再求值", "ch4", "先化简：2x²−5x+x²+4x−3x²−2", "先看平方项：2+1−3=0，平方项全部消掉。剩下 −5x+4x=−x，常数 −2。", "剩下负五x加四x等于负x，负二是常数项，不能与x合并，得负x减二。先把原式化简成 −x−2，现在才代入。将x换成二分之一，−1/2−2=−5/2。", "−x−2；x=1/2⇒−5/2", "-x-2", "-x-2|x-2|-x+2", "当 x=1/2 时，求 2x²−5x+x²+4x−3x²−2 的值", "-5/2", "-5/2|-3/2|3/2", "用二分之一替换x，负二分之一减二等于负二分之五。", "先化简，再求值：½x−2(x−y²/3)+(−3x/2+y²/3)，其中 x=−2，y=2/3。", "58/9", "58/9|6|-50/9", "负三乘负二等于六，三分之二的平方为九分之四，合计九分之五十八。", "先合并同类项化简，再代入求值", "96–97", "", "先合并同类项把式子化到最简，再代入字母的值。", {"kind": "unique_linearRemain", "terms": ["2x²", "−5x", "x²", "4x", "−3x²", "−2"], "groups": [0, 1, 0, 1, 0, 2], "mode": "sort"}, {"kind": "subFraction4"}], ["4.2", "去括号", "ch4", "化简：+(x−3)", "括号前正号相当于乘一。打开括号，x和−3各自保留符号。", "括号前的正号相当于正一乘整个括号，两项的符号保持原样。括号外的负号等于乘负一。负一不仅乘第一项x，还必须乘第二项负三。两个项都翻转符号，不能只变第一项。", "a(b+c)=ab+ac", "x-3", "x-3|x+3|-x+3", "化简：−(x−3)", "-x+3", "-x+3|-x-3|x-3", "负一分别乘x和负三，得到负x和正三。两项都必须改变符号。", "化简：(4y−5)−3(1−2y)", "10y-8", "10y-8|-2y-8|10y-2", "去括号得到四y减五减三加六y，字母项合并为十y，常数项合并为负八。", "负号变号，正号不变；括号外数乘每一项", "98–99", "", "括号外的数要乘括号里的每一项；括号前是负号，每一项都要变号。", {"kind": "gate", "factor": 1, "items": ["x", "−3"], "products": ["x", "−3"]}, {"kind": "unique_twoStreams", "terms": ["4y", "−5", "−3", "+6y"], "groups": [0, 1, 1, 0], "mode": "sort"}], ["4.2", "整式的加减", "ch4", "计算：(2x−3y)+(5x+4y)", "加法不改变第二个括号里各项的符号。同类项分别排队：2x+5x 得 7x，−3y+4y 得 y。", "两个x加五个x得到七x，负三y加四y得到y。减去第二组要把括号里每一项都变号：4a 变 −4a，−5b 变 +5b。按字母列对齐：a 列 8−4=4，b 列 −7+5=−2。", "A−(B−C)=A−B+C", "7x+y", "7x+y|7x-y|7x+7y", "计算：(8a−7b)−(4a−5b)", "4a-2b", "4a-2b|4a-12b|12a-12b", "八a减四a为四a，负七b加五b为负二b，两个字母不同，不再合并。", "化简：3x²−[7x−(4x−3)−2x²]", "5x²-3x-3", "5x²-3x-3|5x²-3x+3|x²-11x+3", "外层负号使三x变负三x、正三变负三、负二x平方变正二x平方；与原来三x平方合并为五x平方，得五x平方减三x减三。", "有括号先去括号，再合并同类项", "99–101", "", "整式加减：有括号先去括号，再合并同类项。", {"kind": "unique_twoBaskets", "terms": ["2x", "−3y", "5x", "+4y"], "groups": [0, 1, 0, 1], "mode": "sort"}, {"kind": "flip", "items": ["3x", "+3", "−2x²"], "products": ["−3x", "−3", "+2x²"], "prefix": "3x²", "final": "5x²−3x−3"}], ["4.2", "整式加减的应用", "ch4", "小盒长 a 宽 b 高 c，大盒长 1.5a 宽 2b 高 2c。做这两个纸盒共用纸多少？（忽略接缝）", "小盒表面积 2ab+2bc+2ca，大盒表面积 6ab+8bc+6ca。同种面相加：ab 6+2=8，bc 8+2=10，ca 6+2=8。", "相同面的系数分别相加，六加二为八、八加二为十、六加二为八。第二边 3a+2b−2a=a+2b；第三边 2(a+2b)+a−b=3a+3b。三边相加：a 的系数 3+1+3=7，b 的系数 2+2+3=7。", "三角形周长=7a+7b", "8ab+10bc+8ca", "8ab+10bc+8ca|4ab+5bc+4ca|6ab+8bc+6ca", "三角形第一边 3a+2b，第二边比第一边短 2a，第三边比第二边的 2 倍长 a−b。求周长。", "7a+7b", "7a+7b|5a+9b|7a+9b", "三条边相加，a的系数为七，b的系数也为七，周长是七a加七b。", "化简：5a³−(a²−3a+3a³)+(a²−a−2a³)−2a+2035", "2035", "2035|0|6a³-6a+2035", "负a平方与正a平方抵消，一次项三a减a减二a也抵消，只剩常数二零三五。", "根据题意列整式，再去括号、合并同类项", "100–103", "", "用整式的加减解决纸盒、周长、字母抵消等实际问题。", {"kind": "faces", "mode": "sum"}, {"kind": "unique_constantProof", "headers": ["a³", "a²", "a", "常数"], "rows": [["5", "0", "0", "0"], ["−3", "−1", "3", "0"], ["−2", "1", "−1", "0"], ["0", "0", "−2", "2035"]], "result": ["0", "0", "0", "2035"]}], ["数学活动", "数位与整式说理", "ch4", "两位数 10a+b 拆成 9a+(a+b)，被 3 整除要看哪一部分？", "一个十可以拆成9和1。十位a的10a拆为9a+a，9a一定能被3整除。", "十位贡献十a拆成九a加a，九a是三的倍数，是否整除只取决于a加b。原数10a+b，交换后10b+a。同一个a、b的贡献分别是11倍。", "11a+11b=11(a+b)", "a+b", "a+b|9a|10a+b", "原数 10a+b 与交换数位后的 10b+a，两数之和是多少？", "11a+11b", "11a+11b|10a+11b|11a+10b", "十a加b与十b加a相加，a项是十一a，b项是十一b。", "任意两位数与它交换数位后的数之和，能被 11 整除吗？", "是", "是|不一定|不能", "两数之和可以写成十一乘a加b的和，a和b为整数，因此一定能被十一整除。", "设a,b；原数+倒序数=11(a+b)", "105–106", "", "用整式说明数位上的数字与整除的道理。", {"kind": "digits4", "mode": "three"}, {"kind": "digits4", "mode": "eleven"}]];
-const initial=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const gold='#986023',blue='#397ca2',green='#287b65',red='#b44958',ink='#303832',dim='#626b64';
-function text(x,y,s,c=ink,z=15){return '<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+z+'" font-weight="700">'+esc(s)+'</text>'}
-function rect(x,y,w,h,c='#e1e7e0',r=8){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+r+'" fill="'+c+'"/>'}
-function line(x,y,X,Y,c=dim,w=2){return '<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}
-function tile(x,y,w,s,c='#dbe5e8'){return rect(x,y,w,38,c)+text(x+w/2,y+24,s,ink,14)}
-function circle(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
-
-
-const ART=(function(){
-function stick(x,y,c,dir,phase,label,active=true){
- const a=active?Math.sin(phase):0,b=active?Math.cos(phase):0;
- const bounce=active?-Math.abs(b)*2.3:0;
- const coat=c==='#ff6857'?'#f3a659':'#83d0e7',light=c==='#ff6857'?'#ffe2b5':'#d7f3ff',dark=c==='#ff6857'?'#a75b38':'#427c9b';
- const foot=(xx,yy,i)=>{const q=active?Math.sin(phase+i*Math.PI):0,lift=active?Math.max(0,Math.cos(phase+i*Math.PI))*5:0;return `<path d="M${xx} ${yy} Q${xx+q*4} -10 ${xx+q*7} ${-2-lift}" stroke="${coat}" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="${xx+q*7+1}" cy="${-2-lift}" rx="4.7" ry="2.8" fill="${light}"/>`};
- return `<g transform="translate(${x},${y})" class="mathCat"><ellipse cx="0" cy="2" rx="17" ry="3" fill="${c}" opacity=".2"/><g transform="scale(${dir},1)" ><path d="M-12 -23 Q-29 ${-27+a*5} -26 ${-43+a*4} Q-24 ${-51+a*4} -17 ${-49+a*3}" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-12 -23 Q-29 ${-27+a*5} -26 ${-43+a*4} Q-24 ${-51+a*4} -17 ${-49+a*3}" stroke="${coat}" stroke-width="4.5" fill="none" stroke-linecap="round"/>${foot(-9,-18,0)}${foot(9,-18,1)}<g transform="translate(0,${bounce})"><ellipse cx="-3" cy="-26" rx="16" ry="15" fill="${coat}" stroke="${dark}" stroke-width="1.2"/><ellipse cx="4" cy="-25" rx="8" ry="11" fill="${light}" opacity=".92"/><path d="M-12 -36 l4 7 M-4 -39 l3 8" stroke="${dark}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><g transform="translate(8,-43)"><path d="M-13 -4 L-14 -20 Q-13 -22 -10 -19 L-3 -13 M5 -13 L13 -21 Q16 -22 16 -18 L16 -3" fill="${coat}" stroke="${dark}" stroke-width="1.2" stroke-linejoin="round"/><path d="M-11 -15 L-10 -7 L-5 -11 M9 -12 L13 -16 L13 -6" fill="#e9a5ac"/><ellipse cx="0" cy="0" rx="16" ry="14" fill="${coat}" stroke="${dark}" stroke-width="1.2"/><path d="M-4 -12 l1 5 M2 -13 l0 5 M8 -11 l-2 4" stroke="${dark}" stroke-width="1.7" stroke-linecap="round" opacity=".7"/><ellipse cx="-6" cy="3" rx="6" ry="5" fill="${light}"/><ellipse cx="5" cy="3" rx="6" ry="5" fill="${light}"/><ellipse cx="-6" cy="-3" rx="2.3" ry="3.2" fill="#222c35"/><ellipse cx="6" cy="-3" rx="2.3" ry="3.2" fill="#222c35"/><circle cx="-5.3" cy="-4" r=".9" fill="white"/><circle cx="6.7" cy="-4" r=".9" fill="white"/><path d="M-2 1 Q0 -1 2 1 L0 3Z" fill="#ce7480"/><path d="M0 3 Q-2 6 -5 4 M0 3 Q2 6 5 4" stroke="#68464b" stroke-width=".8" fill="none"/><path d="M-10 3 l-8 -2 M-10 6 l-7 2 M10 3 l8 -2 M10 6 l7 2" stroke="${light}" stroke-width=".9" stroke-linecap="round"/></g><path d="M-1 -36 Q5 -33 12 -36" stroke="${c}" stroke-width="3" fill="none"/><circle cx="9" cy="-33" r="2.6" fill="#f6cb75"/></g>${foot(-13,-16,1)}${foot(12,-16,0)}</g>${text(0,-76,label,c,14)}<circle cx="0" cy="0" r="2" fill="${c}"/></g>`;
-}
-
-const D=[{"title":"单项式：系数与次数","sec":"4.1","pages":"89–90","problem":"先认单项式：数字因数是系数，所有字母的指数的和是次数。","steps":[{"a":"先看负四，它是数字因数。负号也是系数的一部分。","b":"把负四这个数字因数与字母因数分开。","q":"【基础】单项式 −4a²b³c 的系数是多少？","ans":["-4"],"v":{"kind":"unique_coefficientLens","factors":["−4","a","a","b","b","b","c"],"mode":"coefficient"},"route":0,"step":0,"why":"系数是乘在全部字母因数前的数字，负号属于这个数字。不要把指数二或三当成系数。","level":"基础","src":"0.0"},{"a":"次数不是最大指数，也不是字母种类数。","b":"把两个a、三个b和一个c逐个取出，数一数一共几个字母因子。","q":"【中级】单项式 −4a²b³c 的次数是多少？","ans":["6"],"v":{"kind":"unique_factorChain","factors":["a","a","b","b","b","c"],"mode":"count"},"route":0,"step":1,"why":"a有两个因子，b有三个因子，c有一个因子。二加三加一等于六。","level":"中级","src":"0.1"},{"a":"先看数字因数里有没有 π。","b":"π 是常数，不是要统计指数的字母，只数 r 和 h 的指数。","q":"【优秀】圆锥体积公式 πr²h/3 的次数是多少？","ans":["3"],"v":{"kind":"unique_coneDegree","items":[["r",2],["h",1]],"mode":"sum"},"route":0,"step":2,"why":"数字因数是圆周率除以三，字母r的指数为二，h的指数为一，相加得三。","level":"优秀","src":"33.1"}]},{"title":"多项式：项、常数项与次数","sec":"4.1","pages":"91","problem":"几个单项式的和叫多项式；每一项连同它前面的符号，最高项的次数就是多项式的次数。","steps":[{"a":"没有字母的项叫常数项。","b":"七单独进入常数区。","q":"【基础】多项式 −5a²b+2ab−b⁴+7 的常数项是多少？","ans":["7"],"v":{"kind":"unique_constantIsland","terms":["−5a²b","+2ab","−b⁴","+7"],"groups":[0,0,0,1],"mode":"constant"},"route":0,"step":0,"why":"正七没有字母，其他三项含字母，所以只有正七是常数项。","level":"基础","src":"3.1"},{"a":"加减号连接各项，减去一项就是加上它的相反数。","b":"把负号和后面的项一起剪下来，不要丢失。","q":"【中级】多项式 −5a²b+2ab−b⁴+7 的第一项是什么？","ans":["-5a²b"],"v":{"kind":"unique_signCut","terms":["−5a²b","+2ab","−b⁴","+7"],"groups":[0,1,2,3],"mode":"split"},"route":0,"step":1,"why":"第一项前面的负号不能扔掉。每个项都应连同自己的符号一起移动。","level":"中级","src":"3.0"},{"a":"多项式的次数不是各项次数之和。","b":"四项的次数分别是三、二、四、零，只取最高的一项。","q":"【优秀】多项式 −5a²b+2ab−b⁴+7 是几次多项式？","ans":["4"],"v":{"kind":"unique_degreeMountain","items":[["−5a²b",3],["2ab",2],["−b⁴",4],["7",0]],"mode":"rank"},"route":0,"step":2,"why":"负五a平方b的次数是三，二ab的次数是二，负b四次方的次数是四，七是常数项次数为零。取最大的四，所以是四次多项式。","level":"优秀","src":"3.3"}]},{"title":"整式：单项式与多项式","sec":"4.1","pages":"91–92","problem":"单项式与多项式统称整式；字母在分母上的不是整式。","steps":[{"a":"单项式是数与字母的积，单独的数或字母也是单项式。","b":"x/2 就是二分之一乘 x：分母是数字二，不是字母。","q":"【基础】x/2 是单项式吗？","ans":["是"],"v":{"kind":"classify4","items":["4r²","3","x/2","2a+1","2/x"],"bins":[0,0,0,1,2]},"route":0,"step":0,"why":"分母是固定的数字二，二分之一是系数，字母x仍在分子，所以它是单项式。","level":"基础","src":"1.0"},{"a":"有分数不一定不是整式，关键看字母是否在分母。","b":"x/2 可写成二分之一乘 x；2/x 的分母含字母，不是整式。","q":"【中级】2/x 是整式吗？","ans":["否","不是"],"v":{"kind":"fraction4","num":"2","den":"x","mode":"reject"},"route":0,"step":1,"why":"二除以x，未知字母在分母，不能写成数与字母的非负整数次幂的乘积。","level":"中级","src":"1.2"},{"a":"单项式与多项式统称整式。","b":"四r平方是一个单项式，三是另一个单项式，两者相加。","q":"【优秀】4r²+3 属于单项式还是多项式？","ans":["多项式"],"v":{"kind":"family","items":["4r²","3","4r²+3","2/x"]},"route":0,"step":2,"why":"四r平方和三是两个单项式的和，因此是多项式。","level":"优秀","src":"1.3"}]},{"title":"用整式表示数量关系","sec":"4.1","pages":"92–94","problem":"把图形和实际问题里的数量关系写成整式。","steps":[{"a":"前两年都是投放，每年 a 辆。","b":"两年的车队进入车库，把两个 a 相加。","q":"【基础】前两年每年投放 a 辆共享单车，前两年一共投放多少辆？","ans":["2a"],"v":{"kind":"ledger4","items":["+a","+a"],"mode":"bike"},"route":0,"step":0,"why":"每一年都是a辆，两个a相加得到二a。","level":"基础","src":"5.0"},{"a":"看构件正面，先补成完整矩形。","b":"把缺口标成 d 乘 c，移走这一小块。","q":"【中级】鲁班锁构件的一个面是长 a、宽 b 的矩形，中间挖去长 d、宽 c 的矩形，剩下的面积是多少？","ans":["ab-cd"],"v":{"kind":"notch","mode":"cut"},"route":0,"step":1,"why":"完整矩形面积ab，挖掉的矩形面积cd，剩余面积为两者的差。","level":"中级","src":"4.0"},{"a":"三比一胜积三分，三比二胜积二分，二比三负积一分。","b":"按三种结果将比赛分类，分别乘场数。","q":"【优秀】球队 3:1 胜 a 场、3:2 胜 b 场、2:3 负 c 场，分别积 3、2、1 分。三类积分一共是多少？","ans":["3a+2b+c"],"v":{"kind":"score","items":[["3:1胜","a","3"],["3:2胜","b","2"],["2:3负","c","1"]]},"route":0,"step":2,"why":"三类场次分别乘各自每场积分，得到三a、二b、c。","level":"优秀","src":"5.2"}]},{"title":"同类项的识别","sec":"4.2","pages":"95","problem":"所含字母相同，并且相同字母的指数也相同，才是同类项。","steps":[{"a":"不要看系数，也不要只看次数。","b":"把字母按相同顺序排好，3xy²和−4y²x的字母指数完全一样。","q":"【基础】3xy² 与 −4y²x 是同类项吗？","ans":["是"],"v":{"kind":"fingerprint","items":["3xy²","−4y²x"],"keys":[["x¹","y²"],["x¹","y²"]]},"route":0,"step":0,"why":"把第二项的字母按x、y的顺序重排，两个字母的指数分别都为一和二。系数不同没有关系。","level":"基础","src":"6.0"},{"a":"3x²y和3xy²虽然次数都是3，却不是同类项。","b":"对照两个字母的指数，x和y的指数不一样。","q":"【中级】3x²y 与 3xy² 是同类项吗？","ans":["否","不是"],"v":{"kind":"fingerprint","items":["3x²y","3xy²"],"keys":[["x²","y¹"],["x¹","y²"]]},"route":0,"step":1,"why":"两个式子的总次数虽然同为三，x的指数和y的指数却分别不同，因此不是同类项。","level":"中级","src":"6.1"},{"a":"同类项要看字母和相同字母的指数是否一致。","b":"常数项没有字母，也属于同类项。","q":"【优秀】7 与 −2 是同类项吗？","ans":["是"],"v":{"kind":"unique_fingerprintSort","terms":["3xy²","−4y²x","3x²y","5xy","7","−2"],"groups":[0,0,1,2,3,3],"mode":"sort"},"route":0,"step":2,"why":"常数项的字母部分都为空，任何两个常数项都是同类项。","level":"优秀","src":"6.2"}]},{"title":"合并同类项","sec":"4.2","pages":"95–96","problem":"合并同类项：系数相加减，字母连同它的指数不变。","steps":[{"a":"两段路程分别是72a和120a。","b":"共同的因子a不变，路段首尾连接，只合并前面的系数。","q":"【基础】合并同类项：72a+120a","ans":["192a"],"v":{"kind":"roadJoin4"},"route":0,"step":0,"why":"把a看成共同的时间因子。七十二个a加一百二十个a，就是一百九十二个a。","level":"基础","src":"7.0"},{"a":"按a²、b²、ab三列记录系数，分别求和。","b":"a²列 4−4=0，b²列 3−4=−1，ab列 2。","q":"【中级】化简：4a²+3b²+2ab−4a²−4b²","ans":["2ab-b²"],"v":{"kind":"unique_coefficientLedger","headers":["a²","b²","ab"],"rows":[["4","3","2"],["−4","−4","0"]],"result":["0","−1","2"]},"route":0,"step":1,"why":"a平方的系数为零，b平方的系数为负一，ab的系数为二，写成二ab减b平方。","level":"中级","src":"8.2"},{"a":"把同类项带着符号排到一起。","b":"二次项 4−8=−4，一次项 2+3=5，常数 7−2=5。","q":"【优秀】化简：4x²+2x+7+3x−8x²−2","ans":["-4x²+5x+5"],"v":{"kind":"unique_groupArithmetic","headers":["x²","x","常数"],"rows":[["4","2","7"],["−8","3","−2"]],"result":["−4","5","5"]},"route":0,"step":2,"why":"一次项二加三得到五，常数七减二得到五，三个组互不混合，得负四x平方加五x加五。","level":"优秀","src":"9.1"}]},{"title":"先化简，再求值","sec":"4.2","pages":"96–97","problem":"先合并同类项把式子化到最简，再代入字母的值。","steps":[{"a":"先看平方项：2+1−3=0，平方项全部消掉。","b":"剩下 −5x+4x=−x，常数 −2。","q":"【基础】先化简：2x²−5x+x²+4x−3x²−2","ans":["-x-2"],"v":{"kind":"unique_linearRemain","terms":["2x²","−5x","x²","4x","−3x²","−2"],"groups":[0,1,0,1,0,2],"mode":"sort"},"route":0,"step":0,"why":"剩下负五x加四x等于负x，负二是常数项，不能与x合并，得负x减二。","level":"基础","src":"11.1"},{"a":"先把原式化简成 −x−2，现在才代入。","b":"将x换成二分之一，−1/2−2=−5/2。","q":"【中级】当 x=1/2 时，求 2x²−5x+x²+4x−3x²−2 的值","ans":["-5/2"],"v":{"kind":"axis4","points":[0,-0.5,-2.5],"unit":"数值"},"route":0,"step":1,"why":"用二分之一替换x，负二分之一减二等于负二分之五。","level":"中级","src":"11.2"},{"a":"原式化简后是 −3x+y²，再把数值代进去。","b":"−3 乘 −2 得 6；y² 是三分之二的平方，即九分之四。","q":"【优秀】先化简，再求值：½x−2(x−y²/3)+(−3x/2+y²/3)，其中 x=−2，y=2/3。","ans":["58/9"],"v":{"kind":"subFraction4"},"route":0,"step":2,"why":"负三乘负二等于六，三分之二的平方为九分之四，合计九分之五十八。","level":"优秀","src":"22.2"}]},{"title":"去括号","sec":"4.2","pages":"98–99","problem":"括号外的数要乘括号里的每一项；括号前是负号，每一项都要变号。","steps":[{"a":"括号前正号相当于乘一。","b":"打开括号，x和−3各自保留符号。","q":"【基础】化简：+(x−3)","ans":["x-3"],"v":{"kind":"gate","factor":1,"items":["x","−3"],"products":["x","−3"]},"route":0,"step":0,"why":"括号前的正号相当于正一乘整个括号，两项的符号保持原样。","level":"基础","src":"14.0"},{"a":"括号外的负号等于乘负一。负一不仅乘第一项x，还必须乘第二项负三。","b":"两个项都翻转符号，不能只变第一项。","q":"【中级】化简：−(x−3)","ans":["-x+3"],"v":{"kind":"flip","items":["x","−3"],"products":["−x","+3"]},"route":0,"step":1,"why":"负一分别乘x和负三，得到负x和正三。两项都必须改变符号。","level":"中级","src":"14.1"},{"a":"先把 −3 乘进括号：−3×1=−3，−3×(−2y)=6y。","b":"去括号后再合并：4y+6y=10y，−5−3=−8。","q":"【优秀】化简：(4y−5)−3(1−2y)","ans":["10y-8"],"v":{"kind":"unique_twoStreams","terms":["4y","−5","−3","+6y"],"groups":[0,1,1,0],"mode":"sort"},"route":0,"step":2,"why":"去括号得到四y减五减三加六y，字母项合并为十y，常数项合并为负八。","level":"优秀","src":"15.1"}]},{"title":"整式的加减","sec":"4.2","pages":"99–101","problem":"整式加减：有括号先去括号，再合并同类项。","steps":[{"a":"加法不改变第二个括号里各项的符号。","b":"同类项分别排队：2x+5x 得 7x，−3y+4y 得 y。","q":"【基础】计算：(2x−3y)+(5x+4y)","ans":["7x+y"],"v":{"kind":"unique_twoBaskets","terms":["2x","−3y","5x","+4y"],"groups":[0,1,0,1],"mode":"sort"},"route":0,"step":0,"why":"两个x加五个x得到七x，负三y加四y得到y。","level":"基础","src":"16.0"},{"a":"减去第二组要把括号里每一项都变号：4a 变 −4a，−5b 变 +5b。","b":"按字母列对齐：a 列 8−4=4，b 列 −7+5=−2。","q":"【中级】计算：(8a−7b)−(4a−5b)","ans":["4a-2b"],"v":{"kind":"unique_subtractLedger","headers":["a","b"],"rows":[["8","−7"],["−4","+5"]],"result":["4","−2"]},"route":0,"step":1,"why":"八a减四a为四a，负七b加五b为负二b，两个字母不同，不再合并。","level":"中级","src":"16.2"},{"a":"先化简中括号里面：7x−(4x−3)−2x²=3x+3−2x²。","b":"括号前是负号，里面三项全部变号，再和 3x² 合并。","q":"【优秀】化简：3x²−[7x−(4x−3)−2x²]","ans":["5x²-3x-3"],"v":{"kind":"flip","items":["3x","+3","−2x²"],"products":["−3x","−3","+2x²"],"prefix":"3x²","final":"5x²−3x−3"},"route":0,"step":2,"why":"外层负号使三x变负三x、正三变负三、负二x平方变正二x平方；与原来三x平方合并为五x平方，得五x平方减三x减三。","level":"优秀","src":"17.1"}]},{"title":"整式加减的应用","sec":"4.2","pages":"100–103","problem":"用整式的加减解决纸盒、周长、字母抵消等实际问题。","steps":[{"a":"小盒表面积 2ab+2bc+2ca，大盒表面积 6ab+8bc+6ca。","b":"同种面相加：ab 6+2=8，bc 8+2=10，ca 6+2=8。","q":"【基础】小盒长 a 宽 b 高 c，大盒长 1.5a 宽 2b 高 2c。做这两个纸盒共用纸多少？（忽略接缝）","ans":["8ab+10bc+8ca"],"v":{"kind":"faces","mode":"sum"},"route":0,"step":0,"why":"相同面的系数分别相加，六加二为八、八加二为十、六加二为八。","level":"基础","src":"21.2"},{"a":"第二边 3a+2b−2a=a+2b；第三边 2(a+2b)+a−b=3a+3b。","b":"三边相加：a 的系数 3+1+3=7，b 的系数 2+2+3=7。","q":"【中级】三角形第一边 3a+2b，第二边比第一边短 2a，第三边比第二边的 2 倍长 a−b。求周长。","ans":["7a+7b"],"v":{"kind":"triangleSides","items":["3a+2b","a+2b","3a+3b"]},"route":0,"step":1,"why":"三条边相加，a的系数为七，b的系数也为七，周长是七a加七b。","level":"中级","src":"24.1"},{"a":"去括号后看三次项：5−3−2=0，三次项抵消。","b":"再看二次项 −a²+a²=0，一次项 3a−a−2a=0。","q":"【优秀】化简：5a³−(a²−3a+3a³)+(a²−a−2a³)−2a+2035","ans":["2035"],"v":{"kind":"unique_constantProof","headers":["a³","a²","a","常数"],"rows":[["5","0","0","0"],["−3","−1","3","0"],["−2","1","−1","0"],["0","0","−2","2035"]],"result":["0","0","0","2035"]},"route":0,"step":2,"why":"负a平方与正a平方抵消，一次项三a减a减二a也抵消，只剩常数二零三五。","level":"优秀","src":"23.1"}]},{"title":"数位与整式说理","sec":"数学活动","pages":"105–106","problem":"用整式说明数位上的数字与整除的道理。","steps":[{"a":"一个十可以拆成9和1。","b":"十位a的10a拆为9a+a，9a一定能被3整除。","q":"【基础】两位数 10a+b 拆成 9a+(a+b)，被 3 整除要看哪一部分？","ans":["a+b"],"v":{"kind":"digits4","mode":"three"},"route":0,"step":0,"why":"十位贡献十a拆成九a加a，九a是三的倍数，是否整除只取决于a加b。","level":"基础","src":"28.0"},{"a":"原数10a+b，交换后10b+a。","b":"同一个a、b的贡献分别是11倍。","q":"【中级】原数 10a+b 与交换数位后的 10b+a，两数之和是多少？","ans":["11a+11b"],"v":{"kind":"digits4","mode":"swap"},"route":0,"step":1,"why":"十a加b与十b加a相加，a项是十一a，b项是十一b。","level":"中级","src":"28.2"},{"a":"提取公共因子11。","b":"因为a+b为整数，所以两数和一定能被11整除。","q":"【优秀】任意两位数与它交换数位后的数之和，能被 11 整除吗？","ans":["是"],"v":{"kind":"digits4","mode":"eleven"},"route":0,"step":2,"why":"两数之和可以写成十一乘a加b的和，a和b为整数，因此一定能被十一整除。","level":"优秀","src":"28.3"}]}];
-const $=id=>document.getElementById(id),root=$('screen'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const bg='#102531',gold='#f0c87e',blue='#8bd5e8',green='#8dcba7',red='#e99b8f',white='#e5eff4',dim='#345364';
-const text=(x,y,v,c=white,z=14,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" font-weight="600" text-anchor="${anchor}">${esc(v)}</text>`;
-const R=(x,y,w,h,c=dim,r=4,stroke='none')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${c}" stroke="${stroke}"/>`;
-const path=(d,c=gold,w=2,fill='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="${fill}"/>`;
-const ln=(x,y,X,Y,c=gold,w=2)=>path(`M${x} ${y}L${X} ${Y}`,c,w);
-const circle=(x,y,r,c=gold,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="${sw}"/>`;
-const el=(x,y,rx,ry,c,stroke='none')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${stroke}"/>`;
-const alpha=(s,p)=>`<g opacity="${Math.max(0,Math.min(1,p))}">${s}</g>`,cl=p=>Math.max(0,Math.min(1,p)),ease=p=>p*p*(3-2*p),mix=(x,y,p)=>x+(y-x)*p;
-const block=(x,y,v,c=dim,w=64,h=36)=>R(x-w/2,y-h/2,w,h,c,6)+text(x,y+5,v,white,String(v).length>8?12:16);
-const arrow=(x,y,X,Y,c=gold,w=2)=>{const a=Math.atan2(Y-y,X-x);return ln(x,y,X,Y,c,w)+path(`M${X-8*Math.cos(a-.5)} ${Y-8*Math.sin(a-.5)}L${X} ${Y}L${X-8*Math.cos(a+.5)} ${Y-8*Math.sin(a+.5)}`,c,w)};
-const cat=(x,y,p,dir=1,c='#ff6857',scale=.64)=>`<g transform="translate(${x},${y}) scale(${scale})">${stick(0,0,c,dir,p*10,'',p>0&&p<1)}</g>`;
-const label=(s,y=226,c=gold,z=13)=>text(180,y,s,c,z);
-const wrap=(s,background=bg)=>`<svg viewBox="0 0 360 240" role="img" aria-label="数学过程演示">${R(0,0,360,240,background,0)}${s}</svg>`;
-// Each named scene below is tied to one specific mathematical inference.
-function specialCh4(v,p){const t=ease(p),f=(i,n)=>cl(t*n-i),A=(s,z)=>alpha(s,z),T=(x,y,q,c=white,z=16)=>text(x,y,q,c,z),B=(x,y,q,c=dim,w=76,h=36)=>block(x,y,q,c,w,h),L=ln,C=circle,P=path;let a='',bgc='#142d3a';const add=x=>a+=x,cap=q=>add(T(180,228,q,gold,13)),heading=q=>add(T(180,26,q,white,15)),tile=(x,y,q,c,w=31)=>R(x,y,w,w,c,3)+T(x+w/2,y+w/2+5,q,white,12),row=(qs,y,cs=[])=>qs.forEach((q,i)=>add(B(180+(i-(qs.length-1)/2)*Math.min(79,320/qs.length),y,q,cs[i]||dim,Math.min(74,310/qs.length))));const tokens=(qs,from,to)=>qs.forEach((q,i)=>{let z=f(i,qs.length),x=mix(from[i][0],to[i][0],z),y=mix(from[i][1],to[i][1],z);add(B(x,y,q[0],q[1],q[2]||64))});const arc=(cx,cy,r,start,end,col,fill='none')=>{let x=cx+r*Math.cos(start),y=cy+r*Math.sin(start),X=cx+r*Math.cos(end),Y=cy+r*Math.sin(end);return P(`M${x} ${y}A${r} ${r} 0 ${end-start>Math.PI?1:0} 1 ${X} ${Y}`,col,3,fill)};
-switch(v.kind.slice(7)){
-case 'coefficientLens':{ bgc='#262e40';heading('拆开一个单项式');add(T(180,62,'−4a²b³c',white,30));add(P('M70 77H290',blue,1));add(A(R(29,96,94,76,'#674b44',8,gold)+T(76,126,'−4',gold,27)+T(76,151,'数字因数',white,12),t));['a','a','b','b','b','c'].forEach((q,i)=>add(A(tile(142+i%3*62,95+Math.floor(i/3)*43,q,'#416f82',35),f(i,6))));add(A(P('M130 88V177',gold,2),t));cap('负号跟着4，不跟字母走');break;}
-case 'factorChain':{bgc='#173a38';heading('每个字母因子只计一次');['a','a','b','b','b','c'].forEach((q,i)=>{let x=40+i*56,y=mix(78,126,f(i,6));add(C(x,y,22,i<2?'#477c85':i<5?'#8c7750':'#657c58')+T(x,y+6,q,white,20));add(A(T(x,182,i+1,green,16),f(i,6)));if(i)add(A(L(x-34,y,x-22,y,gold,2),f(i,6)))});cap('2个a + 3个b + 1个c');break;}
-case 'exponentClock':{bgc='#202b43';heading('只数指数，不展开');[['a',2],['b',3],['c',1]].forEach(([q,n],i)=>{let x=65+115*i;add(C(x,108,41,'#20394b',blue,1)+T(x,114,q,white,23));for(let j=0;j<n;j++){let ang=-Math.PI/2+j*2*Math.PI/n;add(A(C(x+40*Math.cos(ang),108+40*Math.sin(ang),6,gold),f(i*3+j,7)))}add(A(T(x,174,n,gold,23),f(i,3)))});add(A(T(180,205,'2 + 3 + 1 = 6',green,18),t));cap('系数不计入次数');break;}
-case 'hiddenMinus':{bgc='#2d283c';heading('负号背后藏着什么？');add(T(180,85,'−x',white,48));add(A(P('M135 95Q95 127 76 146',gold,2)+B(76,166,'−1','#815a56',90,48)+T(76,203,'系数',gold,12),t));add(A(P('M203 96Q241 128 270 146',blue,2)+B(270,166,'x¹','#477b8c',90,48)+T(270,203,'次数 1',blue,12),t));cap('−x = (−1) × x');break;}
-case 'signedTrain':{bgc='#29343f';heading('三个单项式，组成一个多项式');['x²','−5y','+1'].forEach((q,i)=>{let x=mix(49+i*100,65+i*115,f(i,3));add(R(x-44,93,88,53,['#4f7d88','#8d5a59','#8b7850'][i],8)+T(x,124,q,white,20)+C(x-24,151,8,'#a8bbc4')+C(x+24,151,8,'#a8bbc4'));if(i)add(A(L(x-70,120,x-44,120,gold,3),f(i,3)))});add(L(14,165,346,165,blue,2));cap('减号是负项的一部分');break;}
-case 'triangleFactors':{bgc='#263c35';heading('从面积公式识别字母因数');add(P('M27 173V62L164 173Z',blue,2,'#477f83')+T(92,190,'a',gold)+T(17,117,'h',gold));add(A(P('M27 62H164V173Z',gold,1,'#87764f'),t*.5));add(A(T(260,70,'½',gold,28)+T(260,100,'×',white)+T(260,127,'a¹',blue,25)+T(260,151,'×',white)+T(260,181,'h¹',green,25),t));cap('次数 = 1 + 1');break;}
-case 'volumeAxes':{bgc='#203445';heading('长宽高：三个不同方向');add(P('M88 92l56-37h130l-56 37Z',blue,1,'#527d91')+R(88,92,130,100,'#315d73',0,blue)+P('M218 92l56-37v100l-56 37Z',blue,1,'#294c60'));[[88,199,218,199,'x'],[229,197,285,160,'y'],[77,190,77,92,'z']].forEach(([x,y,X,Y,q],i)=>{let z=f(i,3);add(A(arrow(x,y,mix(x,X,z),mix(y,Y,z),gold,3)+T((x+X)/2+(i===2?-12:0),(y+Y)/2-5,q+'¹',gold,16),z))});cap('体积 xyz 的次数为 3');break;}
-case 'signCut':{bgc='#302e3e';heading('沿运算符剪开，符号不能丢');const qs=['−5a²b','+2ab','−b⁴','+7'];qs.forEach((q,i)=>{let x=49+i*87,z=f(i,4);add(T(x,76,q,white,17));if(i)add(A(P(`M${x-43} 49v58`,gold,2),z));add(A(B(x,130+35*z,q,['#775756','#486e7e','#775756','#7c724b'][i],80,47),z));});cap('每一项都包括它前面的符号');break;}
-case 'constantIsland':{bgc='#173a3c';heading('没有字母的项，单独找出来');add(P('M10 96Q85 45 180 85L180 185H10Z',blue,1,'#315c62')+P('M226 102Q278 69 351 102V185H226Z',gold,1,'#695e42'));['−5a²b','+2ab','−b⁴'].forEach((q,i)=>add(T(96,108+i*28,q,white,16)));add(B(mix(145,288,t),mix(54,133,t),'+7','#98764a',55));add(T(95,204,'含字母',blue,12)+T(288,204,'常数项',gold,12));cap('常数项是 +7');break;}
-case 'degreeCards':{bgc='#273644';heading('分别辨认每一项的次数');v.items.forEach(([q,n],i)=>{let x=92+i%2*175,y=78+Math.floor(i/2)*92;add(R(x-76,y-34,152,73,'#355261',7)+T(x,y-8,q,white,19));for(let j=0;j<n;j++)add(A(C(x-(n-1)*11+j*22,y+14,7,gold),f(i,4)));if(n===0)add(A(T(x,y+20,'无字母',blue,12),t))});cap('各项次数分别是 3、2、4、0');break;}
-case 'degreeMountain':{bgc='#1c3041';heading('最高峰决定多项式次数');let peaks=[[55,3,'−5a²b'],[138,2,'2ab'],[221,4,'−b⁴'],[304,0,'7']];peaks.forEach(([x,n,q],i)=>{let y=180-31*n;add(P(`M${x-34} 180L${x} ${mix(180,y,t)}L${x+34} 180Z`,i===2?gold:blue,2,i===2?'#826943':'#31596d')+T(x,199,q,white,12));add(A(T(x,y-10,n,gold,18),t))});add(A(L(221,56,335,56,gold,1)+T(306,46,'最高 4',gold,15),t));cap('取最大值，不把四项次数相加');break;}
-case 'fingerprintSort':{bgc='#253346';heading('给字母结构匹配指纹');const bins=[['xy²',['3xy²','−4y²x']],['x²y',['3x²y']],['xy',['5xy']],['常数',['7','−2']]];bins.forEach(([q,arr],i)=>{let x=46+i*89;add(R(x-40,49,80,137,'#263f50',7,[gold,blue,green,'#bdabd9'][i])+T(x,70,q,gold,15));arr.forEach((z,j)=>add(A(T(x,108+j*39,z,white,14),f(i,4))));});cap('相同字母和指数归同一组');break;}
-case 'factorSwap':{bgc='#183d3e';heading('交换乘数，结构不变');row(['−4','y','y','x'],62);let x=mix(305,139,t);add(P('M303 89Q220 158 138 104',gold,2)+B(x,104+28*Math.sin(Math.PI*t),'x','#6d8453',46));['−4','y','y'].forEach((q,i)=>add(B([55,mix(139,222,t),mix(222,305,t)][i],147,q,'#416e7a',48)));add(A(T(180,198,'−4 × x × y × y',green,18),t));cap('乘法交换律：y²x 与 xy² 同类');break;}
-case 'unitBalance':{bgc='#30373b';heading('同一个单位，系数单独运算');add(R(24,65,312,14,'#8e7b52',3)+P('M180 79l-22 56h44Z',gold,2,'#6e674b'));add(T(81,54,'3份 xy²',blue,15)+T(272,54,'4份 xy²',red,15));for(let i=0;i<4;i++){let z=f(i,3);if(i<3)add(A(tile(27+i*39,94,'+', '#437b78'),1-z));add(A(tile(205+i*31,94,'−','#875b60',29),i<3?1-z:1))}add(A(T(180,181,'(3−4)xy²',gold,24),t)+A(T(180,206,'只剩 −xy²',red,15),t));cap('正负单位配对示意，字母结构不变');break;}
-case 'zeroFold':{bgc='#1c3b43';heading('四对相反的面积单位');for(let i=0;i<4;i++){let x=34+i*79,z=f(i,4);add(A(tile(x,67+36*z,'+a²','#487e73',53),1-z)+A(tile(x,154-51*z,'−a²','#a36560',53),1-z));add(A(C(x+26,118,19,'#224950',green,2)+T(x+26,124,'0',green,18),z))}cap('每一对相加为零');break;}
-case 'negativeRemain':{bgc='#352d3a';heading('三个正单位，四个负单位');for(let i=0;i<4;i++){let x=35+i*80,z=f(i,3);if(i<3){add(A(tile(x,67+40*z,'+b²','#4b8179',48),1-z));add(A(P(`M${x+24} 119l-7-7m7 7l7-7`,gold,2),z))}add(A(tile(x,151-(i<3?42*z:0),'−b²','#985e61',48),i<3?1-z:1))}add(A(T(180,65,'最后剩下一个负单位',gold,17),t));cap('3b²−4b²=−b²');break;}
-case 'coefficientLedger':{bgc='#243c38';heading('像核对账本一样核对系数');v.headers.forEach((q,i)=>{let x=66+i*114;add(R(x-49,48,98,145,'#3a5754',5)+T(x,70,q,gold,17)+T(x,105,v.rows[0][i],green,22)+A(T(x,138,v.rows[1][i],red,22),f(i,3))+A(L(x-35,150,x+35,150,white,1)+T(x,177,v.result[i],gold,22),f(i,3)))});cap('每一列只处理自己的系数');break;}
-case 'zeroErase':{bgc='#303040';heading('零项不必再保留');add(T(180,70,'0a² − b² + 2ab',white,27));add(A(P('M64 76L109 53M64 53L109 76',red,3),t));add(A(T(180,148,'−b² + 2ab',green,29),t));add(A(T(180,181,'只剩两项',gold,18),t));cap('0 × a² 对式子的值没有贡献');break;}
-case 'railSort':{bgc='#1a3946';heading('带着符号换轨道');let a0=v.terms,ys=[82,132,182],count=[0,0,0];ys.forEach((y,i)=>{add(L(22,y+16,337,y+16,blue,2)+T(31,y-15,['x²','x','常数'][i],gold,12))});a0.forEach((q,i)=>{let g=v.groups[i],x=110+count[g]++*108,z=f(i,a0.length);add(B(mix(30+i*60,x,z),mix(43,ys[g],z),q,['#466c83','#4c7e72','#8b754b'][g],55,30))});cap('重新排列不改变原来的和');break;}
-case 'groupArithmetic':{bgc='#2f3440';heading('三组各做一次系数加法');v.headers.forEach((q,i)=>{let y=62+i*57,z=f(i,3);add(T(40,y,q,gold,18)+T(135,y,v.rows[0][i]+' + ('+v.rows[1][i]+')',white,17)+A(arrow(202,y-5,245,y-5,blue)+T(292,y,v.result[i],green,24),z));add(L(23,y+18,337,y+18,'#49616c',1))});cap('−4x² + 5x + 5');break;}
-case 'degreeStairs':{bgc='#203641';heading('从高次到低次读出结果');[['−4x²',2],['5x',1],['5',0]].forEach(([q,n],i)=>{let x=20+i*113,y=67+i*43;add(R(x,y,105,202-y,'#3b6878',3,blue)+A(T(x+52,y+26,q,white,21),f(i,3))+T(x+52,194,n+'次',gold,12))});cap('降幂：二次 → 一次 → 常数');break;}
-case 'fractionPentagon':{bgc='#233948';heading('把一个 xy² 平均分成五份');for(let i=0;i<5;i++){let x=180,y=126,r=68,aa=-Math.PI/2+i*2*Math.PI/5,bb=aa+2*Math.PI/5;let z=i===4?t:0,dx=Math.cos((aa+bb)/2)*65*z,dy=Math.sin((aa+bb)/2)*65*z;add(A(`<g transform="translate(${dx} ${dy})">`+P(`M${x} ${y}L${x+r*Math.cos(aa)} ${y+r*Math.sin(aa)}A${r} ${r} 0 0 1 ${x+r*Math.cos(bb)} ${y+r*Math.sin(bb)}Z`,white,1,i===4?'#a45f61':'#4b9781')+'</g>',1-z*.7));}add(T(180,131,'xy²',white,19));cap('去掉一份，保留四份');break;}
-case 'fractionWalk':{bgc='#25374b';heading('以三分之一为一步');let X=n=>30+(n+2)*43;add(arrow(16,126,345,126,white));for(let i=-2;i<=5;i++)add(L(X(i),120,X(i),132,blue,1)+T(X(i),149,i===0?'0':i+'/3',white,11));[[0,1],[1,-1],[-1,5]].forEach(([a0,b],i)=>{let z=f(i,3);add(A(arrow(X(a0),91-i*20,mix(X(a0),X(b),z),91-i*20,i===1?red:green,2),z));});add(cat(X(t<1/3?mix(0,1,t*3):t<2/3?mix(1,-1,(t-1/3)*3):mix(-1,5,(t-2/3)*3)),126,p));cap('1−2+6=5 个三分之一');break;}
-case 'squareDisassembly':{bgc='#243a35';heading('平方项先抵消，暂不代入');for(let i=0;i<3;i++){let x=51+i*106,z=f(i,3);add(A(R(x-27,68+29*z,54,54,'#588d72',4,green)+T(x,99+29*z,'x²',white,17),1-z)+A(R(x-27,154-57*z,54,54,'#966361',4,red)+T(x,185-57*z,'−x²',white,17),1-z));add(A(T(x,137,'0',gold,25),z))}cap('2 + 1 − 3 = 0');break;}
-case 'linearRemain':{bgc='#253041';heading('平方项已经消失，只看剩余项');add(T(180,62,'−5x + 4x − 2',white,27));for(let i=0;i<5;i++){let x=52+i*64,z=f(i,4);add(A(tile(x-20,83,'−x','#8d595c',40),i<4?1-z:1));if(i<4)add(A(tile(x-20,146,'+x','#427f76',40),1-z))}add(A(T(180,196,'−x − 2',gold,24),t));cap('常数 −2 不与 x 项合并');break;}
-case 'quarterCancel':{bgc='#243746';heading('直接代入：平方项以四分之一为单位');for(let i=0;i<3;i++){let x=53+i*65,z=f(i,3);add(A(tile(x,62,'¼','#508e7c',45),1-z)+A(tile(x,143,'−¼','#946263',45),1-z));}add(T(275,80,'−5/2',red,17)+T(275,116,'+2',green,17)+T(275,150,'−2',red,17));add(A(T(180,199,'0 − 1/2 − 2',gold,20),t));cap('平方项抵消后才计算剩余数值');break;}
-case 'bridgeScale':{bgc='#173d52';heading('把相同的时间因子 a 恢复');let x0=34,w1=180,w2=108;add(R(0,78,360,115,'#24576e',0)+L(x0,120,x0+w1*(.35+.65*t),120,blue,12)+L(x0+w1*(.35+.65*t),120,x0+(w1+w2)*(.35+.65*t),120,gold,12));add(T(105,96,'120a',blue,18)+T(275,96,'72a',gold,18));add(A(T(180,180,'(120+72) × a',white,24),t));cap('示意缩放：共同乘数不改变两段比例');break;}
-case 'twoStreams':{bgc='#293b42';heading('字母项与常数项沿不同路线合并');add(P('M38 66Q130 66 165 102M38 156Q130 156 165 102',blue,3)+P('M322 66Q230 66 195 157M322 156Q230 156 195 157',gold,3));add(B(46,61,'4y','#497988',65)+B(46,156,'6y','#497988',65)+B(315,61,'−5','#8b6653',65)+B(315,156,'−3','#8b6653',65));add(A(B(160,103,'10y','#4c8474',72)+B(201,158,'−8','#a06a58',70),t));cap('合并同类项：10y−8');break;}
-case 'twoBaskets':{bgc='#323c3a';heading('两组相加，按种类合在一起');add(R(17,53,153,132,'#38534e',8)+R(190,53,153,132,'#475467',8)+T(93,76,'x组',blue,18)+T(266,76,'y组',gold,18));[['2x',93,112],['5x',93,150],['−3y',266,112],['+4y',266,150]].forEach(([q,x,y],i)=>add(A(B(x,y,q,i<2?'#487d78':'#8b7353',90),f(i,4))));cap('两个篮子分别相加');break;}
-case 'subtractLedger':{bgc='#2d3243';heading('减去的是整个第二组');['a','b'].forEach((q,i)=>{let x=90+i*180;add(T(x,56,q,gold,19)+T(x,95,i?'−7':'8',white,26)+T(x,132,i?'− (−5)':'− 4',red,22)+A(L(x-48,145,x+48,145,white,2)+T(x,178,i?'−2':'4',green,25),f(i,2)))});cap('a列 8−4；b列 −7+5');break;}
-case 'signAudit':{bgc='#233b4b';heading('逐项追踪最终符号');['3x²','−7x','+4x','−3','+2x²'].forEach((q,i)=>{let y=49+i*33;add(T(67,y,q,white,17)+A(arrow(110,y-5,210,y-5,blue),f(i,5))+A(T(280,y,['二次','一次','一次','常数','二次'][i],gold,14),f(i,5)))});cap('5x²−3x−3');break;}
-case 'bridgeJoin':{bgc='#1a4053';heading('主桥与隧道首尾连接');add(R(0,71,360,115,'#245b70',0)+P('M19 112H185L207 143H341',blue,4)+L(19,112,mix(19,185,t),112,gold,6)+L(207,143,mix(207,341,t),143,green,6));add(T(100,95,'92b',gold,17)+T(270,134,'72b−10.8',green,15));add(A(T(180,190,'164b − 10.8',white,23),t));cap('共同时间因子 b 合并');break;}
-case 'bridgeGap':{bgc='#214058';heading('长度作差：扣去整个隧道');add(L(25,82,325,82,blue,10)+T(180,65,'92b',blue,19)+L(25,128,mix(25,260,t),128,gold,10)+T(143,151,'72b−10.8',gold,17));add(A(P('M260 82V128M325 82V128',white,1)+arrow(260,105,325,105,green,2),t));add(A(T(180,192,'92b−72b+10.8',white,22),t));cap('示意图：减去负常数，要变成加');break;}
-case 'bridgeMeasure':{bgc='#243b4a';heading('取 b=1，实际量出差值');let x=n=>25+310*n/100;add(L(25,69,x(92),69,blue,9)+T(x(92),55,'92',blue,17)+L(25,119,x(61.2)*t+25*(1-t),119,gold,9)+T(x(61.2),108,'61.2',gold,15));add(A(L(x(61.2),125,x(61.2),171,white,1)+L(x(92),75,x(92),171,white,1)+arrow(x(61.2),166,x(92),166,green,2)+T((x(61.2)+x(92))/2,190,'30.8 km',green,16),t));cap('92 − 61.2 = 30.8');break;}
-case 'receipt':{bgc='#313d3b';heading('两种水费算法，核对账单');add(R(48,43,264,160,'#e2d9ba',6));const lines=[['基础 15×3','45'],['超额 5×5','25'],['合计','70'],['20×3+10','70']];lines.forEach(([q,n],i)=>add(A(T(124,75+i*36,q,'#344642',14)+T(270,75+i*36,n,'#344642',18),f(i,4))));cap('分段计费与基础价加附加费相同');break;}
-case 'fractionCoefficients':{bgc='#253145';heading('不同字母结构，各有自己的分数单位');add(T(90,60,'x 系数',blue,18)+T(270,60,'y² 系数',gold,18));['1/2','−2','−3/2'].forEach((q,i)=>add(A(B(90,91+i*36,q,'#426d81',99,30),f(i,3))));['2/3','1/3'].forEach((q,i)=>add(A(B(270,105+i*45,q,'#8b7450',98,36),f(i,2))));add(A(T(90,204,'−3',green,23)+T(270,204,'1',green,23),t));cap('得到 −3x + y²');break;}
-case 'halfDebt':{bgc='#2d3040';heading('半单位债务抵消');for(let i=0;i<3;i++)add(A(tile(95+i*59,121,'−½','#90605f',48),i===0?1-t:1));add(A(tile(95,58,'+½','#488b7c',48),1-t));add(A(T(180,92,'抵消一对',gold,16),t));add(A(T(180,196,'−1 − 2 = −3',white,22),t));cap('先合并两个半单位系数，再减2');break;}
-case 'thirdCircle':{bgc='#253d40';heading('三份三分之一拼成整圆');for(let i=0;i<3;i++){let z=f(i,3),aa=-Math.PI/2+i*2*Math.PI/3,bb=aa+2*Math.PI/3,dx=Math.cos((aa+bb)/2)*30*(1-z),dy=Math.sin((aa+bb)/2)*30*(1-z);add(`<g transform="translate(${dx} ${dy})">`+P(`M180 125L${180+68*Math.cos(aa)} ${125+68*Math.sin(aa)}A68 68 0 0 1 ${180+68*Math.cos(bb)} ${125+68*Math.sin(bb)}Z`,white,1,i===2?'#a3824d':'#508b7d')+'</g>')};add(A(T(180,130,'1',white,27),t));cap('2/3 + 1/3 = 1');break;}
-case 'cubicCollapse':{bgc='#263c50';heading('三次项的五个单位被抵消');for(let i=0;i<5;i++){let x=22+i*66,z=f(i,5);add(A(tile(x,63,'a³','#437f80',55),1-z));add(A(tile(x,148,'−a³',i<3?'#9b6760':'#8a5c76',55),1-z));add(A(T(x+27,126,'0',gold,21),z))}cap('5−3−2=0，其他项暂时保留');break;}
-case 'constantProof':{bgc='#283b3a';heading('二次项、一次项分别抵消');add(T(180,58,'−a² + a²',blue,25)+T(180,119,'3a − a − 2a',white,25));add(A(P('M97 62L263 40M83 124L277 100',red,3),t));add(A(T(180,187,'2035',gold,35),t));cap('所有含字母的项系数都变为零');break;}
-case 'invariantDial':{bgc='#27354b';heading('一般性证明，不依赖试多少个值');let theta=-1.8+3.6*t;add(C(93,124,65,'#2c495e',blue,2));for(let i=0;i<7;i++){let a0=-1.8+i*.6;add(L(93+48*Math.sin(a0),124-48*Math.cos(a0),93+60*Math.sin(a0),124-60*Math.cos(a0),white,1))}add(L(93,124,93+49*Math.sin(theta),124-49*Math.cos(theta),gold,4)+T(93,149,'任意 a',white,16));add(B(266,114,'2035','#826a46',125,66)+T(266,165,'固定不变',gold,16)+arrow(162,124,194,124,green,3));cap('因为 0a³+0a²+0a+2035=2035');break;}
-case 'wholeLayers':{bgc='#293745';heading('普通盒与平方盒不能混在一起');add(R(30,52,137,145,'#344f65',8)+R(193,52,137,145,'#4c5348',8));add(P('M48 78h101v62H48Z',blue,2,'#467888')+T(98,116,'(x+y)²',white,17)+T(98,164,'3 + 8',gold,21));add(R(214,96,95,36,'#86754f',4)+T(261,119,'x+y',white,19)+T(261,164,'−7 + 6',gold,19));add(A(T(98,188,'11',green,20)+T(261,188,'−1',green,20),t));cap('相同结构才能合并');break;}
-case 'houseDimension':{bgc='#2c3b43';heading('看建筑面积式的最高次数');add(R(22,52,111,111,'#477f88',3)+T(77,113,'x²',white,25)+T(77,181,'二次',blue,15));add(R(152,86,111,38,'#85764d',3)+T(208,111,'2x',white,20)+T(208,145,'一次',gold,15));add(R(284,92,53,44,'#597659',3)+T(310,120,'18',white,18)+T(310,157,'零次',green,13));add(A(P('M21 42H133V171H21Z',gold,3)+T(180,201,'最高次数是2',gold,20),t));cap('不是比较三个区域实际面积大小');break;}
-case 'coneDegree':{bgc='#234050';heading('圆锥体积：π 是数字常数');add(P('M30 78L104 191L178 78Z',blue,2,'#35667b')+el(104,78,74,20,'#6495a7',blue)+L(104,78,178,78,gold)+L(104,78,104,191,white)+T(143,73,'r',gold)+T(93,137,'h',white));add(T(266,70,'π/3',gold,22)+T(266,93,'系数',gold,12));add(A(T(266,132,'r² × h¹',blue,23)+T(266,173,'2 + 1',white,19),t));cap('次数为 3，π 不算字母因子');break;}
-case 'ringSectors':{bgc='#283943';heading('面积的九分之四被扣除');for(let i=0;i<9;i++){let a0=-Math.PI/2+i*2*Math.PI/9,b=a0+2*Math.PI/9,r=72;add(A(P(`M180 126L${180+r*Math.cos(a0)} ${126+r*Math.sin(a0)}A${r} ${r} 0 0 1 ${180+r*Math.cos(b)} ${126+r*Math.sin(b)}Z`,white,1,i<4?'#9c6964':'#528d7b'),i<4?1-f(i,4):1));}add(T(180,131,'πR²',white,17));cap('等面积分份示意：1−4/9=5/9');break;}
-default:throw Error('Missing unique scene '+v.kind)
-}return wrap(a,bgc)}
-
-function legacyArt(v,p=0,reveal=false,practice=false){if(v.kind.startsWith("unique_"))return specialCh4(v,cl(p));p=cl(p);let t=ease(p),s='',k=v.kind,add=x=>s+=x;const cols=['#67b6c5','#e8b67a','#9bc78d','#b39ad9'],hues=['#1b3645','#423d30','#244238','#362d4a'];const tx=(x,y,q,c=white,z=15)=>text(x,y,q,c,Math.min(z,Math.max(9,Math.floor(310/Math.max(1,String(q).length)))));const box=(x,y,q,c=dim,w=65,h=34)=>R(x-w/2,y-h/2,w,h,c,5)+tx(x,y+5,q,white,Math.min(17,Math.max(9,(w-7)/Math.max(1,String(q).length)*1.5)));const f=(i,n)=>cl(t*n-i);const cap=q=>add(tx(180,228,q,gold,13));const colors=(i)=>cols[i%4];const line=(x,y,X,Y,c=gold,w=2)=>ln(x,y,X,Y,c,w);const shape=(x,y,d,c)=>path(`M${x} ${y}l${d} ${-d*.52}l${d} ${d*.52}l${-d} ${d*.52}Z`,c,1,c)+path(`M${x} ${y}v${d}l${d} ${d*.52}v${-d}Z`,c,1,'#486373')+path(`M${x+d} ${y+d*.52}l${d} ${-d*.52}v${d}l${-d} ${d*.52}Z`,c,1,'#315262');
-if(k==='challenge'){let q=v.expr,mode=v.mode||'tokens',arr=v.parts||[q];const prompt=()=>{let w=String(q);let lines=w.length>29?[w.slice(0,29),w.slice(29)]:[w];lines.forEach((a,i)=>add(tx(180,26+i*15,a,white,13)))};prompt();
-if(mode==='tiles'||mode==='factors'){let n=arr.length,w=320/Math.max(n,1);arr.forEach((a,i)=>{let x=20+(i+.5)*w;add(box(x,mix(115,95,f(i,n)),a,hues[i%4],w-6,47))});if(mode==='factors')add(tx(180,173,'辨认数字因数、字母、指数',blue,13));else add(tx(180,173,'每个带符号的项都完整保留',blue,13))}
-else if(mode==='bracket'){let n=arr.length,w=320/n;arr.forEach((a,i)=>{let x=20+(i+.5)*w;add(R(x-w/2+3,76,w-6,86,hues[i%4],7,colors(i))+tx(x,120,a,white,17));if(i)add(alpha(line(x-w/2,66,x-w/2,170,colors(i),2),t))});add(tx(180,187,'观察运算层次，先处理括号',blue,13))}
-else if(mode==='axis'){let a=v.nums||[0,1,2],lo=Math.min(...a,0)-1,hi=Math.max(...a,1)+1,X=n=>32+(n-lo)*296/(hi-lo);add(arrow(20,135,340,135,white));a.slice(0,8).forEach((n,i)=>add(line(X(n),129,X(n),142,blue,1)+tx(X(n),157,n,colors(i),12)));add(cat(28+25*t,127,p));add(tx(180,185,'正负号与方向对应，列式后再移动',blue,12))}
-else if(mode==='triangle'){let n=v.n||5;let A=[[180,61],[73,178],[287,178]];for(let j=0;j<3;j++){let a=A[j],b=A[(j+1)%3];add(line(...a,...b,colors(j),2));for(let i=0;i<n-1;i++)add(circle(mix(a[0],b[0],i/(n-1)),mix(a[1],b[1],i/(n-1)),Math.max(2,Math.min(5,30/n)),i===0?gold:blue))}add(tx(180,199,'每边 '+n+' 个点（包括顶点）',gold,13))}
-else if(mode==='calendar'){let n=v.n||15;for(let i=0;i<9;i++){let x=87+i%3*93,y=70+Math.floor(i/3)*42,off=[-8,-7,-6,-1,0,1,6,7,8][i],a=v.symbol?(off===0?'n':'n'+(off>0?'+':'')+off):n+off,active=v.pattern==='cross'?[1,3,4,5,7].includes(i):v.pattern==='H'?i!==1&&i!==7:true;add(R(x-39,y-15,78,34,active?'#3b6274':'#213442',5,active?blue:'none')+tx(x,y+7,a,white,15))}}
-else if(mode==='cubes'){let n=v.n||2;let cs=v.arr||Array.from({length:n},(_,i)=>[i,0,0]);cs.forEach(([x,y,z])=>add(shape(75+x*32-y*32,121+(x+y)*16-z*34,30,colors(z))));add(tx(180,201,'棱长 a，观察哪些面被遮挡',blue,13))}
-else if(mode==='box'){let d=v.dims||['a','b','c'];add(path('M73 95l45-28h160l-45 28Z',blue,2,'#638da3')+R(73,95,160,90,'#3f7185',0,blue)+path('M233 95l45-28v90l-45 28Z',blue,2,'#294b64'));add(tx(153,200,d[0],gold)+tx(266,173,d[1],gold)+tx(59,142,d[2],gold))}
-else if(mode==='road'){add(R(17,106,326,34,'#37515f',5));for(let i=0;i<9;i++)add(line(25+i*35,123,43+i*35,123,white,1));add(R(28+40*t,89,32,16,'#dcb46c',4));arr.slice(0,3).forEach((a,i)=>add(tx(arr.length===1?180:66+i*114,82,a,colors(i),13)));add(tx(180,184,'路程、速度、时间：先找已知与所求',blue,12))}
-else if(mode==='tariff'){let n=v.n||20,w=Math.min(31,320/Math.min(n,10));for(let i=0;i<n;i++){let x=20+i%10*w,y=69+Math.floor(i/10)*37;add(R(x,y,w-3,30,i>=15?'#9d7650':'#467f92',3))}add(tx(180,190,'蓝色：基础价；黄色：超过部分',blue,12))}
-else if(mode==='house'){let a=Number(v.n)||4,dd=Math.min(24,150/(a+2));add(R(58,55,a*dd,2*dd,'#547e8a',1)+R(58,55+2*dd,a*dd,a*dd,'#376373',1)+R(58+a*dd,55,4*dd,3*dd,'#a18455',1)+R(58+a*dd,55+3*dd,3*dd,2*dd,'#8f6d49',1));add(tx(58+a*dd/2,45,'x='+a,gold,12))}
-else if(mode==='geometry'){let type=v.geo;if(type==='ring'){add(circle(180,121,64,'#c0a16c',gold,1)+circle(180,121,35,bg,blue,2)+line(180,121,244,121,white)+tx(226,115,'R',white,14))}else if(type==='cone'){add(path('M107 174L180 57L253 174Z',blue,2,'#497a90')+el(180,174,73,20,'#6b9fae',blue)+line(180,174,253,174,gold)+line(180,174,180,57,white)+tx(217,167,'r',gold)+tx(166,113,'h',white))}else if(type==='window'){add(R(125,91,110,110,'#427d91',0,blue)+path('M125 91A55 55 0 0 1 235 91Z',blue,2,'#6c9eac')+line(180,91,180,201,white)+line(125,146,235,146,white))}else{add(path('M80 183V67L280 183Z',blue,2,'#437e90')+tx(180,199,'底边',gold,12)+tx(64,125,'高',gold,12))}}
-else if(mode==='digits'){arr.forEach((a,i)=>{let x=20+(i+.5)*320/arr.length;add(box(x,111,a,'#406c7a',320/arr.length-8,54));add(tx(x,164,['高位','低位','个位'][Math.min(i,2)],blue,12))})}
-else if(mode==='dot'){let n=v.n||4,d=Math.min(16,310/(4*n+2)),step=4*d,x0=(360-step*(n-1))/2;for(let j=0;j<n;j++){let x=x0+j*step,y=125;for(let [u,w] of [[0,-1],[-1,0],[0,0],[1,0],[0,1]]){if(j>0&&u===-1)continue;add(path(`M${x+u*2*d} ${y+w*2*d-d}l${d} ${d}-${d} ${d}-${d}-${d}Z`,gold,1,'#c9a254'))}}}
-else if(mode==='change'){let a=v.changes,w=320/a.length;a.forEach((q,i)=>{let x=20+(i+.5)*w;add(box(x,106,q,q[0]==='−'?'#865b5c':'#417485',w-8,44));if(i)add(alpha(arrow(x-w/2-7,106,x-w/2+7,106,gold),f(i,a.length)))});add(tx(180,183,'注意单位相同，正负号表示变化方向',blue,13))}
-else if(mode==='sheet'){let a=arr;add(R(46,63,268,110,'#294758',5));a.forEach((q,i)=>add(box(46+(i+.5)*268/a.length,117,q,hues[i%4],268/a.length-8,46)))}
-else {arr.forEach((a,i)=>{let x=180+(i-(arr.length-1)/2)*Math.min(102,315/arr.length);add(box(x,116,a,hues[i%4],Math.min(97,305/arr.length),48))})}
-if(reveal&&v.why)add(alpha(tx(180,215,'核对草稿与数学结构',green,12),t));else add(cat(28+35*t,210,p));}
-
-else if(k==='factors'){let a=v.factors,n=a.length,w=Math.min(60,320/n),xx=i=>180+(i-(n-1)/2)*w;add(tx(180,29,v.mode==='coefficient'?'数字因数与字母因数':v.mode==='reorder'?'交换因子的位置':'拆开乘积',blue,15));a.forEach((q,i)=>{let j=v.mode==='reorder'?(i===0?0:i===3?1:i+1):i,dy=v.mode==='coefficient'&&i===0?65:0;add(box(mix(180,xx(j),f(i,n)),87+dy*f(i,n),q,i===0&&/^[−\d]/.test(q)?'#936b48':'#417485',w-5));if(v.mode==='count'&&/[a-z]/i.test(q))add(alpha(tx(xx(j),140,a.slice(0,i+1).filter(z=>/[a-z]/i.test(z)).length,green),f(i,n)))});add(cat(28+130*t,196,p));cap(v.mode==='coefficient'?'负号也属于数字因数':'指数表示相同字母的因子数量')}
-else if(k==='degree'){let n=v.items.length,w=290/n;v.items.forEach(([q,a],i)=>{let x=35+(i+.5)*w;if(v.mode==='rank'){let max=Math.max(...v.items.map(z=>z[1]));add(alpha(R(x-w/2+3,24,w-6,183,a===max?'#655538':'#263d49',5,a===max?gold:'none'),t));}add(box(x,48,q,'#31556a',w-5));add(R(x-17,177-25*a*t,34,Math.max(2,25*a*t),colors(i),3));add(tx(x,195,a,white,13));for(let j=1;j<=a;j++)add(line(x-17,177-j*25*t,x+17,177-j*25*t,'#153646',1));});cap(v.mode==='sum'?'所有字母的指数相加':'只取次数最高的项，不把各项次数相加')}
-else if(k==='terms'){let a=v.terms,n=a.length,g=v.groups,ng=Math.max(...g)+1,w=320/n;let counts={};a.forEach((q,i)=>{let gi=g[i],j=counts[gi]||0;counts[gi]=j+1;let col=320/ng,x=20+(gi+.5)*col,y=91+j*41;let x0=20+(i+.5)*w;let z=v.mode==='split'?t:cl(t*1.35-i*.055);let opacity=v.mode==='zero'&&q.startsWith('0')?1-z:1;add(alpha(box(mix(x0,x,z),mix(43,y,z),q,hues[gi%4],Math.min(col-7,Math.max(44,w-4))),opacity))});for(let i=0;i<ng;i++)add(alpha(R(23+i*320/ng,68,314/ng,137,'none',8,colors(i)),t));cap(v.mode==='constant'?'无字母的项单独归类':v.mode==='zero'?'系数为零的项消失':'带着正负号一起移动，按结构分类')}
-else if(k==='classify4'||k==='family'){let a=v.items,n=a.length,b=v.bins||[0,0,1,2],count=[0,0,0];['单项式','多项式','非整式'].forEach((q,i)=>{add(R(12+i*116,53,108,150,hues[i],9,colors(i))+tx(66+i*116,40,q,colors(i)))});a.forEach((q,i)=>{let j=b[i],yy=78+count[j]++*36;add(box(mix(180,66+j*116,f(i,n)),mix(22,yy,f(i,n)),q,'#426374',97,30))});cap('分母含字母的式子不属于整式')}
-else if(k==='fraction4'){add(R(83,30,194,155,'#243d4c',9));add(tx(180,83,v.num,gold,28)+line(130,103,130+100*t,103,white,3)+tx(180,143,v.den,red,28));add(alpha(circle(222,136,17,'none',red,2),t));cap('字母在分母：不是整式')}
-else if(k==='triangle4'){let A=[65,165],B=[65,59],C=[270,165];add(path(`M${A}L${B}L${C}Z`,blue,2,'#4a8b98'));add(alpha(path('M65 59L270 59L270 165Z',gold,2,'#a9804c'),t));add(tx(168,185,'a',blue)+tx(48,112,'h',blue));cap('两块完全相同的三角形拼成矩形')}
-else if(k==='box4'){let a=v.dims;add(path('M77 94l47-30h160l-47 30Z',blue,2,'#638da3')+R(77,94,160,100,'#3f7185',0,blue)+path('M237 94l47-30v100l-47 30Z',blue,2,'#294b64'));for(let i=0;i<5;i++)add(alpha(path(`M77 ${194-i*20}h160l47-30`,gold,1),f(i,5)));add(tx(155,209,a[0],gold)+tx(265,181,a[1],gold)+tx(61,142,a[2],gold));cap('一层底面积 × 高度')}
-else if(k==='notch'){add(R(38,63,282,122,'#8e6a48',2,gold));add(R(128,63,104,51,'#102531',0,blue));add(alpha(R(128,63-43*t,104,51,'#c99559',2,gold),1-t*.45));add(tx(180,201,'a',blue)+tx(29,124,'b',blue)+tx(180,54,'d',gold)+tx(240,91,'c',gold));cap('完整矩形面积减去缺口面积')}
-else if(k==='seal'&&v.mode==='pair'){for(let i=0;i<4;i++){let x=31+i*78,y=72,d=57;add(path(`M${x} ${y+d}V${y}L${x+d} ${y+d}Z`,blue,1,'#507f8d'));add(alpha(path(`M${x} ${y}H${x+d}V${y+d}Z`,gold,1,'#a88450'),f(i,4)));add(tx(x+d/2,148,'一对',gold,12))}cap('每对面积等于 ab，四对共 4ab（面积示意）')}
-else if(k==='seal'){let squares=v.mode==='square'||v.mode==='sum',tri=v.mode!=='square';if(squares){for(let i=0;i<18;i++){let x=23+i%6*30,y=41+Math.floor(i/6)*30;add(alpha(R(x,y,25,25,'#558995',3),f(i,18)))}}if(tri){for(let i=0;i<8;i++){let x=(squares?222:51)+(i%4)*(squares?29:67),y=65+Math.floor(i/4)*65;let d=squares?25:45;add(alpha(path(`M${x} ${y}l${d} 0l${-d/2} ${d*.8}Z`,gold,1,'#aa8250'),f(i,8)))}}cap(v.mode==='pair'?'八个三角形，两两配成四组':'分开统计不同形状的面')}
-else if(k==='ledger4'){let a=v.items;add(R(17,50,326,137,'#263d49',9));a.forEach((q,i)=>{let x=20+(i+.5)*320/a.length;add(alpha(box(x,80,'第'+(i+1)+'年','#375d70',94),f(i,a.length)));add(alpha(tx(x,140,q,q[0]==='−'?red:green,22),f(i,a.length)))});cap('投放记正，回收记负')}
-else if(k==='score'){v.items.forEach(([q,n,a],i)=>{let y=48+i*52;add(box(64,y,q,hues[i],104)+tx(154,y+5,n+'场',blue)+alpha(box(270,y,a+'分 / 场','#825f43',126),f(i,3)))});cap('每种比赛的积分 = 场数 × 单场得分')}
-else if(k==='fingerprint'){v.items.forEach((q,i)=>{let y=56+i*90;add(box(73,y,q,'#315a6b',116));v.keys[i].forEach((z,j)=>add(alpha(box(200+j*87,y,z,hues[j],78),f(j+i,3))))});for(let j=0;j<2;j++){let ok=v.keys[0][j]===v.keys[1][j];add(alpha(line(200+j*87,75,200+j*87,128,ok?green:red,3),t))}cap('相同字母的指数必须逐一对应')}
-else if(k==='road4'||k==='segments'){let a=v.items,arr=a.map(x=>Array.isArray(x)?x:[x,1]);let y=99,xx=23,tot=arr.reduce((s,x)=>s+x[1],0);arr.forEach(([q,n],i)=>{let w=310*n/tot;add(R(xx,y,w-3,38,hues[i],5)+R(xx,y,(w-3)*f(i,arr.length),38,colors(i),5)+tx(xx+w/2,y-12,q,colors(i),15));xx+=w});add(cat(25+300*t,158,p));cap(v.mode==='subtract'?'整段扣除，括号内每项都受减号影响':'在同一单位下连接路程')}
-else if(k==='whole4'&&v.mode==='factor'){for(let i=0;i<5;i++){let x=40+i*70;add(alpha(box(mix(x,180,t),mix(85,124,t),'a+b','#426f7d',63),1-.85*t))}add(alpha(box(180,124,'5(a+b)','#61784c',165,52),t));cap('五个相同整体合写为五倍')}
-else if(k==='tiles4'||k==='cancel4'||k==='whole4'){let pos=v.pos,neg=v.neg,n=Math.max(pos,neg,1),w=Math.min(46,300/n),pairs=Math.min(pos,neg);for(let row=0;row<2;row++){let cnt=row?neg:pos;for(let i=0;i<cnt;i++){let xx=180+(i-(n-1)/2)*w,yy=row?150:65,z=k==='tiles4'?f(i,cnt):i<pairs?cl(t*pairs-i):0;let mov=k==='cancel4'||k==='whole4'?z:0;add(alpha(box(xx,mix(yy,108,mov), (row?'−':'+')+v.unit,row?'#8b5457':'#3e877c',w-3,36),k==='tiles4'?.25+.75*z:1-mov*.93))}}cap(k==='tiles4'?'同样的面积单位可以合并':'正负相同单位配对抵消')}
-else if(k==='coefTable'||k==='degreeStack'){let h=k==='degreeStack'?v.labels:v.headers,rows=k==='degreeStack'?Array.from({length:Math.max(...v.items.map(x=>x.length))},(_,j)=>v.items.map(x=>x[j]||'')):v.rows,n=h.length,w=320/n,hh=Math.min(38,145/(rows.length+1));h.forEach((q,i)=>add(box(20+(i+.5)*w,31,q,hues[i%4],w-5,30)));rows.forEach((row,j)=>row.forEach((q,i)=>add(alpha(box(20+(i+.5)*w,68+j*hh,q,'#294958',w-5,hh-4),f(j,rows.length)))));if(v.result&&(!practice||reveal)){let yy=70+rows.length*hh;v.result.forEach((q,i)=>add(alpha(box(20+(i+.5)*w,yy,q,'#437863',w-5,hh-4),t)))}cap('字母结构对齐，每列单独计算')}
-else if(k==='fractionStrip'){let n=v.n,vals=v.values||[n,-(n-v.keep)],total=Math.max(n,...vals.map(Math.abs)),w=Math.min(40,290/total);vals.forEach((a,j)=>{let y=42+j*48;add(tx(17,y+16,a<0?'−':'+',a<0?red:green,16));for(let i=0;i<Math.abs(a);i++)add(alpha(R(34+i*w,y,w-3,32,a<0?'#966060':'#518d80',3),f(j,vals.length)));add(tx(334,y+20,'/'+n,blue,12))});cap('每小格是 '+v.unit+' 的 '+1+'/'+n+'，合并系数')}
-else if(k==='decimal4'){for(let i=0;i<v.whole;i++)add(R(22+i*32,73,28,65,'#4d8b7c',3));add(R(22+(v.whole-1)*32+14,73+65*t,14,65,'#a16860',2));cap('扣除半个单位，字母部分不变')}
-else if(k==='axis4'){let a=v.points,lo=Math.min(...a)-.5,hi=Math.max(...a)+.5,X=n=>25+(n-lo)*310/(hi-lo),y=135;add(arrow(15,y,345,y,white));a.forEach((n,i)=>{add(line(X(n),y-6,X(n),y+6,blue)+tx(X(n),y+22,n,blue,12));if(i){let z=f(i-1,a.length-1);add(arrow(X(a[i-1]),y-32-i*15,mix(X(a[i-1]),X(n),z),y-32-i*15,colors(i),2))}});let u=Math.min(a.length-2,Math.floor(t*(a.length-1))),ff=cl(t*(a.length-1)-u);add(cat(X(mix(a[u],a[u+1],ff)),y,p,a[u+1]>a[u]?1:-1));cap('数轴上记录系数或数值的变化')}
-else if(k==='substitute4'||k==='compare4'){let a=v.items||v.left,b=v.values||v.right,n=Math.max(a.length,b.length),w=320/n;for(let j=0;j<n;j++){let x=20+(j+.5)*w;if(a[j])add(box(x,55,a[j],'#376777',w-6,40));if(b[j])add(alpha(arrow(x,78,x,114,colors(j)),f(j,n))+alpha(box(x,144,b[j],'#766447',w-6,47),f(j,n)))}if(v.result&&(!practice||reveal))add(alpha(tx(180,200,v.result,green,21),t));cap(k==='compare4'?'两种计算路径，结果相同':'用已知数值替换字母，再按顺序计算')}
-else if(k==='water4'){let y=64,levels=[100,170,152],i=Math.min(1,Math.floor(t*2)),z=cl(t*2-i),yy=mix(levels[i],levels[i+1],z);add(R(50,43,260,157,'#1b3443',4,blue)+R(52,yy,256,198-yy,'#448fac',2));levels.forEach((y,i)=>add(line(50,y,310,y,colors(i),1)+tx(180,y-5,['初始','−2a','−1.5a'][i],colors(i),12)));cap('先下降，再上升，比较最终水位')}
-else if(k==='warehouse4'){let count=t<.5?v.start-Math.floor(t*2*v.out):v.start-v.out+Math.floor((t-.5)*2*v.inc);for(let i=0;i<count;i++){let x=44+i%5*60,y=67+Math.floor(i/5)*67;add(path(`M${x-21} ${y}q21-19 42 0l6 35q-27 12-54 0Z`,gold,1,'#8b7654')+tx(x,y+25,'x',white))}add(cat(27+90*t,207,p));cap('每袋质量相同，只改变袋数')}
-else if(k==='altitude'){let y=[100,45,183],xs=[55,180,305];add(path('M0 190L55 100L120 158L180 45L235 150L305 183L360 151V210H0Z','#518679',1,'#2b5a55'));['h','h+20','h−30'].forEach((q,i)=>add(tx(xs[i],y[i]-10,q,colors(i))));add(alpha(line(180,45,330,45,gold)+line(305,183,330,183,gold)+arrow(330,183,330,45,gold),t));cap('同一参考高度h抵消')}
-else if(k==='bridge4'){let mode=v.mode;add(R(0,102,360,91,'#24536b',0));add(path('M0 98H125L150 119H265L292 98H360',blue,6));add(path('M125 98Q180 175 265 119',gold,5));add(path('M25 98V46M80 98V46M25 46L0 98M25 46L80 98M80 46L125 98',white,2));if(mode==='approach'){let x=18+105*t;add(R(x-10,86,21,10,'#dfad66',3)+tx(77,32,'96 × 1.25a',gold,16)+tx(73,195,'时间 1.25a',blue,12));cap('先计算口岸到东人工岛的路程')}else if(mode==='join'){add(line(20,200,mix(20,205,t),200,blue,5)+line(205,200,mix(205,335,t),200,gold,5)+tx(105,190,'120a',blue)+tx(270,190,'72a',gold));cap('两段长度相加')}else if(mode==='numeric'){add(R(24,20,312,35,'#294858',5)+tx(180,43,'a = 1 小时',white,18)+alpha(box(87,76,'120 km','#476f82',120),t)+alpha(box(268,76,'72 km','#806d48',120),t));cap('代入具体时间验证')}else{add(tx(180,35,'b 小时',blue,18)+arrow(60,64,300,64,blue,2)+alpha(tx(180,193,'减少 0.15 小时',gold,15),t));cap('隧道：72 × (b−0.15)')}}
-else if(k==='gate'||k==='flip'||k==='fan'){let a=v.items,n=a.length,w=320/n,rev=!!v.reverse;add(box(180,30,k==='flip'?'×(−1)':String(v.factor),'#856540',100));a.forEach((q,i)=>{let x=20+(i+.5)*w,z=f(i,n);add(box(x,94,rev?v.products[i]:q,hues[i],w-8));add(alpha(arrow(180,49,x,72,colors(i)),z));let result=rev?q:v.products[i];add(alpha(box(x,165,result,'#4b7362',w-8),z));add(alpha(arrow(x,112,x,143,colors(i)),z))});cap('括号外的数必须作用于括号内每一项')}
-else if(k==='copies'){for(let i=0;i<v.count;i++){let x=19+i%4*82,y=39+Math.floor(i/4)*55;add(alpha(R(x,y,76,49,'#2d4757',5,blue)+tx(x+38,y+16,v.left,blue)+tx(x+38,y+36,v.right,red),f(i,v.count)))}cap('每一组都包含两项')}
-else if(k==='nest'){v.levels.forEach((q,i)=>{let y=44+i*63;add(alpha(R(12,y,336,50,'#284552',7,colors(i))+tx(180,y+30,q,white,19),f(i,v.levels.length)))});cap('从最内层开始，逐层处理')}
-else if(k==='signPath'){let a=[v.term,...v.signs,v.result];a.forEach((q,i)=>{let x=45+i*90;add(alpha(box(x,100,q,i===0?'#417485':hues[i%4],76),f(i,a.length)));if(i)add(alpha(arrow(x-50,100,x-40,100),f(i,a.length)))});cap('追踪每一次取反，两个负号相乘为正')}
-else if(k==='equation'){add(box(180,63,v.before,'#2c5061',330,50));add(alpha(arrow(180,92,180,126),t)+alpha(box(180,159,v.after,'#456c5b',330,50),t));cap('先去括号，再合并同类项')}
-else if(k==='boats'){let mode=v.mode,shift=mode==='relative'?0:18,dx=100*t;add(R(0,35,360,157,'#235369',0));for(let i=0;i<8;i++)add(arrow(18+i*43,54,35+i*43,54,blue,1));let A=180+dx+shift*t,B=180-dx+shift*t;add(path(`M${A-21} 109h42l-9 17h-24Z`,gold,1,'#c49b5b')+path(`M${B-21} 148h42l-9 17h-24Z`,blue,1,'#78b6c7'));add(tx(A,100,'顺水',gold,12)+tx(B,140,'逆水',blue,12));if(mode==='speed'){add(tx(268,27,'50+a',gold)+tx(82,27,'50−a',blue)+arrow(181,80,A,80,gold,2)+arrow(179,177,B,177,blue,2));cap('水流改变两条船的速度')}else if(mode==='distance'){add(line(B,179,A,179,white,3)+line(180,68,180,188,white,1)+tx(180,27,'100+2a + 100−2a',white,17));cap('反向航行，两个航程相加')}else if(mode==='relative'){add(R(166,86,28,12,'#af986a',3)+tx(180,78,'随水漂流的参照点',white,11)+line(B,179,A,179,white,2));cap('以水为参照，两船速度相同')}else{add(R(21,22,318,9,'#30566a',2)+R(21,22,159+45*t,9,gold,2)+R(21,73,159-45*t,9,blue,2)+alpha(tx(180,205,'多 2a 与少 2a',white,14),t));cap('航程差由两份水流影响组成')}}
-else if(k==='tariff'){for(let i=0;i<20;i++){let x=15+i%10*33,y=55+Math.floor(i/10)*65;let extra=i>=15;add(alpha(R(x,y,29,54,extra?(v.mode==='base'?'#2e4754':'#9d7650'):'#467f92',4)+tx(x+14,y+25,extra&&v.mode==='base'?'?':extra&&v.mode!=='surcharge'?'a+2':'a',white,11),v.mode==='base'&&extra?.32:f(i,20)));if(extra&&v.mode==='surcharge')add(alpha(tx(x+14,y-7,'+2',gold,10),t))}cap('前15个单位基础价，后5个单位额外加价')}
-else if(k==='boxNet'){let a=v.scale;let fs=[[1,0,'ab',a[0]*a[1]],[0,1,'bc',a[1]*a[2]],[1,1,'ca',a[2]*a[0]],[2,1,'bc',a[1]*a[2]],[3,1,'ca',a[2]*a[0]],[1,2,'ab',a[0]*a[1]]];fs.forEach(([i,j,q,c],n)=>{let x=mix(180,72+i*62,t),y=mix(105,42+j*61,t);add(R(x-29,y-26,58,53,hues[n%3],2,colors(n%3))+tx(x,y+5,(c===1?'':c)+q,white,14))});cap('三对相同的面；面积倍数是两边倍数的积')}
-else if(k==='faces'){let vals=[6,8,6];['ab','bc','ca'].forEach((q,i)=>{let x=65+i*115;add(R(x-39,46,78,96,hues[i],4,colors(i))+tx(x,89,vals[i]+q,white,19));add(alpha(R(x-32,148-12*t,64,40,v.mode==='diff'?'#875c58':'#497d70',4)+tx(x,172-12*t,(v.mode==='diff'?'−':'＋')+'2'+q,white,16),t))});cap(v.mode==='diff'?'同种面逐类扣除':'同种面逐类叠加')}
-else if(k==='constantTest'){v.values.forEach((a,i)=>{let y=50+i*58;add(box(80,y,'a='+a,'#406b7d',105)+alpha(arrow(140,y,220,y),f(i,3))+alpha(box(278,y,'2035','#4d7764',105),f(i,3)))});cap('有限个例子不能代替一般性证明')}
-else if(k==='triangleSides'){add(path('M58 175L159 42L302 175Z',blue,3,'#294d5b'));v.items.forEach((q,i)=>add(alpha(tx([72,263,180][i],[99,99,197][i],q,colors(i),15),f(i,3))));cap('三条边依次相加')}
-else if(k==='window4'){add(R(115,78,130,130,'#427d91',0,blue)+path('M115 78A65 65 0 0 1 245 78Z',blue,2,'#6c9eac'));if(v.mode==='area'){add(line(180,78,180,208,white,1)+line(115,143,245,143,white,1));for(let i=0;i<4;i++)add(alpha(R(117+i%2*65,80+Math.floor(i/2)*65,61,61,'#6e9f7c',0),f(i,4)))}else{add(alpha(path(`M115 78V208H245V78A65 65 0 0 0 115 78`,gold,4),t));add(alpha(tx(180,53,'弧长 πa',gold),t))}cap(v.mode==='area'?'四个小正方形 + 一个半圆':'只计算外框，不算内部隔条')}
-else if(k==='triangleDots'){let n=v.n,pts=[[180,29],[54,190],[306,190]];for(let j=0;j<3;j++){let A=pts[j],B=pts[(j+1)%3];for(let i=0;i<n;i++){let x=mix(A[0],B[0],i/(n-1)),y=mix(A[1],B[1],i/(n-1)),end=i===0||i===n-1;let off=v.mode==='overlap'&&end?5*t*(j-1):0;add(alpha(circle(x+off,y+off,6,end?gold:colors(j)),v.mode==='inside'&&end?1-t*.5:.25+.75*f(j,3)))}}cap('三个顶点各被两条边共享')}
-else if(k==='stack4'){let cs=[];for(let z=0;z<3;z++)for(let y=0;y<3-z;y++)for(let x=0;x<3-z-y;x++)cs.push([x,y,z]);if(v.mode==='faces'){for(let j=0;j<6;j++){let x=16+j%3*115,y=28+Math.floor(j/3)*93;for(let r=0;r<3;r++)for(let c=0;c<3-r;c++)add(alpha(R(x+c*18,y+r*18,16,16,hues[j%3],2,colors(j%3)),f(j,6)));add(tx(x+65,y+36,['正','右','上','背','左','下'][j],colors(j%3),13))}}else if(v.mode==='projection'){for(let j=0;j<3;j++){for(let r=0;r<3;r++)for(let c=0;c<3-r;c++)add(alpha(R(17+j*115+c*26,55+r*26,24,24,hues[j],2,colors(j)),f(j,3)));add(tx(58+j*115,160,['正面','侧面','上面'][j],colors(j),13))}}else{cs.sort((a,b)=>a[2]-b[2]||b[1]-a[1]||a[0]-b[0]);cs.forEach(([x,y,z],i)=>{let xx=152+(x-y)*30,yy=122+(x+y)*15-z*32;if(v.mode==='separate'){xx=mix(25+i%5*67,xx,t);yy=mix(40+Math.floor(i/5)*95,yy,t)}add(shape(xx,yy,29,colors(z)));if(v.mode==='contact'&&t>0){let n=0;for(let [dx,dy,dz] of [[1,0,0],[0,1,0],[0,0,1]])if(cs.some(c=>c[0]===x+dx&&c[1]===y+dy&&c[2]===z+dz))n++;if(n)add(alpha(circle(xx+29,yy+14,3+1.5*n,'#f1bd76',bg,1),f(i,cs.length))) }})}cap(v.mode==='contact'?'每对接触面隐藏两张面':'按三个方向观察立体结构')}
-else if(k==='calendar4'){let mode=v.mode,off=[-8,-7,-6,-1,0,1,6,7,8];off.forEach((a,i)=>{let x=85+i%3*95,y=44+Math.floor(i/3)*57,active=mode!=='cross'||[1,3,4,5,7].includes(i);add(R(x-39,y-19,78,46,active?(mode==='offset'||mode==='cross'?(f(i,9)>.5?'#375f71':'#243c4b'):'#375f71'):'#21333e',5,active?blue:'none')+tx(x,y+9,a===0?'n':`n${a>0?'+':''}${a}`,active?white:dim,17))});if(mode==='sum'){add(alpha(R(35,190,290,24,'#365744',4)+tx(180,207,'−8+8−7+7−6+6−1+1 = 0',green,13),t))}else if(mode==='pairs'){[[0,8],[1,7],[2,6],[3,5]].forEach(([a,b],i)=>{let X=j=>85+j%3*95,Y=j=>44+Math.floor(j/3)*57;add(alpha(line(X(a),Y(a)+16,X(b),Y(b)+16,colors(i),2),f(i,4)))})}cap('相对于中心的偏移量成对抵消')}
-else if(k==='digits4'&&v.mode==='eleven'){add(box(83,72,'11a','#31586a',120)+box(277,72,'11b','#426f60',120));add(alpha(arrow(83,95,180,130),t)+alpha(arrow(277,95,180,130),t)+alpha(box(180,158,'11(a+b)','#85704a',190,48),t));cap('提取公因子11')}
-else if(k==='digits4'){let m=v.mode,arr=m==='hundred'?['100a','10b','c']:m==='swap'||m==='eleven'?['10a+b','10b+a']:['10a','b'];arr.forEach((q,i)=>add(box(180+(i-(arr.length-1)/2)*108,49,q,hues[i],100)));let out=m==='hundred'?['99a','9b','a+b+c']:m==='swap'||m==='eleven'?['11a','11b']:['9a','a+b'];out.forEach((q,i)=>add(alpha(box(180+(i-(out.length-1)/2)*108,151,q,i===out.length-1?'#547d65':'#49677c',100),f(i,out.length))));add(alpha(arrow(180,72,180,126),t));cap(m==='swap'||m==='eleven'?'交换数位后按字母合并':'拆出能被3整除的部分')}
-else if(k==='diamonds'){let n=v.n;for(let j=0;j<n;j++){let x=33+j*78,y=112,d=19;for(let [u,vv] of [[0,-1],[-1,0],[0,0],[1,0],[0,1]]){if(j>0&&u===-1)continue;add(alpha(path(`M${x+u*d*2} ${y+vv*d*2-d}l${d} ${d}l${-d} ${d}l${-d} ${-d}Z`,gold,1,'#d2a751'),f(j,n)))}}cap('第一组5格，以后每组新增4格')}
-else if(k==='shoe4'&&v.mode==='base'){add(box(80,55,'旧34','#355b6d',116)+box(280,55,'旧n','#426f60',116)+alpha(arrow(143,55,216,55),t)+alpha(tx(180,43,'n−34',gold,13),t));add(box(80,151,'新220','#806b48',116)+alpha(box(260,151,'220+5(n−34)','#456b5b',169),t));cap('基准值加每一步的增量')}
-else if(k==='shoe4'){let vals=[34,35,36,37,44];vals.forEach((n,i)=>{let x=45+i*67;add(box(x,65,n,'#3c6377',60)+alpha(arrow(x,86,x,123),f(i,5))+alpha(box(x,150,5*n+50,'#7f6945',60),f(i,5)))});cap('每增加1个旧鞋号，新号增加5')}
-else if(k==='sheet4'){let arr=v.mode==='formula'?[['x','y','2x²+3y'],[v.x,v.y,2*v.x*v.x+3*v.y]]:[['A','数值'],...[163,223,516,87,198,379].map((n,i)=>[i+1,n])];let w=300/arr[0].length,hh=Math.min(43,172/arr.length);arr.forEach((row,j)=>row.forEach((q,i)=>add(alpha(R(30+i*w,25+j*hh,w-2,hh-2,j===0?'#446c63':'#294958',2)+tx(30+(i+.5)*w,25+j*hh+hh*.68,q,white,13),f(j,arr.length)))));cap(v.mode==='formula'?'输入改变，公式自动更新':v.mode==='mean'?'总和除以数据个数':'逐行累计求和')}
-else if(k==='house4'){let rectangles=[[52,40,100,38,'Ⅰ','2x'],[52,78,100,112,'Ⅱ','x²'],[152,60,112,65,'Ⅲ','12'],[152,125,84,65,'Ⅳ','6']];rectangles.forEach(([x,y,w,h,n,q],i)=>{let active=v.mode==='all'||(v.mode==='left'?i<2:i>=2);add(R(x,y,w,h,active?hues[i%4]:'#263644',1,white)+tx(x+w/2,y+h/2-4,n,white,13));if(active)add(alpha(tx(x+w/2,y+h/2+15,q,colors(i),16),f(i%2,2)))});add(tx(102,31,'x',blue)+tx(208,51,'4',blue)+tx(194,207,'3',blue));cap('四个不重叠矩形，逐块求面积')}
-else if(k==='rain4'){add(path('M76 70L180 199L284 70Z',blue,2,'#31596e')+el(180,70,104,25,'#6697a7',blue));add(line(180,70,284,70,gold)+line(180,70,180,199,white));add(tx(234,64,'r',gold)+tx(168,137,'h',white));let w=104*t;add(alpha(el(180,199-129*t,w,w*.24,'#65b5ce',blue),t));cap('底面积乘高，再取三分之一')}
-else if(k==='ring4'){add(circle(115,113,77,'#b79a62',gold,1)+circle(115,113,77*2/3,bg,blue,1));add(alpha(circle(115+146*t,113,77*2/3,'#5c8c9d',blue,1),t));cap('大圆面积减去占4/9的小圆面积')}
-else throw Error('Unknown fourth chapter scene '+k);
-return wrap(s)}
-
-
-const paper4={bg:'#f3f2eb',ink:'#303832',blue:'#397ca2',green:'#287b65',ochre:'#986023',red:'#b44958',line:'#aab4ab',purple:'#7656a8'};
-function paperize(svg){
- const P=paper4,parse=h=>{let t=h.slice(1);if(t.length===3)t=t.split('').map(c=>c+c).join('');return t.length===6?[0,2,4].map(i=>parseInt(t.slice(i,i+2),16)):null};
- const color=(h,type)=>{const rgb=parse(h);if(!rgb)return h;let [r,g,b]=rgb,lum=.2126*r+.7152*g+.0722*b,spread=Math.max(...rgb)-Math.min(...rgb);
-  if(type==='text'){if(spread<35||lum>195&&spread<65)return P.ink;if(r>g*1.15&&r>b*1.15&&g<b*1.2)return P.red;if(r>b*1.25&&g>b*1.1)return P.ochre;if(g>r*1.1&&g>b*1.03)return P.green;return P.blue}
-  if(type==='stroke')return spread<35?P.line:r>b*1.25&&g>b*1.1?P.ochre:g>r*1.1&&g>b*1.03?P.green:r>g*1.25?P.red:P.blue;
-  if(lum<95)return spread<20?'#e6e8df':r>b*1.2?'#eee3d0':g>r*1.15?'#dce9df':'#dbe5e8';
-  if(lum>210&&spread<35)return '#faf9f3';
-  return r>b*1.25&&g>b*1.1?'#d6b478':g>r*1.1&&g>b*1.03?'#9bc3ad':r>g*1.25?'#dba2a7':b>g*1.15&&r>g*1.1?'#bcaad7':'#9dbfce';
- };
- let n=0;return svg.replace(/<(text|rect|path|circle|ellipse|line|polygon|polyline)\b[^>]*>/g,(tag,k)=>{
-   const first=k==='rect'&&n++===0&&/width="360"/.test(tag)&&/height="240"/.test(tag);
-   return tag.replace(/\b(fill|stroke)="(#[\da-fA-F]{3,6}|white|black)"/g,(_,attr,h)=>attr+'="'+(first&&attr==='fill'?P.bg:h==='white'?k==='text'?P.ink:'#faf9f3':h==='black'?P.ink:color(h,k==='text'?'text':attr))+'"');
- });
-}
-
-function structure4(v,p,reveal){
- const C=paper4,t=cl(p),k=v.kind;let z='',formula='',title='';
- const T=(x,y,q,c=C.ink,n=15)=>text(x,y,q,c,n);
- const L=(x,y,X,Y,c=C.line,w=1.5)=>ln(x,y,X,Y,c,w);
- const box=(x,y,w,h,q,c=C.blue,fill='#faf9f3')=>R(x,y,w,h,fill,5,c)+T(x+w/2,y+h/2+5,q,c,Math.min(18,Math.max(10,Math.floor((w-8)/Math.max(1,[...String(q)].reduce((n,c)=>n+(/[\u3400-\u9fff]/.test(c)?1:.62),0))))));
- const head=q=>{title=q};const arrow4=(x,y,X,Y,c)=>arrow(x,y,X,Y,c,1.8);
- if(k==='wholeExpand4'){
- head('三组都展开，再合并相同字母');
- const cols=[C.blue,C.green],starts=['4(a+b)','2(a+b)','−(a+b)'],as=['4a','2a','−a'],bs=['4b','2b','−b'];
- for(let i=0;i<3;i++){let y=47+i*52;z+=box(12,y,104,34,starts[i],C.ochre,'#eee3d0');for(let j=0;j<2;j++){let x=136+j*106,m=cl(t*6-i*2-j);z+=alpha(L(116,y+17,x,y+17,cols[j],2)+box(x,y,96,34,j?bs[i]:as[i],cols[j]),m)}}
- formula=t===1||reveal?'(4+2−1)a+(4+2−1)b = 5a+5b':'三个括号都要逐项分配';
- }else if(k==='sealCount4'){
- head(v.mode==='square'?'18个边长a的正方形':'两种不同形状的面积分别求和');
- const small=v.mode==='sum',start=small?22:78,w=small?29:32;for(let i=0;i<18;i++){let x=start+i%6*(w+2),y=47+Math.floor(i/6)*(w+2);z+=alpha(R(x,y,w,w,'#dbe5e8',1,C.blue)+T(x+w/2,y+w/2+4,'a²',C.blue,10),cl(t*18-i))}
- if(small){for(let i=0;i<8;i++){let x=232+(i%3)*36,y=50+Math.floor(i/3)*35;z+=alpha(path('M'+x+' '+(y+25)+'h29l-11 -25Z',C.ochre,1,'#eee3d0'),cl(t*8-i))}z+=T(112,175,'18个正方形',C.blue,14)+T(273,175,'8个三角形',C.ochre,13)}else z+=T(180,176,'每个正方形面积 a²',C.blue,16);
- formula=t===1||reveal?(small?'18a² + 8×ab÷2 = 18a²+4ab':'18 × a² = 18a²'):'每个面各自有面积，不能混淆形状';
- }else if(k==='areaJoin4'){
- head('相同面积单位：三片加两片');
- for(let i=0;i<5;i++){let x0=i<3?22+i*62:115+(i-3)*62,y0=i<3?54:131,x=mix(x0,24+i*63,cl(t*2)),y=mix(y0,91,cl(t*2-1));z+=R(x,y,57,57,i<3?'#dbe5e8':'#dce9df',0,i<3?C.blue:C.green)+T(x+28.5,y+34,'m²',C.ink,17)}
- formula=t===1||reveal?'3m²+2m² = (3+2)m² = 5m²':'每片都代表同一个面积单位 m²';
- }else if(k==='triangleCount4'){
- const n=v.n||5,A=[[180,40],[52,183],[308,183]],colors=[C.blue,C.ochre,C.green];head('三条边，每边n个点（示例 n='+n+'）');
- for(let i=0;i<3;i++){const a=A[i],b=A[(i+1)%3],m=cl(t*3-i);z+=L(...a,...b,C.line,1.5)+alpha(L(...a,...b,colors[i],3),m);for(let j=0;j<n;j++){let x=mix(a[0],b[0],j/(n-1)),y=mix(a[1],b[1],j/(n-1));if(j===0||j===n-1){z+=circle(x,y,6,'#eee3d0',C.ochre,1.3)}else z+=circle(x,y,4,'#faf9f3',colors[i],1.4)}}
- if(t>.4||reveal)A.forEach(([x,y])=>z+=alpha(circle(x,y,10,'none',C.red,2),cl((t-.4)*2)));
- formula=t===1||reveal?(v.mode==='overlap'?'3个顶点各被重复计数一次':v.mode==='inside'?'每边内部点数 = n−2':v.mode==='group'?'3(n−2)+3 = 3n−3':'3n−3'):'注意：相邻两边有公共顶点';
- }else if(k==='diamondCount4'){
- const n=v.n||4,cells=new Map;head('相邻图案共用一个黄色格');
- for(let i=0;i<n;i++)for(const [dx,dy] of [[0,-1],[-1,0],[0,0],[1,0],[0,1]]){let key=(i*2+dx)+','+dy,c=cells.get(key)||{x:i*2+dx,y:dy,groups:[]};c.groups.push(i);cells.set(key,c)}
- const w=Math.min(34,306/(2*n+1)),left=180-(2*n+1)*w/2;
- for(const c of cells.values()){let x=left+(c.x+1)*w,y=104+c.y*w;z+=alpha(R(x,y,w-2,w-2,'#eee3d0',2,C.ochre),cl(t*n-c.groups[0]));if(c.groups.length>1)z+=alpha(R(x,y,w-2,w-2,'none',2,C.green),cl(t*n-c.groups[1]))}
- formula=t===1||reveal?(v.mode==='join'?'5+5−1 = 9':'5+4(n−1) = 4n+1'):'第一组完整，后面只加未重复的格';
- }else if(k==='subSquare4'||k==='subFraction4'){
- const sq=k==='subSquare4';head('把已知数代入，再按运算顺序算');
- const rows=sq?[['2x²','2×(1/2)²','1/2'],['x²','(1/2)²','1/4'],['−3x²','−3×(1/2)²','−3/4']]:[['−3x','−3×(−2)','6'],['y²','(2/3)²','4/9']];
- rows.forEach((r,i)=>{let y=47+i*52;z+=box(12,y,77,38,r[0],C.blue)+alpha(L(89,y+19,109,y+19,C.line)+box(109,y,151,38,r[1],C.ochre),cl(t*rows.length*2-i*2))+alpha(L(260,y+19,278,y+19,C.line)+box(278,y,70,38,r[2],C.green),cl(t*rows.length*2-i*2-1))});
- formula=t===1||reveal?(sq?'2x² = 1/2；三个平方项的和为0':'6+4/9 = 58/9'):(sq?'x=1/2，注意先平方':'x=−2，y=2/3，负数代入加括号');
- }else if(k==='roadJoin4'){
- head('共同时间因子：两段路程首尾连接');
- const wa=112.5,wb=187.5;let x=mix(30,30+wa,cl(t*2)),y=mix(139,76,cl(t*2-1));z+=R(30,76,wa,41,'#dbe5e8',3,C.blue)+T(30+wa/2,102,'72a',C.blue,17)+R(x,y,wb,41,'#dce9df',3,C.green)+T(x+wb/2,y+26,'120a',C.green,17);
- if(t>.8||reveal)z+=L(30,134,330,134,C.ochre,2)+T(180,155,'共同因子 a',C.ochre,15);
- formula=t===1||reveal?'72a+120a = (72+120)a = 192a':'a是共同的时间因子';
- }else if(k==='sheetSum4'){
- head(v.mode==='mean'?'先求总和，再平均分':'按行累计');
- const vals=[163,223,516,87,198,379],cols=3;for(let i=0;i<6;i++){let x=17+i%cols*112,y=43+Math.floor(i/cols)*65;z+=box(x,y,104,52,vals[i],C.blue)+alpha(R(x,y,104,52,'none',4,C.ochre),cl(t*6-i))}
- let n=Math.min(6,Math.floor(t*6+1e-6)),sum=vals.slice(0,n).reduce((a,b)=>a+b,0);z+=T(180,190,'已累计 '+n+' 项：'+sum,C.green,17);
- formula=t===1||reveal?(v.mode==='mean'?'1566 ÷ 6 = 261':'总和 = 1566'):'每个数恰好加一次';
- }else if(k==='calendar4'){
- head(v.mode==='cross'?'十字形：围绕中心观察':'月历：横向差1，纵向差7');
- const offs=[-8,-7,-6,-1,0,1,6,7,8],cx=j=>92+(j%3)*88,cy=j=>61+Math.floor(j/3)*56;
- for(let j=0;j<9;j++){const enabled=v.mode!=='cross'||[1,3,4,5,7].includes(j),m=j===4?1:cl(t*9-j+1);z+=box(cx(j)-40,cy(j)-22,80,44,j===4?'n':'n'+(offs[j]>0?'+':'')+offs[j],enabled?C.blue:C.line,enabled?'#dbe5e8':'#efeee6');if(enabled&&j!==4&&m>0)z+=alpha(R(cx(j)-39,cy(j)-21,78,42,'none',4,C.ochre),m)}
- if(v.mode==='offset'){z+=alpha(L(cx(4)-4,cy(4)-24,cx(1)-4,cy(1)+24,C.ochre,2)+L(cx(1)-40,cy(1),cx(0)+40,cy(0),C.ochre,2),t);formula=t===1||reveal?'n−7−1 = n−8':'先向上，再向左'}
- else{const pairs=v.mode==='cross'?[[1,7],[3,5]]:[[0,8],[1,7],[2,6],[3,5]];pairs.forEach(([j,k],i)=>{const cc=[C.green,C.ochre,C.blue,C.purple][i];z+=alpha(R(cx(j)-40,cy(j)-22,80,44,'none',5,cc)+R(cx(k)-40,cy(k)-22,80,44,'none',5,cc),cl(t*pairs.length-i))});formula=t===1||reveal?v.mode==='cross'?'2n+2n+n = 5n':v.mode==='pairs'?'(n−k)+(n+k) = 2n':'4×2n+n = 9n':'中心对称的偏移量互为相反数'}
- }else if(k==='unique_coefficientLens'||k==='unique_factorChain'){
-   const cf=k==='unique_coefficientLens',arr=v.factors||[],a=cf?arr.slice(1):arr;
-   head(cf?'乘积的结构：数字因数与字母因数':'次数：数清每一个字母因数');
-   z+=T(180,59,'−4a²b³c',C.ink,34);
-   if(cf){z+=L(134,67,64,100,C.ochre)+box(16,101,96,55,'−4',C.ochre,'#eee3d0')+T(64,175,'数字因数',C.ochre,13);z+=L(218,67,244,100,C.blue)+T(244,93,'字母因数',C.blue,13);}
-   for(let i=0;i<a.length;i++){const show=cl(t*a.length-i),x=cf?132+i%3*70:23+i*53,y=cf?101+Math.floor(i/3)*48:107;z+=alpha(R(x,y,cf?57:45,38,'#dbe5e8',5,C.blue)+T(x+(cf?28.5:22.5),y+24,a[i],C.blue,19),cf?show:1);if(!cf&&show>0)z+=T(x+22.5,164,i+1,C.green,16);}
-   formula=cf?'−4 × a × a × b × b × b × c':t===1||reveal?'2 + 3 + 1 = 6':'a有2个，b有3个，c有1个';
- }else if(k==='fingerprint'){
-   head('先比较字母，再比较相同字母的指数');
-   const a=v.items,b=v.keys,same=b[0].join('|')===b[1].join('|');
-   for(let i=0;i<2;i++){let x=18+i*166;z+=box(x,39,158,47,a[i],C.ink,'#e5e9e0');for(let j=0;j<b[i].length;j++){const y=106+j*53,c=same?C.blue:t===1?C.red:C.blue;z+=L(x+79,86,x+79,103,C.line)+box(x+30,y,98,38,b[i][j],c,same?'#dbe5e8':'#faf9f3');if(i===0&&t>(j+.2)/2)z+=L(x+128,y+19,x+196,y+19,same?C.green:C.red,2);}}
-   formula=t===1||reveal?(same?'字母及对应指数完全相同 → 同类项':'对应字母的指数不同 → 不是同类项'):'系数不同或字母顺序不同，不是判断依据';
- }else if(k==='unique_railSort'){
-   head('重排时，每个项必须带着它自己的符号');
-   const terms=v.terms,groups=v.groups,seen=[0,0,0],colors=[C.blue,C.green,C.ochre],fills=['#dbe5e8','#dce9df','#eee3d0'];
-   for(let g=0;g<3;g++){z+=R(11+g*116,108,106,92,'#faf9f3',6,colors[g])+T(64+116*g,125,['x²项','x项','常数项'][g],colors[g],12);}
-   terms.forEach((q,i)=>{const g=groups[i],slot=seen[g]++,x0=10+i*57,y0=48,x1=18+g*116,y1=134+slot*31,m=cl(t*1.65-i*.13);const x=mix(x0,x1,m),y=mix(y0,y1,m);z+=box(x,y,mix(52,91,m),28,q,colors[g],fills[g])});
-   formula=t===1||reveal?'(4x²−8x²)+(2x+3x)+(7−2)':'4x²+2x+7+3x−8x²−2';
- }else if((k==='gate'||k==='flip'||k==='fan')&&Array.isArray(v.items)&&Array.isArray(v.products)&&v.items.length<=3&&!v.reverse){
-   const a=v.items,b=v.products,f=k==='flip'?'−1':String(v.factor),n=a.length;head('括号外的乘数必须作用于每一项');
-   z+=box(125,34,110,38,f,C.ochre,'#eee3d0');
-   for(let i=0;i<n;i++){let w=Math.min(144,316/n),x=180+(i-(n-1)/2)*(w+10),m=cl(t*n-i);
-    z+=L(180,72,x,100,C.line)+box(x-w/2,100,w,34,a[i],C.blue,'#dbe5e8');
-    if(m>0){z+=arrow4(x,135,x,166,C.ochre)+alpha(box(x-w/2,168,w,35,b[i],C.green,'#dce9df'),m);}
-   }
-   formula=t===1||reveal?(v.final||b.map((q,i)=>i>0&&!/^[+−-]/.test(q)?'+'+q:q).join('')):(v.prefix?v.prefix+' 保持不变；括号内每项乘 '+f:'每一项都乘 '+f);if(v.prefix)z+=T(55,55,v.prefix,C.blue,19);
- }else return null;
- const size=Math.min(18,Math.max(10,Math.floor(324/Math.max(1,[...formula].reduce((n,c)=>n+(/[\u3400-\u9fff]/.test(c)?1:.62),0)))));
- return '<svg viewBox="0 0 360 253" role="img" aria-label="'+esc(title)+'"><rect width="360" height="253" rx="7" fill="'+C.bg+'"/>'+T(180,22,title,C.ink,14)+z+L(12,218,348,218)+T(180,240,formula,C.ink,size)+'</svg>';
-}
-function renderArt(v,p=0,reveal=false,practice=false){const scene=structure4(v,p,reveal);return scene||paperize(legacyArt(v,p,reveal,practice))}
-
-return function(v,p){return renderArt(v,p,false,true)};
-})();
-function art(k,v,t=0,f="",challenge=false,si=0){return ART(v,t==null?0:t);}
-function mathSpeakV2(value){
- const supers="⁰¹²³⁴⁵⁶⁷⁸⁹ᵐᵏⁿˣ",sup=c=>[...c].map(x=>("0123456789mknx"[supers.indexOf(x)]||x)).join(""),digits="零一二三四五六七八九";
- const num=s=>s.replace(/\d+\.\d+/g,m=>{let [a,b]=m.split(".");return a+"点"+[...b].map(x=>digits[+x]).join("")});
- const op={"+":"加","-":"减去","*":"乘以","/":"除以","=":"等于","≠":"不等于","≈":"约等于","<":"小于",">":"大于","≤":"小于或等于","≥":"大于或等于",":":"比","±":"正负"};
- const pow=e=>e==="2"?"平方":e==="3"?"立方":e+"次方";
- const src=String(value??"").replace(/[－﹣−]/g,"-").replace(/＋/g,"+").replace(/＝/g,"=").replace(/％/g,"%").replace(/｜/g,"|").replace(/／/g,"/").replace(/．/g,".").replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)).replace(/×/g,"*").replace(/÷/g,"/").replace(/\bpi\b/gi,"π")
- .replace(/(\d)\s+km\/h\b/g,"$1千米每小时").replace(/(\d)\s+(km|cm|mm|m)([²³]?)(?![A-Za-z])/g,(_,n,u,p)=>n+(p==="²"?"平方":p==="³"?"立方":"")+({km:"千米",cm:"厘米",mm:"毫米",m:"米"}[u]))
- .replace(/[（(](cm|mm|km|m)([²³])[)）]/g,(_,u,p)=>"（"+(p==="²"?"平方":"立方")+({km:"千米",cm:"厘米",mm:"毫米",m:"米"}[u])+"）").replace(/℃/g,"摄氏度").replace(/℉/g,"华氏度");
- function read(raw){
-  let s=raw.replace(/（/g,"(").replace(/）/g,")").replace(/［/g,"[").replace(/］/g,"]").replace(/\s/g,"").replace(/·/g,"*");
-  if(/^[A-Za-z]{5,}$/.test(s))return raw;
-  const t=s.match(new RegExp("\\d+(?:\\.\\d+)?|["+supers+"]+|[A-Za-zπ]|[+\\-*/^%=≠≈<>≤≥:()\\[\\]{}|±√]","g"))||[];
-  if(t.join("")!==s)throw Error("token");
-  let i=0;const peek=()=>t[i],eat=()=>t[i++],N=(k,a,b,c)=>({k,a,b,c});
-  function atom(){let v=eat();if(v==null)throw Error("atom");if(["(","[","{"].includes(v)){let n=rel();if(eat()!=={"(":")","[":"]","{":"}"}[v])throw Error("group");return N("group",n,v)}if(v==="|"){let n=rel();if(eat()!=="|")throw Error("abs");return N("abs",n)}if(v==="√")return N("sqrt",atom());if(/^\d/.test(v))return N("num",v);if(/^[A-Za-zπ]$/.test(v))return N("var",v);throw Error("atom")}
-  function power(){let n=atom();while(peek()&&new RegExp("^["+supers+"]+$").test(peek()))n=N("pow",n,N("num",sup(eat())));if(peek()==="^"){eat();n=N("pow",n,unary())}if(peek()==="%"){eat();n=N("pct",n)}return n}
-  function unary(){if(["+","-","±"].includes(peek())){let v=eat();return N("unary",unary(),v)}return power()}
-  function product(){let n=unary();while(i<t.length){let v=peek();if(v==="*"||v==="/"){eat();n=N("op",n,unary(),v)}else if(/^(?:\d|[a-zA-Zπ(\[{√])/.test(v))n=N("op",n,unary(),"*");else break}return n}
-  function sum(){let n=product();while(["+","-"].includes(peek())){let v=eat();n=N("op",n,product(),v)}return n}
-  function rel(){let n=sum();while(["=","≠","≈","<",">","≤","≥",":"].includes(peek())){let v=eat();n=N("op",n,sum(),v)}return n}
-  let tree=rel();if(i!==t.length)throw Error("tail");
-  function say(n){
-   if(n.k==="num")return num(n.a);if(n.k==="var")return n.a==="π"?"圆周率":n.a;
-   if(n.k==="group"){let [a,b]={"(":["左括号","右括号"],"[":["左中括号","右中括号"],"{":["左大括号","右大括号"]}[n.b];return a+"，"+say(n.a)+"，"+b}
-   if(n.k==="abs")return ["num","var","unary"].includes(n.a.k)?say(n.a)+"的绝对值":"左绝对值符号，"+say(n.a)+"，右绝对值符号";
-   if(n.k==="sqrt")return "根号"+say(n.a);if(n.k==="pct")return "百分之"+say(n.a);
-   if(n.k==="unary"){if(n.b==="±")return "正负"+say(n.a);if(n.b==="+")return ["num","pct"].includes(n.a.k)?"正"+say(n.a):"正一乘以"+say(n.a);if(["num","pct"].includes(n.a.k))return "负"+say(n.a);if(["pow","var"].includes(n.a.k))return say(n.a)+"的相反数";return "负一乘以"+say(n.a)}
-   if(n.k==="pow"){let e=say(n.b);if(n.a.k==="group"&&n.a.a.k==="unary"&&n.a.a.b==="-")return "以"+say(n.a.a)+"为底数，指数为"+e+"的幂";return say(n.a)+"的"+pow(e)}
-   if(n.k==="op"){if(n.c==="/"&&n.b.k==="num"&&n.a.k==="num")return say(n.b)+"分之"+say(n.a);if(n.c==="/"&&n.b.k==="num"&&n.a.k==="unary"&&n.a.b==="-"&&n.a.a.k==="num")return "负"+say(n.b)+"分之"+say(n.a.a);if(n.c==="*"&&n.a.k==="unary"&&n.a.b==="-"&&n.a.a.k==="var")return "负一乘以"+say(n.a.a)+"乘以"+say(n.b);return say(n.a)+op[n.c]+say(n.b)}
-   throw Error("render")
-  }return say(tree)
- }
- const pattern=new RegExp("[A-Za-zπ0-9"+supers+"+\\-*/^%=≠≈<>≤≥:()\\[\\]{}|±√（）［］.·\\s]+","g");
- return src.replace(pattern,(raw,offset)=>{
-  const trimmed=raw.trim();if(!trimmed)return raw;
-  const prefix=raw.match(/^\s*/)[0],suffix=raw.match(/\s*$/)[0];let core=trimmed,trail="";
-  while(core.endsWith(".")){trail+=".";core=core.slice(0,-1)}
-  if(!core)return raw;
-  if(!/[A-Za-zπ0-9]/.test(core))return prefix+core.replace(/[+\-*/=≠≈<>≤≥±]/g,c=>op[c])+trail+suffix;
-  try{return prefix+read(core)+trail+suffix}catch{
-   if(/^[*/=<>≤≥≠≈:]/.test(core)){try{return prefix+op[core[0]]+read(core.slice(1))+trail+suffix}catch{}}
-   if(/[=+*/<>≤≥≠≈:]$/.test(core)){try{return prefix+read(core.slice(0,-1))+op[core.at(-1)]+trail+suffix}catch{}}
-   return prefix+num(core.replace(/[+\-*/=≠≈<>≤≥:±]/g,(c,j)=>c==="-"?(j===0||/[=(+*/\-（]/.test(core[j-1])?"负":"减去"):c==="+"?(j===0?"正":"加"):op[c]).replace(/\^(\d+)/g,(_,n)=>"的"+pow(n)).replace(new RegExp("["+supers+"]+","g"),m=>"的"+pow(sup(m))).replace(/%/g,"百分号").replace(/\|/g,"绝对值符号").replace(/π/g,"圆周率").replace(/[（(]/g,"左括号，").replace(/[）)]/g,"，右括号").replace(/\[/g,"左中括号，").replace(/\]/g,"，右中括号"))+trail+suffix
-  }
- }).replace(/–/g,"至")
-}
-
-
-
-
-
-const $=id=>document.getElementById(id),SYNC_END=0,TOTAL=11,start=0,end=TOTAL;
-let idx=start,stage=0,p=0,voice=true,raf=0,answered=false,utterance;
-try{sessionStorage.removeItem('lin4-form-muted')}catch(_){}
-const phases=["01 读懂题意","02 看懂变化","03 基础 · 自己判断","04 讲清讲透","05 中级 · 换个条件","06 优秀 · 再来一题","07 回顾"];
-function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
-function say(t,force=false){stopVoice();if(!voice&&!force)return;if(!("speechSynthesis"in window))return;let s=mathSpeakV2(String(t));utterance=new SpeechSynthesisUtterance(s);utterance.lang="zh-CN";utterance.rate=.84;const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("zh"));if(v.length)utterance.voice=v.find(x=>/Ting|Xiaoxiao|女|Female/i.test(x.name))||v[0];speechSynthesis.speak(utterance)}
-function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="播放变化"}
-function draw(){const l=L[idx];const v=stage>=5?l[22]:l[21];$("drawing").innerHTML=art(l[2],v,p,'',stage>=5);$("range").value=Math.round(p*100)}
-const CARDS=[
- {k:0,sec:"4.1",page:89,title:"单项式",act:"找系数次数",img:"./k1.webp",cls:""},
- {k:1,sec:"4.1",page:91,title:"多项式",act:"数项与次数",img:"./k2.webp",cls:"plane-entry"},
- {k:4,sec:"4.2",page:95,title:"同类项",act:"认同类项",img:"./k3.webp",cls:"solid-entry"},
- {k:5,sec:"4.2",page:95,title:"合并同类项",act:"合并起来",img:"./k4.webp",cls:"pattern-entry"},
- {k:7,sec:"4.2",page:98,title:"去括号",act:"去括号",img:"./k5.webp",cls:"surfaces-entry"},
- {k:8,sec:"4.2",page:99,title:"整式的加减",act:"先去括号再合并",img:"./k6.webp",cls:"views-entry"}
-];
-function home(){
- stop();stopVoice();
- $("lesson").hidden=true;$("home").hidden=false;
- let done={};
- try{done=JSON.parse(localStorage.getItem("lin4-done-v1")||"{}")}catch(e){}
- const islands=[
-  {name:"整式的认识",color:"#397ca2",ids:[0, 1, 2, 3]},
-  {name:"合并同类项",color:"#287b65",ids:[4, 5, 6]},
-  {name:"整式的加减",color:"#a76b2b",ids:[7, 8, 9]},
-  {name:"数学活动",color:"#7656a8",ids:[10]}
- ];
- const short={"0": "单项式", "1": "多项式", "2": "整式", "3": "列整式", "4": "同类项", "5": "合并同类项", "6": "化简求值", "7": "去括号", "8": "整式加减", "9": "加减应用", "10": "数位说理"};
- const all=islands.flatMap(function(g){return g.ids});
- const completed=all.filter(function(i){return done[i]}).length;
- function node(i,c){return '<button class="map-node" style="--island:'+c+'" data-i="'+i+'"><span class="map-dot">'+(done[i]?"✓":"")+'</span>'+short[i]+"</button>";}
- const cards=CARDS.map(function(c){return '<a class="form-entry '+c.cls+'" href="#kp" data-k="'+c.k+'"><span class="form-info"><small>'+c.sec+'　<span>教材</span>第 '+c.page+' 页<span>　·　动态演示</span></small><b>'+c.title+'</b><span class="form-launch">'+c.act+'　→</span></span><img src="'+c.img+'" alt="" width="480" height="317"></a>'}).join("");
- const html='<article class="map-world">'+
-  '<div class="map-heading"><div><div class="map-overline">七年级上册 · 第四章</div><h1>整式加减</h1><p>合并同类项，化繁为简</p></div>'+
-  '<div class="map-progress"><b>'+completed+' / '+all.length+'</b><small>已完成</small></div></div>'+
-  '<div class="book-pair textbook">'+cards+'</div>'+
-  '<div class="map-canvas">'+
-  '<div class="map-trunk"><span>单项式</span><i></i><span>同类项</span><i></i><span>整式</span></div>'+
-  islands.map(function(g){return '<section class="map-island" style="--island:'+g.color+'"><div class="map-island-title"><span class="map-hub"></span>'+g.name+'<small>'+g.ids.filter(function(i){return done[i]}).length+'/'+g.ids.length+'</small></div><div class="map-branch">'+g.ids.map(function(i){return node(i,g.color)}).join("")+'</div></section>';}).join("")+
-  '</div>'+
-  '<div class="map-guide"><img alt="林老师" src="'+portrait.base+'"><div><b>林老师</b><p>从字母到整式，一步一步学会化简。</p></div></div>'+
-  '<button id="lin-start" class="lin-primary">开始同步训练 · 单项式</button>'+
-  '</article>';
- $("home").innerHTML=html;
- $("lin-start").onclick=function(){idx=0;stage=0;p=initial[0];$("home").hidden=true;$("lesson").hidden=false;render();};
- $("home").querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i>=19){location.href="./challenge.html?q="+(i-19);return;}idx=i;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
- $("home").querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(e){e.preventDefault();idx=+b.dataset.k;stage=0;p=initial[idx];$("home").hidden=true;$("lesson").hidden=false;render();};});
-}
-function textFor(l){const s=String(l[5]).replace(/[。！？\s]+$/,'');return ["峰玮，先别急着算。"+l[3],l[4],"峰玮，现在自己判断一下。先想清楚数量关系，再选答案。",s+"。板书："+l[6],"峰玮，换一个条件。"+l[9],"峰玮，再来一道优秀题。"+l[13],l[20]][stage]}
-function render(){stop();answered=false;const l=L[idx];
- $("name").textContent=l[0]+"　"+l[1]+" · 教材"+l[18]+"页";
- $("phase").textContent=phases[stage];
- $("progress").textContent=(idx-start+1)+" / "+(end-start);
- $("bar").style.width=((stage+1)/7*100)+"%";
- $("problem").textContent=stage===4?l[9]:(stage>=5?l[13]:l[3]);
- $("formula").hidden=!(stage===3||stage===6);
- $("formula").textContent=stage===3?l[6]:l[17];
- $("speech").textContent=textFor(l);
- $("status").textContent="";
- $("choices").innerHTML="";
- $("prev").disabled=stage===0;
- $("next").disabled=stage===2||stage===4||stage===5;
- $("next").textContent=stage===6?(idx===end-1?"完成训练":"下一题"):(stage===1?"我看懂了，试一试":(stage===2||stage===4||stage===5)?"先回答":"继续");
- if(stage===2||stage===4||stage===5){
-  const answer=stage===2?l[7]:stage===4?l[10]:l[14];
-  const optStr=stage===2?l[8]:stage===4?l[11]:l[15];
-  const explain=stage===2?"":stage===4?l[12]:l[16];
-  for(const option of optStr.split("|")){
-   const b=document.createElement("button");
-   b.textContent=option;
-   b.onclick=()=>{
-    if(answered)return;
-    if(option===answer){
-     answered=true;b.classList.add("correct");
-     $("status").textContent="答对了！"+(explain||"接着说清楚为什么。");
-     $("next").disabled=false;$("next").textContent="继续";
-     say("答对了。"+(explain||"接着，我们看看为什么。"));
-    }else{
-     b.classList.add("wrong");
-     $("status").textContent="再读一遍条件，特别留意数量关系。";
-     say("再看看题目，别着急。");
-    }
-   };
-   $("choices").appendChild(b);
-  }
- }
- draw();say(textFor(l));}
-$("avatar").src=portrait.base;
-$("mode").textContent="整式 · 11关";
-$("voice").onclick=()=>{voice=!voice;try{sessionStorage.setItem("lin4-form-muted",voice?"0":"1")}catch(_){}$("voice").textContent=voice?"语音开启":"语音关闭";if(!voice)stopVoice();else if(!$("lesson").hidden)say(textFor(L[idx]))};
-$("back").onclick=home;
-$("replay").onclick=()=>say(textFor(L[idx]),true);
-$("prev").onclick=()=>{if(stage>0){stage--;render()}};
-$("next").onclick=()=>{if(stage===2||stage===4||stage===5){if(!answered)return}if(stage<6){stage++;if(stage===1||stage===3||stage===4||stage===5)p=initial[idx];render()}else{try{const d=JSON.parse(localStorage.getItem("lin4-done-v1")||"{}");d[idx]=true;localStorage.setItem("lin4-done-v1",JSON.stringify(d))}catch{}if(idx+1<end){idx++;stage=0;p=initial[idx];render()}else home()}};
-$("range").oninput=e=>{stop();p=+e.target.value/100;draw()};
-$("reset").onclick=()=>{stop();p=initial[idx];draw()};
-$("play").onclick=()=>{if(raf){stop();return}let begun=performance.now(),from=p>=.98?0:p;$("play").textContent="暂停";const tick=now=>{p=Math.min(1,from+(now-begun)/8500);draw();if(p>=1){stop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
-window.addEventListener("pagehide",()=>{stop();stopVoice()});
-home();
-/* 语音默认常开：手机自动播放被拦时，第一次触摸后自动补读当前这一步 */
-(function(){var tried=false;function retry(){if(tried)return;tried=true;try{if(!$("lesson").hidden){stopVoice();say(textFor(L[idx]),true);}}catch(e){}}["pointerdown","touchstart","click"].forEach(function(ev){document.addEventListener(ev,retry,{once:true,capture:true});});})();
-
-
-</script><script src="../everyday/entry.js?v=1" data-chapter="4"></script>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ece4d2">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>第四章 整式的加减 · 林老师数学教室</title>
+<link rel="stylesheet" href="../everyday/life.css?v=3">
+<style>
+body{background:radial-gradient(ellipse at 8% 0%,#fffcf6,transparent 71%),linear-gradient(134deg,#f8f6ef,#ede7d9)}
+main{display:block;max-width:900px;margin:auto;padding-bottom:28px}
+.lead{font-size:clamp(16px,1.3vw,20px);color:#6a5c44;margin:6px 0 18px;line-height:1.6}
+.card{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:14px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;text-decoration:none;color:inherit;box-shadow:0 10px 24px #6543210b;white-space:normal;transition:transform .12s ease}
+.card:hover{filter:brightness(.985)}.card:active{transform:scale(.985)}
+.card img{width:160px;height:104px;object-fit:cover;border-radius:14px;border:1px solid #e3d9c4;flex:none;background:#f3ecdc}
+.card .badge{width:96px;height:104px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid #e3d9c4;background:linear-gradient(150deg,#fff7e6,#f2e7cf);font:800 30px/1 "STSong","Songti SC",serif;color:#0f5a4c}
+.card .txt{flex:1;min-width:0;display:block;text-align:left}
+.card small{display:block;color:#0f5a4c;font-weight:700;font-size:13px;letter-spacing:.04em}
+.card b{display:block;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(19px,1.9vw,26px);margin:3px 0 4px;color:#21302d}
+.card p{font-size:15px;color:#6a5c44;line-height:1.55;margin:0}
+.card i{font-style:normal;font-size:30px;color:#0f5a4c;flex:none}
+h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(20px,2vw,26px);margin:26px 0 4px;color:#21302d}
+.listNote{font-size:13.5px;color:#7b6c53;margin:0 0 12px;line-height:1.6}
+.secbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.secbar a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #cfc3a6;background:#fffdf4;color:#0f5a4c;font-size:13.5px;font-weight:700;text-decoration:none;line-height:1.2}
+.secbar a:hover{background:#f4ecd7}.secbar a b{font-weight:800;margin-right:4px}
+.sec{margin:0 0 16px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 24px #6543210b;scroll-margin-top:10px}
+.sec h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;color:#21302d;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(18px,1.8vw,23px)}
+.sec h3 b{color:#0f5a4c;font-weight:800}
+.sec h3 small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;font-weight:700;color:#7b6c53;letter-spacing:.02em}
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:9px;margin-top:12px}
+.q{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:13px;border:1px solid #e4dcc9;background:#fffef9;text-decoration:none;color:inherit;transition:transform .12s ease,background .15s ease}
+.q:hover{background:#fdf6e4}.q:active{transform:scale(.985)}
+.q span{font-size:12px;color:#0f5a4c;font-weight:800;letter-spacing:.03em}
+.q b{font-size:14.5px;font-weight:700;color:#21302d;line-height:1.45}
+.q em{font-style:normal;font-size:12.5px;color:#8a7a5c;line-height:1.45}
+@media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .badge{width:100%;height:74px}.card i{display:none}.quiz{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg class="icons" width="0" height="0" aria-hidden="true"><symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol></svg>
+<div class="shell">
+<header><a id="back" href="../../hub.html"><svg><use href="#left"/></svg><span>数学教室</span></a>
+<h1>第四章 · 整式的加减</h1></header>
+<main>
+<p class="lead">单项式的系数和次数、多项式的项、同类项与去括号——用整式表示圆柱纸箱的体积、燃气账单、两位数，先看它长什么样，再动手合并。</p>
+<a class="card" href="../everyday/?c=4">
+ <span class="badge">生活</span>
+ <span class="txt"><small>4.1 单项式与多项式</small><b>生活里的数学</b><p>两个纸盒，一共用多少纸？拖动拆开程度，看用纸量怎么变。</p></span><i>›</i>
+</a>
+<a class="card" href="labs/lab.html?m=0">
+ <span class="badge">实验</span>
+ <span class="txt"><small>4.1–4.2 · 整式的加减</small><b>整式实验室</b><p>11 个关卡：圆柱纸箱（单项式系数次数）、购物小票（多项式的项）、整式分一分、木板锯两端、同类项分类卡、7 筐苹果（合并同类项）、游乐园售票、燃气账单（去括号）、会员积分（化简求值）、礼盒彩带（整式加减应用）、数字谜（数位说理）。</p></span><i>›</i>
+</a>
+<a class="card" href="../mistakes/?ch=4">
+ <span class="badge">易错</span>
+ <span class="txt"><small>本章易错题</small><b>第四章 · 易错题</b><p>系数与次数弄混、同类项看错、括号漏乘最后一项、不含二次项就让系数为 0——7 道错题能拆能听，另有 2 道期末原题讲解。</p></span><i>›</i>
+</a>
+<a class="card" href="../semester1/">
+ <span class="badge">期末</span>
+ <span class="txt"><small>卷一 / 卷二 · 第 3、7、12、18 题等</small><b>第一学期模拟卷</b><p>卷一 / 卷二，读题、想法、解题、避坑四步看一道题，带晓晓读题和讲解。</p></span><i>›</i>
+</a>
+<h2 class="listTitle">按小节找题</h2>
+<p class="listNote">全章 29 条，每条点开就是那道题：整式实验室 11 · 生活里的数学 1 · 易错题 9 · 期末卷一、卷二 8。</p>
+<ul class="secbar" aria-label="按小节跳转">
+ <li><a href="#s41"><b>4.1</b>单项式与多项式</a></li>
+ <li><a href="#s42"><b>4.2</b>整式的加减</a></li>
+ <li><a href="#sact"><b>活动</b>数学活动 · 数位说理</a></li>
+</ul>
+<section class="sec" id="s41">
+ <h3><b>4.1 单项式与多项式</b><small>系数、次数、项、整式 · 7 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="../everyday/?c=4"><span>生活里的数学</span><b>两个纸盒，一共用多少纸？</b><em>4.1 单项式与多项式 · 调参数发现规律</em></a>
+  <a class="q" href="labs/lab.html?m=0"><span>整式 · 4.1 单项式</span><b>圆柱纸箱 πr²h，系数和次数是？</b><em>快递站 · 纸箱 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=1"><span>整式 · 4.1 多项式</span><b>3a＋2b＋5 有几项，常数项是？</b><em>文具店 · 购物小票 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=2"><span>整式 · 4.1 整式</span><b>下面哪个式子是整式？</b><em>数学教室 · 分一分 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=3"><span>整式 · 4.1 用整式表示数量</span><b>60 厘米木板两端各锯 x 厘米，剩 54 厘米</b><em>木工房 · 木板 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=degree"><span>易错题 · 动手拆错</span><b>分母和负号算谁的？</b><em>讲评错例</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=3"><span>期末卷A 第 3 题</span><b>系数和次数</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+<section class="sec" id="s42">
+ <h3><b>4.2 整式的加减</b><small>同类项、合并、去括号、化简求值 · 21 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=4"><span>整式 · 4.2 同类项</span><b>哪一组是同类项？</b><em>数学教室 · 分类卡 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=5"><span>整式 · 4.2 合并同类项</span><b>7 筐加 8 个，一共 29 个苹果</b><em>水果店 · 整筐苹果 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=6"><span>整式 · 4.2 整式加减</span><b>全家 4 人门票一共 140 元</b><em>游乐园 · 售票处 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=7"><span>整式 · 4.2 去括号</span><b>8＋2.4(y−3) 化简后是多少？</b><em>燃气公司 · 每月账单 · 点选</em></a>
+  <a class="q" href="labs/lab.html?m=8"><span>整式 · 4.2 化简求值</span><b>消费 a 元积 4a 分，用掉 6 分，还剩 34 分</b><em>超市 · 会员积分 · 拖滑杆</em></a>
+  <a class="q" href="labs/lab.html?m=9"><span>整式 · 4.2 整式加减的应用</span><b>礼盒 40 元、彩带 5 元，一共花了 110 元</b><em>文具店 · 礼盒包装 · 拖滑杆</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=merge"><span>易错题 · 动手拆错</span><b>两块加三块，会变成四次？</b><em>卷中找错</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=distribute"><span>易错题 · 动手拆错</span><b>括号最后一项，乘谁？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=vanish"><span>易错题 · 动手拆错</span><b>不含 xy，就让 k 等于 0？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=tea"><span>易错题 · 动手拆错</span><b>按平均价卖，会赚吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=compare"><span>易错题 · 动手拆错</span><b>不知道 x 和 y，能比吗？</b><em>卷中找错</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;case=signed"><span>易错题 · 动手拆错</span><b>−7n 加 4n，能凑成 −11n 吗？</b><em>讲评错例</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;q=6"><span>易错题 · 原题讲解</span><b>同类项该对齐什么</b><em>期末原题 · 四步讲透</em></a>
+  <a class="q" href="../mistakes/?ch=4&amp;q=7"><span>易错题 · 原题讲解</span><b>括号外的减号管几项</b><em>期末原题 · 四步讲透</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=7"><span>期末卷A 第 7 题</span><b>哪两项能合并</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=12"><span>期末卷A 第 12 题</span><b>去括号</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=18"><span>期末卷A 第 18 题</span><b>先化简再求值</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=7"><span>期末卷B 第 7 题</span><b>同类项里藏着未知数</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=13"><span>期末卷B 第 13 题</span><b>消失的二次项</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=14"><span>期末卷B 第 14 题</span><b>整体代入</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=18"><span>期末卷B 第 18 题</span><b>算式变短以后</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+<section class="sec" id="sact">
+ <h3><b>活动 数学活动 · 数位说理</b><small>两位数与倒序数 · 1 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/lab.html?m=10"><span>整式 · 数学活动</span><b>两位数与它的倒序数相加，一定是？</b><em>数学教室 · 数字谜 · 点选</em></a>
+ </div>
+</section>
+</main>
+</div>
+</body>
+</html>
