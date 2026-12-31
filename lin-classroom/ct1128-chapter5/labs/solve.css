@@ -20,3 +20,10 @@ body[data-lesson="solve"] #choices button{white-space:nowrap}
 #lessons .to-life:hover{filter:brightness(.96)}
 #lessons .grp{grid-column:1/-1;font-size:13px;color:#7a6a4d;font-weight:700;margin-top:4px;letter-spacing:.04em}
 @media(max-width:610px){#say{width:38px;height:38px}#say svg{width:19px;height:19px}}
+
+/* 点选型关卡（方程的解）：隐藏滑杆，只留 4 个选项 */
+body[data-type="pick"] #tools .bar{display:none}
+body[data-type="pick"] #tools{padding-top:10px}
+body[data-type="pick"] #choices{margin-top:2px}
+body[data-type="pick"] #choices button{min-height:48px;font-size:clamp(16px,1.3vw,21px);font-weight:750}
+body[data-type="pick"] #draw{cursor:default}

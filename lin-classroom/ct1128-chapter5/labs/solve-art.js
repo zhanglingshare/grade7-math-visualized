@@ -31,7 +31,7 @@ const autow=(t,sz)=>Math.max(120,Math.round(String(t).length*sz*1.02)+44);
 const shade=(x,y,w,h=18)=>oval(x,y,w,h,gr('shade'));
 const eqBand=(eqText,live,ok,y=550)=>rect(170,y,620,86,gr('card'),20,'#d8c9a6',2)+opacity(rect(164,y+4,632,94,'#351702',22),.10)+text(480,y+30,eqText,ink,33,760)+rect(280,y+48,400,30,ok?'#bff2df':'#f6ecd2',15,ok?'#57b99b':'#dcc9a3',2)+text(480,y+63,live,ok?'#0c5546':'#7a5a1f',21,760);
 const fmtNum=v=>{const r=Math.round(v*100)/100;return String(r).replace('-','−')};
-const EQT=['2x＋3＝11','3x−4＝8','4x＝2x＋6','3x＋20＝4x−25','4x−3＝2x＋5','7x−1＝4x＋8','3(x＋2)＝15','2(x＋x＋3)＝18','2x＋(x−3)＝21','x/2＋x/3＋5＝x','x/4−x/12＝1','4/12＋4/x＝1'];
+const EQT=['2x＋3＝11','3x−4＝8','4x＝2x＋6','3x＋20＝4x−25','4x−3＝2x＋5','7x−1＝4x＋8','3(x＋2)＝15','2(x＋x＋3)＝18','2x＋(x−3)＝21','x/2＋x/3＋5＝x','x/4−x/12＝1','4/12＋4/x＝1','3x−1＝8','5x−2x＋4＝16','0.8x＋0.5(x−1)＝4.7','18＋0.2(x−50)＝0.3x'];
 
 function room(){return rect(0,0,960,640,gr('room'))+rect(0,432,960,208,gr('floor'))+line(0,432,960,432,'#d2b884',3)}
 
@@ -247,7 +247,85 @@ function roadwork(t,c){
  return s;
 }
 
-const SCENES=[shop,apples,scale,library,hill,stationery,basket,garden,canteen,field,commute,roadwork];
+/* ---------- 13 · 验算台（方程的解，点选） ---------- */
+function verify(t,c){
+ let s=rect(0,0,960,640,gr('room'));
+ /* 验算机 */
+ s+=rect(300,206,360,110,gr('card'),20,'#d8c9a6',2.6);
+ s+=text(480,238,'验 算 机',ink,20,700);
+ s+=text(480,290,'3x − 1 ＝ 8',ink,44,820);
+ /* 四个候选数卡片：没选时显示 ?，选了才把左边算出来 */
+ const p=(typeof c.p==='number')?c.p:-1;
+ t.options.forEach((o,k)=>{
+  const cx=180+k*200, ok=(p===k&&p===t.answer), bad=(p===k&&p!==t.answer);
+  s+=card(cx,372,150,o.t,bad?'bad':(ok?'green':'light'),26,52);
+  const val=(p<0)?'左边 ＝ ？':('左边 ＝ '+o.val);
+  s+=text(cx,424,val,ok?'#0c5546':(bad?'#9a3418':'#7a6a4d'),20,760);
+  if(p===k)s+=text(cx,456,ok?'左边＝右边 ✓':'左边≠右边',ok?'#0c5546':'#9a3418',19,780);
+ });
+ s+=card(480,500,autow(p<0?'把数代进去，左边算出来和 8 比一比':(p===t.answer?'中间那张：代进去正好等于 8':'再试一张：代进去要让左边等于 8'),21),p<0?'把数代进去，左边算出来和 8 比一比':(p===t.answer?'中间那张：代进去正好等于 8':'再试一张：代进去要让左边等于 8'),p===t.answer?'green':'light',21,36);
+ return s;
+}
+/* ---------- 14 · 文具店礼盒（合并同类项） ---------- */
+function gifts(t,c){
+ let s=room();
+ s+=shade(480,404,360,16);
+ /* 5 盒铅笔：前 3 盒留下，后 2 盒卖出（虚线） */
+ for(let k=0;k<5;k++){
+  const x=170+k*118, sold=k>=3;
+  const g=rect(x-42,300,84,92,gr('woodg'),10,woodD,2.4)+rect(x-42,300,84,18,'#f6d7a6',6,woodD,1.8)+text(x,352,'x 支',sold?'#8a6a48':white,21,780);
+  s+=sold?opacity(g,.38):g;
+  if(sold)s+=line(x-34,310,x+34,382,'#9a5a3a',3.4);
+ }
+ s+=card(584,256,210,'卖出 2 盒（5x−2x）','bad',19,34);
+ /* 4 支散装 */
+ for(let k=0;k<4;k++){s+=rect(160+k*22,418,10,52,'#e7b25c',5,'#a9712a',1.6)+path('M'+(160+k*22)+' 418 L'+(165+k*22)+' 402 L'+(170+k*22)+' 418 Z','#e07a5f','#9a4a34',1.6)}
+ s+=card(250,470,200,'散装 4 支 ＋4','yellow',20,36);
+ s+=rect(736,214,200,120,gr('card'),18,'#d8c9a6',2.6)+text(836,244,'还剩',ink,20,700)+text(836,292,c.l+' 支','#0d5a4a',42,820);
+ s+=card(480,196,autow('3 盒剩下的 ＋ 4 支散装 ＝ '+c.l+' 支（要 16 支）',20),'3 盒剩下的 ＋ 4 支散装 ＝ '+c.l+' 支（要 16 支）','light',20,34);
+ return s;
+}
+/* ---------- 15 · 水果摊（小数分母） ---------- */
+function fruitStand(t,c){
+ let s=room();
+ s+=shade(480,404,400,16);
+ /* 苹果堆 0.8 千克 */
+ s+=path('M120 286 Q210 396 300 286 Z','#d9a45e',woodD,2.6)+line(120,286,300,286,woodD,3);
+ for(let k=0;k<6;k++){s+=apple(150+k*26,272-(k%2)*12,15,'#e46a4e')}
+ s+=card(210,230,200,'苹果 0.8 千克','ice',21,38)+text(210,352,'x 元/千克 → 0.8x 元',ink,20,760);
+ /* 橙子堆 0.5 千克 */
+ s+=path('M660 286 Q750 396 840 286 Z','#d9a45e',woodD,2.6)+line(660,286,840,286,woodD,3);
+ for(let k=0;k<5;k++){s+=oval(692+k*32,268-(k%2)*12,16,15,'#f0a03c','#a35a16',2)}
+ s+=card(750,230,200,'橙子 0.5 千克','yellow',21,38)+text(750,352,'(x−1) 元/千克 → 0.5(x−1) 元',ink,19,760);
+ /* 小票 */
+ s+=rect(420,404,300,84,gr('card'),14,'#d8c9a6',2.4)+text(470,438,'合计',ink,20,700)+text(620,436,c.l+' 元','#0d5a4a',34,820);
+ s+=text(480,196,'两种水果称一称，一共 4.7 元',ink,21,760);
+ return s;
+}
+/* ---------- 16 · 营业厅（分段计费 / 方案比较） ---------- */
+function telecom(t,c){
+ let s=room();
+ const plan=(x,w,title,tone,lines)=>{
+  let o=card(x,186,w,title,tone,24,44);
+  lines.forEach((ln,k)=>{o+=text(x,230+k*28,ln,ink,20,720)});
+  return o;
+ };
+ s+=plan(268,380,'A 套餐','light',['月租 18 元 · 含 50 分钟','超出部分 0.2 元/分钟']);
+ s+=plan(700,380,'B 套餐','yellow',['没有月租 · 0.3 元/分钟','打多少算多少']);
+ const lx=268,ry=700;
+ s+=rect(lx-140,300,280,96,gr('card'),16,'#d8c9a6',2.4)+text(lx,326,'A 花',ink,19,700)+text(lx,372,fmtNum(c.l)+' 元','#0d5a4a',36,820);
+ s+=rect(ry-140,300,280,96,gr('card'),16,'#d8c9a6',2.4)+text(ry,326,'B 花',ink,19,700)+text(ry,372,fmtNum(c.r)+' 元','#0d5a4a',36,820);
+ s+=oval(480,348,36,36,c.eq?gr('goldg'):'#efe6d0',c.eq?'#c68a2e':'#c8b48a',2.4)+text(480,348,c.eq?'＝':'?',ink,32,820);
+ /* 通话分钟数条 */
+ s+=rect(120,424,720,16,'#e2dfd3',8,'#cbbf9f',1.6);
+ const w=Math.max(8,Math.round(720*(c.x-50)/70));
+ s+=rect(120,424,w,16,c.eq?'#2f8f6f':'#d8a23a',8,'none',0);
+ s+=text(480,462,'这个月通话 x ＝ '+c.x+' 分钟（A 含 50 分钟，超出的 '+Math.max(0,c.x-50)+' 分钟按 0.2 元算）',ink,20,720);
+ s+=card(480,506,autow(c.eq?'两份套餐一样贵：都花 '+fmtNum(c.l)+' 元':(c.l>c.r?'B 套餐更便宜，分钟数调小一点':'A 套餐更便宜，分钟数调大一点'),21),c.eq?'两份套餐一样贵：都花 '+fmtNum(c.l)+' 元':(c.l>c.r?'B 套餐更便宜，分钟数调小一点':'A 套餐更便宜，分钟数调大一点'),c.eq?'green':'light',21,36);
+ return s;
+}
+
+const SCENES=[shop,apples,scale,library,hill,stationery,basket,garden,canteen,field,commute,roadwork,verify,gifts,fruitStand,telecom];
 function art(i,t,c,extra){
  let body='';
  try{body=SCENES[i](t,c)}catch(e){body=''}

@@ -155,12 +155,60 @@ const models=[
   bottom(x,l,r,eq){return eq?'甲 4 天做 4/12＝1/3，乙 4 天做 4/6＝2/3，合起来正好 1 条路。乙队单独做要 6 天。':'两队 4 天合起来做了 '+fmt(l)+' 条路，'+(l>1?'超过 1 条——乙队慢一点，天数调大。':'不到 1 条——乙队快一点，天数调小。')},
   solveRows:[['原方程','4/12＋4/x＝1'],['两边同乘 12x','4x＋48＝12x'],['移项','48＝8x'],['系数化 1','x＝6']],
   solveWhy:'把整条路看成 1，甲每天做 1/12，乙每天做 1/x。4 天合做就是 4/12＋4/x＝1，两边乘 12x 得 4x＋48＝12x，x＝6。',
-  tip:'把总工作量看成 1，甲每天做 1/12。两边同乘 12x 去分母。'}
+  tip:'把总工作量看成 1，甲每天做 1/12。两边同乘 12x 去分母。'},
+ /* ---------- E · 综合与提升（概念 / 合并同类项 / 小数分母 / 分段方案） ---------- */
+ {grp:'E',type:'pick',kind:'方程的解 · 5.1.1',place:'验算台',title:'哪个是方程 3x−1＝8 的解？',eq:'3x−1＝8',
+  source:'5.1.1 方程的解 · 第 110 页',question:'把下面每个数代进 3x−1，算一算左边是多少。哪个数能让左边正好等于右边的 8？',
+  options:[{t:'x＝2',val:'5',sub:'3×2−1＝5',cmp:'左边 5 ≠ 右边 8',why:'x＝2 时左边算出来是 5，不等于 8，它不是解。'},
+   {t:'x＝3',val:'8',sub:'3×3−1＝8',cmp:'左边 8 ＝ 右边 8',why:'x＝3 时左边正好 8，左边＝右边，x＝3 就是方程的解。'},
+   {t:'x＝5',val:'14',sub:'3×5−1＝14',cmp:'左边 14 ≠ 右边 8',why:'x＝5 时左边是 14，比 8 大，它不是解。'},
+   {t:'x＝6',val:'17',sub:'3×6−1＝17',cmp:'左边 17 ≠ 右边 8',why:'x＝6 时左边是 17，更大了，它不是解。'}],
+  answer:1,toggle:['看怎么解','回到验算台'],
+  solveRows:[['原方程','3x−1＝8'],['移项','3x＝9'],['系数化 1','x＝3'],['检验','3×3−1＝8 ✓']],
+  solveWhy:'方程的解就是让等号两边相等的那个数。解出 x＝3，再代回去检验：3×3−1＝8，左右相等。',
+  tip:'“是方程的解”要代回去检验：左边算出来必须等于右边，不是随便猜一个。'},
+
+ {grp:'E',kind:'合并同类项 · 5.2',place:'文具店礼盒',title:'5 盒卖出 2 盒，再加 4 支散的＝16 支',
+  source:'5.2 合并同类项 · 第 120 页',question:'文具店进了 5 盒一样的铅笔，卖出 2 盒，把剩下的盒子打开，再加上 4 支散装，一共 16 支。每盒有多少支？',
+  label:'每盒铅笔几支',min:0,max:8,step:1,start:1,answer:4,
+  stops:[[1,'试 1 支'],[4,'试 4 支'],[6,'试 6 支'],[8,'试 8 支']],
+  toggle:['看怎么解','回到货架'],value:v=>'x ＝ '+v+' 支',
+  side(x){return [5*x-2*x+4,16]},
+  rows(x,l){return [['5 盒铅笔','5×'+x+'＝'+5*x+' 支'],['卖出 2 盒','5×'+x+'−2×'+x+'＝'+3*x+' 支'],['再加 4 支散的','3×'+x+'＋4＝'+l+' 支'],['比较',cmp(l,16)]]},
+  bottom(x,l,r,eq){return eq?'5 盒卖出 2 盒剩 3 盒，3×4＋4＝16，每盒 4 支。':'剩下 '+l+' 支，'+(l>16?'比 16 支多 '+(l-16)+' 支，把 x 调小一点。':'比 16 支少 '+(16-l)+' 支，把 x 调大一点。')},
+  solveRows:[['原方程','5x−2x＋4＝16'],['合并同类项','3x＋4＝16'],['移项','3x＝12'],['系数化 1','x＝4']],
+  solveWhy:'5 个 x 减 2 个 x，合并成 3x；两边同减 4 得 3x＝12，两边同除以 3，x＝4。',
+  tip:'先合并同类项：5x−2x＝3x，再移项，比一项一项算快得多。'},
+
+ {grp:'E',kind:'小数分母 · 5.2',place:'水果摊',title:'0.8 千克苹果＋0.5 千克橙子＝4.7 元',
+  source:'5.2 去分母（小数）· 第 128 页',question:'水果摊上苹果每千克 x 元，橙子每千克比苹果便宜 1 元。妈妈买了 0.8 千克苹果和 0.5 千克橙子，一共 4.7 元。苹果每千克多少元？',
+  label:'苹果每千克几元',min:0,max:8,step:1,start:1,answer:4,
+  stops:[[1,'x＝1'],[2,'x＝2'],[4,'x＝4'],[6,'x＝6']],
+  toggle:['看怎么化小数','回到水果摊'],value:v=>'x ＝ '+v+' 元',
+  side(x){return [(8*x+5*(x-1))/10,4.7]},
+  rows(x,l){return [['0.8 千克苹果','0.8×'+x+'＝'+fmt(0.8*x)+' 元'],['0.5 千克橙子','0.5×（'+x+'−1）＝'+fmt(0.5*(x-1))+' 元'],['合起来','0.8×'+x+'＋0.5×（'+x+'−1）＝'+l+' 元'],['比较',cmp(l,4.7)]]},
+  bottom(x,l,r,eq){return eq?'苹果 0.8×4＝3.2 元，橙子 0.5×3＝1.5 元，3.2＋1.5＝4.7 元。苹果每千克 4 元。':'两样合起来 '+l+' 元，'+(l>4.7?'比 4.7 元多 '+(Math.round((l-4.7)*100)/100)+' 元，把 x 调小一点。':'比 4.7 元少 '+(Math.round((4.7-l)*100)/100)+' 元，把 x 调大一点。')},
+  solveRows:[['原方程','0.8x＋0.5(x−1)＝4.7'],['两边同乘 10','8x＋5(x−1)＝47'],['去括号、合并','13x−5＝47　→　13x＝52'],['系数化 1','x＝4']],
+  solveWhy:'两边每一项都乘 10，把小数变成整数：8x＋5(x−1)＝47；去括号 13x−5＝47，13x＝52，x＝4。',
+  tip:'小数分母先化整：0.8、0.5、4.7 都乘 10，一项都不能漏乘。'},
+
+ {grp:'E',kind:'分段方案 · 5.3',place:'营业厅',title:'打多少分钟，两种套餐一样贵？',
+  source:'5.3 方案选择 · 第 105 页',question:'两种电话套餐：A 套餐月租 18 元，含 50 分钟，超出部分每分钟 0.2 元；B 套餐没有月租，每分钟 0.3 元。每月通话多少分钟时，两种套餐花的钱一样多？',
+  label:'每月通话几分钟',min:50,max:120,step:5,start:50,answer:80,
+  stops:[[60,'试 60 分钟'],[80,'试 80 分钟'],[100,'试 100 分钟'],[120,'试 120 分钟']],
+  toggle:['看怎么算','回到营业厅'],value:v=>'x ＝ '+v+' 分钟',
+  side(x){return [18+(x-50)/5,(3*x)/10]},
+  rows(x,l,r){return [['A 套餐','18＋（'+x+'−50）÷5＝'+fmt(l)+' 元'],['B 套餐',''+x+'×0.3＝'+fmt(r)+' 元'],['比较',cmp(l,r)]]},
+  bottom(x,l,r,eq){return eq?'通话 80 分钟：A 套餐 18＋0.2×30＝24 元，B 套餐 0.3×80＝24 元，一样贵。':'A 套餐 '+fmt(l)+' 元，B 套餐 '+fmt(r)+' 元，'+(l>r?'A 贵了：通话分钟数调小一点。':'B 贵了：通话分钟数调大一点。')},
+  solveRows:[['原方程','18＋0.2(x−50)＝0.3x'],['去括号','18＋0.2x−10＝0.3x'],['合并、移项','8＝0.1x'],['系数化 1','x＝80']],
+  solveWhy:'先把 0.2 乘进括号：18＋0.2x−10＝0.3x，合并成 8＋0.2x＝0.3x，两边同减 0.2x 得 8＝0.1x，x＝80。',
+  tip:'只有超出 50 分钟的部分才按 0.2 元算，所以写 0.2×(x−50)，不是 0.2x。'}
+
 ];
 
 /* ---------- 状态 ---------- */
 const qs=new URLSearchParams(location.search);
-let i=0,extra=false,large=false,playing=false,raf=0,elapsed=0,drag=null;
+let i=0,extra=false,large=false,playing=false,raf=0,elapsed=0,drag=null,picked=-1;
 const PFX=models.map((_,k)=>'eq'+k);
 const VOICE=window.SOLVE_LINES||{};
 const audio=new Audio(); audio.preload='none';
@@ -189,7 +237,16 @@ const cur=()=>models[i];
 const valueOf=v=>+v;
 
 function calc(x,e){
- const t=cur(),[l,r]=t.side(x),d=Math.round((l-r)*1000)/1000,eq=Math.abs(d)<1e-6;
+ const t=cur();
+ if(t.type==='pick'){
+  const p=picked,ok=(p===t.answer),o=p>=0?t.options[p]:null;
+  return {x,p,l:0,r:0,d:0,eq:ok,
+   live:p<0?'还没选，点下面一个数试试':(ok?'选对了，它就是方程的解 ✓':'左边不等于右边，还不是解'),
+   rows:e?t.solveRows:(p<0?[['原方程',t.eq],['怎么检验','把数代进去，算出左边，再和右边比']]:[['原方程',t.eq],['代进去',o.sub],['比一比',o.cmp]]),
+   bottom:e?t.solveWhy:(p<0?t.tip:(ok?('对啦！'+o.sub+'，左边等于右边，'+o.t+' 是方程的解。'):o.why)),
+   tip:t.tip};
+ }
+ const [l,r]=t.side(x),d=Math.round((l-r)*1000)/1000,eq=Math.abs(d)<1e-6;
  return {x,l,r,d,eq,
   live:eq?'两边相等 ✓':(d>0?'左边多 '+fmt(d):'右边多 '+fmt(-d)),
   rows:e?t.solveRows:t.rows(x,l,r),
@@ -199,6 +256,14 @@ function calc(x,e){
 let value=0;
 function buildChoices(){
  const t=cur(),box=$('choices');box.innerHTML='';
+ if(t.type==='pick'){
+  t.options.forEach((o,k)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=o.t;
+   b.onclick=()=>{picked=k;stage();if(k===t.answer)onSolved();voicePlay(PFX[i]+(k===t.answer?'.ok':'.q'))};
+   box.appendChild(b);
+  });
+  return;
+ }
  t.stops.forEach(([v,label])=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;
   b.onclick=()=>{set(v,true)};
@@ -208,13 +273,19 @@ function buildChoices(){
 function stage(){
  const t=cur(),c=calc(value,extra);
  scene.innerHTML=window.SolveArt.art(i,t,c,extra);
- scene.setAttribute('aria-label',t.place+'。'+t.value(value)+'。'+c.live);
+ scene.setAttribute('aria-label',t.place+'。'+(t.value?t.value(value):t.title)+'。'+c.live);
  $('now').textContent=c.live;
  $('work').innerHTML=c.rows.map(rw=>'<div class="working"><span>'+rw[0]+'</span><b>'+rw[1]+'</b></div>').join('');
  $('conclusion').textContent=c.bottom;
  $('hint').textContent=c.tip;
  $('switch').textContent=t.toggle[extra?1:0];
  $('switch').setAttribute('aria-pressed',String(extra));
+ if(t.type==='pick'){
+  [...$('choices').children].forEach((el,j)=>{el.setAttribute('aria-pressed',String(j===c.p));el.textContent=t.options[j].t+(j===c.p?'　'+t.options[j].val:'');});
+  $('now').textContent=c.live;
+  if(c.eq&&!extra&&!solved){solved=true;onSolved()}
+  return;
+ }
  slider.min=t.min;slider.max=t.max;slider.step=t.step;slider.value=value;
  slider.style.setProperty('--pos',100*(value-t.min)/(t.max-t.min)+'%');
  slider.setAttribute('aria-valuetext',t.value(value));
@@ -224,7 +295,8 @@ function stage(){
  if(c.eq&&!extra&&!solved){solved=true;onSolved()}
 }
 function set(v,manual){
- const t=cur(),num=Math.max(t.min,Math.min(t.max,t.min+Math.round((v-t.min)/t.step)*t.step));
+ const t=cur();if(t.type==='pick')return;
+ const num=Math.max(t.min,Math.min(t.max,t.min+Math.round((v-t.min)/t.step)*t.step));
  if(!Number.isFinite(num))return;
  if(value!==num||manual){value=num;if(!calc(value,false).eq)solved=false;stage()}
 }
@@ -234,9 +306,10 @@ function onSolved(){
  voicePlay(PFX[i]+'.ok');
 }
 function applyModel(k){
- stop();voiceStop();i=(k+models.length)%models.length;extra=false;solved=false;pendingFin=false;
+ stop();voiceStop();i=(k+models.length)%models.length;extra=false;solved=false;pendingFin=false;picked=-1;
  const t=cur();
  document.body.setAttribute('data-grp',t.grp);
+ document.body.setAttribute('data-type',t.type==='pick'?'pick':'slide');
  value=t.start;
  $('kind').textContent=t.kind+' · 第五章';$('title').textContent=t.title;
  $('source').textContent=t.source;$('question').textContent=t.question;
@@ -297,6 +370,7 @@ $('zoom').onclick=()=>{large=!large;$('experiment').classList.toggle('large',lar
 
 /* 拖动画面：左右拖 = 调滑杆 */
 scene.addEventListener('pointerdown',e=>{
+ if(cur().type==='pick')return;
  stop();
  const t=cur(),rect=scene.getBoundingClientRect();
  drag={x:e.clientX,v:value,w:rect.width,t};
@@ -317,7 +391,7 @@ window.addEventListener('keydown',e=>{
 
 function buildMenu(){
  const box=$('lessons');box.innerHTML='';
- const GROUPS=[['A','等式的性质 · 5.1.2'],['B','移项 · 5.2'],['C','去括号 · 5.2'],['D','去分母 · 5.2']];
+ const GROUPS=[['A','等式的性质 · 5.1.2'],['B','移项 · 5.2'],['C','去括号 · 5.2'],['D','去分母 · 5.2'],['E','综合与提升 · 概念 / 合并同类项 / 小数分母 / 分段方案']];
  let g='';
  models.forEach((m,k)=>{
   if(m.grp!==g){g=m.grp;const h=document.createElement('div');h.className='grp';h.textContent=GROUPS.find(x=>x[0]===g)[1];box.appendChild(h)}
