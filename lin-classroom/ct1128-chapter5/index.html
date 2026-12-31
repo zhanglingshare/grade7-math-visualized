@@ -20,7 +20,22 @@ main{display:block;max-width:900px;margin:auto;padding-bottom:28px}
 .card b{display:block;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(19px,1.9vw,26px);margin:3px 0 4px;color:#21302d}
 .card p{font-size:15px;color:#6a5c44;line-height:1.55;margin:0}
 .card i{font-style:normal;font-size:30px;color:#0f5a4c;flex:none}
-@media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .badge{width:100%;height:74px}.card i{display:none}}
+h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(20px,2vw,26px);margin:26px 0 4px;color:#21302d}
+.listNote{font-size:13.5px;color:#7b6c53;margin:0 0 12px;line-height:1.6}
+.secbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.secbar a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #cfc3a6;background:#fffdf4;color:#0f5a4c;font-size:13.5px;font-weight:700;text-decoration:none;line-height:1.2}
+.secbar a:hover{background:#f4ecd7}.secbar a b{font-weight:800;margin-right:4px}
+.sec{margin:0 0 16px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 24px #6543210b;scroll-margin-top:10px}
+.sec h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;color:#21302d;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(18px,1.8vw,23px)}
+.sec h3 b{color:#0f5a4c;font-weight:800}
+.sec h3 small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;font-weight:700;color:#7b6c53;letter-spacing:.02em}
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:9px;margin-top:12px}
+.q{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:13px;border:1px solid #e4dcc9;background:#fffef9;text-decoration:none;color:inherit;transition:transform .12s ease,background .15s ease}
+.q:hover{background:#fdf6e4}.q:active{transform:scale(.985)}
+.q span{font-size:12px;color:#0f5a4c;font-weight:800;letter-spacing:.03em}
+.q b{font-size:14.5px;font-weight:700;color:#21302d;line-height:1.45}
+.q em{font-style:normal;font-size:12.5px;color:#8a7a5c;line-height:1.45}
+@media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .badge{width:100%;height:74px}.card i{display:none}.quiz{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -32,11 +47,11 @@ main{display:block;max-width:900px;margin:auto;padding-bottom:28px}
 <p class="lead">先在生活中看方程，再去实验室拖一拖、试一试，最后用易错题和模拟卷查漏补缺。</p>
 <a class="card" href="../everyday/?c=5">
  <img src="../everyday/view-3.webp" alt="生活里的数学">
- <span class="txt"><small>5.2 实际问题</small><b>生活里的数学</b><p>船能正好开回来吗？把一个真问题搬进画面，调参数、看结果、自己发现方程。</p></span><i>›</i>
+ <span class="txt"><small>5.3 实际问题</small><b>生活里的数学</b><p>船能正好开回来吗？把一个真问题搬进画面，调参数、看结果、自己发现方程。</p></span><i>›</i>
 </a>
 <a class="card" href="labs/solve.html?m=0">
  <img src="labs/thumb-solve.jpg" alt="解方程实验室">
- <span class="txt"><small>5.1.2 等式性质 · 5.2 解方程</small><b>解方程实验室</b><p>19 个关卡：奶茶店、仓库大秤、图书角、植树山坡、食堂、菜地、上学路、修路工地等 12 个生活场景，加 7 个提升关（概念辨析、方程的解、合并同类项、小数分母、分段方案、变号去括号、分数分子去分母）。拖一拖 x，看两边什么时候相等。</p></span><i>›</i>
+ <span class="txt"><small>5.1 方程 · 5.2 解一元一次方程</small><b>解方程实验室</b><p>19 个关卡：奶茶店、仓库大秤、图书角、植树山坡、食堂、菜地、上学路、修路工地等 12 个生活场景，加 7 个提升关（概念辨析、方程的解、合并同类项、小数分母、分段方案、变号去括号、分数分子去分母）。拖一拖 x，看两边什么时候相等。</p></span><i>›</i>
 </a>
 <a class="card" href="labs/word.html?m=0">
  <img src="labs/thumb-word.jpg" alt="应用题实验室">
@@ -44,12 +59,114 @@ main{display:block;max-width:900px;margin:auto;padding-bottom:28px}
 </a>
 <a class="card" href="../mistakes/?ch=5">
  <span class="badge">易错</span>
- <span class="txt"><small>易错题复习</small><b>第五章 · 易错题</b><p>移项忘变号、去括号漏乘、去分母漏乘整数项——每道错题都能动手拆一拆、再听讲解。</p></span><i>›</i>
+ <span class="txt"><small>5.1–5.3 全章</small><b>第五章 · 易错题</b><p>移项忘变号、去括号漏乘、去分母漏乘整数项——9 道错题能动手拆一拆、再听讲解，另有 2 道期末原题讲解。</p></span><i>›</i>
 </a>
 <a class="card" href="../semester1/">
  <span class="badge">期末</span>
  <span class="txt"><small>期末复习</small><b>第一学期模拟卷</b><p>卷一 / 卷二，读题、想法、解题、避坑四步看一道题，带晓晓读题和讲解。</p></span><i>›</i>
 </a>
+
+<h2 class="listTitle">按小节找题</h2>
+<p class="listNote">全章 48 条，每条点开就是那道题：解方程实验室 19 · 应用题实验室 5 · 生活里的数学 1 · 易错题 11 · 期末卷一、卷二 12。</p>
+<ul class="secbar" aria-label="按小节跳转">
+ <li><a href="#s511"><b>5.1.1</b>从算式到方程</a></li>
+ <li><a href="#s512"><b>5.1.2</b>等式的性质</a></li>
+ <li><a href="#s521"><b>5.2.1</b>合并同类项</a></li>
+ <li><a href="#s522"><b>5.2.2</b>移项</a></li>
+ <li><a href="#s523"><b>5.2.3</b>去括号</a></li>
+ <li><a href="#s524"><b>5.2.4</b>去分母</a></li>
+ <li><a href="#s53"><b>5.3</b>实际问题</a></li>
+</ul>
+
+<section class="sec" id="s511">
+ <h3><b>5.1.1 从算式到方程</b><small>方程 · 一元一次方程 · 方程的解 · 3 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/solve.html?m=16"><span>解方程实验室 · 概念辨析</span><b>哪一张卡片是一元一次方程？</b><em>数学游园会 · 点选四张卡片</em></a>
+  <a class="q" href="labs/solve.html?m=12"><span>解方程实验室 · 方程的解</span><b>哪个是方程 3x−1＝8 的解？</b><em>验算台 · 代进去比两边</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=15"><span>期末卷一 第 15 题</span><b>从方程的解往回推：两个方程解相同，求 m</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+ </div>
+</section>
+
+<section class="sec" id="s512">
+ <h3><b>5.1.2 等式的性质</b><small>两边同加同减、同乘同除 · 4 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/solve.html?m=0"><span>解方程实验室 · 等式性质</span><b>2 杯奶茶＋3 元配送＝11 元</b><em>奶茶店 · 2x＋3＝11</em></a>
+  <a class="q" href="labs/solve.html?m=1"><span>解方程实验室 · 等式性质</span><b>3 箱苹果吃掉 4 个，还剩 8 个</b><em>水果店后仓 · 3x−4＝8</em></a>
+  <a class="q" href="labs/solve.html?m=2"><span>解方程实验室 · 等式性质</span><b>4 箱货物＝2 箱＋6 千克</b><em>仓库大秤 · 4x＝2x＋6</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=9"><span>期末卷一 第 9 题</span><b>等式的变形：哪个不一定成立</b><em>同加同减同乘同除才成立</em></a>
+ </div>
+</section>
+
+<section class="sec" id="s521">
+ <h3><b>5.2.1 合并同类项</b><small>先合并，再系数化为 1 · 2 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/solve.html?m=13"><span>解方程实验室 · 合并同类项</span><b>5 盒卖出 2 盒，再加 4 支散的＝16 支</b><em>文具店礼盒 · 5x−2x＋4＝16</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=divide"><span>易错题 · 讲评错例</span><b>10x＝5，为什么不是 2？</b><em>合并后忘记两边同除以 10</em></a>
+ </div>
+</section>
+
+<section class="sec" id="s522">
+ <h3><b>5.2.2 移项</b><small>移项要变号 · 4 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/solve.html?m=3"><span>解方程实验室 · 移项</span><b>每人 3 本余 20 本，每人 4 本缺 25 本</b><em>教室图书角 · 3x＋20＝4x−25</em></a>
+  <a class="q" href="labs/solve.html?m=4"><span>解方程实验室 · 移项</span><b>每人 4 棵差 3 棵，每人 2 棵多 5 棵</b><em>植树的山坡 · 4x−3＝2x＋5</em></a>
+  <a class="q" href="labs/solve.html?m=5"><span>解方程实验室 · 移项</span><b>买 7 本差 1 元，买 4 本剩 8 元</b><em>文具店 · 7x−1＝4x＋8</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=move"><span>易错题 · 卷中找错</span><b>前两步都对，错在哪一行？</b><em>去分母后的移项忘了变号</em></a>
+ </div>
+</section>
+
+<section class="sec" id="s523">
+ <h3><b>5.2.3 去括号</b><small>括号外逐项相乘，括号前是减号要变号 · 4 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/solve.html?m=6"><span>解方程实验室 · 去括号</span><b>3 个果篮一共 15 千克</b><em>水果店果篮 · 3(x＋2)＝15</em></a>
+  <a class="q" href="labs/solve.html?m=7"><span>解方程实验室 · 去括号</span><b>长比宽多 3 米，周长 18 米</b><em>学校花坛 · 2(x＋x＋3)＝18</em></a>
+  <a class="q" href="labs/solve.html?m=8"><span>解方程实验室 · 去括号</span><b>2 份甲套餐＋1 份乙套餐＝21 元</b><em>学校食堂 · 2x＋(x−3)＝21</em></a>
+  <a class="q" href="labs/solve.html?m=17"><span>解方程实验室 · 变号去括号</span><b>3 个班每班少 2 人，2 个班每班多 1 人</b><em>学校合唱节 · 3(x−2)−2(x＋1)＝2</em></a>
+ </div>
+</section>
+
+<section class="sec" id="s524">
+ <h3><b>5.2.4 去分母</b><small>两边同乘最小公倍数，每一项都要乘 · 10 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="labs/solve.html?m=9"><span>解方程实验室 · 去分母</span><b>一半种番茄，三分之一种黄瓜，剩 5 亩玉米</b><em>河边的菜地 · x/2＋x/3＋5＝x</em></a>
+  <a class="q" href="labs/solve.html?m=10"><span>解方程实验室 · 去分母</span><b>骑车比步行少用 1 小时</b><em>上学路 · x/4−x/12＝1</em></a>
+  <a class="q" href="labs/solve.html?m=11"><span>解方程实验室 · 去分母</span><b>甲队 12 天，乙队 x 天，合做 4 天修完</b><em>修路工地 · 4/12＋4/x＝1</em></a>
+  <a class="q" href="labs/solve.html?m=14"><span>解方程实验室 · 小数分母</span><b>0.8 千克苹果＋0.5 千克橙子＝4.7 元</b><em>水果摊 · 先化整再解</em></a>
+  <a class="q" href="labs/solve.html?m=18"><span>解方程实验室 · 分数分子</span><b>张师傅做了 (2x−1)/3 个，比李师傅多 1 个</b><em>零件车间 · 分子是多项式先加括号</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=decimal"><span>易错题 · 卷中找错</span><b>小数消失后，哪个号错了？</b><em>小数化整时符号出错</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=both"><span>易错题 · 去分母</span><b>右边没分母，也要乘吗？</b><em>整数项不能漏乘</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;q=9"><span>易错题 · 原题讲解</span><b>去分母别漏等号右边</b><em>期末卷一 第 17 题（2）</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=17"><span>期末卷一 第 17 题</span><b>分母和括号</b><em>解方程两小题</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=17"><span>期末卷二 第 17 题</span><b>带小数与分数的方程</b><em>解方程两小题</em></a>
+ </div>
+</section>
+
+<section class="sec" id="s53">
+ <h3><b>5.3 实际问题与一元一次方程</b><small>配套 · 工程 · 销售 · 积分 · 方案 · 行程 · 分配 · 计费 · 21 条</small></h3>
+ <div class="quiz">
+  <a class="q" href="../everyday/?c=5"><span>生活里的数学</span><b>船能正好开回来吗？</b><em>顺水逆水 · 调参数自己发现方程</em></a>
+  <a class="q" href="labs/word.html?m=0"><span>应用题实验室 · 配套问题</span><b>21 人分工，正好配齐吗？</b><em>猫屋工厂</em></a>
+  <a class="q" href="labs/word.html?m=1"><span>应用题实验室 · 工程问题</span><b>前后两段加起来，正好 40 人时？</b><em>图书馆整理室</em></a>
+  <a class="q" href="labs/word.html?m=2"><span>应用题实验室 · 销售盈亏</span><b>都卖 60 元，合起来是赚还是亏？</b><em>校门口服装店</em></a>
+  <a class="q" href="labs/word.html?m=3"><span>应用题实验室 · 球赛积分</span><b>胜、负一场各积几分？</b><em>校园篮球馆</em></a>
+  <a class="q" href="labs/word.html?m=4"><span>应用题实验室 · 方案选择</span><b>甲贵 400 元却省电，用几年追平？</b><em>家电卖场</em></a>
+  <a class="q" href="labs/solve.html?m=15"><span>解方程实验室 · 分段方案</span><b>打多少分钟，两种套餐一样贵？</b><em>营业厅 · 18＋0.2(x−50)＝0.3x</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=build"><span>易错题 · 工程进度</span><b>甲先干的 5 天算哪儿？</b><em>惠州 · 工程问题</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=glasses"><span>易错题 · 配套</span><b>45 人怎样做成整副眼镜？</b><em>惠州 · 眼镜工厂</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=hotel"><span>易错题 · 分配</span><b>多 7 个人，空 1 间房</b><em>东莞 · 古算题</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=water"><span>易错题 · 阶梯计费</span><b>水费进了第三档，怎么算？</b><em>阶梯水费</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;case=hill"><span>易错题 · 行程</span><b>走了近路还能直接画等号？</b><em>登山路线</em></a>
+  <a class="q" href="../mistakes/?ch=5&amp;q=10"><span>易错题 · 原题讲解</span><b>只给超过的部分打折</b><em>期末卷二 第 20 题</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=10"><span>期末卷一 第 10 题</span><b>月历里的四个数</b><em>数字规律 · 列方程</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=14"><span>期末卷一 第 14 题</span><b>合作完成一项任务</b><em>工程问题</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=22"><span>期末卷一 第 22 题</span><b>一副球拍配几个球</b><em>配套问题</em></a>
+  <a class="q" href="../semester1/?paper=1&amp;q=23"><span>期末卷一 第 23 题</span><b>相遇前后都要看</b><em>数轴动点 · 分类</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=9"><span>期末卷二 第 9 题</span><b>顺水与逆水</b><em>行程 · 船速水速</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=15"><span>期末卷二 第 15 题</span><b>抓住比赛场数</b><em>球赛积分</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=20"><span>期末卷二 第 20 题</span><b>选哪种优惠</b><em>方案选择</em></a>
+  <a class="q" href="../semester1/?paper=2&amp;q=22"><span>期末卷二 第 22 题</span><b>反推折返点</b><em>数轴动点</em></a>
+ </div>
+</section>
 </main>
 </div>
 </body>
