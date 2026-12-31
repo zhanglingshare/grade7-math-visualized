@@ -5,6 +5,7 @@ const src=window.LifeSources,models=window.LifeLab.models;
 const params=new URLSearchParams(location.search);
 const homeNo=Number(params.get('c'));
 const original=Number.isInteger(homeNo)&&homeNo>0&&homeNo<=6?homeNo-1:0;
+const scoped=Number.isInteger(homeNo)&&homeNo>0&&homeNo<=6,pool=scoped?[original]:models.map((_,k)=>k);
 const inClass=window.parent!==window&&params.has('lesson');
 const chapters='一二三四五六';
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,7 +95,7 @@ function restore(){
  stop();extra=false;pair=3;value=task.start;stage()
 }
 function select(n){
- i=(n+models.length)%models.length;
+ i=pool[((n%pool.length)+pool.length)%pool.length];
  task=models[i];source=src[i];drag=null;
  const lesson='第'+chapters[i]+'章';
  document.body.dataset.lesson=String(i+1);
@@ -112,7 +113,7 @@ function select(n){
  $('related-title').textContent='第'+chapters[i]+'章 · '+source.chapter+'　'+related.length+' 道公开选题';
  $('related-items').innerHTML=related.map((q,n)=>'<a href="'+trail+'&amp;group=source&amp;case='+q.id+'"><small>'+('0'+(n+1)).slice(-2)+'</small><b>'+q.title+'</b><span>'+q.meta.kind+'</span></a>').join('');
  const training=$('train');
- training.href=source.path+'#train-'+(source.k+1);
+ training.href=i===4?'../ct1128-chapter5/':source.path+'#train-'+(source.k+1);
  training.setAttribute('aria-label','回本课 · '+source.lesson);
  training.target=inClass?'_top':'_self';
  training.onclick=inClass&&i===original?e=>{e.preventDefault();closeLesson()}:null;
@@ -175,9 +176,10 @@ scene.onpointerup=e=>{
  drag=null
 };
 scene.onpointercancel=scene.onlostpointercapture=()=>{drag=null};
-$('next').onclick=()=>select(i+1);$('prev').onclick=()=>select(i-1);
-$('lessons').innerHTML=models.map((m,k)=>'<button><span>第'+chapters[k]+'章 · '+src[k].chapter+'</span><b>'+m.title+'</b></button>').join('');
+$('next').onclick=()=>select(pool.indexOf(i)+1);$('prev').onclick=()=>select(pool.indexOf(i)-1);
+$('lessons').innerHTML=pool.map(k=>'<button><span>第'+chapters[k]+'章 · '+src[k].chapter+'</span><b>'+models[k].title+'</b></button>').join('');
 [...$('lessons').children].forEach((b,k)=>b.onclick=()=>{menu.close();select(k)});
+if(pool.length<2){for(const id of ['choose','prev','next'])$(id).hidden=true}
 $('choose').onclick=()=>{
  stop(false);
  [...$('lessons').children].forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));
@@ -201,6 +203,6 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(false)});
 window.addEventListener('pagehide',()=>stop(false));
-select(original);
+select(0);
 if(inClass)window.parent.postMessage('lin-life-ready',location.origin);
 })();
