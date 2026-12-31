@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06162b">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<title>去括号实验室 · 方程实验室 · 林老师数学教室</title>
+<link rel="stylesheet" href="lab.css?v=1">
+<style>
+#stage{display:flex;flex-direction:column;justify-content:center;gap:12px}
+#expr{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;position:relative}
+.mult{flex:none;min-width:54px;height:54px;padding:0 8px;border-radius:15px;font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1px solid #ffd392;background:linear-gradient(160deg,#f3b65a,#b8741f);color:#2e1c03;box-shadow:0 5px 12px #0007,0 0 18px #ffcb7740;touch-action:none;cursor:grab;transition:box-shadow .2s,transform .2s}
+.mult.sel{box-shadow:0 0 0 3px #ffcb7788,0 0 26px #ffcb7780;transform:translateY(-2px)}
+.mult.neg{background:linear-gradient(160deg,#e86a5b,#8f2e24);border-color:#ffb2a5;color:#2a0a06}
+.grp .br{font-family:Georgia,serif;font-size:44px;font-weight:400;color:#8fd0e8;line-height:1;transition:opacity .35s,transform .35s;transform-origin:center}
+.grp .term{flex:none;font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:800;padding:9px 14px;border-radius:13px;border:1.6px solid #6fd6ff;background:linear-gradient(160deg,#2a78c0,#123c6d);color:#e8f9ff;box-shadow:0 4px 10px #0007;white-space:nowrap;transition:background .25s,border-color .25s,transform .2s}
+.grp .term.hot{border-color:var(--honey);box-shadow:0 0 0 3px #ffcb7755,0 0 20px #ffcb7766;transform:scale(1.06)}
+.grp .term.done{background:linear-gradient(160deg,#1d7a5c,#0f4636);border-color:#7dffb0;color:#e2fff2;animation:pop .4s ease}
+.grp .term.neg{background:linear-gradient(160deg,#d2604f,#7c2a21);border-color:#ffb2a5;color:#ffe9e5}
+.grp .term.done.neg{background:linear-gradient(160deg,#1d7a5c,#0f4636);border-color:#7dffb0;color:#e2fff2}
+.grp.open .br{opacity:0;transform:scale(.4)}
+.grp.open .mult{opacity:.22;box-shadow:none}
+@keyframes pop{0%{transform:scale(1.25)}100%{transform:none}}
+#result{text-align:center;font-size:clamp(26px,7vw,36px);min-height:44px;text-shadow:0 3px 14px #0009;white-space:nowrap;transition:opacity .3s}
+#result.wait{opacity:.28}
+#result em{font-style:normal;color:var(--good)}
+#msg{text-align:center;font-size:13.5px;color:#a9c8da;min-height:20px}
+#msg.warn{color:#ffb3a4}
+#msg.ok{color:var(--good);font-weight:700;font-size:16px}
+.optrow{display:flex;gap:10px;flex:1 1 100%}
+.optrow .op{font-size:21px;font-family:Georgia,serif}
+.optrow .op.right{border-color:var(--good);box-shadow:0 0 0 2px #7dffb044}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="ic-replay" d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</defs></svg>
+<main id="lesson">
+  <canvas id="sky"></canvas><div class="dusk"></div>
+  <header><a id="exit" href="./">‹ 实验室</a><span class="book">5.2 去括号</span><span class="tagx">去括号实验室</span></header>
+  <div id="intro">
+    <div id="progress"><span id="step"></span><span id="dots"></span><span id="phase"></span></div>
+    <h1 id="q"></h1>
+  </div>
+  <div id="stage">
+    <div id="expr"></div>
+    <div id="result" class="mx wait">?</div>
+    <div id="msg"></div>
+  </div>
+  <div id="dock">
+    <div id="teacher">
+      <div id="portrait"><img src="../../../docs/visuals/lin-teacher.jpg" alt=""></div>
+      <div id="talk"><strong>林老师</strong><p id="speech"></p></div>
+      <button id="replay" aria-label="听林老师讲解"><svg viewBox="0 0 24 24"><use href="#ic-replay"/></svg>听讲</button>
+    </div>
+    <div id="actions"></div>
+  </div>
+</main>
+<script src="lab-kit.js?v=1"></script>
+<script src="lab-voice.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var K=window.LabKit, $=K.$;
+K.sky();
+var V=K.voice({speech:$('speech'),teacher:$('teacher'),replay:$('replay')});
+var say=V.say;
+
+var LEVELS=[
+ {phase:'第 1 关', q:'把外面的 <em>3</em> 拖进括号，每一项都要乘',
+  groups:[{mult:'3',neg:false,terms:[{t:'x',prod:'3x'},{t:'+ 2',prod:'+ 6'}]}],
+  hits:['br.l1.a','br.l1.b'], ask:'br.l1.c',
+  options:['3x + 2','3x + 6','x + 6'], correct:1, ok:'br.l1.ok', wrong:'br.l1.wrong',
+  result:'3x + 6'},
+ {phase:'第 2 关', q:'−2 乘括号 x − 3，<em>负号</em>也要乘进去',
+  groups:[{mult:'−2',neg:true,terms:[{t:'x',prod:'−2x'},{t:'− 3',prod:'+ 6'}]}],
+  hits:['br.l2.a','br.l2.b'], ask:'br.l2.c',
+  options:['−2x − 6','−2x + 6','2x + 6'], correct:1, ok:'br.l2.ok', wrong:'br.l2.wrong',
+  result:'−2x + 6'},
+ {phase:'第 3 关', q:'两个括号：<em>2</em> 和前面的<em>减号</em>，都要乘进去',
+  groups:[{mult:'2',neg:false,terms:[{t:'x',prod:'2x'},{t:'− 3',prod:'− 6'}]},
+          {mult:'−',neg:true,terms:[{t:'x',prod:'−x'},{t:'+ 4',prod:'− 4'}]}],
+  hits:['br.l3.a',null,'br.l3.b',null], ask:'br.l3.c',
+  options:['x − 10','x − 2','3x − 10'], correct:0, ok:'br.l3.ok', wrong:'br.l3.wrong',
+  result:'x − 10'}
+];
+var TOTAL=6;
+function gstep(l, answered){ return l*2+(answered?1:0); }
+
+var lv=0, hitCount=0, answered=false, solved=false;
+var expr=$('expr'), resultEl=$('result'), msgEl=$('msg'), actions=$('actions'), stage=$('stage');
+
+function setMsg(t, cls){ msgEl.innerHTML=t||''; msgEl.className=cls||''; }
+function save(){ K.save('bracket',{lv:lv,done:solved}); }
+function saveDone(){ K.save('bracket',{done:true}); }
+
+/* ---------- 渲染 ---------- */
+function build(){
+  var L=LEVELS[lv];
+  expr.innerHTML=''; hitCount=0; answered=false; solved=false;
+  L.groups.forEach(function(g,gi){
+    var row=document.createElement('div'); row.className='grp'; row.dataset.g=gi;
+    var m=document.createElement('button'); m.className='mult'+(g.neg?' neg':''); m.textContent=g.mult; m.dataset.g=gi;
+    m.setAttribute('aria-label','括号外的数 '+g.mult+'，拖到括号里的每一项上');
+    row.appendChild(m);
+    row.insertAdjacentHTML('beforeend','<span class="br">(</span>');
+    g.terms.forEach(function(t,ti){
+      var c=document.createElement('span'); c.className='term'+(t.t.charAt(0)==='−'?' neg':''); c.textContent=t.t;
+      c.dataset.g=gi; c.dataset.i=ti;
+      row.appendChild(c);
+    });
+    row.insertAdjacentHTML('beforeend','<span class="br">)</span>');
+    expr.appendChild(row);
+  });
+  resultEl.className='mx wait'; resultEl.textContent='?';
+  actions.innerHTML='';
+  setMsg('把外面的数<b>拖到</b>括号里每一项上；也可以先点它，再点那一项。', '');
+  K.progress(TOTAL, gstep(lv,false), L.phase, L.q);
+  bind();
+}
+function bind(){
+  [].forEach.call(expr.querySelectorAll('.mult'), function(m){
+    var g=+m.dataset.g;
+    K.drag(m,{
+      start:function(){ m.classList.add('sel'); },
+      move:function(x,y){ hotTerm(x,y,g); },
+      end:function(x,y,moved){
+        m.classList.remove('sel'); clearHot();
+        if(moved){ var t=termAt(x,y,g); if(t) hit(+t.dataset.g, +t.dataset.i); else K.shake(m); }
+        else{
+          // 点选模式
+          selectMult(g);
+          if(m._tap){ m._tap=false; }
+        }
+      }
+    });
+    m.addEventListener('pointerdown', function(){ m._moved=false; });
+  });
+  [].forEach.call(expr.querySelectorAll('.term'), function(t){
+    t.addEventListener('click', function(){
+      if(selG>=0 && +t.dataset.g===selG && !t.classList.contains('done')) hit(+t.dataset.g, +t.dataset.i);
+    });
+  });
+}
+var selG=-1;
+function selectMult(g){
+  selG = selG===g ? -1 : g;
+  [].forEach.call(expr.querySelectorAll('.mult'), function(m){ m.classList.toggle('sel', +m.dataset.g===selG); });
+  if(selG>=0) setMsg('再点一下括号里的某一项，让 <b>'+LEVELS[lv].groups[g].mult+'</b> 乘上去。');
+}
+function termAt(x,y,g){
+  var list=expr.querySelectorAll('.term[data-g="'+g+'"]');
+  for(var i=0;i<list.length;i++){ if(!list[i].classList.contains('done') && K.inRect(x,y,list[i],14)) return list[i]; }
+  return null;
+}
+function hotTerm(x,y,g){ var t=termAt(x,y,g); clearHot(); if(t) t.classList.add('hot'); }
+function clearHot(){ [].forEach.call(expr.querySelectorAll('.term.hot'), function(t){ t.classList.remove('hot'); }); }
+
+/* ---------- 乘进去 ---------- */
+function hit(g,i){
+  var L=LEVELS[lv], grp=L.groups[g], t=grp.terms[i];
+  var el=expr.querySelector('.term[data-g="'+g+'"][data-i="'+i+'"]');
+  if(!el || el.classList.contains('done')) return;
+  el.textContent=t.prod; el.className='term done';
+  selG=-1; [].forEach.call(expr.querySelectorAll('.mult'), function(m){ m.classList.remove('sel'); });
+  var line=L.hits[hitCount];
+  hitCount++;
+  if(line) say(line);
+  var all=hitCount>=L.groups.reduce(function(a,gr){return a+gr.terms.length},0);
+  if(all) setTimeout(openAll, 420);
+}
+function openAll(){
+  var L=LEVELS[lv];
+  [].forEach.call(expr.querySelectorAll('.grp'), function(r){ r.classList.add('open'); });
+  var parts=[];
+  L.groups.forEach(function(gr){ gr.terms.forEach(function(t){ parts.push(t.prod); }); });
+  resultEl.className='mx'; resultEl.textContent=parts.join(' ');
+  setMsg('括号打开啦！再看看下一步。', '');
+  setTimeout(function(){
+    K.progress(TOTAL, gstep(lv,true), L.phase, L.q);
+    askQuestion();
+  }, 420);
+}
+function askQuestion(){
+  var L=LEVELS[lv];
+  if(lv===2){
+    // 先展示展开式，再问合并
+    ask('合并同类项以后是哪一个？', L.options, L.correct, L.ok, L.wrong, 'br.l3.c');
+  } else {
+    ask('去括号以后，是哪一个？', L.options, L.correct, L.ok, L.wrong, L.ask);
+  }
+}
+function ask(qHtml, options, correct, okLine, wrongLine, askLine){
+  $('q').innerHTML=qHtml;
+  if(askLine) say(askLine);
+  actions.innerHTML='';
+  var row=document.createElement('div'); row.className='optrow';
+  options.forEach(function(o,idx){
+    var b=document.createElement('button'); b.className='op'; b.textContent=o;
+    b.onclick=function(){
+      if(answered) return;
+      if(idx===correct){ b.classList.add('right'); win(okLine); }
+      else { K.shake(b); say(wrongLine); setMsg('再想一想，括号外面的数要乘括号里的<b>每一项</b>。', 'warn'); }
+    };
+    row.appendChild(b);
+  });
+  actions.appendChild(row);
+}
+function win(okLine){
+  var L=LEVELS[lv];
+  answered=true; solved=true;
+  if(lv===LEVELS.length-1) V.seq([okLine,'br.fin']); else say(okLine);
+  setMsg('答对啦：'+L.result+' ✓', 'ok');
+  resultEl.innerHTML='<em>'+L.result+'</em>';
+  var r=resultEl.getBoundingClientRect();
+  K.burst(stage, r.left+r.width/2, r.top+10, 16);
+  actions.innerHTML='';
+  var btn=document.createElement('button'); btn.className='op gold';
+  if(lv+1<LEVELS.length){
+    btn.textContent='下一关 →';
+    btn.onclick=function(){ enter(lv+1); };
+    actions.appendChild(btn);
+  }else{
+    btn.textContent='去去分母实验室 →';
+    btn.onclick=function(){ location.href='denom.html'; };
+    actions.appendChild(btn); saveDone();
+  }
+  save();
+}
+
+function enter(l){
+  lv=l;
+  build();
+  if(lv===2) setMsg('两个括号、两个括号外的数 —— 各自拖到自己的括号里。', '');
+  say(levelStart(lv));
+  save();
+}
+function levelStart(l){
+  return ['br.l1.q','br.l2.q','br.l3.q'][l];
+}
+
+var saved=K.load('bracket'), sLv=0;
+if(saved && !saved.done && saved.lv!=null && saved.lv<LEVELS.length) sLv=saved.lv;
+enter(sLv);
+})();
+</script>
+</body>
+</html>

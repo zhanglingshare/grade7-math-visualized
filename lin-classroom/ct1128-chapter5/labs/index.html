@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06162b">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<title>方程实验室 · 第五章 · 林老师数学教室</title>
+<link rel="stylesheet" href="lab.css?v=1">
+<style>
+body{height:auto;min-height:100%}
+#home{position:relative;max-width:720px;margin:0 auto;padding:0 16px 40px;min-height:100vh;min-height:100dvh;isolation:isolate}
+#sky,.dusk{position:fixed}
+header a#exit{color:#cfe6f5}
+#hero{padding:6px 2px 14px}
+#hero small{color:var(--honey);font-size:12.5px;letter-spacing:.1em}
+#hero h1{font-size:clamp(26px,7vw,38px);margin:6px 0 4px}
+#hero p{margin:0;color:#a9c8da;font-size:14px;line-height:1.5}
+.cards{display:grid;gap:12px;margin-top:14px}
+.lab-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid #2f5a7e;background:linear-gradient(140deg,#10304cf0,#0b2238f2);box-shadow:0 6px 18px #020d1833;text-decoration:none;color:inherit;transition:transform .18s,border-color .2s,box-shadow .2s}
+.lab-card:active{transform:scale(.98)}
+.lab-card:hover{border-color:#5aa9d8;box-shadow:0 8px 22px #04304d66}
+.lab-card .pic{width:76px;height:76px;flex:none;border-radius:14px;background:radial-gradient(circle at 50% 30%,#1b4f72,#0a2036);border:1px solid #2f6389;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lab-card .pic svg{width:68px;height:68px}
+.lab-card .txt{flex:1;min-width:0}
+.lab-card .txt small{display:block;color:var(--honey);font-size:11.5px;letter-spacing:.06em}
+.lab-card .txt b{display:block;font-size:19px;margin:2px 0 3px}
+.lab-card .txt span{display:block;color:#a9c8da;font-size:13px;line-height:1.4}
+.lab-card .go{flex:none;color:#8fd0e8;font-size:22px}
+.lab-card .done{flex:none;align-self:flex-start;background:#1d7a5c;border:1px solid #7dffb0;color:#e2fff2;border-radius:999px;font-size:11px;padding:2px 7px;font-weight:700}
+.foot{margin-top:18px;display:grid;gap:10px}
+.foot a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:1px solid #3d6b8e;background:#0c2941cc;color:#d7ecf8;text-decoration:none;font-weight:640;font-size:15px}
+.foot a.gold{border-color:#ffdda1;color:#1e2537;background:linear-gradient(155deg,#ffdd97,#ffb652)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="dusk"></div>
+<div id="home">
+  <header><a id="exit" href="../">‹ 第五章</a><span class="book">第五章 · 一元一次方程</span></header>
+  <div id="hero">
+    <small>CHAPTER 5 · 方程实验室</small>
+    <h1>四个动手实验，把方程拆开看</h1>
+    <p>天平会歪、x 会过河、括号要一个个乘进去、分母能被约掉。点开就能玩，林老师全程讲解。</p>
+  </div>
+  <div class="cards" id="cards">
+    <a class="lab-card" href="balance.html" data-k="balance">
+      <span class="pic"><svg viewBox="0 0 68 68" fill="none">
+        <path d="M34 12v40M12 52h44" stroke="#7fc3dd" stroke-width="4" stroke-linecap="round"/>
+        <path d="M10 22h48" stroke="#c9ecff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="34" cy="22" r="5" fill="#e0a63c"/>
+        <path d="M6 30h18M44 30h18" stroke="#7fc3dd" stroke-width="2" stroke-dasharray="3 3"/>
+        <rect x="10" y="30" width="12" height="12" rx="3" fill="#2a78c0" stroke="#6fd6ff"/>
+        <circle cx="50" cy="36" r="6" fill="#e0a63c" stroke="#ffe2a0"/>
+      </svg></span>
+      <span class="txt"><small>5.1.2 等式性质</small><b>天平实验室</b><span>2x + 3 = 11，只拿一边的 3，天平会歪吗？</span></span>
+      <span class="go">›</span>
+    </a>
+    <a class="lab-card" href="move.html" data-k="move">
+      <span class="pic"><svg viewBox="0 0 68 68" fill="none">
+        <path d="M34 8v52" stroke="#59c7ff" stroke-width="2.5" stroke-dasharray="5 5" opacity=".8"/>
+        <circle cx="34" cy="34" r="9" fill="#e0a63c"/>
+        <path d="M27 34h14M21 34a13 13 0 0 1 26 0" stroke="none"/>
+        <rect x="3" y="20" width="22" height="13" rx="4" fill="#2a78c0" stroke="#6fd6ff"/>
+        <rect x="43" y="20" width="22" height="13" rx="4" fill="#2a78c0" stroke="#6fd6ff"/>
+        <rect x="3" y="42" width="22" height="13" rx="4" fill="#d99a33" stroke="#ffe2a0"/>
+        <rect x="43" y="42" width="22" height="13" rx="4" fill="#d99a33" stroke="#ffe2a0"/>
+        <path d="M40 26c4 0 8 2 8 6" stroke="#ffcb77" stroke-width="2" stroke-linecap="round"/>
+      </svg></span>
+      <span class="txt"><small>5.2 移项</small><b>移项实验室</b><span>把 2x 拖过等号，看它怎么变成 −2x</span></span>
+      <span class="go">›</span>
+    </a>
+    <a class="lab-card" href="bracket.html" data-k="bracket">
+      <span class="pic"><svg viewBox="0 0 68 68" fill="none">
+        <rect x="4" y="22" width="20" height="24" rx="6" fill="#e0a63c"/>
+        <text x="14" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#3a2506" font-family="Georgia,serif">3</text>
+        <text x="28" y="39" font-size="20" fill="#8fd0e8" font-family="Georgia,serif">(</text>
+        <rect x="34" y="24" width="16" height="20" rx="5" fill="#2a78c0" stroke="#6fd6ff"/>
+        <text x="42" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#e9fbff" font-family="Georgia,serif">x</text>
+        <text x="57" y="39" font-size="20" fill="#8fd0e8" font-family="Georgia,serif">)</text>
+      </svg></span>
+      <span class="txt"><small>5.2 去括号</small><b>去括号实验室</b><span>把外面的 3 拖进去，括号里每一项都要乘</span></span>
+      <span class="go">›</span>
+    </a>
+    <a class="lab-card" href="denom.html" data-k="denom">
+      <span class="pic"><svg viewBox="0 0 68 68" fill="none">
+        <text x="16" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#e9fbff" font-family="Georgia,serif">x</text>
+        <path d="M6 34h20" stroke="#9fe8ff" stroke-width="3"/>
+        <text x="16" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#bfe7ff" font-family="Georgia,serif">2</text>
+        <text x="34" y="40" text-anchor="middle" font-size="15" fill="#cfe9f8" font-family="Georgia,serif">+</text>
+        <text x="52" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#e9fbff" font-family="Georgia,serif">x</text>
+        <path d="M42 34h20" stroke="#9fe8ff" stroke-width="3"/>
+        <text x="52" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#bfe7ff" font-family="Georgia,serif">3</text>
+        <circle cx="62" cy="14" r="6" fill="#ffcb77"/>
+        <text x="62" y="18" text-anchor="middle" font-size="10" font-weight="800" fill="#3a2506" font-family="Georgia,serif">6</text>
+      </svg></span>
+      <span class="txt"><small>5.2 去分母</small><b>去分母实验室</b><span>两边同乘 6，分母全部消失，一个都不能漏</span></span>
+      <span class="go">›</span>
+    </a>
+  </div>
+  <div class="foot">
+    <a class="gold" href="../challenge.html">第五章挑战 · 18 关（压轴题 + 动点动角）</a>
+    <a href="../">回到第五章课堂（19 关）</a>
+  </div>
+</div>
+<script src="lab-kit.js?v=1"></script>
+<script>
+(function(){
+ if(window.LabKit) LabKit.sky();
+ var map=['balance','move','bracket','denom'];
+ map.forEach(function(k){
+  var d=null; try{ d=JSON.parse(localStorage.getItem('ch5lab.'+k)||'null'); }catch(e){}
+  if(d&&d.done){
+   var c=document.querySelector('.lab-card[data-k="'+k+'"]');
+   if(c){ var b=document.createElement('span'); b.className='done'; b.textContent='✓ 通关'; c.insertBefore(b, c.querySelector('.go')); }
+  }
+ });
+})();
+</script>
+</body>
+</html>

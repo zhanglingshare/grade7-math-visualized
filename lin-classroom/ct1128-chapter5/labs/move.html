@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06162b">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<title>移项实验室 · 方程实验室 · 林老师数学教室</title>
+<link rel="stylesheet" href="lab.css?v=1">
+<style>
+#stage{display:flex;flex-direction:column;justify-content:center;gap:10px}
+#eqwrap{display:flex;align-items:stretch;justify-content:center;gap:6px;flex:1;min-height:0;max-height:min(50vh,330px);margin-top:6px}
+.bank{flex:1;min-width:0;border-radius:18px;border:1.5px dashed #2f5877;background:linear-gradient(180deg,#0d2b4433,#0b22370f);display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:8px;padding:26px 6px 10px;position:relative}
+.bank::before{content:attr(data-label);position:absolute;top:7px;left:0;right:0;text-align:center;font-size:12px;color:#7da3bb;letter-spacing:.06em}
+.bank.hot{border-color:var(--honey);background:#ffcb7712}
+.river{width:52px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+.river::before{content:'';position:absolute;top:6%;bottom:6%;left:50%;width:2px;background:repeating-linear-gradient(#59c7ff88 0 6px,transparent 6px 12px)}
+.river span{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffe9ad,#e0a63c 72%,#a86c1c);color:#3a2506;font-weight:800;font-size:21px;box-shadow:0 0 18px #ffcb7766}
+.term{font-size:clamp(22px,6vw,28px);font-weight:800;font-family:Georgia,"Times New Roman",serif;padding:7px 13px;border-radius:14px;border:1px solid;min-width:56px;text-align:center;box-shadow:0 5px 12px #0007;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .18s}
+.term.x{background:linear-gradient(160deg,#2a78c0,#123c6d);border-color:#6fd6ff;color:#e4f8ff}
+.term.n{background:linear-gradient(160deg,#d99a33,#a8691a);border-color:#ffe2a0;color:#3d2506}
+.term.flip{animation:flip .55s ease}
+.term.merge{animation:pop .45s ease}
+@keyframes flip{0%{transform:scale(1.28) rotate(-4deg);filter:brightness(1.9)}100%{transform:none;filter:none}}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.16)}100%{transform:none}}
+#eqline{text-align:center;font-size:clamp(24px,6.6vw,34px);text-shadow:0 3px 14px #0009;white-space:nowrap}
+#eqline b{color:var(--honey);font-weight:700}
+#eqline i{font-style:normal;color:#8dfff4}
+#msg{text-align:center;font-size:13.5px;color:#a9c8da;min-height:20px}
+#msg.ok{color:var(--good);font-size:17px;font-weight:700}
+#msg.warn{color:#ffb3a4}
+.opslot{display:flex;gap:10px;flex:1 1 100%}
+.op{font-size:17px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="ic-replay" d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</defs></svg>
+<main id="lesson">
+  <canvas id="sky"></canvas><div class="dusk"></div>
+  <header><a id="exit" href="./">‹ 实验室</a><span class="book">5.2 移项</span><span class="tagx">移项实验室</span></header>
+  <div id="intro">
+    <div id="progress"><span id="step"></span><span id="dots"></span><span id="phase"></span></div>
+    <h1 id="q"></h1>
+  </div>
+  <div id="stage">
+    <div id="eqwrap">
+      <div class="bank" id="bankL" data-label="x 的家"></div>
+      <div class="river"><span>＝</span></div>
+      <div class="bank" id="bankR" data-label="数字的家"></div>
+    </div>
+    <div id="eqline" class="mx"></div>
+    <div id="msg"></div>
+  </div>
+  <div id="dock">
+    <div id="teacher">
+      <div id="portrait"><img src="../../../docs/visuals/lin-teacher.jpg" alt=""></div>
+      <div id="talk"><strong>林老师</strong><p id="speech"></p></div>
+      <button id="replay" aria-label="听林老师讲解"><svg viewBox="0 0 24 24"><use href="#ic-replay"/></svg>听讲</button>
+    </div>
+    <div id="actions"></div>
+  </div>
+</main>
+<script src="lab-kit.js?v=1"></script>
+<script src="lab-voice.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var K=window.LabKit, $=K.$;
+K.sky();
+var V=K.voice({speech:$('speech'),teacher:$('teacher'),replay:$('replay')});
+var say=V.say;
+
+var LEVELS=[
+ {phase:'第 1 关', xv:5, div:3,
+  terms:[{id:'a',side:'L',k:'x',v:5},{id:'b',side:'L',k:'n',v:-7},{id:'c',side:'R',k:'x',v:2},{id:'d',side:'R',k:'n',v:8}],
+  lines:{start:'mov.l1.q', moves:['mov.l1.a','mov.l1.b'], ask:'mov.l1.c', fin:'mov.l1.fin'}},
+ {phase:'第 2 关', xv:4, div:2,
+  terms:[{id:'a',side:'L',k:'x',v:4},{id:'b',side:'L',k:'n',v:-3},{id:'c',side:'R',k:'x',v:2},{id:'d',side:'R',k:'n',v:5}],
+  lines:{start:'mov.l2.q', moves:['mov.l2.a','mov.l2.b'], ask:'mov.l2.c', fin:'mov.l2.fin'}},
+ {phase:'第 3 关', xv:3, div:3,
+  terms:[{id:'a',side:'L',k:'x',v:7},{id:'b',side:'L',k:'n',v:-1},{id:'c',side:'R',k:'x',v:4},{id:'d',side:'R',k:'n',v:8}],
+  lines:{start:'mov.l3.q', moves:['mov.l3.a','mov.l3.b'], ask:'mov.l3.c', fin:'mov.l3.fin'}}
+];
+var TOTAL=9;
+function gstep(l,s){ return l*3+s; }
+
+var lv=0, st=0, T=[], phase='move', solvedAll=false;
+var bankL=$('bankL'), bankR=$('bankR'), eqwrap=$('eqwrap'), eqline=$('eqline'), msgEl=$('msg'), actions=$('actions'), stage=$('stage');
+var river=document.querySelector('.river');
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function fmt(t){
+  if(t.k==='x'){ var v=t.v; return v===1?'x':v===-1?'−x':(v<0?'−':'')+Math.abs(v)+'x'; }
+  var c=t.v; return (c<0?'− ':'+ ')+Math.abs(c);
+}
+function sideText(side){
+  var arr=T.filter(function(t){return t.side===side});
+  if(!arr.length) return '0';
+  var s='';
+  arr.forEach(function(t,i){
+    if(t.k==='x'){ s+=fmt(t); }
+    else{ var c=t.v; s+= (i===0 ? (c<0?'−':'')+Math.abs(c) : (c<0?' − ':' + ')+Math.abs(c)); }
+  });
+  return s||'0';
+}
+function render(flipId, mergeId){
+  [bankL,bankR].forEach(function(bank){
+    var side=bank===bankL?'L':'R';
+    bank.innerHTML='';
+    var order={x:0,n:1};
+    T.filter(function(t){return t.side===side}).sort(function(a,b){return order[a.k]-order[b.k]||0}).forEach(function(t){
+      var el=document.createElement('span');
+      el.className='term '+t.k+(t.id===flipId?' flip':'')+(t.id===mergeId?' merge':'');
+      el.textContent=fmt(t); el.dataset.id=t.id;
+      if(phase==='move') K.drag(el,{
+        end:function(x,y,moved){ if(moved) drop(t,x,y); },
+        tap:function(){ tryMove(t, t.side==='L'?'R':'L'); }
+      });
+      bank.appendChild(el);
+    });
+  });
+  eqline.innerHTML='<i>'+sideText('L')+'</i> &nbsp;=&nbsp; <b>'+sideText('R')+'</b>';
+}
+function setMsg(t, cls){ msgEl.innerHTML=t||''; msgEl.className=cls||''; }
+function save(){ K.save('move',{lv:lv,st:st,terms:T,done:phase==='done'}); }
+function saveDone(){ K.save('move',{done:true}); }
+
+/* ---------- 搬一项 ---------- */
+function drop(t, x, y){
+  var r=eqwrap.getBoundingClientRect();
+  if(y < r.top-40 || y > r.bottom+40) return;
+  var rr=river.getBoundingClientRect();
+  var to = x < (rr.left+rr.right)/2 ? 'L' : 'R';
+  if(to===t.side) return;
+  tryMove(t, to);
+}
+function tryMove(t, to){
+  if(phase!=='move') return;
+  var bad = (t.k==='x' && to==='R') || (t.k==='n' && to==='L');
+  if(bad){
+    say('mov.bad'); setMsg('x 项住左边，数字住右边 —— 这一项搬错方向了。', 'warn');
+    K.shake(t.side==='L'?bankL:bankR);
+    return false;
+  }
+  t.v=-t.v; t.side=to;
+  var same=T.filter(function(o){ return o!==t && o.side===to && o.k===t.k; })[0];
+  var flipId=t.id, mergeId=null;
+  if(same){ same.v+=t.v; T=T.filter(function(o){return o!==t}); flipId=null; mergeId=same.id; }
+  var L=LEVELS[lv];
+  st++;
+  phase='move';
+  render(flipId, mergeId);
+  save();
+  if(st>=2){ // 整理完毕
+    phase='ask';
+    setMsg('等号两边都理干净了：x 全在左边，数字全在右边。', '');
+    K.burst(stage, river.getBoundingClientRect().left+20, river.getBoundingClientRect().top+20, 8);
+    setTimeout(function(){
+      K.progress(TOTAL, gstep(lv,2), L.phase, '两边<em>同时除以几</em>，才能只剩 x？');
+      renderAsk();
+      V.seq([L.lines.moves[1], L.lines.ask]);
+    }, 320);
+  }else{
+    V.say(L.lines.moves[0]);
+    K.progress(TOTAL, gstep(lv,1), L.phase, nextQ(lv,1));
+  }
+  return true;
+}
+function nextQ(l, s){
+  if(l===0) return s===0 ? '把右边的 <em>2x</em> 拖过等号，搬到左边' : '再把左边的 <em>−7</em> 拖过等号，搬到右边';
+  if(l===1) return s===0 ? '把右边的 <em>2x</em> 拖过等号，搬到左边' : '再把左边的 <em>−3</em> 拖过等号，搬到右边';
+  return s===0 ? '把右边的 <em>4x</em> 拖过等号，搬到左边' : '再把左边的 <em>−1</em> 拖过等号，搬到右边';
+}
+
+/* ---------- 选除数 ---------- */
+function renderAsk(){
+  actions.innerHTML='';
+  var L=LEVELS[lv];
+  var row=document.createElement('div'); row.className='opslot';
+  var opts=[{t:'两边 ÷'+L.div, ok:true},{t:'两边 ÷'+(L.div-1), ok:false, line:'mov.wdiv'},{t:'两边 −'+L.div, ok:false, line:'mov.wsub'}];
+  opts.forEach(function(o){
+    var b=document.createElement('button'); b.className='op'; b.textContent=o.t;
+    b.onclick=function(){
+      if(phase!=='ask') return;
+      if(!o.ok){ say(o.line); K.shake(b); setMsg('再想想：要让 x 单独留下，两边同时除以 x 前面的那个数。', 'warn'); return; }
+      win();
+    };
+    row.appendChild(b);
+  });
+  actions.appendChild(row);
+}
+function win(){
+  var L=LEVELS[lv];
+  phase='done'; solvedAll = lv===LEVELS.length-1;
+  if(solvedAll) V.seq([L.lines.fin,'mov.fin']); else say(L.lines.fin);
+  var xv=L.xv;
+  setMsg('x = '+xv+' ✓', 'ok');
+  K.burst(stage, stage.getBoundingClientRect().left+stage.getBoundingClientRect().width/2, stage.getBoundingClientRect().top+60, 16);
+  K.progress(TOTAL, gstep(lv,2), L.phase, 'x = '+xv+' ！');
+  actions.innerHTML='';
+  var btn=document.createElement('button'); btn.className='op gold';
+  if(!solvedAll){
+    btn.textContent='下一关 →';
+    btn.onclick=function(){ enter(lv+1,true); };
+    actions.appendChild(btn);
+  }else{
+    btn.textContent='去去括号实验室 →';
+    btn.onclick=function(){ location.href='bracket.html'; };
+    actions.appendChild(btn);
+    setMsg('x = 5、x = 4、x = 3 —— 三关全部拿下！移项要变号。', 'ok');
+    saveDone();
+  }
+  save();
+}
+
+/* ---------- 进入关卡 ---------- */
+function enter(l, doSay){
+  lv=l; st=0; phase='move'; solvedAll=false;
+  T=clone(LEVELS[lv].terms);
+  actions.innerHTML='';
+  K.progress(TOTAL, gstep(l,0), LEVELS[lv].phase, nextQ(l,0));
+  render();
+  setMsg('把等号一边的项<b>拖到另一边</b>，或者点一下它。过河会变号哦。', '');
+  if(doSay) say(LEVELS[lv].lines.start);
+  save();
+}
+
+/* ---------- 启动 ---------- */
+var saved=K.load('move'), sLv=0;
+if(saved && !saved.done && saved.lv!=null && saved.lv<LEVELS.length) sLv=saved.lv;
+enter(sLv, true);
+})();
+</script>
+</body>
+</html>
