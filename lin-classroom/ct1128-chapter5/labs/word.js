@@ -98,6 +98,26 @@ const models=[
 /* ---------- 状态 ---------- */
 const qs=new URLSearchParams(location.search);
 let i=0,value=0,extra=false,large=false,playing=false,raf=0,elapsed=0,drag=null;
+/* ---------- 晓晓配音（预录 mp3，读题 / 命中 / 看方程） ---------- */
+const PFX=['fac','stg','prf','lea','air'];
+const VOICE=window.WORD_LINES||{};
+const audio=new Audio(); audio.preload='none';
+let solved=false,pendingFin=false,allFinPlayed=false;
+const doneMap=(()=>{try{return JSON.parse(localStorage.getItem('ch5word.done')||'{}')||{}}catch(e){return {}}})();
+function saveDone(){try{localStorage.setItem('ch5word.done',JSON.stringify(doneMap))}catch(e){}}
+function voiceStop(){try{audio.pause();audio.currentTime=0}catch(e){}const b=$('say');if(b)b.classList.remove('on')}
+function voicePlay(id){
+ const L=VOICE[id]; if(!L||!L.f) return;
+ const b=$('say');
+ try{audio.pause();audio.src='audio/'+L.f;audio.dataset.id=id;
+  const pr=audio.play();
+  if(pr&&pr.catch)pr.catch(()=>{b.classList.add('nudge')});
+  b.classList.remove('nudge');b.classList.add('on');
+ }catch(e){}
+}
+audio.addEventListener('ended',()=>{const b=$('say');if(b){b.classList.remove('on');b.classList.remove('nudge')}
+ if(pendingFin){pendingFin=false;voicePlay('wd.fin')}});
+audio.addEventListener('error',()=>{const b=$('say');if(b)b.classList.remove('on')});
 const KEY='ch5word.last';
 try{const s=Number(localStorage.getItem(KEY));if(Number.isInteger(s)&&s>=0&&s<models.length)i=s}catch(e){}
 const qm=qs.get('m');if(qm!==null&&Number.isInteger(+qm)&&+qm>=0&&+qm<models.length)i=+qm;
@@ -130,20 +150,31 @@ function stage(){
  $('value').textContent=t.value(value,extra);
  $('sliderTitle').textContent=r.label;
  [...$('choices').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(t.stops[j][0]===value)));
+ if(c.eq&&(!extra||i===3)&&!solved){solved=true;onSolved()}
 }
 function set(v,manual){
  const r=range(),num=Math.max(r.min,Math.min(r.max,r.min+Math.round((v-r.min)/r.step)*r.step));
  if(!Number.isFinite(num))return;
- if(value!==num||manual){value=num;stage()}
+ if(value!==num||manual){value=num;if(!cur().calc(value,extra).eq)solved=false;stage()}
+}
+function onSolved(){
+ doneMap[i]=1;saveDone();
+ const px=PFX[i];
+ const line=(i===3&&extra)?'wd.lea.ok2':'wd.'+px+'.ok';
+ if(Object.keys(doneMap).length>=5&&!allFinPlayed&&i!==3){allFinPlayed=true;pendingFin=true}
+ else if(Object.keys(doneMap).length>=5&&!allFinPlayed&&i===3&&!extra){allFinPlayed=true;pendingFin=true}
+ voicePlay(line);
 }
 function applyModel(k){
- stop();i=(k+models.length)%models.length;extra=false;
+ stop();voiceStop();i=(k+models.length)%models.length;extra=false;solved=false;pendingFin=false;
  const r=range();value=r.start;
  const t=cur();
  $('kind').textContent=t.kind+' · 第五章 5.3';$('title').textContent=t.title;
- $('source').textContent=t.source;$('question').textContent=t.question;$('place')&&($('place').textContent=t.place);
+ $('source').textContent=t.source;$('question').textContent=t.question;
  buildChoices();$('play').innerHTML='<svg><use href="#resume"/></svg>演示';
  stage();try{localStorage.setItem(KEY,String(i))}catch(e){}
+ $('say').classList.remove('nudge');
+ setTimeout(function(){const L=VOICE['wd.'+PFX[i]+'.q'];if(L&&L.f&&!solved)voicePlay('wd.'+PFX[i]+'.q')},320);
 }
 function playLabel(){$('play').innerHTML='<svg><use href="'+(playing?'#pause':'#resume')+'"/></svg>'+(playing?'暂停':elapsed?'继续':'演示')}
 function stop(reset=true){
@@ -176,7 +207,20 @@ function run(){
 slider.addEventListener('input',()=>{stop();set(+slider.value,true)});
 $('restore').onclick=()=>{stop();set(range().start,true)};
 $('play').onclick=run;
-$('switch').onclick=()=>{stop();extra=!extra;if(cur().alt)value=range().start;stage()};
+$('switch').onclick=()=>{stop();voiceStop();extra=!extra;solved=false;if(cur().alt)value=range().start;stage();
+ const px=PFX[i];
+ setTimeout(function(){voicePlay(i===3?(extra?'wd.lea.q2':'wd.lea.q'):(extra?'wd.'+px+'.fin':'wd.'+px+'.q'))},60);
+};
+$('say').onclick=()=>{
+ const b=$('say');b.classList.remove('nudge');
+ const px=PFX[i],c=cur().calc(value,extra);
+ let id;
+ if(i===3&&extra) id=c.eq?'wd.lea.ok2':'wd.lea.q2';
+ else if(extra&&i!==3) id='wd.'+px+'.fin';
+ else if(c.eq) id='wd.'+px+'.ok';
+ else id='wd.'+px+'.q';
+ voicePlay(id);
+};
 $('prev').onclick=()=>applyModel(i-1);
 $('next').onclick=()=>applyModel(i+1);
 $('choose').onclick=()=>{buildMenu();$('menu').showModal()};

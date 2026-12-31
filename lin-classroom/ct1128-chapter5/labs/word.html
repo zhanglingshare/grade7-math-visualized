@@ -20,6 +20,7 @@
  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17h6c0-4 4-4 4-9a7 7 0 0 0-14 0c0 5 4 5 4 9ZM10 21h4"/></symbol>
  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
  <symbol id="wide" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
 </svg>
 <div class="shell">
 <header><a id="back" href="../"><svg><use href="#left"/></svg><span>第五章</span></a>
@@ -31,6 +32,7 @@
    <div class="sceneTitle"><p id="kind"></p><h2 id="title"></h2></div>
    <div id="draw" role="img"></div>
    <button id="zoom" title="放大画面" aria-label="放大画面"><svg><use href="#wide"/></svg></button>
+   <button id="say" title="林老师读题" aria-label="林老师读题"><svg><use href="#spk"/></svg></button>
   </div>
   <div id="tools">
    <div class="bar">
@@ -68,7 +70,8 @@
  <div id="lessons"></div>
  <p>选自第五章 5.3 实际问题。拖动画面或滑杆，看同一个量变了，等式两边怎样跟着变。</p>
 </dialog>
+<script src="word-voice.js?v=1"></script>
 <script src="word-art.js?v=1"></script>
-<script src="word.js?v=1"></script>
+<script src="word.js?v=2"></script>
 </body>
 </html>

@@ -8,3 +8,11 @@ body[data-lesson="word"] #choices button{white-space:nowrap}
 #switch[aria-pressed=true]{color:#fff9de;background:#823d11}
 /* 放大画面时的尺寸（沿用 life.css 的 .large 规则，只补 word 页） */
 #experiment.large #zoom{position:fixed;top:12px;right:14px;z-index:6}
+
+/* 林老师读题按钮（与放大按钮同款玻璃底） */
+#say{position:absolute;left:3%;bottom:4.4%;width:44px;height:44px;padding:0;border-radius:50%;background:#1a221e8c;color:#fff;border:1px solid #fff9e88f;backdrop-filter:blur(8px);z-index:2}
+#say svg{width:22px;height:22px}
+#say.on{background:#0f5a4c;border-color:#8fe6d2}
+#say.nudge{background:#8a3d10;border-color:#ffd273;animation:nud 1.25s ease-in-out infinite}
+@keyframes nud{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+@media(max-width:610px){#say{width:38px;height:38px}#say svg{width:19px;height:19px}}
