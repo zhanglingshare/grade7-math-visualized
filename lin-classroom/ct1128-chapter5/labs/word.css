@@ -1,0 +1,10 @@
+/* 第五章 5.3 应用题实验室：只补「生活里的数学」样式表的少量差异，其余全部复用 life.css */
+body[data-lesson="word"] #view{background:#e7efe4}
+body[data-lesson="word"] #draw{cursor:ew-resize;touch-action:pan-y}
+body[data-lesson="word"] .working b{font-size:clamp(16px,1.42vw,23px)}
+body[data-lesson="word"] #choices button{white-space:nowrap}
+#lessons .to-life{display:block;padding:12px 15px;border-radius:14px;background:#eef6f2;border:1px solid #a9cfc2;color:#0f5a4c;font-size:15px;font-weight:700;text-decoration:none;text-align:center}
+#lessons .to-life:hover{filter:brightness(.96)}
+#switch[aria-pressed=true]{color:#fff9de;background:#823d11}
+/* 放大画面时的尺寸（沿用 life.css 的 .large 规则，只补 word 页） */
+#experiment.large #zoom{position:fixed;top:12px;right:14px;z-index:6}
