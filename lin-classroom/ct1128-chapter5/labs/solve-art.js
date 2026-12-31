@@ -31,7 +31,7 @@ const autow=(t,sz)=>Math.max(120,Math.round(String(t).length*sz*1.02)+44);
 const shade=(x,y,w,h=18)=>oval(x,y,w,h,gr('shade'));
 const eqBand=(eqText,live,ok,y=550)=>rect(170,y,620,86,gr('card'),20,'#d8c9a6',2)+opacity(rect(164,y+4,632,94,'#351702',22),.10)+text(480,y+30,eqText,ink,33,760)+rect(280,y+48,400,30,ok?'#bff2df':'#f6ecd2',15,ok?'#57b99b':'#dcc9a3',2)+text(480,y+63,live,ok?'#0c5546':'#7a5a1f',21,760);
 const fmtNum=v=>{const r=Math.round(v*100)/100;return String(r).replace('-','−')};
-const EQT=['2x＋3＝11','3x−4＝8','4x＝2x＋6','3x＋20＝4x−25','4x−3＝2x＋5','7x−1＝4x＋8','3(x＋2)＝15','2(x＋x＋3)＝18','2x＋(x−3)＝21','x/2＋x/3＋5＝x','x/4−x/12＝1','4/12＋4/x＝1','3x−1＝8','5x−2x＋4＝16','0.8x＋0.5(x−1)＝4.7','18＋0.2(x−50)＝0.3x'];
+const EQT=['2x＋3＝11','3x−4＝8','4x＝2x＋6','3x＋20＝4x−25','4x−3＝2x＋5','7x−1＝4x＋8','3(x＋2)＝15','2(x＋x＋3)＝18','2x＋(x−3)＝21','x/2＋x/3＋5＝x','x/4−x/12＝1','4/12＋4/x＝1','3x−1＝8','5x−2x＋4＝16','0.8x＋0.5(x−1)＝4.7','18＋0.2(x−50)＝0.3x','哪一张是一元一次方程？','3(x−2)−2(x＋1)＝2','(2x−1)/3 − (x＋1)/2 ＝ 1'];
 
 function room(){return rect(0,0,960,640,gr('room'))+rect(0,432,960,208,gr('floor'))+line(0,432,960,432,'#d2b884',3)}
 
@@ -325,7 +325,59 @@ function telecom(t,c){
  return s;
 }
 
-const SCENES=[shop,apples,scale,library,hill,stationery,basket,garden,canteen,field,commute,roadwork,verify,gifts,fruitStand,telecom];
+
+/* ---------- 17 · 数学游园会（一元一次方程概念辨析，点选） ---------- */
+function concept(t,c){
+ let s=room();
+ const p=(typeof c.p==='number')?c.p:-1;
+ s+=text(480,232,'游园会转盘：哪一张才是“一元一次方程”？',ink,22,760);
+ t.options.forEach((o,k)=>{
+  const cx=130+k*233, ok=(p===k&&p===t.answer), bad=(p===k&&p!==t.answer);
+  s+=card(cx,320,202,o.t,bad?'bad':(ok?'green':'light'),27,88);
+  if(p===k)s+=text(cx,392,ok?'✓ 就是它':'✗ '+o.tag,ok?'#0c5546':'#9a3418',21,780);
+ });
+ const msg=p<0?'三条一起看：一个未知数 · 次数是 1 · 整式方程':(p===t.answer?'三条全满足：2x＋3＝7 就是一元一次方程':'再挑一张：数一数未知数的个数、次数和分母');
+ s+=card(480,478,autow(msg,21),msg,p===t.answer?'green':'light',21,38);
+ return s;
+}
+/* ---------- 18 · 学校合唱节（括号前是减号） ---------- */
+function chorus(t,c){
+ let s=room();
+ const a=c.x-2,b=c.x+1,A=3*a,B=2*b,ok=c.eq;
+ s+=shade(480,438,430,14);
+ s+=rect(48,236,424,190,gr('card'),16,'#d8c9a6',2.4);
+ s+=text(260,262,'六年级 · 3 个班',ink,22,780);
+ [148,260,372].forEach(x=>{s+=card(x,332,100,'('+fmtNum(a)+') 人','yellow',21,48)});
+ s+=text(260,398,'3×'+fmtNum(a)+'＝'+A+' 人','#0d5a4a',24,820);
+ s+=rect(492,236,424,190,gr('card'),16,'#d8c9a6',2.4);
+ s+=text(704,262,'五年级 · 2 个班',ink,22,780);
+ [630,778].forEach(x=>{s+=card(x,332,136,'('+b+') 人','ice',22,50)});
+ s+=text(704,398,'2×'+b+'＝'+B+' 人','#184869',24,820);
+ const msg=ok?('六年级 '+A+' 人，五年级 '+B+' 人，'+A+'−'+B+'＝2 人 ✓'):('六年级 '+A+' 人，五年级 '+B+' 人，相差 '+fmtNum(c.l)+' 人，'+(c.l>2?'比 2 人多':'不到 2 人'));
+ s+=card(480,478,autow(msg,21),msg,ok?'green':'light',21,38);
+ return s;
+}
+/* ---------- 19 · 零件车间（分子是多项式的去分母） ---------- */
+function workshop(t,c){
+ let s=room();
+ const A=(2*c.x-1)/3,B=(c.x+1)/2,ok=c.eq;
+ s+=shade(480,434,430,14);
+ s+=rect(300,216,360,76,gr('card'),14,'#d8c9a6',2.4)+text(480,240,'订单总数',ink,20,720)+text(480,272,'x ＝ '+c.x+' 个','#0d5a4a',32,820);
+ const machine=(x,title,formula,who,val,bg,bd,vc)=>{
+  let o=rect(x-135,318,270,104,bg,16,bd,2.4);
+  o+=text(x,344,title+' '+formula,ink,22,780);
+  o+=text(x,388,who+' '+val+' 个',vc,26,820);
+  return o;
+ };
+ s+=machine(245,'张师傅','(2x−1)/3','做了',fmtNum(A),'#dcece4','#7aa596','#0d5a4a');
+ s+=machine(715,'李师傅','(x＋1)/2','做了',fmtNum(B),'#fdeccd','#c9a35c','#8a4a12');
+ s+=oval(480,370,40,40,ok?gr('goldg'):'#efe6d0',ok?'#c68a2e':'#c8b48a',2.4)+text(480,370,ok?'＝':'?',ink,30,820);
+ const msg=ok?('张师傅 '+fmtNum(A)+' 个，李师傅 '+fmtNum(B)+' 个，'+fmtNum(A)+'−'+fmtNum(B)+'＝1 个 ✓'):('张师傅比李师傅多 '+fmtNum(c.l)+' 个，'+(c.l>1?'比 1 个多':'不到 1 个'));
+ s+=card(480,474,autow(msg,21),msg,ok?'green':'light',21,38);
+ return s;
+}
+
+const SCENES=[shop,apples,scale,library,hill,stationery,basket,garden,canteen,field,commute,roadwork,verify,gifts,fruitStand,telecom,concept,chorus,workshop];
 function art(i,t,c,extra){
  let body='';
  try{body=SCENES[i](t,c)}catch(e){body=''}

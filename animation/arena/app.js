@@ -38,11 +38,6 @@
     topics:["单项式","同类项","去括号","化简"],
     art:'<svg viewBox="0 0 300 132" class="arena-chapter-art" role="img" aria-label="两个平方块与一个长条代表不同代数项"><rect x="30" y="19" width="72" height="72" rx="9" fill="#84d7bb" stroke="#328d76" stroke-width="3"/><text x="66" y="61" font-size="22" font-weight="900" text-anchor="middle" fill="#255c50">x²</text><rect x="119" y="19" width="72" height="72" rx="9" fill="#7bafe1" stroke="#4780b5" stroke-width="3"/><text x="155" y="61" font-size="22" font-weight="900" text-anchor="middle" fill="#264d7d">x²</text><rect x="214" y="24" width="32" height="64" rx="8" fill="#f1b784" stroke="#cf874c" stroke-width="3"/><text x="230" y="63" font-size="18" font-weight="900" text-anchor="middle" fill="#8e552d">x</text><text x="72" y="115" font-size="15" text-anchor="middle" fill="#4a8271">同类</text><text x="231" y="115" font-size="15" text-anchor="middle" fill="#aa7045">不同类</text></svg>'
    },
-   c5:{
-    name:"方程破案实验室",prompt:"把未知数找出来，让等式自己说出答案。",
-    topics:["认识方程","天平与等式","移项与化简","去括号与分数","循环小数","追及、配套与工效"],
-    art:'<svg viewBox="0 0 300 132" class="arena-chapter-art" role="img" aria-label="天平两端相等，未知数x逐步被解出"><path d="M42 43 H258" stroke="#526b83" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="43" r="9" fill="#e6ad70"/><path d="M150 52 L129 111 H171 Z" fill="#7a9eb6"/><path d="M75 44 V82 M225 44 V82" stroke="#8aa2b6" stroke-width="3"/><path d="M45 83 Q75 112 105 83 M195 83 Q225 112 255 83" fill="none" stroke="#8aa2b6" stroke-width="4"/><rect x="48" y="66" width="48" height="18" rx="6" fill="#78c9aa"/><text x="72" y="80" font-size="13" text-anchor="middle" fill="#203849" font-weight="900">x+5</text><rect x="204" y="66" width="42" height="18" rx="6" fill="#e8ad72"/><text x="225" y="80" font-size="13" text-anchor="middle" fill="#493321" font-weight="900">12</text><text x="150" y="127" class="arena-art-algebra" text-anchor="middle">x = ?</text></svg>'
-   }
   };
   const chapterCard=t=>{
    const info=chapterInfo[t.id],lessons=ALL.filter(m=>m.track===t.id);
@@ -58,7 +53,7 @@
   const bridgeCount=ALL.filter(m=>m.track==="bridge").length;
   page('<div class="arena-home arena-kid-home">'+
     '<header class="arena-kid-intro"><div class="arena-kid-eyebrow">✦ 我的数学挑战场</div><h1>今天，你想<span>挑战哪一章？</span></h1><p>不用抢快，也不用怕错。自己选一张卡片，试试看能发现什么新招！</p><div class="arena-kid-steps" aria-label="挑战玩法"><span>先想一想</span><i>→</i><span>动手试试</span><i>→</i><span>换题再战</span><i>→</i><span>说说发现</span></div></header>'+
-    '<section class="arena-kid-chapters" aria-label="五张章节卡片"><div class="arena-kid-chapter-title"><h2>选一张，开始玩</h2><span>五张卡片，五种新本领</span></div><div class="arena-chapter-grid">'+T.filter(t=>t.id!=="bridge").map(chapterCard).join("")+'</div></section>'+
+    '<section class="arena-kid-chapters" aria-label="四张章节卡片"><div class="arena-kid-chapter-title"><h2>选一张，开始玩</h2><span>四张卡片，四种新本领</span></div><div class="arena-chapter-grid">'+T.filter(t=>t.id!=="bridge").map(chapterCard).join("")+'</div></section>'+
     '<section class="arena-repair-spotlight" aria-label="考试后错漏补缺专项"><div class="arena-repair-emblem" aria-hidden="true">✦</div><div class="arena-repair-copy"><span>期中卷 · 从失分中找到新本领</span><h2>考试后错漏补缺</h2><p>6道原卷关键题 · 25步判断与独立计算 · 动态数轴与陌生变式</p></div><a class="arena-repair-go" href="exam-repair.html">进入错漏补缺 <span aria-hidden="true">→</span></a></section>'+
     '<section class="arena-bridge-strip" aria-label="小学数学基础训练"><div class="arena-bridge-icon" aria-hidden="true">🧩</div><div class="arena-bridge-copy"><span>小学数学 · 基础训练区</span><h2>有些数学招式还不熟？来这里练练！</h2><p>审题、分数、空间拼搭、逆向思考 · '+bridgeCount+' 个基础实验</p></div><a href="#/track/bridge" class="arena-bridge-link">去练基础 <span aria-hidden="true">→</span></a></section>'+
 '<div class="arena-kid-footer"><p>🌱 每次认真研究一个问题就有收获。做错不扣分，累了就休息。</p><div>'+(resume?'<a href="'+playUrl(resume)+'">继续上次挑战 ↗</a>':'')+'<a href="#/journal">看看我的发现 ↗</a></div></div>'+
@@ -67,14 +62,14 @@
  }
  function trackPage(id){
   const t=tr(id),ls=ALL.filter(x=>x.track===id),groups=[...new Set(ls.map(x=>x.sec))];
-  const legacy={c1:"../index.html",c2:"../chapter-2.html",c3:"../chapter-3.html",c4:"../chapter-4.html",c5:"../chapter-5.html"};
+  const legacy={c1:"../index.html",c2:"../chapter-2.html",c3:"../chapter-3.html",c4:"../chapter-4.html"};
   const exams={c1:"../chapter-1-unit-test.html#/exam",c2:"../chapter-2-unit-test.html#/exam",c3:"../chapter-3-unit-test.html#/exam"};
   const examUrl=exams[id];
-  const practices={c1:legacy.c1,c2:legacy.c2,c3:legacy.c3,c4:legacy.c4,c5:"chapter5-practice.html"};
-  const practiceName=id==="c5"?"500道方程专项题":id==="c4"?"整式加减 · 分层训练":"本章分层练习与错题诊断";
+  const practices={c1:legacy.c1,c2:legacy.c2,c3:legacy.c3,c4:legacy.c4};
+  const practiceName=id==="c4"?"整式加减 · 分层训练":"本章分层练习与错题诊断";
   if(!["learn","practice","exam"].includes(trackTab)||(trackTab==="exam"&&!examUrl))trackTab="learn";
   const lessonHtml=groups.map((g,i)=>`<section class="arena-module"><h2><small>0${i+1}</small>${E(g)}</h2><div class="arena-module-list">${ls.filter(m=>m.sec===g).map(m=>`<a class="arena-module-lesson" href="${playUrl(m.id)}"><span class="arena-module-mark">${m.scene==="line"?"↔":m.scene==="fractions"?"½":m.scene==="powers"?"²":"✳"}</span><span><strong>${E(m.title)}</strong><small>${E(m.goal)}</small></span><em>${memory.records[m.id]?"已复盘":memory.drafts[m.id]?"可继续":"去试试"} ↗</em></a>`).join("")}</div></section>`).join("");
-  const practiceHtml=`<section class="arena-track-gateway"><span>专项训练</span><h2>${E(practiceName)}</h2><p>${id==="c5"?"500题按知识族组织，支持逐步输入和错因回顾。":"旧版课程保留原有分层题库、动画演示和错题诊断。它是补充训练，不会替换这边的思维实验。"}</p><a href="${practices[id]}" class="arena-primary">进入本章专项练习 →</a></section>`;
+  const practiceHtml=`<section class="arena-track-gateway"><span>专项训练</span><h2>${E(practiceName)}</h2><p>旧版课程保留原有分层题库、动画演示和错题诊断。它是补充训练，不会替换这边的思维实验。</p><a href="${practices[id]}" class="arena-primary">进入本章专项练习 →</a></section>`;
   const examHtml=examUrl?`<section class="arena-track-gateway"><span>本章检测 · 20题 / 120分</span><h2>试着独立完成一张试卷</h2><p>可选60分钟模拟或不限时练习；客观题按答案评分，过程题需自己依标准核对。考完先看错在哪。</p><a href="${examUrl}" class="arena-primary">开始第${id.slice(1)}章单元测试 →</a></section>`:"";
   const tabs=[["learn","① 思维实验"],["practice","② 专项练习"],["exam","③ 单元测试"]];
   page(`<div class="arena-track-page"><a class="arena-back" href="#/">← 所有章节</a><header class="arena-topic-header arena-${t.id}"><span>本章学习区</span><h1>${E(t.label)}</h1><p>${E(t.sub)}</p></header><nav class="arena-track-tabs" aria-label="本章学习方式">${tabs.map(([key,label])=>key==="exam"&&!examUrl?`<span class="arena-tab-disabled" title="本章单元测试尚未接入">${E(label)} · 待接入</span>`:`<button type="button" data-track-tab="${key}" data-track-id="${id}" class="${trackTab===key?"active":""}" aria-pressed="${trackTab===key}">${E(label)}</button>`).join("")}</nav><div class="arena-track-panel">${trackTab==="learn"?`<p class="arena-trust">先想，再动手，看清原理。想跳过某节，可以直接选。</p>${lessonHtml}`:trackTab==="practice"?practiceHtml:examHtml}</div><div class="arena-track-bottom"><a href="#/">← 换一章</a><details><summary>其他资料（旧版与知识图谱）</summary><div><a href="${legacy[id]}">本章旧版课程</a><a href="../knowledge.html">旧版知识图谱</a>${examUrl?`<a href="../unit-exams-answers.html#chapter-${id.slice(1)}">本章试卷考后讲评（家长参考）</a>`:""}</div></details></div></div>`);
