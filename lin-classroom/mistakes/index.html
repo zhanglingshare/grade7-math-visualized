@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f3eb">
 <title>易错题复习 · 七年级上册</title>
 <link rel="stylesheet" href="./studio.css?v=5">
-<link rel="stylesheet" href="./bench.css?v=3">
+<link rel="stylesheet" href="./bench.css?v=4">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -59,7 +59,20 @@
      <button id="less" aria-label="减少一格">−</button><input id="knob" type="range"><button id="more" aria-label="增加一格">＋</button>
      <output for="knob" id="knobValue"></output>
     </div>
-    <div id="shortcuts"><button id="lift"></button><button id="race"></button><button id="flipLab" hidden></button><button id="spinLab" hidden aria-label="旋转积木九十度">转 90°</button><div id="positions"></div><button id="resetLab" title="重置实验" aria-label="重置实验"><svg><use href="#again"/></svg></button></div>
+    <div class="rail" id="auxRail" hidden>
+     <label for="auxKnob">调 y</label>
+     <button id="lessY" aria-label="减小 y">−</button><input id="auxKnob" type="range" step="1"><button id="moreY" aria-label="增大 y">＋</button>
+     <output for="auxKnob" id="auxValue"></output>
+    </div>
+    <div id="shortcuts">
+     <button id="lift"></button><button id="race"></button><button id="flipLab" hidden></button><button id="spinLab" hidden aria-label="旋转积木九十度">转 90°</button>
+     <button id="compareSlip" hidden>试试漏掉负号</button>
+     <div id="routes" role="group" aria-label="改变运料线的计算顺序" hidden>
+      <button id="route0"></button><button id="route1"></button><button id="route2"></button>
+     </div>
+     <div id="positions"></div>
+     <button id="resetLab" title="重置实验" aria-label="重置实验"><svg><use href="#again"/></svg></button>
+    </div>
    </div>
    <div class="desk">
     <div class="controls">
@@ -118,7 +131,7 @@
 <script src="./field.js?v=4"></script>
 <script src="./field-art.js?v=4"></script>
 <script src="./scenes.js?v=4"></script>
-<script src="./experiments.js?v=3"></script>
-<script src="./studio.js?v=7"></script>
+<script src="./experiments.js?v=4"></script>
+<script src="./studio.js?v=8"></script>
 </body>
 </html>

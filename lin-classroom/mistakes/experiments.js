@@ -142,10 +142,80 @@ lab('edge',1,'徒步线路 · 路标','path','哪几根路标在范围里？','�
  return [s+line(X(-7/3),248,X(1),248,mint,9)+dot(X(-7/3),248,10,deep,mint)+dot(X(1),248,10,mint)+tag(X(-7/3),177,'−7/3',deep,106)+tag(X(1),187,'1',deep,102)+tag(pos,428,on?'算进去':'在外面',on?'mint':'red',164),n(v)+(on?' 在范围内':' 不在范围内'),'−7/3 约为 −2.33。可选 −2，−1，0，1。','空心圈不含端点，实心圈含端点。','把 −7/3 看成 −2，会错过 −2 这一根。',n(v)]
 });
 lab('absolute',3,'两笔账 · 收入和支出','book','同样是 3 元，收进还是花掉？','用收支模拟符号。第一笔 a＝−2，第二笔金额大小为 3。还须满足 a＞b。','第二笔',[0,1,1,1],[['花掉 3 元',0],['收到 3 元',1]],v=>[tray('第一笔 a','−2 元','第二笔 b',v?'＋3 元':'−3 元')+stamp(459,v?'−2 ＜ 3，不合条件':'−2 ＞ −3，满足条件',v?'red':'mint',449),v?'这个选择不符合原题':'两笔相加是 −5','−2 ＋ '+(v?'3 ＝ 1':'(−3) ＝ −5'),'先列出 ±3，再比较大小。结果必须通过 a＞b 这道检查。','只取正数 3 会漏掉另一种可能。',v?'＋3 元':'−3 元']);
-lab('shift',1,'公园 · 补给点','path','向右走一格，能和 B 对称吗？','B 在 2，A 要在原点另一侧。从 A 向右走 1 格到 C，比较 C 和 B 到原点的距离。','起点 A',[-5,-1,1,-4],[['向左试',-4],['对称位置',-3],['再右一格',-2]],v=>{
- const {s,pos,X}=axis(-5,3,v,1,[[v+1,'C',mint],[2,'B',ice]]);
- return [s+tag(pos,187,'A',gold)+arrow(pos,246,X(v+1),246,mint,6),'C 到原点 '+abs(v+1)+' 格，B 到原点 2 格','C ＝ '+n(v)+' ＋ 1 ＝ '+n(v+1),v===-3?'左右各两格。倒回一步就知道 A 从哪里出发。':'先把 C 移到 −2，再往左退 1 格找 A。','如果 C 在 2，那么 A 在 1，与 B 同侧。',''+n(v)]
-});
+// The distance test is independent of the side and direction tests.
+// A=1 (right) and A=-1 (left) are intentionally reachable counterexamples.
+const trailX=a=>450+75*a;
+function trailPlan(a,back){
+ const step=back?-1:1,c=a+step,sides=a<0,equal=abs(c)===2;
+ return {step,c,sides,equal,ok:sides&&equal&&!back}
+}
+function scout(u,dir,f){
+ const gait=2*pi*f,foot=Math.sin(gait),rise=abs(foot)*5;
+ const boot=(side,c)=>{
+  const x=side*(10+foot*10),h=side*foot>0?0:rise;
+  return line(6*side,-27-rise,x,-8-h,ink,14)+line(6*side,-27-rise,x,-8-h,c,9)
+    +rect(x-7,-12-h,19,11,'#163546',5,ink,2)+line(x-5,-3-h,x+10,-3-h,white,2)
+ };
+ const torso=rect(-30,-64,22,39,'#ef9237',7,ink,3)+rect(-33,-54,18,15,gold,5,ink,2)
+   +rect(-20,-67,38,46,'mint',10,ink,3)+rect(-20,-34,38,8,ink,4)
+   +line(-10,-57,-15-foot*13,-36,ink,15)+line(-10,-57,-15-foot*13,-36,'#16977c',10)+dot(-15-foot*13,-36,7,'#ffe1af',ink,2)
+   +rect(-19,-94,43,35,'#ffc795',13,ink,3)+rect(-20,-87,14,24,'#57312a',6,ink,2)
+   +rect(-3,-86,29,15,'#16364c',6,ink,2)+line(5,-77,11,-82,ice,3)
+   +path('M-22 -86 Q-24 -110 1 -110 Q21 -110 21 -89Z',ink,3,'#178b71')
+   +rect(-21,-92,53,7,'mint',3,ink,2)+rect(-10,-57,30,28,ink,8)
+   +group(text(0,0,f===1?'C':'•',mint,24),'translate(5 -44) scale('+dir+' 1)');
+ return oval(u,296,44,9,'#1720187a')+group(boot(-1,'#295962')+boot(1,'#4c7e79')+group(torso,'translate(0 '+(-rise)+')'),'translate('+u+' 295) scale('+dir+' 1)')
+}
+function trailLab(a,{phase=1,flip=false}){
+ const {c,step,sides,equal,ok}=trailPlan(a,flip),f=ramp(phase,.08,.86),done=f===1;
+ const A=trailX(a),B=trailX(2),O=trailX(0),C=trailX(c),u=A+(C-A)*f;
+ let s=rect(23,305,854,127,'#071c22ef',21,'#e6f6e58c',2);
+ // The two fixed landmarks stay put when the scout changes direction.
+ s+=oval(O,262,53,12,'#111d2099')+poly([[O-50,258],[O-12,200],[O+15,207],[O+49,260],[O+7,267]],'#ffb744',ink,3)
+   +poly([[O-50,258],[O-12,200],[O+7,267]],'#ffe999',ink,3)
+   +poly([[O-32,260],[O-12,218],[O-5,263]],ink,ink,2)+line(O-12,201,O+16,207,white,3)
+   +oval(B,262,49,11,'#10172588')+rect(B-33,213,66,49,'#3395b7',8,ink,4)
+   +rect(B-36,209,72,17,ice,5,ink,3)+rect(B-22,209,10,51,'#1e4d70',3)+rect(B+12,209,10,51,'#1e4d70',3)
+   +rect(B-5,228,10,27,white,2)+rect(B-13,236,26,10,white,2);
+ for(const v of new Set([a,0,2])){
+  const name=v===a?(a===0?'A＝O':a===2?'A＝B':'A'):v===0?'O':'B';
+  const x=trailX(v);
+  s+=line(x,174,x,v===a?294:207,'#112221',6)+line(x,174,x,v===a?294:207,white,3,'5 5')
+     +tag(x,150,name,v===a?'gold':v===2?'#a2e4ff':deep,name.length===1?60:108,31,49)
+ }
+ s+=line(68,321,832,321,'#a1bab8',2)+seq(11,j=>{
+  const v=j-5,x=trailX(v);
+  return line(x,316,x,327,white,3)+text(x,347,n(v),v===a?gold:v===c?mint:v===2?ice:white,30)
+ });
+ s+=dot(A,295,10,gold,ink,3)+line(A,295,C,295,ink,8)
+   +arrow(A,295,C,295,flip?red:gold,5)+scout(u,step,f);
+ const span=(k,y,col)=>{
+  const x=trailX(k);
+  return line(O,y,x,y,col,8)+dot(O,y,6,col,ink,1.5)+dot(x,y,8,col,ink,2)
+ };
+ s+=line(O,370,O,420,'#fbfcf9aa',2,'4 5')+span(2,411,ice)+text(632,407,'OB  2 格',ice,26,170,'start');
+ if(done)s+=span(c,383,mint)+text(c>0?O-29:O+29,382,'OC  '+abs(c)+' 格',mint,26,167,c>0?'end':'start');
+ else s+=text(450,382,'到 C 后再量距离',white,26);
+ s+=tag(168,470,sides?'A、B 在两侧':a===0?'A 在原点':'A、B 在同侧',sides?'mint':'red',268,29,54)
+   +tag(450,470,flip?'向左走 1 格':'向右走 1 格',flip?'red':'mint',255,29,54)
+   +tag(732,470,!done?'等到终点':equal?'OC ＝ OB':'OC ≠ OB',!done?deep:equal?'mint':'red',268,30,54);
+ let label=!done?(f?'走向 C，留意脚下的刻度':'从 A 出发，先看方向'):
+  ok?'两侧、向右、等距，三条都符合':flip&&equal?'距离对了，方向走反了':flip?'换个方向，再看离营地几格':
+  a===0?'原点本身不在任何一侧':equal?'走到 B 了，可起点在同一侧':'C 离营地 '+abs(c)+' 格，B 离营地 2 格';
+ let hint=flip?(equal?'你也走到了离营地 2 格的地方。可原题要求向右走。保留终点，起点应该在它哪边？':'这次往左走，位置减 1。原题要往右走，点“改向右”再看。'):
+  ok?'C 在 −2。从终点往左退 1 格，就回到 A。另一个终点 2 倒推是 1，和 B 同侧，要舍去。':
+  a===0?'脚正踩在分界线上。B 在右边，起点 A 应当放在 0 左边。':
+  equal?'从 1 到 2 确实等距，但 1 和 2 都在右边。试试营地左边，离 0 两格的另一个终点在哪儿？':
+  !sides?'B 在右边。要分居两侧，先把出发点 A 放到 0 的左边，再看两条量尺。':
+  '终点 C 距离营地'+(abs(c)>2?'太远':'太近')+'。先找到左边离 0 两格的终点，再向左倒退一格找 A。';
+ return [s,label,'C ＝ '+n(a)+(flip?' − 1':' ＋ 1')+' ＝ '+n(c)+'，OC ＝ '+abs(c),hint,
+   '“等距”看 C 和 B，“两侧”看 A 和 B。两个条件说的点不一样。',n(a)]
+}
+lab('shift',1,'公园定向 · 寻找补给','path','到了补给箱，起点就对吗？','营地 O 在 0，补给箱 B 在 2。起点 A 和 B 在原点两侧。从 A 向右走 1 格到 C，要求 OC＝OB。','起点 A',[-4,4,1,1],[['−3',-3],['−1',-1],['1',1]],trailLab);
+all.shift.flip=['试向左','改向右'];
+all.shift.dragHint='拖起点 · 点路标定位';
+all.shift.onTrack=(u,v)=>v>=120&&v<=430?(u-450)/75:null;
+all.shift.motion={duration:2150,play:'走一格',name:'行走进度',label:t=>t<.08?'在起点':t<.86?'行进中':'到达 C'};
 lab('distance',1,'公园 · 寻找接头点','path','离两名队友一共 6 格，在哪？','把路标 A 定在 −1，C 定在 4。沿直路移动 M，观察两段距离之和。','位置 M',[-2,5,.5,1.5],[['左边试试',-1.5],['回到中间',1.5],['右边试试',4.5]],v=>{
  let {s,X,pos}=axis(-2,5,v,1,[[-1,'A',mint],[4,'C',ice]]),a=abs(v+1),c=abs(v-4),t=a+c;
  return [s+line(X(-1),243,pos,243,mint,9)+line(X(4),225,pos,225,ice,9)+tag(pos,176,'M '+n(v),'gold',155),'距离之和 '+n(t)+' 格','MA ＋ MC ＝ '+n(a)+' ＋ '+n(c)+' ＝ '+n(t),t===5?'在两点之间来回移动，总长始终是 5。试着越过任一端。':t===6?'多出的 1 格被来回走了两次。另一端再多走半格也成立。':'移到端点外半格，留意多出的距离算了几次。','只向右找会漏掉 −1.5，只向左找会漏掉 4.5。',n(v)]
@@ -169,7 +239,88 @@ function chain(parts,result,accent='mint'){
  return seq(parts.length,i=>tag(450+(i-(parts.length-1)/2)*dx,246,parts[i],deep,dx-45,42,109)+(i<parts.length-1?arrow(450+(i-(parts.length-1)/2)*dx+dx/2-15,246,450+(i-(parts.length-1)/2)*dx+dx/2+13,246,gold):''))+stamp(397,result,accent,492)
 }
 lab('factor',4,'运算机 · 最后一个因数','bench','只有一个负数，乘积一定负吗？','前两格放 −2 和 3，最后一格从正数一直减到 0。','末项',[0,6,1,1],[['换成 2',2],['换成 1',1],['换成 0',0]],v=>[chain(['−2','× 3','× '+v],'输出 '+n(-6*v),v?'gold':'mint'),v?'乘积小于 0':'反例出现了，乘积等于 0','(−2) × 3 × '+v+' ＝ '+n(-6*v),'有 0 就先停。所有因数都非零时，再用负因数的个数判断正负。','“奇数个负因数”少了一个前提。']);
-lab('order',4,'运算机 · 除法齿轮','bench','除到一半，倒数该翻谁？','第一步用 −4 除以一个分数。调到分母 7，看看要先翻哪一个数。','分母',[1,10,1,7],[['二分之一',2],['四分之一',4],['原题',7]],v=>[chain(['−4','÷ 1/'+v,'× (−0.75)'],'先算 −4 × '+v+' ＝ '+n(-4*v)), '最终输出 '+3*v,n(-4*v)+' × (−0.75) ＝ '+3*v,'除以一个分数就乘它的倒数。除法右边还有乘法，按从左到右的顺序算。','先算后面的乘法，就给除号后面多套了一对括号。']);
+// The belt carries supplies. It is the signed velocity, never a quantity
+// of cargo, that goes through the two operations. Keep fractions exact.
+function beltPlan(d,route){
+ const wrong=route===2,reverse=route===1,den='(1/'+d+')',neg='(−0.75)';
+ const first=wrong?'合成除数':reverse?'× '+neg:'÷ '+den;
+ const mid=wrong?null:reverse?3:-4*d,divisor='−3/'+(4*d);
+ const last=wrong?'÷ ('+divisor+')':reverse?'÷ '+den:'× '+neg;
+ const formula='(−4) '+(wrong?'÷ [1/'+d+' × '+neg+']':first+' '+last);
+ const num=wrong?16*d:3*d,denom=wrong?3:1;
+ const out=num%denom?num+'/'+denom:String(num/denom);
+ return {first,mid,last,formula,wrong,reverse,divisor,out,speed:num/denom}
+}
+const beltDuration=6;
+function beltTravel(t,mid,end){
+ // Signed integral of belt velocity. The bracket experiment assembles its
+ // new divisor at station one, so the original speed persists until station two.
+ const a=Math.min(.25,t),b=Math.min(.38,Math.max(0,t-.25)),c=Math.max(0,t-.63);
+ return beltDuration*(-4*a+(mid??-4)*b+end*c)
+}
+function supplyBox(i){
+ const side=i%2?'#945027':'#306866',face=i%2?'#e69345':'#62bfa5',top=i%2?'#ffce76':'#a5f0ca';
+ return poly([[-44,-14],[25,-14],[44,-25],[-25,-25]],top,ink,2)
+  +poly([[25,-14],[44,-25],[44,14],[25,25]],side,ink,2)
+  +rect(-44,-14,69,39,face,3,ink,2)
+  +poly([[-15,-14],[4,-25],[17,-25],[-2,-14]],'#ffe693',ink,1)
+  +rect(-15,-13,13,37,'#ffe5a5',1,'#905229',1.2)+rect(-39,-6,18,17,'#fdf5df',1)
+  +path('M-35 6 V-2 M-31 6 V-2 M-28 6 V-2 M-25 6 V-2',ink,1.4)
+}
+function beltScene(d,{route=0,phase=1}){
+ const {first,mid,last,formula,wrong,reverse,divisor,out,speed}=beltPlan(d,route);
+ const step=phase<.25?0:phase<.63?1:2,vel=[-4,mid??-4,speed][step],delta=beltTravel(phase,mid,speed)*5;
+ const c=wrong?red:mint;
+ let s=tag(450,150,formula,deep,813,37,61);
+ const stationBox=(i,x,op,res,col)=>{
+  const active=i===step;
+  return rect(x-122,201,244,134,active?'#092c30fa':'#091e26ea',18,active?col:'#b6e3e54d',active?4:2)
+    +text(x,232,op,active?col:white,30,218)
+    +text(x,293,res,col,45,215)
+    +rect(x-29,194,58,9,active?col:'#567078',5)
+ };
+ s+=stationBox(0,163,'进料速度','−4',ice)
+   +stationBox(1,450,first,wrong?divisor:n(mid),gold)
+   +stationBox(2,737,last,out,c)
+   +arrow(296,271,319,271,'#ffdf8b',5)+arrow(581,271,605,271,'#ffdf8b',5);
+ // Repeating parcels and the rollers share a single displacement.
+ s+='<defs><clipPath id="cargoWindow"><rect x="46" y="342" width="808" height="90" rx="13"/></clipPath></defs>'
+   +rect(35,398,830,47,'#06191f',22,'#7d9a97',3)
+   +seq(19,i=>{
+    const x=62+i*43;
+    return dot(x,422,16,'steel','#0c1f29',2)
+     +group(line(-11,0,11,0,'#a2c5c4',4),'translate('+x+' 422) rotate('+delta*180/(16*pi)+')')
+     +dot(x,422,5,ink,'#b0ceca',1)
+   })
+   +'<g clip-path="url(#cargoWindow)">'+seq(10,i=>{
+    const x=450+((i*120+delta+1800)%1200)-600;
+    return group(supplyBox(i),'translate('+x+' 374)')
+   })+'</g>';
+ const left=vel<0,dir=left?-1:1,curr=step===2?out:n(abs(vel)),color=left?gold:c;
+ const chevrons=(start)=>seq(3,i=>{
+  const x=start+dir*i*36;
+  return path('M'+x+' 457 l'+dir*13+' 14 l'+(-dir*13)+' 14',color,7)
+ });
+ s+=rect(88,447,724,49,ink,21,'#8dbbb5',1)+chevrons(175-dir*38)+chevrons(725-dir*38)
+  +text(450,471,(left?'向左  ':'向右  ')+curr+' 格/秒',color,31,390);
+ let hint=wrong?'把后两项圈在一起，算出了 '+divisor+'。你让 −4 除以了整个乘积。点“按原式”，看原来只除以谁。':
+  reverse?'先反向减速，−4 × (−0.75) 变成 3，再提速 '+d+' 倍。除以 1/'+d+' 就是乘 '+d+'，两个乘数换位，结果不变。':
+  '先除以 1/'+d+'，也就是乘 '+d+'。再乘负的四分之三，传送带反向，速度大小变为原来的四分之三。';
+ let caption=step===0?'进料带向左，每秒 4 格':
+  step===1?wrong?'先把后两项合成一个除数':reverse?'先反向减速，向右每秒 3 格':'先做除法，向左每秒 '+4*d+' 格':
+  wrong?'多了一对括号，算成了 '+out:reverse?'交换两道完整工序，还是 '+out:'从左往右，最后向右每秒 '+out+' 格';
+ const result=wrong?'(−4) ÷ ('+divisor+') ＝ '+out:reverse?'3 ÷ (1/'+d+') ＝ '+out:'('+n(mid)+') × (−0.75) ＝ '+out;
+ if(step===0)hint='向左记负，向右记正。现在传送带向左走。看哪一道工序会让它反向。';
+ if(step===1&&!wrong)hint=reverse?'先乘负数，方向就反了。现在向右，每秒 3 格。':'只把除数 1/'+d+' 翻过来。速度大小变成原来的 '+d+' 倍，方向仍向左。';
+ const eq=step===0?formula:step===2?result:wrong?'1/'+d+' × (−3/4) ＝ '+divisor:reverse?'(−4) × (−0.75) ＝ 3':'(−4) × '+d+' ＝ '+n(mid);
+ return [s,caption,eq,hint,wrong?'这里演示的是改过的算式。原来的除数仅为 1/'+d+'，原式得 '+3*d+'。':
+  '乘除同级，按原式从左到右算。交换完整的工序可以先化成连乘。把乘法圈进除数，就改了原式。',String(d)]
+}
+lab('order',4,'物资仓 · 运料线','base','先乘后除，一定会算错吗？','传送带每秒向左走 4 格。向左记负，向右记正。原题先除以 1/7，再乘以 −0.75。换个接法，结果还一样吗？','分母',[1,10,1,7],[['1/2',2],['1/4',4],['1/7',7]],beltScene);
+all.order.routes=['按原式','交换工序','多加括号'];
+all.order.motion={duration:beltDuration*1000,name:'运料进度',play:'跑一遍',label:t=>t<.25?'进料':t<.63?'第一步':'第二步'};
+all.order.dragHint='点传送带回放';
+
 lab('spread',4,'运算机 · 三路分配','bench','第三路为什么亮了正号？','外面的数要分别乘到三路。切换正负号，观察每一路怎样变化。','外面的数',[-2,2,1,-1],[['原题 −42',-1],['变为 0',0],['换成 42',1]],k=>{
  const f=42*k,p=[7*k,9*k,-12*k];
  return [stamp(163,'输入 '+n(f),'gold',188)+seq(3,i=>line(450,195,200+i*250,265,gold,4)+tag(200+i*250,282,['× 1/6','× 3/14','× (−2/7)'][i],deep,217,32,68)+line(200+i*250,318,200+i*250,361,white,3)+tag(200+i*250,393,sg(p[i]),p[i]<0?'red':'mint',187,42,73)),'合并后得到 '+n(4*k),p.map(br).join(' ＋ ')+' ＝ '+n(4*k),'负号跟着第三个分数一起走。原题第三路是负乘负，得到 ＋12。','写成 −7−9−12 就把末项的负号漏了。',n(f)]
@@ -319,7 +470,74 @@ lab('tea',3,'茶园 · 两批茶叶','shop','按两个进价的平均价卖，�
  const cost=800-4*v,d=600-cost;
  return [panel()+text(450,208,'每格代表 5 包',white,30)+seq(20,i=>rect(104+(i%10)*70,254+Math.floor(i/10)*70,61,61,i<v/5?'mint':'gold',7))+text(450,435,'低价 '+v+' 包　高价 '+(100-v)+' 包',white,32),d>0?'赚了 '+d+' 元':d<0?'亏了 '+abs(d)+' 元':'刚好不赚不亏','600 − ('+v+'×4 ＋ '+(100-v)+'×8) ＝ '+n(d),'便宜茶多进，平均成本就低于 6 元。原题多进 10 包便宜的，少进 10 包贵的，赚 10(n−m) 元。','按两种单价的平均数卖，只有数量相同时才正好保本。',v+' 包']
 });
-lab('compare',4,'对照台 · 两边同减','bench','A 最少能比 3B 多多少？','A＝4x²＋6xy＋1，B＝x²＋2xy−2。先固定 y＝1，再改变 x，比较 A 和 3B。','代入 x',[-5,5,1,-2],[['试 −2',-2],['最小差',0],['试 2',2]],v=>[tray('A',n(4*v*v+6*v+1),'3B',n(3*v*v+6*v-6))+stamp(461,'相差 '+(v*v+7),'mint',246),'A 总比 3B 大','A − 3B ＝ x² ＋ 7 ＝ '+(v*v+7),'任何 y 下，两边的 6xy 都抵消。平方最小是 0，所以差最小也是 7。','只试几个数还不能证明永远成立。要看相减后剩下的式子。']);
+// The white segment always measures 9.5 units per point, even at x=0.
+// Pan its midpoint with the shared bonus, keeping both ends on the field.
+function teamScores(x,y,strip){
+ const left=4*x*x+1,right=3*x*x-6,same=6*x*y,ticket=strip?0:same;
+ const a=left+ticket,b=right+ticket,diff=a-b;
+ const gap=diff*9.5,slide=x?ticket*(680-gap)/(36*abs(x)):0;
+ return {left,right,same,ticket,a,b,diff,gap,slide}
+}
+function teamBadge(k){
+ const color=k?gold:mint;
+ return path('M0 -36 L34 -24 L30 9 Q23 27 0 39 Q-23 27 -30 9 L-34 -24Z',ink,5,color)
+  +path('M0 -29 L26 -19 L23 6 Q18 21 0 31 Q-18 21 -23 6 L-26 -19Z',white,2,k?'#944725':'#116764')
+  +path(k?'M1 -21 L-15 3 H-2 L-7 19 L17 -7 H4 L10 -21 Z':'M-21 -11 L-4 -4 L0 5 L4 -4 L21 -11 L12 3 L0 17 L-12 3Z',color,2,white)
+}
+function fieldScore(x,{y=1,flip=false,slip=false}){
+ const {left,right,same,ticket,a,b,diff,gap,slide}=teamScores(x,y,flip);
+ const pass=flip?'已消去 6xy':'6xy ＝ '+n(same);
+ const score=(cx,k,base,total)=>{
+  const col=k?gold:mint,adj=flip?'':ticket<0?' − '+abs(ticket):' ＋ '+ticket;
+  return panel(cx-146,131,292,196)
+   +group(teamBadge(k),'translate('+(cx-102)+' 173) scale(.85)')
+   +text(cx+26,173,flip?(k?'闪电底分':'飞翼底分'):k?'闪电 · 3B':'飞翼 · A',col,32,197)
+   +text(cx,237,n(total),white,63,248)
+   +text(cx,295,flip?(k?'3x² − 6':'4x² ＋ 1'):n(base)+adj,col,31,250)
+ };
+ let s=score(188,0,left,a)+score(712,1,right,b);
+ s+=panel(344,131,212,196)+text(450,173,'领先',white,31)
+   +text(450,237,diff+' 分',mint,49,183)+text(450,295,'x² ＋ 7',white,30);
+ // Both team markers share a horizontal scale. Dotted rings show the
+ // scores before the adjustment. The line between the markers is the gap.
+ const u=450+slide-gap/2,v=450+slide+gap/2;
+ s+=rect(40,343,820,91,'#06272af2',20,'#e7f1ff78',2)
+   +seq(19,i=>line(90+i*40,350,90+i*40,i%3?357:366,'#9bc9bc66',2))
+   +line(79,389,821,389,'#85aba2',3);
+ if(ticket){
+  for(const start of [450-gap/2,450+gap/2]){
+   s+=oval(start,389,21,21,'none','#c9f2ed9c',2);
+   if(abs(slide)>35)s+=arrow(start,419,start+slide,419,'#cce3d7ae',3)
+  }
+ }
+ s+=line(u,389,v,389,'#102224',14)+line(u,389,v,389,'#edfff7',7)
+   +dot(u,389,26,'gold',ink,3)+text(u,389,flip?'闪':'3B',ink,25,43)
+   +dot(v,389,26,'mint',ink,3)+text(v,389,flip?'翼':'A',ink,29);
+ if(flip&&slip){
+  const wrong=x*x-5;
+  s+=tag(256,471,'误写成 1 − 6','red',349,30,51)+tag(644,471,'错式  x² − 5 ＝ '+n(wrong),'red',350,30,51);
+  const prediction=wrong<0?'落后 '+(-wrong):'领先 '+wrong;
+  return [s,'误算为'+prediction+' 分，实际领先 '+diff+' 分',
+   n(a)+' − '+br(b)+' ＝ '+diff+'，不是 '+n(wrong),
+   '对着两队的底分验算。要减去的那一整组是 3x² − 6。减一个负数，要改成加，所以常数部分是 1 − (−6) ＝ 7。',
+   '把加 6 算成减 6，分差就少了 12 分。试试 x＝0，连谁领先都会判断反。',n(x)]
+ }
+ s+=tag(256,471,pass,flip?'gold':deep,349,31,51)
+   +tag(644,471,flip?'只比底分':!same?'两队都不变':same>0?'两队各加 '+same:'两队各扣 '+abs(same),'mint',350,30,51);
+ const label=flip?'去掉相同的部分，仍差 '+diff+' 分':x===0?'x 为 0，分差最小也有 7 分':!same?'这轮没有加减分，仍差 '+diff+' 分':'两队一起'+(ticket>0?'加':'扣')+'分，仍差 '+diff+' 分';
+ const explanation=flip?'两边的 6xy 一起消掉。4x² 减 3x² 剩 x²，常数是 1 − (−6) ＝ 7。平方最小为 0，所以 A 一定更大。':
+  x===0?'x 为 0 时，6xy 也只能是 0。两队得 1 分和 −6 分，相差 7 分。换个 x 试试，分差能更小吗？':
+  '固定 x，只拖 y。两队的分数一起变，白线的长度却不变。点“消去 6xy”，看看无论怎么变都能留下的部分。';
+ const eq=flip?'A − 3B ＝ x² ＋ 7 ＝ '+diff:'A − 3B ＝ '+n(a)+' − '+br(b)+' ＝ '+diff;
+ return [s,label,eq,explanation,flip?'减的是整个 3B。末项是 −6，减去它等于加 6。把它写成 −6 会算出错误的 x² − 5。':
+  '试几组数只能帮你猜。要说明每次都领先，得把两队的式子相减，看看差能不能小于或等于 0。',n(x)]
+}
+lab('compare',4,'夜场 · 战队积分赛','stadium','两队同加同扣，能追平吗？','飞翼队积分是 A，闪电队是 3B，允许扣成负分。两队底分是 4x²＋1 和 3x²−6，再同时加上 6xy。白线表示分差。','调 x',[-5,5,1,2],[['x＝−2',-2],['x＝0',0],['x＝2',2]],fieldScore);
+all.compare.flip=['消去 6xy','加回 6xy'];
+all.compare.dragHint='拖动积分条 · 点记分牌';
+all.compare.aux={min:-3,max:3,start:1,stepWidth:x=>teamScores(x,1,false).slide||100};
+
+
 lab('signed',4,'配对台 · 同类项','bench','七个 −n 能抵掉几个？','上排放 7 个 −n，下排增加 ＋n。灰色的一对合起来为 0。原题下排有 4 个。','下排数量',[0,7,1,4],[['不抵消',0],['原题 4 个',4],['刚好抵完',7]],v=>{
  let s=panel()+seq(7,i=>tag(150+i*100,235,'−n',i<v?'steel':'red',86,34,72)+(i<v?tag(150+i*100,336,'＋n','steel',86,33,72)+line(121+i*100,362,175+i*100,205,gold,4):''));
  return [s+text(450,426,'抵消 '+v+' 对，还剩 '+(7-v)+' 个 −n',mint,31),'带字母的部分剩 '+(v===7?'0':v===6?'−n':n(v-7)+'n'),'−7n ＋ '+v+'n ＝ (−7＋'+v+')n','原题再带上常数 −12−7＝−19。负号属于它后面的那一项。','把 −7n＋4n 写成 −(7＋4)n 会多减掉 8n。',v+' 个']

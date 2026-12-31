@@ -95,6 +95,12 @@ function rotateBlocks(angle){
  state.yaw=((angle%360)+360)%360;
  $('labArt').innerHTML=labs.sample(q.id,value,state).svg
 }
+function changeY(y){
+ const {min,max}=setting.aux;
+ state.y=Math.max(min,Math.min(max,Math.round(y)));
+ state.flip=false;state.slip=false;
+ readLab(value)
+}
 function readLab(x,manual=true){
  const p=setting;
  if(manual){haltLab();if(p.motion)state.phase=1}
@@ -108,6 +114,17 @@ function readLab(x,manual=true){
   $('demoPhase').textContent=label
  }
  if(p.kinds)p.kinds.forEach((_,k)=>$('op'+k).setAttribute('aria-pressed',String((state.kind??0)===k)));
+ if(p.routes)p.routes.forEach((_,k)=>$('route'+k).setAttribute('aria-pressed',String((state.route??0)===k)));
+ if(p.aux){
+  const y=state.y??p.aux.start;
+  $('positions').hidden=!!state.flip;
+  $('compareSlip').hidden=!state.flip;
+  $('compareSlip').textContent=state.slip?'改回正确符号':'试试漏掉负号';
+  $('compareSlip').setAttribute('aria-pressed',String(!!state.slip));
+  $('auxKnob').value=y;
+  $('lessY').disabled=y===p.aux.min;$('moreY').disabled=y===p.aux.max;
+  $('auxValue').textContent=String(y).replace('-','−')
+ }
  $('knob').value=value;
  $('knob').setAttribute('aria-valuetext',result.value);
  $('knobValue').textContent=result.value;
@@ -133,7 +150,7 @@ function labView(){
  if(focusedId!==q.id){value=setting?.start??0;state={};focusedId=q.id}
  const active=activeLab(),weigh=!!(active&&setting.weigh&&state.weigh);
  $('work').classList.toggle('live',active);$('work').classList.toggle('crate',q.id==='cube');
- $('stage').classList.toggle('workshop',active&&!!(setting.motion||setting.kinds));
+ $('stage').classList.toggle('workshop',active&&!!(setting.motion||setting.kinds||setting.aux));
  $('tryLab').setAttribute('aria-pressed',String(active&&!weigh));
  $('tryScale').hidden=!setting?.weigh;
  $('tryScale').setAttribute('aria-pressed',String(weigh));
@@ -148,7 +165,13 @@ function labView(){
  const p=setting;
  $('labMotion').hidden=!p.motion;
  $('brickOps').hidden=$('spinLab').hidden=!p.kinds;
- if(p.motion)$('demoRange').setAttribute('aria-label',q.id==='fold'?'折纸进度':'组装进度');
+ if(p.motion)$('demoRange').setAttribute('aria-label',p.motion.name||(q.id==='fold'?'折纸进度':'组装进度'));
+ $('routes').hidden=!p.routes;$('positions').hidden=false;$('compareSlip').hidden=true;
+ if(p.routes)p.routes.forEach((name,k)=>$('route'+k).textContent=name);
+ $('auxRail').hidden=!p.aux;
+ if(p.aux){
+  $('auxKnob').min=p.aux.min;$('auxKnob').max=p.aux.max
+ }
  $('contextLabel').textContent=weigh?'验算方法':'模拟情境';
  $('scenario').textContent=weigh?'把实验里的 x 代回原题化简后的等式。天平只表示数的大小，数大的一边下沉。':p.prompt;
  $('flipLab').hidden=!p.flip||weigh;
@@ -178,12 +201,20 @@ function setMode(liveMode,weigh=false){
 }
 if(labs){
  $('demoRun').onclick=toggleDemo;
+ $('auxKnob').oninput=e=>changeY(+e.target.value);
+ $('compareSlip').onclick=()=>{state.slip=!state.slip;readLab(value)};
+ $('lessY').onclick=()=>changeY((state.y??setting.aux.start)-1);
+ $('moreY').onclick=()=>changeY((state.y??setting.aux.start)+1);
+ for(let k=0;k<3;k++)$('route'+k).onclick=()=>{state.route=k;readLab(value)};
  $('demoRange').oninput=e=>seekDemo(+e.target.value/100);
  for(let k=0;k<4;k++)$('op'+k).onclick=()=>chooseBlocks(k);
  $('spinLab').onclick=()=>rotateBlocks((state.yaw??30)+90);
  $('tryLab').onclick=()=>setMode(true);
  $('tryScale').onclick=()=>setMode(true,true);
- $('flipLab').onclick=()=>{state.flip=!state.flip;readLab(value)};
+ $('flipLab').onclick=()=>{
+  state.flip=!state.flip;state.slip=false;readLab(value);
+  if(q.id==='shift'&&!reduce?.matches)toggleDemo()
+ };
  $('tryPaper').onclick=$('toPaper').onclick=()=>setMode(false);
  $('knob').oninput=e=>readLab(+e.target.value);
  $('less').onclick=()=>readLab(value-setting.step);$('more').onclick=()=>readLab(value+setting.step);
@@ -206,6 +237,14 @@ if(labs){
  art.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
   grab={x:e.clientX,y:e.clientY,v:value,pitch:state.pitch??28,drag:false};
+  if(setting.aux){
+   const [u,v]=scenePoint(e);
+   if(v>=125&&v<340)grab.ticket=true;
+   if(v>=340&&v<=500){
+    grab.startYValue=state.flip?0:state.y??setting.aux.start;
+    grab.startU=u
+   }
+  }
   if(setting.kinds||setting.motion){
    const [u,v]=scenePoint(e);
    if(v>=120&&v<=510){
@@ -227,6 +266,10 @@ if(labs){
   const dx=e.clientX-grab.x,dy=e.clientY-grab.y,cube=q.id==='cube';
   if(!grab.drag&&Math.max(Math.abs(dx),cube?Math.abs(dy):0)<5)return;
   grab.drag=true;
+  if(grab.startYValue!=null){
+   changeY(grab.startYValue+(scenePoint(e)[0]-grab.startU)/setting.aux.stepWidth(value));
+   return
+  }
   if(grab.yaw!=null){rotateBlocks(grab.yaw+dx*270/art.clientWidth);return}
   if(grab.scrub){seekDemo((scenePoint(e)[0]-30)/840);return}
   if(grab.trackY!=null){readLab(setting.onTrack(scenePoint(e)[0],grab.trackY));return}
@@ -239,9 +282,11 @@ if(labs){
   if(!grab.drag&&Math.abs(e.clientY-grab.y)<7){
    if(grab.yaw!=null)chooseBlocks((state.kind??0)^1);
    else if(grab.transfer)readLab(value+grab.transfer);
-   else if(grab.demo)toggleDemo();
+   else if(grab.ticket)$('flipLab').click();
+   else if(grab.startYValue!=null)changeY(grab.startYValue+(scenePoint(e)[0]<450?-1:1)*(value<0?-1:1));
    else if(q.id==='cube')$('lift').click();
    else if(grab.direct!=null)readLab(grab.direct);
+   else if(grab.demo)toggleDemo();
    else if(setting.max-setting.min<=3*setting.step)readLab(value>=setting.max?setting.min:value+setting.step);
    else readLab(setting.min+Math.max(0,Math.min(1,(e.clientX-art.getBoundingClientRect().left)/art.clientWidth))*(setting.max-setting.min))
   }
@@ -483,7 +528,7 @@ document.addEventListener('keydown',e=>{
  if(drawer.open||$('evidence').open||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){if(big)zoom();else stop();return}
  if(activeLab()){
-  if(e.target===$('knob')||e.target===$('demoRange'))return;
+  if(e.target===$('knob')||e.target===$('demoRange')||e.target===$('auxKnob'))return;
   if(e.code==='Space'&&e.target===document.body&&setting.motion){e.preventDefault();toggleDemo();return}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();readLab(value+(e.key==='ArrowRight'?1:-1)*setting.step)}
   return

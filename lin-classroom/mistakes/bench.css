@@ -172,3 +172,47 @@
  .workshop.big #positions{display:grid;grid-template-columns:1fr 1fr}
  .workshop.big #shortcuts #spinLab{min-height:31px}
 }
+
+/* The two score controls line up. The three conveyor routes share one rail. */
+#routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;gap:7px}
+#routes button{padding:4px;font-size:15px;min-height:39px;background:#f0eee5;color:#3b514a;border:1px solid transparent}
+#routes button[aria-pressed=true]{color:#fff;background:var(--green)}
+#routes #route2[aria-pressed=true]{background:#913d2c}
+#auxRail{margin-top:6px}
+#auxKnob{touch-action:pan-y;accent-color:#a55e14;height:35px;flex:1;min-width:0;margin:0;cursor:pointer}
+#labDesk:has(#auxRail:not([hidden])) .rail label{min-width:2.6em}
+@media(max-width:650px),(max-height:540px) and (orientation:landscape){
+ #auxRail{margin-top:4px}
+ #auxValue,#auxRail label{font-size:13px}
+ #labDesk:has(#auxRail:not([hidden])) .rail output{min-width:2.2em}
+ #routes{gap:4px}
+ #shortcuts #routes button{font-size:13px;padding:2px;min-height:36px}
+ .workshop #positions button{padding-inline:2px;min-width:0}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .workshop.big #routes{flex:0 0 100%;grid-template-columns:1fr;gap:3px}
+ .workshop.big #shortcuts #routes button{min-height:29px;font-size:13px}
+ .workshop.big #auxKnob{flex:0 0 100%;order:3;width:100%;height:24px}
+ .workshop.big .rail output{min-width:0;font-size:13px}
+}
+#shortcuts #compareSlip{flex:1;color:#903b18;background:#ffebdb;border:1px solid #edba96;min-height:38px}
+#shortcuts #compareSlip[aria-pressed=true]{background:#d6f3e8;color:#105a51;border-color:#8bcdb6}
+#routes:not([hidden])+#positions{flex:0 1 31%;border-left:1px solid #d6cebe;padding-left:7px}
+#routes:not([hidden])+#positions button{min-height:38px}
+@media(max-width:510px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+ #stage:not(.big) #shortcuts:has(#routes:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #stage:not(.big) #routes{grid-column:1/-1}
+ #stage:not(.big) #routes:not([hidden])+#positions{border:none;padding:0}
+ #stage:not(.big) #routes:not([hidden])+#positions button{min-height:33px}
+}
+@media(max-width:510px) and (orientation:portrait){
+ #stage.big #shortcuts:has(#routes:not([hidden])){flex-wrap:wrap}
+ #stage.big #routes{flex:0 0 100%}
+ #stage.big #routes:not([hidden])+#positions{flex:1;border:none;padding:0}
+ .live .workshop.big:has(#routes:not([hidden])) #view{width:min(100%,calc((100dvh - 218px)*1.5))}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .workshop.big #routes:not([hidden])+#positions{flex:0 0 100%;border:none;padding:0;grid-template-columns:repeat(3,1fr)}
+ .workshop.big #routes:not([hidden])+#positions button{min-height:29px;font-size:12px}
+ .workshop.big #shortcuts #compareSlip{font-size:12px;min-height:30px}
+}
