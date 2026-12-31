@@ -26,6 +26,14 @@ const write=(key,v)=>{try{localStorage.setItem('lin-mistakes-1-'+key,JSON.string
 const raw=read('marked',[]),marked=new Set(items.map(q=>q.id).filter(key=>Array.isArray(raw)&&raw.includes(key)));
 const params=new URLSearchParams(location.search);
 const inClass=window.parent!==window&&params.has('lesson');
+const onlySix=params.get('unit')==='6';
+if(onlySix){
+ $('home').href='../ct1212-chapter6/?mode=review';
+ $('home').querySelector('span').textContent='第六章';
+ $('home').setAttribute('aria-label','返回第六章易错题');
+ $('listTitle').textContent='第六章 · 易错题';
+ $('chapters').style.display='none';
+}
 const groups={
  all:['every','全部',a=>true],
  source:['sourced','公开选题',a=>!!a.meta],
@@ -36,7 +44,7 @@ const groups={
 const labs=window.LifeBench;
 let experiment=!!labs&&params.get('view')!=='paper';
 if(labs){
- $('modes').hidden=false;$('interests').hidden=false;
+ $('modes').hidden=false;$('interests').hidden=onlySix;
  $('interests').innerHTML=labs.topics.map((name,t)=>'<button id="interest'+t+'">'+name+'</button>').join('');
  labs.topics.forEach((name,t)=>groups['theme'+t]=['interest'+t,name,a=>labs.all[a.id]?.topic===t]);
 }
@@ -296,12 +304,12 @@ if(labs){
 }
 
 
-const pool=(g,ch=0)=>items.filter(a=>(!ch||a.ch===ch)&&groups[g][2](a));
+const pool=(g,ch=0)=>items.filter(a=>(onlySix?a.ch===6:!ch||a.ch===ch)&&groups[g][2](a));
 let group=Object.prototype.hasOwnProperty.call(groups,params.get('group'))?params.get('group'):'all';
-let ch=/^[1-6]$/.test(params.get('ch'))?+params.get('ch'):0;
+let ch=onlySix?6:/^[1-6]$/.test(params.get('ch'))?+params.get('ch'):0;
 const legacy=window.reviewItems[Number(params.get('q'))-1];
 function initial(){
- if(!pool(group,ch).length)ch=0;
+ if(!pool(group,ch).length&&!onlySix)ch=0;
  if(!pool(group,ch).length)group='all';
  const start=legacy?.id||params.get('case')||(!params.has('pick')&&!params.has('group')&&!ch?read('resume',''):'');
  const found=pool(group,ch).find(a=>a.id===(start||(!params.has("pick")&&!params.has("group")&&!ch&&experiment?"cube":"")))||pool(group,ch)[0];
@@ -435,10 +443,10 @@ function question(n){
   $('trace').setAttribute('aria-label','查出处，'+short+' '+no);
   $('wrong').innerHTML=fmt(q.trap);
   $('fault').textContent=({i:'访谈回答',d:'研究错例',r:'常见误解',c:'课堂回答',w:'卷中错解',e:'错法对照'})[type]||'错法示意';
-  const alt=items.find(a=>a.id===q.match?.key);
+  const alt=onlySix?null:items.find(a=>a.id===q.match?.key);
   $('proof').innerHTML=fmt(q.proof)+(alt?'<section>'+fmt(q.match.note)+'<a href="?case='+alt.id+'&amp;group=source'+(inClass?'&amp;lesson=1':'')+'">对照第'+'一二三四五六'[alt.ch-1]+'章 · '+fmt(alt.title)+icon('out')+'</a></section>':'')
  }else{
-  $('origin').href='../semester1/?paper='+q.paper+'&q='+q.number;
+  $('origin').href='../semester1/?paper='+q.paper+'&q='+q.number+(onlySix?'&unit=6':'');
   $('origin').innerHTML='模拟'+src(q)+icon('out');$('origin').setAttribute('aria-label','查看模拟'+src(q)+'原题')
  }
  $('chapter').textContent=chapter(q.ch);
@@ -466,17 +474,23 @@ function locationForQuestion(){
  const seq=pool(group,ch),n=seq.indexOf(q),old=window.reviewItems.indexOf(q);
  $('counter').innerHTML=(ch?'本章 ':'')+'<b>'+pad(n+1)+'</b> / '+pad(seq.length);
  $('counter').setAttribute('aria-label','打开选题，当前为'+(ch?chapter(ch):'全册')+'，'+groups[group][1]+'第'+(n+1)+'题，共'+seq.length+'题');
- $('size').textContent=items.length;
+ $('size').textContent=onlySix?pool('all').length:items.length;
  $('prev').disabled=$('nextQ').disabled=seq.length<2;
  const query=new URLSearchParams();
  if(old<0)query.set('case',q.id);
- else{query.set('q',old+1);write('last',old+1)}
+ else{query.set('q',old+1);if(!onlySix)write('last',old+1)}
  if(ch)query.set('ch',ch);
  if(group!=='all')query.set('group',group);
  if(labs&&!experiment)query.set('view','paper');
  else if(activeLab()&&state.weigh)query.set('view','scale');
  if(inClass)query.set('lesson',1);
- write('resume',q.id);
+ if(onlySix){
+  query.set('unit','6');
+  try{
+   const seen=JSON.parse(localStorage.getItem('lin6-seen-v3')||'{}');
+   seen['r-'+q.id]=Date.now();localStorage.setItem('lin6-seen-v3',JSON.stringify(seen))
+  }catch{}
+ }else write('resume',q.id);
  try{history.replaceState(null,'',location.pathname+'?'+query.toString())}catch{}
 }
 function advance(delta){
@@ -486,13 +500,13 @@ function advance(delta){
 $('nextQ').onclick=()=>advance(1);$('prev').onclick=()=>advance(-1);
 function list(g,c){
  const source=pool(g);
- if(!pool(g,c).length)c=0;
+ if(onlySix)c=6;else if(!pool(g,c).length)c=0;
  for(const [key,[id,label]] of Object.entries(groups)){
   const b=$(id);
   b.setAttribute('aria-pressed',String(g===key));b.textContent=label+' '+pool(key).length;
   b.onclick=()=>list(key,key.startsWith('theme')?0:c)
  }
- $('guide').textContent=({
+ $('guide').textContent=onlySix?'点“原题讲解”看错在哪一步。点题目旁的出处，可以核对原材料。':({
   all:'可以按章节找题，也可以直接进球馆、去户外或拆一件东西。',
   source:'公开试卷和讲评文章都可以查出处。题目下方会标清错法的来历。',
   errors:'专看有材料记录的误解、课堂回答、讲评错例和试卷里给出的错误步骤。',

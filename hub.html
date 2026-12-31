@@ -138,7 +138,7 @@ body{
 @media(hover:hover){.ch:hover .go{transform:translateX(3px);color:var(--teal)}}
 
 /* ================= 两大类游戏 ================= */
-.game-grid{display:grid;gap:14px}
+.game-grid{display:grid;gap:14px}.game-grid>a:only-child{grid-column:1/-1}
 @media(min-width:640px){.game-grid{grid-template-columns:1fr 1fr}}
 .game{position:relative;display:block;text-decoration:none;color:inherit;border-radius:24px;overflow:hidden;
   min-height:210px;border:1px solid rgba(125,211,252,.3);
@@ -157,16 +157,12 @@ body{
 @keyframes scan{0%{top:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
 .game .body{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 18px}
 .game .k{font-size:10.5px;font-weight:900;letter-spacing:2.5px}
-.game.space .k{color:#7dd3fc}
 .game.war .k{color:#fdba74}
 .game h3{margin-top:5px;font-size:30px;font-weight:900;letter-spacing:4px;text-shadow:0 6px 22px rgba(0,0,0,.7)}
 .game p{margin-top:5px;font-size:12.5px;color:#a9c0d0;letter-spacing:.3px}
 .game .cta{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;font-weight:900;letter-spacing:2px;
   padding:9px 16px;border-radius:999px}
-.game.space .cta{color:#04121f;background:linear-gradient(180deg,#7dd3fc,#38bdf8);box-shadow:0 8px 20px rgba(56,189,248,.32)}
 .game.war .cta{color:#1b0b02;background:linear-gradient(180deg,#fcd34d,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.3)}
-.game.space{border-color:rgba(56,189,248,.32)}
-.game.space .art{background-image:url("./learning-engine-fengwei/assets-ch5/art-13aac471919b.jpg")}
 .game.war{border-color:rgba(251,146,60,.32)}
 .game.war .art{background-image:url("./learning-engine-fengwei/field/atlas.webp");background-size:500% 400%;background-position:0% 0%;
   animation:drift 26s ease-in-out infinite alternate}
@@ -235,13 +231,13 @@ a,button{touch-action:manipulation}
       <div class="top"><span class="tag">第六章</span><span class="ghost">06</span></div>
       <div class="body">
         <h2>几何图形初步</h2>
-        <div class="sub">角平分线 · 余角补角 · 中点 · 展开图</div>
+        <div class="sub">生活数学 · 易错题 · 期末考试 · 认识几何体</div>
         <div class="row">
           <div class="ring">
             <svg viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="18"></circle><circle class="fgc" data-ring="6" cx="23" cy="23" r="18"></circle></svg>
             <b data-pct="6">0%</b>
           </div>
-          <div class="pmeta"><b data-meta="6">读取进度…</b>已过 <span data-num="6">0</span> / 17 关</div>
+          <div class="pmeta"><b data-meta="6">读取进度…</b>看过 <span data-num="6">0</span> / 34 项</div>
           <span class="cta">进入 ›</span>
         </div>
       </div>
@@ -267,17 +263,8 @@ a,button{touch-action:manipulation}
     <div class="ch14-grid" id="ch14"></div>
   </div>
 
-  <div class="sec">两大类游戏 <em>点开就打到底</em></div>
+  <div class="sec">数学游戏 <em>点开就打到底</em></div>
   <div class="game-grid">
-    <a class="game space reveal" style="animation-delay:.26s" href="./learning-engine-fengwei/index.html?space=1">
-      <div class="art"></div><div class="shade"></div><div class="scan"></div><i class="pulse"></i>
-      <div class="body">
-        <div class="k">游戏 01 · 第六章 几何图形初步</div>
-        <h3>空间工程</h3>
-        <p>7 个行动一条线 · 自动下一行动 · 一直玩</p>
-        <span class="cta">进入游戏 ›</span>
-      </div>
-    </a>
     <a class="game war reveal" style="animation-delay:.32s" href="./learning-engine-fengwei/field/index.html">
       <div class="art"></div><div class="shade"></div><div class="scan"></div><i class="pulse"></i>
       <div class="body">
@@ -311,23 +298,16 @@ var CH14=[
   {num:3,cn:'三',title:'代数式',step:'列代数式 · 求值 · 规律探究',url:'./lin-classroom/ct1128-chapter3/',key:'lin3-done-v1',total:7},
   {num:4,cn:'四',title:'整式的加减',step:'同类项 · 去括号 · 合并同类项',url:'./lin-classroom/ct1128-chapter4/',key:'lin4-done-v1',total:11}
 ];
-var CH56={5:{key:'ch5solve.done2',total:19},6:{key:'lin6-done-v2',total:17}};
+var CH56={5:{key:'ch5solve.done2',total:19},6:{key:'lin6-seen-v3',total:34}};
 function done(key,total){
+  if(key==='lin6-seen-v3')try{return Math.min(total,Object.keys(JSON.parse(localStorage.getItem(key)||'{}')).length)}catch(e){return 0}
   try{ var d=JSON.parse(localStorage.getItem(key)||'{}')||{},n=0; for(var i=0;i<total;i++) if(d[i]) n++; return n; }
   catch(e){ return 0; }
 }
 
-/* 两类游戏：已存档提示（点进来可继续上次） */
+/* 游戏：已存档提示（点进来可继续上次） */
 (function(){
   try{
-    var sp=JSON.parse(localStorage.getItem('fw_space_v1')||'{}');
-    if(sp && typeof sp.act==='number' && (sp.act>0 || sp.progress)){
-      var ai=Math.max(0,Math.min(6,sp.act|0));
-      var nm=['平分航向','余补破盾','中点空降','分秒必锁','折叠封锁','维度造物','光刃定界'][ai]||'';
-      var wv=sp.progress?' · 第 '+((Number(sp.wave)||0)+1)+'/3 波':'';
-      var el=document.querySelector('.game.space p');
-      if(el) el.textContent='已存档：行动 0'+(6+ai)+' '+nm+'（第 '+(ai+1)+'/7 站）'+wv+' · 点进来继续';
-    }
     var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');
     if(fh && (typeof fh.last==='number' || fh.started)){
       var dn=0,k; for(k=0;k<100;k++) if(fh[k]&&fh[k].done) dn++;
@@ -351,9 +331,18 @@ Object.keys(CH56).forEach(function(k){
     if(fg){ fg.style.strokeDasharray=RING.toFixed(1); fg.style.strokeDashoffset=(RING*(1-p)).toFixed(1); }
     if(pctEl){ var cur=0, target=Math.round(p*100);
       var t=setInterval(function(){ cur+=Math.max(1,Math.round(target/18)); if(cur>=target){cur=target;clearInterval(t);} pctEl.textContent=cur+'%'; },28); }
-    if(metaEl) metaEl.textContent = (n>=c.total?'已通关':'进行中');
+    if(metaEl) metaEl.textContent = k==='6'?(n>=c.total?'已看完':n?'继续看':'从生活出发'):(n>=c.total?'已通关':'进行中');
     if(numEl) numEl.textContent=n;
   }, 420);
+});
+
+window.addEventListener('pageshow',function(event){
+  if(!event.persisted)return;
+  var total=CH56[6].total,n=done(CH56[6].key,total);
+  document.querySelector('[data-pct="6"]').textContent=Math.round(n*100/total)+'%';
+  document.querySelector('[data-ring="6"]').style.strokeDashoffset=RING*(1-n/total);
+  document.querySelector('[data-meta="6"]').textContent=n>=total?'已看完':n?'继续看':'从生活出发';
+  document.querySelector('[data-num="6"]').textContent=n;
 });
 
 /* 第一章到第四章 */

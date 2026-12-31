@@ -20,12 +20,25 @@ function stem(q,showFig=false){
  return '<div class="stem">'+words+'</div>'+pic+list
 }
 const url=new URLSearchParams(location.search);
+// Use the original question indices so the figures, narration and print numbering agree.
+const geometry=url.get('unit')==='6'?[[3,7,18,19],[4,9,10,11,18,22]]:null;
 const within=(v,max)=>Number.isInteger(+v)&&+v>=1&&+v<=max?+v-1:0;
 const memory=(k,def='')=>{try{return localStorage.getItem('lin-semester1-'+k)||def}catch(_){return def}};
 const keep=(k,v)=>{try{localStorage.setItem('lin-semester1-'+k,String(v))}catch(_){}};
 let book=within(url.get('paper')||memory('volume','1'),2),
  num=within(url.get('q')||(url.has('paper')?1:memory('last'+book,'1')),23),step=0,q,mode='',readOnly=false,paused=false,finished=false,
  pace=within(memory('pace','1'),3);
+if(geometry){
+ const home=document.querySelector('.home');
+ home.href='../ct1212-chapter6/?mode=exam';
+ home.setAttribute('aria-label','回到第六章期末考试');
+ home.querySelector('span').textContent='第六章';
+ document.querySelector('.top h1').textContent='期末考试 · 几何讲题';
+ $('whole').hidden=true;$('whole').style.display='none';
+ if(!url.has('paper'))book=0;
+ if(!url.has('q')||!geometry[book].includes(num))num=geometry[book][0]
+}
+const lastInSet=()=>geometry?num===geometry[book].at(-1):num===22;
 const reader=createLinReader(s=>{$('speakstate').textContent=s;$('speakstate').title=s==='字幕跟读'?'设备未提供可用的普通话朗读，正在按语速播放板书和字幕。':''});
 const board=window.LinBoard,cases=window.LinCases;
 const second=()=>!!cases?.has(q.coach);
@@ -49,7 +62,7 @@ function buttons(){
  $('read').innerHTML=svg(readOnly&&mode?'pause':'voice')+'<span>'+(readOnly&&mode?'停止':'读题干')+'</span>';
  $('read').setAttribute('aria-label',readOnly&&mode?'停止朗读':'朗读题干');
  $('prev').disabled=step===0&&!readOnly;
- $('after').innerHTML=(step===q.steps.length-1&&!readOnly?(num===22?'本卷选题':'下一题'):'下一步')+svg('next');
+ $('after').innerHTML=(step===q.steps.length-1&&!readOnly?(lastInSet()?'本卷选题':'下一题'):'下一步')+svg('next');
  $('speed').textContent=['慢速','常速','更慢'][pace];
  $('speed').setAttribute('aria-label','语速'+$('speed').textContent+'，点击切换');
  $('room').classList.toggle('playing',!!mode);
@@ -203,26 +216,36 @@ $('ratio').onclick=()=>{
 };
 
 function openQuestion(b,i){
+ if(geometry&&!geometry[b].includes(i))i=geometry[b][0];
  reader.stop();stopMotion();mode='';branch=null;resumeKind='';part=0;book=b;num=i;q=papers[b][i];step=0;
  paused=readOnly=finished=false;
  $('one').setAttribute('aria-pressed',String(b===0));$('two').setAttribute('aria-pressed',String(b===1));
  $('qid').textContent=type(i)+' · '+qnum(i);
  $('question').innerHTML=stem(q);
- $('prevQ').disabled=!i;
- $('nextQ').innerHTML=(i===22?'本卷选题':'下一题')+svg('next');
+ $('prevQ').disabled=geometry?i===geometry[b][0]:!i;
+ $('nextQ').innerHTML=(lastInSet()?'本卷选题':'下一题')+svg('next');
  $('steps').innerHTML=q.steps.map(([phase,title],k)=>'<button aria-label="第'+(k+1)+'步 '+esc(title)+'" title="'+esc(title)+'"><small>'+(k+1)+'</small>'+phase+'</button>').join('');
  $('steps').querySelectorAll('button').forEach((node,k)=>node.onclick=()=>selectStep(k,!!mode));
  document.title=titles[b]+'第'+(i+1)+'题 · 七年级第一学期模拟题 · 林老师数学教室';
  renderStep();
- keep('volume',b+1);keep('last'+b,i+1);
- try{history.replaceState(null,'',location.pathname+'?paper='+(b+1)+'&q='+(i+1))}catch(_){}
+ if(geometry){
+  try{
+   const seen=JSON.parse(localStorage.getItem('lin6-seen-v3')||'{}');
+   seen['e-'+(b+1)+'-'+(i+1)]=Date.now();localStorage.setItem('lin6-seen-v3',JSON.stringify(seen))
+  }catch{}
+ }else{keep('volume',b+1);keep('last'+b,i+1)}
+ try{history.replaceState(null,'',location.pathname+'?paper='+(b+1)+'&q='+(i+1)+(geometry?'&unit=6':''))}catch(_){}
  if(window.scrollY>0)window.scrollTo(0,0);
  document.querySelector('.sheet').scrollTop=0
 }
-const next=()=>{if(num===22)show('list');else openQuestion(book,num+1)};
-$('one').onclick=()=>{if(book!==0)openQuestion(0,within(memory('last0','1'),23))};
-$('two').onclick=()=>{if(book!==1)openQuestion(1,within(memory('last1','1'),23))};
-$('prevQ').onclick=()=>{if(num)openQuestion(book,num-1)};
+function adjacent(delta){
+ const i=geometry?geometry[book][geometry[book].indexOf(num)+delta]:num+delta;
+ if(i!=null&&i>=0&&i<papers[book].length)openQuestion(book,i);else if(delta>0)show('list')
+}
+const next=()=>adjacent(1);
+$('one').onclick=()=>{if(book!==0)openQuestion(0,geometry?geometry[0][0]:within(memory('last0','1'),23))};
+$('two').onclick=()=>{if(book!==1)openQuestion(1,geometry?geometry[1][0]:within(memory('last1','1'),23))};
+$('prevQ').onclick=()=>adjacent(-1);
 $('nextQ').onclick=next;
 $('prev').onclick=()=>selectStep(readOnly?step:step-1,!!mode&&!readOnly);
 $('after').onclick=()=>{
@@ -243,10 +266,10 @@ $('read').onclick=()=>{if(readOnly&&mode){selectStep(step);return}branch=null;pl
 $('speed').onclick=()=>{pace=(pace+1)%3;keep('pace',pace+1);if(mode)play(mode,part);else buttons()};
 const modal=$('drawer');
 function filters(b){
- return '<div class="filters">'+[0,1].map((v)=>'<button data-paper="'+v+'" class="'+(v===b?'active':'')+'">'+titles[v]+' · 23 题</button>').join('')+'</div>'
+ return '<div class="filters">'+[0,1].map((v)=>'<button data-paper="'+v+'" class="'+(v===b?'active':'')+'">'+titles[v]+' · '+(geometry?geometry[v].length:23)+' 题</button>').join('')+'</div>'
 }
 function picker(b){
- return filters(b)+papers[b].map((p,i)=>([0,10,15,17].includes(i)?'<h3>'+type(i)+'</h3>':'')+
+ return filters(b)+papers[b].map((p,i)=>geometry&&!geometry[b].includes(i)?'':((geometry?!geometry[b].some(j=>j<i&&type(j)===type(i)):[0,10,15,17].includes(i))?'<h3>'+type(i)+'</h3>':'')+
  '<button class="topic '+(b===book&&num===i?'active':'')+'" data-jump="'+i+'"><b>'+qnum(i)+'</b><span>'+esc(p.title)+(p.coach?'<i>精讲</i>':'')+'</span><small>'+p.steps.length+' 步讲解</small>'+svg('next')+'</button>').join('')
 }
 function packet(b){
@@ -254,9 +277,11 @@ function packet(b){
  return filters(b)+'<p class="qline">七年级上册 · 原创模拟卷　 选择题、填空题、计算题、解答题</p>'+
  cuts.slice(0,-1).map((start,k)=>{
   const part=papers[b].slice(start,cuts[k+1]);
+  if(geometry&&!geometry[b].some(n=>n>=start&&n<cuts[k+1]))return '';
   return '<section class="printpage"><div class="ph"><b>七年级第一学期模拟题 · '+titles[b]+'</b><span>'+(k+1)+' / 6</span></div>'+
    part.map((p,j)=>{
     const i=start+j;
+    if(geometry&&!geometry[b].includes(i))return '';
     return (i===start||i===17?'<h3>'+type(i)+'</h3>':'')+'<article class="'+(i>=19?'final':i>=15?'calc':'')+'"><div class="qhead"><b>'+(i+1)+'．</b><button data-jump="'+i+'">听这道题 '+svg('next')+'</button></div>'+stem(p,true)+'</article>'
    }).join('')+'</section>'
  }).join('')
@@ -280,7 +305,7 @@ $('notes').onclick=()=>show('notes');$('close').onclick=()=>modal.close();
 let visiblePaper=book;
 window.addEventListener('beforeprint',()=>{
  const deck=$('printDeck');
- deck.innerHTML=packet(modal.open&&!$('print').hidden?visiblePaper:book)
+ deck.innerHTML=geometry?'<h2>第六章 · 期末考试 · '+titles[book]+'</h2>'+geometry[book].map(i=>'<article><b>'+(i+1)+'．</b>'+stem(papers[book][i],true)+'</article>').join(''):packet(modal.open&&!$('print').hidden?visiblePaper:book)
 });
 window.addEventListener('afterprint',()=>{$('printDeck').textContent=''});
 $('print').onclick=()=>window.print();
@@ -296,5 +321,5 @@ function quiet(){pause();stopMotion();if(branch?.saved.mode){branch.saved.resume
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
 window.addEventListener('pagehide',quiet);
 openQuestion(book,num);
-if(url.has('all'))show('all');
+if(url.has('all'))show(geometry?'list':'all');
 })();

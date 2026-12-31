@@ -3184,9 +3184,9 @@ const CHAPTERS=[
   {num:3,title:'代数式',url:'../ct1128-chapter3/',key:'lin3-done-v1',total:7},
   {num:4,title:'整式的加减',url:'../ct1128-chapter4/',key:'lin4-done-v1',total:11},
   {num:5,title:'一元一次方程',url:'../ct1128-chapter5/labs/solve.html?m=0',key:'ch5solve.done2',total:19},
-  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',key:'lin6-done-v2',total:17}
+  {num:6,title:'几何图形初步',url:'../ct1212-chapter6/',key:'lin6-seen-v3',total:34}
 ];
-function chDone(c){try{const d=JSON.parse(localStorage.getItem(c.key)||'{}');let n=0;for(let i=0;i<c.total;i++)if(d[i])n++;return n}catch(e){return 0}}
+function chDone(c){try{if(c.num===6)return Math.min(c.total,Object.keys(JSON.parse(localStorage.getItem(c.key)||"{}")).length);const d=JSON.parse(localStorage.getItem(c.key)||'{}');let n=0;for(let i=0;i<c.total;i++)if(d[i])n++;return n}catch(e){return 0}}
 const BADGES=[
   {id:'badge_first',icon:'🎖',name:'首战告捷'},
   {id:'badge_combo',icon:'🔥',name:'连续出击'},
@@ -3208,7 +3208,7 @@ function closeAll(){document.querySelectorAll('.pmodal').forEach(m=>m.classList.
 function renderMissions(){
   $('chList').innerHTML=CHAPTERS.map(c=>{
     const n=chDone(c),done=n>=c.total;
-    const sub=done?`已通关 · ${c.total}/${c.total} 关`:(n>0?`第 ${n+1} 关进行中 · ${n}/${c.total}`:`待命 · 0/${c.total} 关`);
+    const sub=c.num===6?('生活数学 · 易错题 · 期末考试　已看 '+n+' / '+c.total):done?`已通关 · ${c.total}/${c.total} 关`:(n>0?`第 ${n+1} 关进行中 · ${n}/${c.total}`:`待命 · 0/${c.total} 关`);
     return `
     <a class="ch-row ${done?'done':''}" href="${c.url}">
       <span class="cr-num">${c.num}</span>

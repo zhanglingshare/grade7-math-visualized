@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#040810">
-<title>两大战役 · 空间工程 / 烽火山河</title>
+<title>数学世界 · 生活数学 / 烽火山河</title>
 <style>
 :root{
   --bg:#040810; --text:#eaf6ff; --muted:#7e96a8;
@@ -112,19 +112,17 @@ h2{font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px rgba
 
 <main class="wrap">
   <div class="eyebrow">峰玮的数学世界 · 第六章 几何图形初步 × 第五章 一元一次方程</div>
-  <h1>两大战役<br><em>点开就打到底</em></h1>
-  <p class="sub">不选题 · 不回菜单 · 死了本行动重来 · 打完自动下一轮</p>
+  <h1>数学世界</h1>
+  <p class="sub">到球场找几何，或去古代战场解方程。</p>
 
   <div class="cards">
-    <a class="card air" id="cardSpace" href="../../learning-engine-fengwei/index.html?space=1">
-      <div class="art full"><img src="../../learning-engine-fengwei/assets-ch5/art-13aac471919b.jpg" alt="空间工程"></div>
-      <span class="badge">第六章 几何图形初步 · 空间工程</span>
+    <a class="card air" id="cardSpace" href="../ct1212-chapter6/">
+      <div class="art full"><img src="../mistakes/club.webp" alt="乒乓球馆"></div>
+      <span class="badge">第六章 · 几何图形初步</span>
       <div class="body">
-        <h2>空间工程</h2>
-        <p class="desc">7 个行动一条线：平分航向 → 余补破盾 → 中点空降 → 分秒必锁 → 折叠封锁 → 维度造物 → 光刃定界 · 自动下一行动，通关闭环绕圈</p>
-        <div class="bar"><i id="spaceBar"></i></div>
-        <div class="meta"><span id="spaceNow">行动 06 · 第 1 / 7</span><span id="spaceCleared">待开打</span></div>
-        <div class="cta" id="spaceCta">起飞 ▸</div>
+        <h2>生活数学</h2>
+        <p class="desc">折纸盒、挪夹子、转三角板。边动手边看数学图，再翻易错题和期末卷。</p>
+        <div class="cta">进入第六章 ▸</div>
       </div>
     </a>
 
@@ -160,18 +158,7 @@ h2{font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px rgba
     x.globalAlpha=1;requestAnimationFrame(draw);}
   fit();addEventListener('resize',fit);draw();
 
-  var SPACE_TOTAL=7, WAR_TOTAL=100;
-  var SPACE_NAMES=['平分航向','余补破盾','中点空降','分秒必锁','折叠封锁','维度造物','光刃定界'];
-  var SPACE_NOS=['06','07','08','09','10','11','12'];
-
-  /* —— 空间工程：第六章 7 个行动一条线（fw_space_v1） —— */
-  var sp={};try{sp=JSON.parse(localStorage.getItem('fw_space_v1'))||{};}catch(e){}
-  var sk=Math.max(0,Math.min(SPACE_TOTAL-1,sp.act|0));
-  var scl=sp.cleared|0;
-  document.getElementById('spaceNow').textContent='行动 '+SPACE_NOS[sk]+' · 第 '+(sk+1)+' / '+SPACE_TOTAL;
-  document.getElementById('spaceBar').style.width=(sk/SPACE_TOTAL*100).toFixed(1)+'%';
-  document.getElementById('spaceCleared').textContent=scl>0?('已通关 '+scl+' 轮'):(sp.started?'进行中':'待开打');
-  document.getElementById('spaceCta').textContent=sp.started?('继续 · 行动 '+SPACE_NOS[sk]+' '+SPACE_NAMES[sk]+' ▸'):'起飞 ▸';
+  var WAR_TOTAL=100;
 
   /* —— 古代战争：烽火山河 fw_fenghuo_1 —— */
   var war={};try{war=JSON.parse(localStorage.getItem('fw_fenghuo_1'))||{};}catch(e){}

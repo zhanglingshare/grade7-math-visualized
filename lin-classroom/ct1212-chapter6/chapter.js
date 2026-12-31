@@ -1,0 +1,227 @@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const mode=['review','exam'].includes(params.get('mode'))?params.get('mode'):'life';
+const icon=k=>'<svg class="icon" aria-hidden="true"><use href="#'+k+'"/></svg>';
+const num=i=>String(i).padStart(2,'0');
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const visited=()=>read('lin6-seen-v3',{});
+const bg=s=>s.bg==='river'?'../everyday/view-3.webp':'../mistakes/'+s.bg+'.webp';
+const reviewURL=id=>'../mistakes/?unit=6&ch=6&case='+id;
+const examURL=id=>'../semester1/?unit=6&paper='+id[0]+'&q='+id.slice(2);
+const svgImage=s=>'<img alt="" draggable="false" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'">';
+const old=location.hash.match(/^#(?:train-|level-)(\d+)$/);
+if(old?.[1]==='1'){location.replace('./solid.html');return}
+document.querySelector('[data-mode="'+mode+'"]').setAttribute('aria-current','page');
+if(mode==='life')life();else collection();
+
+function life(){
+ const {scenes,frame}=window.GeometrySix;
+ $('lab').hidden=false;
+ let index=-1,task,value,raf=0,drag=null,large=false;
+ const slider=$('slide'),stage=$('art'),preview=$('model'),links=$('scenes');
+ const last=read('lin6-position-v3',{});
+ const routes=['','solid','blocks','box','printer','printer','beam','mid','park','mid','mid','lights','clock','compass','ruler','lights','corner','box'];
+ const requested=params.get('scene')||routes[+old?.[1]]||(location.hash==='#three-views'?'blocks':last.id);
+ const chapters={'6.1.1':'立体图形与平面图形','6.1.2':'点、线、面、体','6.2.1':'直线、射线、线段','6.2.2':'线段的比较与运算','6.3.1':'角与度量','6.3.2':'角的比较与运算','6.3.3':'余角与补角'};
+ $('pickScene').innerHTML=Object.entries(chapters).map(([k,title])=>'<optgroup label="'+k+'　'+title+'">'+scenes.map((s,i)=>s.unit===k?'<option value="'+i+'">'+s.place+' · '+s.name+'</option>':'').join('')+'</optgroup>').join('');
+ $('pickScene').onchange=()=>choose(+$('pickScene').value);
+ const pos=Math.max(0,scenes.findIndex(s=>s.id===requested));
+ const remembered=!params.has('scene')&&last.id===scenes[pos].id&&Number.isFinite(last.v)?last.v:null;
+ links.innerHTML=scenes.map((s,i)=>'<a href="?scene='+s.id+'" data-index="'+i+'" aria-label="'+s.place+' · '+s.name+'"><span style="background-image:url('+bg(s)+')">'+svgImage(frame(s,s.start).scene)+'</span><b>'+s.name+'</b></a>').join('');
+ const buttons=[...links.children];
+ function mark(){
+  const views=visited();
+  for(const [i,s] of scenes.entries())buttons[i].classList.toggle('seen',!!views['l-'+s.id])
+ }
+ function remember(){save('lin6-position-v3',{id:task.id,v:value})}
+ function stop(){
+  if(raf)cancelAnimationFrame(raf);
+  raf=0;$('go').innerHTML=icon('play');$('go').title='演示到下一处停顿';
+  $('go').setAttribute('aria-label','演示到下一处停顿')
+ }
+ function update(v,force=false){
+  const next=Math.max(task.min,Math.min(task.max,task.min+Math.round((v-task.min)/task.step)*task.step));
+  if(!force&&next===value)return;
+  const f=frame(task,next);value=f.v;
+  stage.innerHTML=f.scene;
+  stage.setAttribute('aria-label',task.name+'，'+f.value+'。拖动画面，或用下方滑条改变。');
+  slider.value=value;slider.setAttribute('aria-valuetext',f.value);
+  slider.style.setProperty('--percent',((value-task.min)/(task.max-task.min)*100)+'%');
+  $('val').textContent=f.value;
+  if(preview.dataset.at!==task.id+':'+value){preview.innerHTML=f.model;preview.dataset.at=task.id+':'+value}
+  preview.setAttribute('aria-label',task.topic+'。'+f.rows.map(r=>r.join(' ')).join('。'));
+  f.rows.forEach(([k,m],i)=>{
+   const row=$('equations').children[i];
+   if(row.firstElementChild.textContent!==k)row.firstElementChild.textContent=k;
+   if(row.lastElementChild.textContent!==m)row.lastElementChild.textContent=m
+  });
+  if($('hint').textContent!==f.tip)$('hint').textContent=f.tip;
+  [...$('snaps').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(task.marks[i][0]===value)))
+ }
+ function choose(i,v=null){
+  stop();drag=null;index=(i+scenes.length)%scenes.length;task=scenes[index];
+  const s=task;$('pickScene').value=String(index);
+  $('photo').style.setProperty('--photo','url("'+bg(s)+'")');
+  $('photo').dataset.scene=s.id;
+  $('prompt').textContent=s.title;$('action').textContent=s.how;
+  $('where').textContent=s.place;$('fraction').textContent=num(index+1)+' / '+num(scenes.length);
+  $('concept').textContent=s.unit+'　'+s.topic;
+  $('note').textContent='改编自'+s.source;
+  const review=$('toReview'),exam=$('toExam');
+  review.href=reviewURL(s.review);exam.href=examURL(s.exam);
+  review.innerHTML='相关易错题'+icon('next');exam.innerHTML='期末卷'+(s.exam[0]==='1'?'一':'二')+' · 第 '+s.exam.slice(2)+' 题'+icon('next');
+  $('equations').innerHTML='<div><span></span><b></b></div>'.repeat(3);
+  slider.min=s.min;slider.max=s.max;slider.step=s.step;slider.setAttribute('aria-label',s.name+'，拖动观察变化');
+  $('snaps').innerHTML=s.marks.map(([n,label])=>'<button value="'+n+'">'+label+'</button>').join('');
+  for(const b of $('snaps').children)b.onclick=()=>{stop();update(+b.value);remember()};
+  const seen=visited();seen['l-'+s.id]=Date.now();save('lin6-seen-v3',seen);mark();
+  buttons.forEach((b,k)=>k===index?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  const active=buttons[index];
+  links.scrollLeft=active.offsetLeft-(links.clientWidth-active.offsetWidth)/2;
+  document.title=s.name+' · 第六章生活数学 · 林老师数学教室';
+  update(v??s.start,true);remember();
+  try{history.replaceState(null,'',location.pathname+'?scene='+s.id)}catch{}
+ }
+ function play(){
+  if(raf){stop();remember();return}
+  const reverse=task.id==='park';
+  if(value===(reverse?task.min:task.max))update(reverse?task.max:task.min);
+  const start=value,target=task.marks.map(x=>x[0]).find(x=>reverse?x<start:x>start)??(reverse?task.min:task.max);
+  const duration=Math.max(1150,6800*Math.abs(target-start)/(task.max-task.min));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){update(target);remember();return}
+  $('go').innerHTML=icon('pause');$('go').title='暂停';$('go').setAttribute('aria-label','暂停');
+  const at=performance.now();
+  function tick(t){
+   const ratio=Math.max(0,Math.min(1,(t-at)/duration));
+   update(start+(target-start)*ratio);
+   if(ratio>=1){stop();remember();return}
+   raf=requestAnimationFrame(tick)
+  }
+  raf=requestAnimationFrame(tick)
+ }
+ function zoom(){
+  large=!large;$('photo').classList.toggle('large',large);document.body.classList.toggle('zoom',large);
+  $('zoom').innerHTML=icon(large?'small':'large');$('zoom').title=large?'退出放大':'放大场景';
+  $('zoom').setAttribute('aria-label',$('zoom').title);
+  document.querySelector('header').inert=large;document.querySelector('.paper').inert=large;document.querySelector('.shelf').inert=large;
+  $('zoom').focus({preventScroll:true})
+ }
+ $('zoom').onclick=zoom;
+ $('go').onclick=play;$('redo').onclick=()=>{stop();update(task.start);remember()};
+ slider.oninput=()=>{stop();update(+slider.value);remember()};
+ stage.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  stop();drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:value};
+  stage.setPointerCapture(e.pointerId)
+ };
+ stage.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(task.id==='park')update(drag.start-dy*100/(Math.min(stage.clientWidth/720,stage.clientHeight/420)*140));
+  else if(['lights','ruler','clock','compass','corner'].includes(task.id)){
+   const r=stage.getBoundingClientRect(),f=Math.min(r.width/720,r.height/420);
+   const x=(e.clientX-r.left-r.width/2)/f+360,y=(e.clientY-r.top-r.height/2)/f+210;
+   const [cx,cy]=({corner:[360,329],lights:[360,336],ruler:[283,355],clock:[357,206],compass:[353,212]})[task.id];
+   if(Math.hypot(cx-x,cy-y)<28)return;
+   let a=Math.atan2(cy-y,x-cx)*180/Math.PI;
+   if(task.id==='clock'){if(x<cx)return;update((90-a)/6)}
+   if(task.id==='corner')update(a);
+   if(task.id==='lights')update(y>cy?(x<cx?180:0):a);
+   if(task.id==='ruler')update((a-30)/5);
+   if(task.id==='compass')update(x<cx?task.min:90+a)
+  }else update(drag.start+dx*(task.max-task.min)/Math.min(stage.clientWidth*.63,480))
+ };
+ stage.onlostpointercapture=()=>{drag=null;remember()};
+ stage.onpointercancel=()=>{drag=null;remember()};
+ stage.onpointerup=()=>{drag=null;remember()};
+ buttons.forEach((b,k)=>b.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();choose(k);
+  if(matchMedia('(max-width:760px)').matches)window.scrollTo(0,0)
+ });
+ $('previous').onclick=()=>choose(index-1);$('following').onclick=()=>choose(index+1);
+ document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'){if(large)zoom();else stop()}
+  if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
+ });
+ window.addEventListener('pageshow',mark);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();remember()}});
+ window.addEventListener('pagehide',()=>{stop();remember()});
+ choose(pos,remembered)
+}
+
+async function collection(){
+ const review=mode==='review';
+ $('library').hidden=false;
+ const title=review?'易错题':'期末考试';
+ document.title='第六章 · '+title+' | 林老师数学教室';
+ $('kind').textContent=title;
+ $('about').textContent=review?'动手试一试，再看原题讲解。每题都有易错提醒。':'七上两份原创模拟卷。跟林老师读题、拆步骤、找易错点。';
+ const cards=review?[
+  ['cube',1,'少一块，表面积一定变小？','别忘了新露出的面。','万志建 · 例 1'],
+  ['a4',1,'折起纸盒，谁在“东”的对面？','相邻面和相对面要分清。','模拟卷一 · 第 4 题'],
+  ['ray',2,'射线 OA 能倒着写吗？','第一个字母是端点。','吴晓丽 · 概念辨析'],
+  ['leaf',2,'剪去叶尖，周长为什么变短？','先辨清问的是条数还是长短。','万志建 · 例 2'],
+  ['sticks',2,'两根木条的中点隔多远？','一端重合，也能朝相反方向。','丰台期末 · 第 17 题'],
+  ['b19.2',2,'距 B 四厘米，C 在哪儿？','直线上要看 B 的两边。','模拟卷二 · 第 19 题'],
+  ['minutes',3,'0′ 不够减 15′，向谁借？','借 1 度，要换成 60 分。','东莞中学 · 第 11 题'],
+  ['compass',3,'故宫的两条视线夹多少度？','先认清从北量还是从南量。','丰台期末 · 第 9 题'],
+  ['outer',3,'平分线落在了哪一边？','圈出“角外”，再决定加减。','丰台期末 · 第 25 题'],
+  ['pair',3,'图里还藏着一个余角？','凑成 90° 就行，不必挨在一起。','朝阳期末 · 第 21 题'],
+  ['fold',3,'两道折痕看起来垂直？','看着像直角，还得算一算。','万志建 · 例 3']
+ ]:[
+  ['1-4',1,'纸盒的对面','先固定一面，再折另五面。'],
+  ['1-8',1,'小数度换成度和分','28.35° 中的 0.35 怎么换？'],
+  ['1-19',1,'延长与中点','M 平分的是哪一条线段？'],
+  ['1-20',1,'平角里的两条平分线','一条射线在转，什么不变？'],
+  ['2-5',2,'从两个方向看积木','怎样保证每个位置都有积木？'],
+  ['2-10',2,'五条直线最多几个交点？','平行和三线共点会少算几个？'],
+  ['2-11',2,'度分相减','18′ 减不够时，先做哪一步？'],
+  ['2-12',2,'灯塔的方位角','哪两个角要从半圈里扣掉？'],
+  ['2-19',2,'直线上找点','画出 B 的两侧，再找中点。'],
+  ['2-23',2,'会转动的三角板','越过中线，同样的角会再出现吗？']
+ ];
+ const names=review?['全部','立体图形','线与线段','角','已标记']:['全部','模拟卷一','模拟卷二'];
+ let filter=0;
+ function build(){
+  const marks=read('lin-mistakes-1-marked',[]),seen=visited();
+  const selected=cards.filter(([id,g])=>!filter||g===filter||(filter===4&&Array.isArray(marks)&&marks.includes(id)));
+  const key=id=>(review?'r-':'e-')+id;
+  $('count').textContent='看过 '+cards.filter(a=>seen[key(a[0])]).length+' / '+cards.length;
+  $('filters').innerHTML=names.map((n,i)=>'<button aria-pressed="'+(filter===i)+'">'+n+'</button>').join('');
+  [...$('filters').children].forEach((b,i)=>b.onclick=()=>{filter=i;build();$('filters').children[i].focus({preventScroll:true})});
+  $('catalog').innerHTML=selected.map(([id,g,hint,text,from])=>{
+   const url=review?reviewURL(id):examURL(id);
+   const source=review?from:names[g]+' · 第 '+id.slice(2)+' 题';
+   return '<a href="'+url+'"><div class="thumb" data-id="'+id+'" aria-hidden="true">'+icon(review?'pen':'paper')+'</div><div class="info"><small>'+source+(seen[key(id)]?'　✓ 看过':'')+'</small><h2>'+hint+'</h2><p>'+text+'</p></div>'+icon('next')+'</a>'
+  }).join('')||'<p>在易错题里点「标记再看」，想回头看的题就留在这里。</p>';
+  previews()
+ }
+ function previews(){
+  for(const e of document.querySelectorAll('.thumb')){
+   const id=e.dataset.id;
+   if(review&&window.LifeBench){
+    const task=LifeBench.all[id];if(!task)continue;
+    const art=LifeBench.sample(id,id==='a4'?38:task.start,{}).svg;
+    e.style.backgroundImage='linear-gradient(#071d244d,#071d244d),url("../mistakes/'+task.image+'")';
+    e.innerHTML=svgImage(art)
+   }else if(!review&&window.drawLessonFigure){
+    const q=(id[0]==='1'?window.paperA:window.paperB)[Number(id.slice(2))-1];
+    e.innerHTML=q.fig?svgImage(drawLessonFigure(q.fig,0,true)):'<b>'+(id==='1-8'?'28.35°':'32°18′<br>−14°46′')+'</b>'
+   }
+  }
+ }
+ build();window.addEventListener('pageshow',build);
+ // Labels and question links remain usable even on a slow connection.
+ const files=review?['mistakes/field-art.js?v=4','mistakes/scenes.js?v=4','mistakes/experiments.js?v=4']:['semester1/paper-a.js?v=3','semester1/paper-b.js?v=4','semester1/figures.js?v=3'];
+ for(const path of files){
+  const ok=await new Promise(res=>{const tag=document.createElement('script');tag.onload=()=>res(true);tag.onerror=()=>res(false);tag.src='../'+path;document.head.appendChild(tag)});
+  if(!ok)return
+ }
+ previews()
+}
+})();
