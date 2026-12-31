@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f3eb">
 <title>易错题复习 · 七年级上册</title>
 <link rel="stylesheet" href="./studio.css?v=5">
-<link rel="stylesheet" href="./bench.css?v=1">
+<link rel="stylesheet" href="./bench.css?v=2">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -32,7 +32,7 @@
  <main id="work">
   <section id="stage" aria-label="动态图解">
    <div class="modes" id="modes" hidden>
-    <button id="tryLab" aria-pressed="true">动手实验</button><button id="tryPaper" aria-pressed="false">原题讲解</button>
+    <button id="tryLab" aria-pressed="true">动手实验</button><button id="tryScale" aria-pressed="false" hidden>天平验算</button><button id="tryPaper" aria-pressed="false">原题讲解</button>
     <span id="typeLabel"></span>
    </div>
    <div id="view">
@@ -50,7 +50,7 @@
      <button id="less" aria-label="减少一格">−</button><input id="knob" type="range"><button id="more" aria-label="增加一格">＋</button>
      <output for="knob" id="knobValue"></output>
     </div>
-    <div id="shortcuts"><button id="lift"></button><button id="race"></button><div id="positions"></div><button id="resetLab" title="重置实验" aria-label="重置实验"><svg><use href="#again"/></svg></button></div>
+    <div id="shortcuts"><button id="lift"></button><button id="race"></button><button id="flipLab" hidden></button><div id="positions"></div><button id="resetLab" title="重置实验" aria-label="重置实验"><svg><use href="#again"/></svg></button></div>
    </div>
    <div class="desk">
     <div class="controls">
@@ -63,7 +63,7 @@
   </section>
   <aside id="paper" aria-label="题目和出处">
    <div class="meta"><strong id="chapter"></strong><button id="trace" aria-haspopup="dialog" hidden></button><a id="origin" href="../semester1/" aria-label="查看对应模拟卷原题"></a></div>
-   <div id="instruction"><span>模拟情境</span><p id="scenario"></p></div>
+   <div id="instruction"><span id="contextLabel">模拟情境</span><p id="scenario"></p></div>
    <div id="stem"></div>
    <div id="choices"></div>
    <div id="slip" hidden><b id="fault"></b><span id="wrong"></span></div>
@@ -109,7 +109,7 @@
 <script src="./field.js?v=4"></script>
 <script src="./field-art.js?v=4"></script>
 <script src="./scenes.js?v=4"></script>
-<script src="./experiments.js?v=1"></script>
-<script src="./studio.js?v=5"></script>
+<script src="./experiments.js?v=2"></script>
+<script src="./studio.js?v=6"></script>
 </body>
 </html>

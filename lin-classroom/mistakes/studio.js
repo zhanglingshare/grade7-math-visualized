@@ -51,12 +51,16 @@ function readLab(x){
  $('knobValue').textContent=result.value;
  $('less').disabled=value<=p.min;$('more').disabled=value>=p.max;
  $('labArt').innerHTML=result.svg;
- $('labArt').setAttribute('aria-label',p.place+'。'+p.control+' '+result.value+'。'+result.title);
+ $('labArt').setAttribute('aria-label',(state.weigh?'天平验算':p.place)+'。'+p.control+' '+result.value+'。'+result.title);
  $('labCaption').textContent=result.title;
  $('equation').textContent=result.math;
  $('liveTip').textContent=result.hint;
  $('labTrap').textContent=result.trap;
  for(const b of $('positions').children)b.setAttribute('aria-pressed',String(+b.dataset.to===value));
+ if(p.flip){
+  $('flipLab').textContent=p.flip[Number(!!state.flip)];
+  $('flipLab').setAttribute('aria-pressed',String(!!state.flip));
+ }
  if(q.id==='cube'){
   $('lift').textContent=state.out?'装回红箱':'移走红箱';
   $('lift').setAttribute('aria-pressed',String(!!state.out))
@@ -65,20 +69,24 @@ function readLab(x){
 function labView(){
  setting=labs?.all[q.id]||null;
  if(!labs)return;
- const active=activeLab();
+ if(focusedId!==q.id){value=setting?.start??0;state={};focusedId=q.id}
+ const active=activeLab(),weigh=!!(active&&setting.weigh&&state.weigh);
  $('work').classList.toggle('live',active);$('work').classList.toggle('crate',q.id==='cube');
- $('tryLab').setAttribute('aria-pressed',String(active));
+ $('tryLab').setAttribute('aria-pressed',String(active&&!weigh));
+ $('tryScale').hidden=!setting?.weigh;
+ $('tryScale').setAttribute('aria-pressed',String(weigh));
  $('tryPaper').setAttribute('aria-pressed',String(!active));
  $('tryLab').disabled=!setting;
- $('typeLabel').textContent=active?'情境试算':tagFor(q);
- $('topic').textContent=active?setting.title:q.title;
- $('setting').textContent=active?setting.place:q.scene||scenes.place(q.id);
- $('dragHint').textContent=active?q.id==='cube'?'拖动旋转 · 点一下拆装':'左右拖动':'左右拖动';
+ $('typeLabel').textContent=weigh?'代回验算':active?'情境试算':tagFor(q);
+ $('topic').textContent=weigh?setting.equation:active?setting.title:q.title;
+ $('setting').textContent=weigh?'天平 · 比较两边的数':active?setting.place:q.scene||scenes.place(q.id);
+ $('dragHint').textContent=active&&!weigh?(q.id==='cube'?'拖动旋转 · 点一下拆装':setting.dragHint||'左右拖动'):'左右拖动';
  if(!active)return;
- if(focusedId!==q.id){value=setting.start;state={};focusedId=q.id}
  if(q.id==='sign'&&state.quick)setting={...setting,max:5,marks:[['起点',0],['追平',3],['终局',5]]};
  const p=setting;
- $('scenario').textContent=p.prompt;
+ $('contextLabel').textContent=weigh?'验算方法':'模拟情境';
+ $('scenario').textContent=weigh?'把实验里的 x 代回原题化简后的等式。天平只表示数的大小，数大的一边下沉。':p.prompt;
+ $('flipLab').hidden=!p.flip||weigh;
  $('race').hidden=q.id!=='sign';
  $('race').textContent=state.quick?'换长局':'连追五分';
  $('race').setAttribute('aria-label',state.quick?'换到 14 比 12 那一局':'换到连拿五分那一局');
@@ -86,14 +94,15 @@ function labView(){
  $('paperName').textContent=q.title;
  $('labArt').style.backgroundImage='url("'+p.image+'")';
  $('lift').hidden=q.id!=='cube';
- $('knobName').textContent=p.control;
+ $('knobName').textContent=weigh?'试放 x':p.control;
  for(const k of ['min','max','step'])$('knob')[k]=p[k];
  $('positions').innerHTML=p.marks.map(([name,s])=>'<button data-to="'+s+'">'+name+'</button>').join('');
  for(const b of $('positions').children)b.onclick=()=>{if(q.id==='cube')state.pitch=+b.dataset.to===45?28:-28;readLab(+b.dataset.to)};
  readLab(value)
 }
-function setMode(liveMode){
- if(liveMode===experiment)return;
+function setMode(liveMode,weigh=false){
+ if(liveMode===experiment&&!!state.weigh===weigh)return;
+ state.weigh=weigh;
  experiment=liveMode;stop();grab=null;drag=null;
  labView();locationForQuestion();
  if(!activeLab()){
@@ -104,6 +113,8 @@ function setMode(liveMode){
 }
 if(labs){
  $('tryLab').onclick=()=>setMode(true);
+ $('tryScale').onclick=()=>setMode(true,true);
+ $('flipLab').onclick=()=>{state.flip=!state.flip;readLab(value)};
  $('tryPaper').onclick=$('toPaper').onclick=()=>setMode(false);
  $('knob').oninput=e=>readLab(+e.target.value);
  $('less').onclick=()=>readLab(value-setting.step);$('more').onclick=()=>readLab(value+setting.step);
@@ -113,14 +124,24 @@ if(labs){
   value=end?(state.quick?5:9):Math.min(value,3);
   labView()
  };
- $('resetLab').onclick=()=>{state={};value=setting.start;labView()};
+ $('resetLab').onclick=()=>{state={weigh:!!state.weigh};value=setting.start;labView()};
  $('lift').onclick=()=>{state.out=!state.out;
    state.toss=!reduce?.matches&&value>0&&value<90&&(state.pitch??28)>0;
    readLab(value);state.toss=false};
  const art=$('labArt');
+ // Use the actual SVG viewport, including letterboxing in the expanded view.
+ const scenePoint=e=>{
+  const {left,top,width,height}=art.getBoundingClientRect(),unit=Math.min(width/900,height/600);
+  return [450+(e.clientX-left-width/2)/unit,300+(e.clientY-top-height/2)/unit]
+ };
  art.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
   grab={x:e.clientX,y:e.clientY,v:value,pitch:state.pitch??28,drag:false};
+  if(!state.weigh&&(setting.onTrack||setting.tapHeight)){
+   const [u,v]=scenePoint(e);
+   grab.direct=(setting.onTrack||setting.tapHeight)(u,v);
+   if(grab.direct!=null&&setting.onTrack)grab.trackY=v;
+  }
   art.setPointerCapture(e.pointerId)
  };
  art.onpointermove=e=>{
@@ -128,6 +149,7 @@ if(labs){
   const dx=e.clientX-grab.x,dy=e.clientY-grab.y,cube=q.id==='cube';
   if(!grab.drag&&Math.max(Math.abs(dx),cube?Math.abs(dy):0)<5)return;
   grab.drag=true;
+  if(grab.trackY!=null){readLab(setting.onTrack(scenePoint(e)[0],grab.trackY));return}
   if(cube)state.pitch=Math.max(-74,Math.min(76,grab.pitch-dy*170/art.clientWidth));
   const u=grab.v+dx*(setting.max-setting.min)/(art.clientWidth*.77);
   readLab(cube?((u+135)%360+360)%360-135:u);
@@ -136,6 +158,7 @@ if(labs){
   if(!grab||!e.isPrimary)return;
   if(!grab.drag&&Math.abs(e.clientY-grab.y)<7){
    if(q.id==='cube')$('lift').click();
+   else if(grab.direct!=null)readLab(grab.direct);
    else if(setting.max-setting.min<=3*setting.step)readLab(value>=setting.max?setting.min:value+setting.step);
    else readLab(setting.min+Math.max(0,Math.min(1,(e.clientX-art.getBoundingClientRect().left)/art.clientWidth))*(setting.max-setting.min))
   }
@@ -322,6 +345,7 @@ function locationForQuestion(){
  if(ch)query.set('ch',ch);
  if(group!=='all')query.set('group',group);
  if(labs&&!experiment)query.set('view','paper');
+ else if(activeLab()&&state.weigh)query.set('view','scale');
  if(inClass)query.set('lesson',1);
  write('resume',q.id);
  try{history.replaceState(null,'',location.pathname+'?'+query.toString())}catch{}
@@ -386,5 +410,6 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.addEventListener('pagehide',stop);
 question(initial());
+if(params.get('view')==='scale'&&setting?.weigh)setMode(true,true);
 if(params.get('pick')==='1')$('choose').onclick()
 })();

@@ -53,7 +53,7 @@ const frame=s=>'<svg viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" ar
 // The latter two always refer to the current setting, including cases where methods coincide.
 function sample(id,x,state={}){
  const q=all[id],v=Math.max(q.min,Math.min(q.max,q.min+Math.round((x-q.min)/q.step)*q.step));
- const [s,title,math,hint,trap,readout]=q.model(+v.toFixed(5),state);
+ const [s,title,math,hint,trap,readout]=(state.weigh&&q.weigh?q.weigh:q.model)(+v.toFixed(5),state);
  return {svg:frame(s),title,math,hint,trap,value:readout||n(v)}
 }
 
@@ -257,19 +257,138 @@ function balance(a,b){
  }
  return s+tag(450,197,abs(a-b)<1e-7?'平衡':a>b?'左边大':'右边大',abs(a-b)<1e-7?'mint':'gold',187)
 }
-const eqData=[
- ['move','移项后，原方程还认吗？','两边同乘 6，得到 3x＋9−4x＋2＝6。把卷中错解 −17 和你的解分别代入。',[-17,7,1,-17],[['错解 −17',-17],['试 0',0],['试 5',5]],x=>11-x,6,'11 − x','左边合起来是 −x＋11。两边同时减 11，得到 −x＝−5。','移过去还写 ＋9＋2，就会算出 −17。看左盘能不能和右盘一样大。'],
- ['decimal','去掉小数后，等号还成立吗？','去分母后比较 3(20x−3)−5(10x＋4) 与 15。把 x 调到平衡位置。',[-1,6,.1,.4],[['错式的解',.4],['试 4',4],['试 4.4',4.4]],x=>10*x-29,15,'10x − 29','−5 要乘进两个格子。−5×4＝−20，和 −9 合起来是 −29。','若写成 ＋20，算出的 0.4 在正确等式里左边只有 −25。'],
- ['divide','10 份合计 5，每份是 2 吗？','原式 7x−3＝2−3x，移项后是 10x＝5。把每份的值调到两边相等。',[0,2,.1,2],[['错解 2',2],['试 1',1],['试 0.5',.5]],x=>10*x,5,'10x','把 5 平分给 10 份。5÷10＝0.5，再乘回去验算。','把 10÷5 当成一份会算出 2，十份就成了 20。'],
- ['both','右边的 1 也要跟着乘吗？','两边都乘 24 后，左边化成 −2x＋24。试试右边漏乘会得到的 11.5。',[-2,12,.5,11.5],[['漏乘的解',11.5],['试 1',1],['试 0',0]],x=>24-2*x,24,'−2x ＋ 24','右边 1×24＝24。两边同减 24，左边只剩 −2x。','右边还写 1 时会得到 x＝11.5。放到天平上就只剩左 1、右 24。'],
- ['a17.2','括号里第二项变号了吗？','两边同乘 6 后，比较 3(x＋1)−2(x−2) 与 12。改变 x 验算。',[0,14,1,13],[['试 13',13],['试 4',4],['试 5',5]],x=>x+7,12,'x ＋ 7','−2×(−2)＝＋4。再加前面的 3，共有 7。','漏掉括号里的变号，会得到 x−1＝12，错算成 13。']
-];
-for(const [id,title,prompt,rg,marks,left,b,formula,hint,trap] of eqData){
- lab(id,4,'方程实验 · 两边比数','bench',title,prompt,'试放 x',rg,marks,x=>{
-  let a=left(x),d=a-b;
-  return [balance(a,b),abs(d)<1e-7?'相等，x＝'+n(x):'相差 '+n(abs(d))+'，还没平衡','左式 '+formula+' ＝ '+n(a)+'，右式 ＝ '+b,hint,trap]
- })
+// Each setup uses one x for the scene and for a check against the simplified
+// equation. Alternate views never substitute their (sometimes wrong) totals.
+function equation(id,flip,left,rhs,formula,hint,trap){
+ const q=all[id];
+ q.flip=flip;
+ q.equation=formula+' ＝ '+rhs;
+ q.weigh=x=>{
+  const a=+left(x).toFixed(5),gap=abs(a-rhs);
+  return [balance(a,rhs),gap<1e-7?'两边相等，x＝'+n(x):'相差 '+n(gap)+'，还没平衡',
+   'x＝'+n(x)+' 时，'+formula+' ＝ '+n(a)+'，右式 ＝ '+rhs,hint,trap]
+ }
 }
+
+// The probe stays still when the zero mark changes. Distances are along a taut cable.
+lab('move',1,'江边探测 · 水下相机','river','要靠近岸边，该收线还是放线？','相机起初离岸 11 米，目标离岸 6 米。拉直的缆绳沿一条直线收放，收线记正，放线记负。','收线 x',[-17,7,1,-17],[['放 17 米',-17],['不动',0],['收 5 米',5]],(x,{flip=false})=>{
+ const pos=11-x,offset=flip?11:0,X=v=>120+v*23,cx=X(pos),ref=X(11),aim=X(6);
+ const s=panel(40,138,820,349)
+  +text(91,180,flip?'从原位量':'从岸边量',white,32,255,'start')
+  +tag(660,181,'相机位置  '+n(pos-offset)+' 米','gold',311,31)
+  +line(74,369,820,369,ice,4)
+  +seq(30,i=>line(X(i),369,X(i),[0,6,11,20,28].includes(i)?389:378,i===offset?gold:white,2.8))
+  +[0,6,11,20,28].map(j=>text(X(j),409,n(j-offset),j===6?mint:j===offset?gold:white,31)).join('')
+  +text(X(0),453,'岸边',white,27)+text(aim,453,'目标',mint,28)+text(ref,453,'原位',ice,28)
+  +line(aim,222,aim,369,mint,4,'6 7')+line(ref,222,ref,369,ice,3,'7 7')
+  +arrow(ref,236,cx,236,gold,6)
+  +rect(76,288,50,78,'steel',6,ink)+dot(109,297,24,'slate',ice,4)+dot(109,297,8,ice)
+  +line(115,297,cx,297,gold,5)+rect(cx-39,266,78,62,'gold',13,ink,3)+rect(cx-20,257,40,12,'steel',4,ink)
+  +dot(cx,297,25,ink,white,3)+dot(cx,297,16,'steel',ink,2)+dot(cx+5,291,6,white,ink,1)
+  +line(cx,332,cx,365,gold,3)+dot(cx,369,9,gold);
+ return [s,x===5?'对准目标，两边相等，x＝5':(x<0?'放线后':x>0?'收线后':'没动时')+'离目标还差 '+abs(pos-6)+' 米',
+  flip?'−x ＝ '+n(-x)+'，目标 6 − 11 ＝ −5':'11 − '+br(x)+' ＝ '+pos+' 米，目标 6 米',
+  flip?'相机没动。把原位当 0，目标就在左边 5 米。所以 −x＝−5，要收线 5 米。':
+  x<0?'负号表示往外放。按卷中的 −17 操作，反倒到了 28 米处。点“换零点”，看 6 和 11 一起减去 11。':
+  '原题左式合并成 11−x。把 11 米处当成 0，两边的读数都要减去 11。',
+  '从 11−x＝6 得到 −x＝6−11。右边写成 6＋11，就把收线变成了放线。',n(x)+' 米']
+});
+equation('move',['换零点','从岸边量'],x=>11-x,6,'11 − x','3x−4x 合成 −x，9＋2 合成 11。两边同时减 11，得到 −x＝−5。','移到右边还写 ＋9＋2，就会算出 −17。用左盘试一下。');
+all.move.dragHint='拖相机 · 点目标';
+all.move.onTrack=(u,v)=>v>=215&&v<=470?11-(u-120)/23:null;
+
+// A replay shows exactly which five penalty entries changed sign.
+lab('decimal',4,'小队演练 · 救援计分','stadium','五次扣分，怎么多出了 40 分？','倍率是 x。救援 3 次，每次得 20x−3 分。超时 5 次，每次扣 10x＋4 分。最终应得 15 分。','倍率 x',[.2,6,.1,.4],[['试 0.4',.4],['试 4',4],['试 4.4',4.4]],(x,{flip=false})=>{
+ const t=Math.round(10*x),win=3*(2*t-3),loss=5*(t+4),total=win-loss;
+ let s=panel(48,133,804,355)+text(89,183,'救援 × 3',mint,32,200,'start')+text(805,183,'共得 '+win+' 分',white,34,408,'end')
+  +line(87,221,811,221,'#a8dfdf68',2)+text(89,269,flip?'错判 × 5':'超时 × 5',flip?gold:red,32,207,'start')
+  +text(805,269,flip?'误把扣 4 记成加 4':'每次扣 '+(t+4)+' 分',white,32,477,'end')
+  +seq(5,i=>{
+   let l=85+i*148;
+   return rect(l,309,135,86,flip?'#54361f':'#50242b',13,flip?gold:red,2)+text(l+67,350,'−'+t+(flip?'＋4':'−4'),flip?gold:white,32,123)
+  })
+  +text(450,445,'正确 '+n(total)+' 分　　错判 '+n(total+40)+' 分',white,33,698);
+ return [s,flip?'错判多算 40 分，实际是 '+n(total)+' 分':total===15?'结算与目标相等，x＝4.4':'结算 '+n(total)+' 分，目标 15 分',
+  flip?'每次多算 4 − (−4) ＝ 8，五次多算 40 分':win+' − 5 × ('+t+'＋4) ＝ '+n(total),
+  flip?'把一张牌的 −4 错记成 ＋4，一来一回就多了 8 分。点“改回扣分”，五张牌一起纠正。':
+  '每次都要把 4 一起扣掉。原题的 −5(10x＋4) 展开就是 −50x−20。点“看错判”对比。',
+  '写成 ＋20 时，x＝0.4 看起来能得 15 分，实际是 −25 分。试试 4.4。',n(x)+' 倍']
+});
+equation('decimal',['看错判','改回扣分'],x=>10*x-29,15,'10x − 29','−5 要乘进括号里的两项。−5×4＝−20，和 −9 合起来是 −29。','若把 −20 写成了 ＋20，求出的 0.4 在正确等式里只能让左边等于 −25。');
+
+// All volumes are tenths of a litre. In pour order no bottle gets water
+// until all preceding ones have met the requested fill level.
+lab('divide',0,'乒乓球馆 · 训练分水','club','5 升水，够每人倒 2 升吗？','10 位球友要平分 5 升水，每人一只 2 升的空瓶。黄线是每瓶想装的量，蓝色是实际倒进去的水。','每瓶想装',[0,2,.1,2],[['试 2 升',2],['试 1 升',1],['试半升',.5]],(x,{flip=false})=>{
+ const each=Math.round(x*10),extra=5-each,y=389-7*each;
+ const amounts=Array.from({length:10},(_,i)=>flip?5:Math.min(each,Math.max(0,50-i*each)));
+ const full=amounts.filter(a=>a===each).length,partial=!flip&&extra<0&&50%each;
+ const s=panel(39,140,822,347)
+  +text(76,182,flip?'同时均分':'逐瓶倒水',white,32,214,'start')+text(814,182,'现有 5 升　想装 '+each+' 升',gold,31,500,'end')
+  +amounts.map((a,i)=>{
+    const l=83+i*75,h=7*a;
+    return rect(l+14,224,28,25,'steel',6,ice)+rect(l+10,214,36,15,'gold',5,ink)+rect(l,239,56,158,'#184656',13,'#caf4ff',2.5)
+    +rect(l+5,389-h,46,h,'#4ac9fa',6)+line(l+11,259,l+11,372,'#d2fcff70',4)
+    +line(l-2,y,l+58,y,gold,5)+text(l+28,443,n(a/10),a?white:ice,29,63)
+  }).join('');
+ const remark=flip?'每瓶实分 0.5 升。移动黄线，试着对准水面。':extra>0?'蓝色的水到了黄线，可桶里还有水。十个人都要再添一点。':
+  extra===0?'每瓶半升。把 0.5 乘回 10，正好把 5 升水分完。':
+  '按黄线倒，只有 '+full+' 瓶能达到目标。'+(partial?'第 '+(full+1)+' 瓶只剩 '+n(partial/10)+' 升。':'其余瓶子都空着。')+'点“看均分”试试。';
+ return [s,extra===0?'两边相等，十瓶正好分完':flip?'每瓶分得半升，对比黄线':'按计划'+(extra<0?'还缺 '+(-extra):'还剩 '+extra)+' 升',
+  flip?'5 升 ÷ 10 人 ＝ 0.5 升/人':'10 × '+n(x)+' ＝ '+each+' 升，现有 5 升',
+  remark,'10÷5 算的是一升水能分给几人。要求每个人分几升，要用总水量除以人数。',n(x)+' 升']
+});
+equation('divide',['看均分','逐个倒'],x=>10*x,5,'10x','把 5 平分成 10 份，5÷10＝0.5。代回原式，7×0.5−3 与 2−3×0.5 都是 0.5。','把 10÷5 当成一份会算出 2，十份就成了 20。');
+all.divide.dragHint='点瓶身定水位 · 左右拖动';
+all.divide.tapHeight=(u,v)=>u>=80&&u<=820&&v>=228&&v<=407?(389-v)/70:null;
+
+// The two rods share a ruler. Keeping the blueprint unscaled makes
+// the deliberately wrong comparison visible without marking it valid.
+lab('both',2,'模型桥 · 放大图纸','bench','桥面两头各要切掉多少？','桥面在图上长 1 厘米，实际长度是图上的 24 倍。用一条 24 厘米的木条做桥面，准备从两头各切 x 厘米。','每头切',[0,11.5,.5,11.5],[['切 11.5',11.5],['切 1',1],['不切',0]],(x,{flip=false})=>{
+ const len=24-2*x,k=29,l=102+x*k,w=len*k,ref=flip?1:24;
+ let s=panel(50,129,800,366)+text(100,173,flip?'漏乘 · 图上的长度':'放大后 · 需要的长度',flip?red:mint,31,485,'start')
+  +text(801,173,ref+' 厘米',white,33,196,'end')+rect(102,207,696,36,'#0e2538',5)
+  +rect(102,207,k*ref,36,flip?'red':'mint',5,white,2)
+  +seq(ref,j=>line(102+j*k,210,102+j*k,229,ink,2))
+  +seq(25,j=>line(102+j*k,252,102+j*k,j%6?260:270,white,2))
+  +seq(5,j=>text(102+j*k*6,293,6*j,white,27))
+  +text(100,344,'木条 · 中间留长',gold,31,415,'start')+text(801,344,n(len)+' 厘米',white,33,198,'end')
+  +rect(102,377,696,60,'#c76a4b7a',4,'#ffd4c3',2)+rect(l,377,w,60,'straw',4,white,2)
+  +line(l+3,393,l+w-3,393,'#9b611a73',3)+line(l+6,419,l+w-6,419,'#9b611a73',2)
+  +[l,l+w].map(p=>line(p,367,p,448,white,4,'7 7')).join('')
+  +text(450,465,x?'红色两端都要切掉':'保留整条木料',x?red:mint,27);
+ return [s,flip?'漏乘后目标缩水 23 厘米':x===0?'两边相等，整条刚好够长':'木条比桥面短了 '+n(2*x)+' 厘米',
+  flip?'错误对照　把目标 1×24 漏写成了 1':'木条 '+n(len)+' 厘米，目标 1×24＝24 厘米',
+  flip?'把两头各切 11.5 厘米，木条只剩 1 厘米。对得上图上的数字，却够不到桥的另一头。':
+  '去分母后左边是 24−2x，右边的 1 也要乘 24。整根木条已经和目标一样长，x 应该是 0。',
+  '漏乘会得到 24−2x＝1，算出每头切 11.5 厘米。两头一共就切掉了 23 厘米。',n(x)+' 厘米']
+});
+equation('both',['看漏乘','放大图纸'],x=>24-2*x,24,'−2x ＋ 24','右边 1×24＝24。两边同减 24，左边只剩 −2x，右边为 0。','右边还写 1 时会得到 x＝11.5。放到天平上就只剩左 1、右 24。');
+all.both.dragHint='沿木条移动切口';
+all.both.onTrack=(u,v)=>v>=335&&v<=469?Math.min(u-102,798-u)/29:null;
+
+// Count the four battery slots that stay empty in the outgoing trays.
+lab('a17.2',2,'营地补给 · 电池出入库','base','少拿走 4 节，仓库是多还是少？','每盒标准装 x 节电池。送来 3 盒，每盒多装 1 节。领走 2 盒，每盒少装 2 节。库存一共多了 12 节。','每盒标准',[2,14,1,13],[['试 13',13],['试 4',4],['试 5',5]],(x,{flip=false})=>{
+ const incoming=3*(x+1),out=2*(x-2),net=incoming-out;
+ const rack=(a,y,count,slots,tint)=>{
+  const k=Math.min(20,280/slots);
+  return rect(a-5,y-4,294,40,'#0c2128',7,'#c1e7e5ad')+seq(slots,i=>{
+   let x0=a+i*k;
+   return i<count?rect(x0,y+3,k-4,28,tint,3)+rect(x0+(k-4)/2-3,y,6,5,white,1):
+    rect(x0,y+3,k-4,28,'#30434c',3,gold,2)+line(x0+3,y+18,x0+k-7,y+18,gold,3)
+  })
+ };
+ const s=panel(56,134,788,356)+text(264,186,'送来 '+incoming+' 节',mint,35,330)
+  +text(634,186,flip?'假如领走 '+(2*x)+' 节':'领走 '+out+' 节',flip?red:ice,34,316)
+  +seq(3,i=>rack(115,231+55*i,x+1,x+1,'mint'))+seq(2,i=>rack(490,231+55*i,flip?x:x-2,x,flip?'red':'steel'))
+  +text(632,357,flip?'多带走了 4 节':'空位 2 ＋ 2',gold,29,296)
+  +text(450,441,'装满净增 '+(incoming-2*x)+' 节　按题净增 '+net+' 节',white,32,710);
+ return [s,flip?'假如两盒装满，库存会少 4 节':net===12?'两边相等，库存增加 12 节':'库存增加 '+net+' 节，目标增加 12 节',
+  flip?'按题意比装满时多 2 × 2 ＝ 4 节':'3 × '+(x+1)+' − 2 × '+(x-2)+' ＝ '+net,
+  flip?'看右边两盒。每盒多领 2 节，两盒就多领 4 节。切回“留出空位”，这 4 节又留在仓库里。':
+  '领走的两盒合计少拿 4 节，仓库就多留 4 节。所以 −2(x−2) 要展开为 −2x＋4。',
+  '原题先把等号两边同乘 6，右边变成 12。把 ＋4 写成 −4 会得到 x＝13，代回去实际增加 20 节。',x+' 节']
+});
+equation('a17.2',['装满对比','留出空位'],x=>x+7,12,'x ＋ 7','−2×(−2)＝＋4。再加前面的 3，共有 7。','漏掉括号里的变号，会写成 x−1＝12，错算出 13。');
 lab('build',2,'搭建营地 · 两队合作','base','甲先建 5 天，还差多少？','把整个任务折成 48 块甲板。甲每天铺 4 块，乙每天铺 3 块。黄色是甲先做的 20 块。','合作天数',[0,4,1,1],[['刚开始',0],['合作 3 天',3],['合作 4 天',4]],v=>{
  const done=20+7*v;
  const s=seq(48,i=>{let x=140+i%8*80,y=146+Math.floor(i/8)*55;
