@@ -607,4 +607,51 @@ try{
  seen.solid=Date.now();localStorage.setItem('lin6-seen-v3',JSON.stringify(seen))
 }catch{}
 render();
-</script></body></html>
+</script>
+<section id="solidHard" style="margin:26px auto 0;max-width:680px">
+ <h2 style="font-size:19px;margin:0 0 4px">加练 · 认识几何体（中档／难题）</h2>
+ <p style="font-size:14px;opacity:.72;margin:0 0 12px">课本那 7 步是入门；这三道是各地期末卷里「认识几何体」的常见中难档，做对了再进 6.1.2。</p>
+ <div id="shList"></div>
+</section>
+<style>
+#solidHard{font:15px/1.6 system-ui,sans-serif;color:inherit;padding:0 16px}
+.sh{border:1px solid #15363f22;border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#fffdf6}
+.sh .top{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.sh .lv{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.sh .lv-m{background:#fef3c7;color:#92400e}
+.sh .lv-h{background:#ffe4e6;color:#9f1239}
+.sh .lv-x{background:#e0e7ff;color:#3730a3}
+.sh .q{font-size:16px;font-weight:600;margin:4px 0 10px}
+.sh .opts{display:flex;flex-wrap:wrap;gap:8px}
+.sh .opts button{font:inherit;padding:7px 14px;border:1px solid #15363f33;border-radius:10px;background:#fff;cursor:pointer}
+.sh .opts button.ok{background:#dcfce7;border-color:#16a34a;font-weight:700}
+.sh .opts button.no{background:#fee2e2;border-color:#dc2626;opacity:.85}
+.sh .sol{display:none;margin-top:10px;font-size:14px;color:#2f4f49;background:#f2f8f5;border-radius:10px;padding:10px 12px}
+.sh .sol.show{display:block}
+</style>
+<script>
+(function(){
+ const HARD=[
+  {lv:'中档',cls:'lv-m',dl:'0.55',q:'一个 n 棱柱一共有 24 条棱，它的面数是（　）。',opts:['8','10','12','6'],ans:'10',
+   sol:'n 棱柱有 3n 条棱：3n＝24 → n＝8。面数＝上下两个底面＋8 个侧面＝10 个。只算侧面 8 个，或把棱数当答案，都是常见错。'},
+  {lv:'难',cls:'lv-h',dl:'0.45',q:'用一个平面去截正方体，截面最多可以截出几边形？',opts:['三角形','四边形','五边形','六边形'],ans:'六边形',
+   sol:'截面每多一条边，就要多截到一个面；正方体一共 6 个面，所以截面最多 6 条边，而且确实可以截出六边形。答案是六边形。'},
+  {lv:'压轴',cls:'lv-x',dl:'0.35',q:'把一个正方体从顶点处截去一个角（截面经过与这个顶点相连的三条棱），剩下几何体的顶点数是（　）。',opts:['7 个','8 个','9 个','10 个'],ans:'10 个',
+   sol:'原正方体 8 个顶点，被截去 1 个，剩 7 个；截面是三角形，在三条棱上多出 3 个新顶点：7＋3＝10 个。面变成 6＋1＝7 个，棱变成 12＋3＝15 条。只看「少了 1 个」就会错答 7。'}
+ ];
+ const host=document.getElementById('shList');
+ HARD.forEach((h,i)=>{
+  const d=document.createElement('div');d.className='sh';
+  d.innerHTML='<div class="top"><span>第 '+(i+1)+' 题</span><span class="lv '+h.cls+'">'+h.lv+' '+h.dl+'</span></div><div class="q">'+h.q+'</div><div class="opts"></div><div class="sol">'+h.sol+'</div>';
+  const opts=d.querySelector('.opts'),sol=d.querySelector('.sol');
+  h.opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;
+   b.onclick=()=>{if(opts.dataset.done)return;
+    if(o===h.ans){opts.dataset.done='1';b.classList.add('ok');sol.classList.add('show')}
+    else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),900)}
+   };opts.appendChild(b)});
+  host.appendChild(d);
+ });
+})();
+</script>
+
+</body></html>
