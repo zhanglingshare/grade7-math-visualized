@@ -1,156 +1,463 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ece4d2">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<title>林老师数学教室 · 七年级上册</title>
-<link rel="stylesheet" href="./lin-classroom/everyday/life.css?v=3">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#03060d">
+<title>峰玮的数学世界 · 001 入口</title>
 <style>
-main{display:block;max-width:960px;margin:auto;padding:2px 0 30px}
-.lead{font-size:clamp(17px,1.4vw,22px);color:#21302d;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-weight:800;letter-spacing:.02em;margin:2px 0 4px}
-.note{font-size:13.5px;color:#7b6c53;line-height:1.6;margin:0 0 6px}
-h2.listTitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(20px,2vw,26px);color:#21302d;margin:26px 0 10px}
-h2.listTitle small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;font-weight:700;color:#7b6c53;letter-spacing:.02em}
-.card{display:flex;align-items:center;gap:16px;padding:16px;margin-bottom:12px;background:#fffdf6;border:1px solid #dcd6c7;border-radius:20px;text-decoration:none;color:inherit;box-shadow:0 10px 24px #6543210b;white-space:normal;transition:transform .12s ease;justify-content:flex-start;flex-direction:row}
-.card:hover{filter:brightness(.985)}.card:active{transform:scale(.985)}
-.card img{width:160px;height:104px;object-fit:cover;border-radius:14px;border:1px solid #e3d9c4;flex:none;background:#f3ecdc}
-.card .face{object-position:50% 12%;width:104px;height:104px;border-radius:50%}
-.card .badge{width:104px;height:104px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid #e3d9c4;background:linear-gradient(150deg,#fff7e6,#f2e7cf);font:800 30px/1 "STSong","Songti SC",serif;color:#0f5a4c}
-.card .txt{flex:1;min-width:0;display:block;text-align:left}
-.card small{display:block;color:#0f5a4c;font-weight:700;font-size:13px;letter-spacing:.04em}
-.card b{display:block;font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(19px,1.9vw,25px);margin:3px 0 3px;color:#21302d}
-.card p{font-size:14.5px;color:#6a5c44;line-height:1.55;margin:0}
-.card i{font-style:normal;font-size:30px;color:#0f5a4c;flex:none}
-.prog{display:flex;align-items:center;gap:9px;margin-top:8px}
-.prog .bar{flex:1;max-width:220px;height:7px;border-radius:99px;background:#ece5d3;overflow:hidden}
-.prog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f8f7a,#7fc7a8);transition:width .5s ease}
-.prog span{font-size:12.5px;font-weight:700;color:#7b6c53;font-variant-numeric:tabular-nums}
-.chg{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:0}
-.chg .card{margin-bottom:0}
-@media(min-width:820px){.chg{grid-template-columns:1fr 1fr}.chg .card{flex-direction:column;align-items:stretch;padding:14px}.chg .card img{width:100%;height:132px}.chg .card i{display:none}.chg .card b{font-size:21px}}
-.foot{margin:26px 0 6px;text-align:center;font-size:13px;color:#8a7a5c}
-@media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .face{width:84px;height:84px}.card .badge{width:100%;height:64px}.card i{display:none}}
+:root{
+  --bg:#03060d; --text:#eaf6ff; --muted:#7f96aa;
+  --cyan:#22d3ee; --sky:#38bdf8; --ice:#7dd3fc;
+  --gold:#fbbf24; --amber:#f59e0b; --teal:#5eead4;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(760px 420px at 86% -10%,rgba(56,189,248,.24),transparent 64%),
+   radial-gradient(620px 380px at 2% 2%,rgba(251,146,60,.16),transparent 64%),
+   radial-gradient(920px 600px at 50% 120%,rgba(34,211,238,.15),transparent 64%);}
+.floor{position:fixed;left:-30%;right:-30%;bottom:-10%;height:42%;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(94,234,212,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.16) 1px,transparent 1px);
+  background-size:44px 44px;transform:perspective(420px) rotateX(64deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(transparent,#000 58%,#000);mask-image:linear-gradient(transparent,#000 58%,#000);
+  animation:gm 3.6s linear infinite}
+@keyframes gm{to{background-position:0 44px,0 0}}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 30%,transparent 55%,rgba(0,0,0,.5) 100%)}
+
+.wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:26px 16px 46px}
+
+/* ================= 头部 ================= */
+.hero{position:relative;padding:6px 2px 4px;animation:rise .7s cubic-bezier(.2,.9,.2,1) both}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:3px;color:var(--teal)}
+.hero .kicker i{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.hero h1{margin-top:12px;font-size:clamp(32px,8.6vw,52px);line-height:1.04;font-weight:900;letter-spacing:1px}
+.hero h1 .shine{
+  background:linear-gradient(100deg,#fde68a 0%,#fbbf24 28%,#fff7d6 46%,#f59e0b 66%,#fde68a 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 4.2s linear infinite;filter:drop-shadow(0 0 22px rgba(251,191,36,.35))}
+@keyframes shine{to{background-position:-220% 0}}
+.hero p{margin-top:12px;font-size:13px;color:#93aec2;letter-spacing:.4px}
+
+/* ================= 分区标题 ================= */
+.sec{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;
+  font-size:12px;letter-spacing:3px;font-weight:900;color:#9cc0d6}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(94,234,212,.55),rgba(94,234,212,0))}
+.sec em{font-style:normal;font-size:10.5px;letter-spacing:1.5px;color:#5f7a8d;font-weight:700}
+
+/* ================= 卡片公共 ================= */
+.reveal{opacity:0;transform:translateY(18px);animation:rise .65s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.card{position:relative;display:block;text-decoration:none;color:inherit;border-radius:22px;overflow:hidden;
+  border:1px solid rgba(125,211,252,.22);
+  background:linear-gradient(160deg,rgba(12,26,44,.92),rgba(4,9,18,.98));
+  box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .22s cubic-bezier(.2,.9,.2,1),box-shadow .22s ease,border-color .22s ease;
+  will-change:transform}
+.card:active{transform:scale(.985)}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}
+.card::before{ /* 扫光 */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  background:linear-gradient(118deg,transparent 34%,rgba(255,255,255,.10) 47%,transparent 60%);
+  transform:translateX(-130%);animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{0%,62%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.card .sheen{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(360px 200px at var(--mx,50%) var(--my,0%),rgba(125,211,252,.16),transparent 70%);
+  opacity:0;transition:opacity .3s ease}
+@media(hover:hover){.card:hover .sheen{opacity:1}}
+
+/* ================= 第五章 / 第六章 大卡 ================= */
+.big-grid{display:grid;gap:14px}
+@media(min-width:640px){.big-grid{grid-template-columns:1fr 1fr}}
+.big{min-height:240px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.big .art{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center 44%;
+  opacity:.62;transform:scale(1.04);transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .4s ease}
+.big:hover .art{transform:scale(1.12);opacity:.72}
+.big .mask{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(3,8,18,.16) 0%,rgba(3,8,18,.55) 46%,rgba(3,8,18,.97) 100%)}
+.big .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start}
+.big .tag{font-size:11px;font-weight:900;letter-spacing:2px;padding:5px 11px;border-radius:999px;
+  color:#08131f;background:linear-gradient(180deg,#e0f2fe,#7dd3fc);box-shadow:0 6px 18px rgba(56,189,248,.35)}
+.big.g6 .tag{background:linear-gradient(180deg,#fef3c7,#fbbf24);box-shadow:0 6px 18px rgba(251,191,36,.32)}
+.big .ghost{font-size:64px;font-weight:900;line-height:.85;letter-spacing:-2px;color:rgba(255,255,255,.14);
+  font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(0,0,0,.4)}
+.big .body{position:relative;z-index:2;margin-top:auto;padding-top:34px}
+.big h2{font-size:clamp(24px,6vw,30px);font-weight:900;letter-spacing:1.5px;text-shadow:0 4px 18px rgba(0,0,0,.65)}
+.big .sub{margin-top:6px;font-size:12.5px;color:#a8c2d5;letter-spacing:.3px;line-height:1.5}
+.big .row{display:flex;align-items:center;gap:12px;margin-top:14px}
+.ring{position:relative;width:46px;height:46px;flex:0 0 46px}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring .bgc{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}
+.ring .fgc{fill:none;stroke:var(--sky);stroke-width:4;stroke-linecap:round;
+  stroke-dasharray:113.1;stroke-dashoffset:113.1;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.9,.2,1)}
+.big.g6 .ring .fgc{stroke:var(--gold)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:900;color:#eaf6ff;font-variant-numeric:tabular-nums}
+.big .pmeta{font-size:11.5px;color:#8fa9bc;font-variant-numeric:tabular-nums;line-height:1.5}
+.big .pmeta b{display:block;color:#eaf6ff;font-size:13px;font-weight:800}
+.big .cta{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 16px;border-radius:999px;flex:0 0 auto;
+  font-size:13px;font-weight:900;letter-spacing:1.5px;color:#04121f;
+  background:linear-gradient(180deg,#7dd3fc,#38bdf8);box-shadow:0 8px 22px rgba(56,189,248,.34);transition:transform .18s ease}
+.big.g6 .cta{background:linear-gradient(180deg,#fcd34d,#f59e0b);box-shadow:0 8px 22px rgba(245,158,11,.32);color:#1b0b02}
+.card:active .cta{transform:translateX(2px)}
+.big.g6{border-color:rgba(251,191,36,.26)}
+.big.g5{border-color:rgba(125,211,252,.26)}
+.big.g5 .art{background-image:url("./learning-engine-fengwei/assets-ch5/art-1d3e3e36eb92.png");
+  background-size:74% auto;background-position:right -6px top -4px;background-repeat:no-repeat;opacity:.46;filter:drop-shadow(0 0 30px rgba(56,189,248,.25))}
+.big.g5:hover .art{opacity:.6}
+.big.g6 .art{background-image:url("./learning-engine-fengwei/assets-ch5/art-13aac471919b.jpg")}
+
+/* ================= 第一章 — 第四章 ================= */
+.ch14-wrap{border-radius:22px;overflow:hidden;position:relative;
+  border:1px solid rgba(94,234,212,.2);
+  background:linear-gradient(160deg,rgba(8,22,32,.94),rgba(4,10,18,.97));
+  box-shadow:0 16px 42px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.05)}
+.ch14-grid{display:grid}
+@media(min-width:640px){.ch14-grid{grid-template-columns:1fr 1fr}}
+.ch{position:relative;display:flex;align-items:center;gap:13px;padding:14px 16px;text-decoration:none;color:inherit;
+  border-bottom:1px solid rgba(255,255,255,.055);transition:background .18s ease}
+.ch:active{background:rgba(94,234,212,.09)}
+@media(hover:hover){.ch:hover{background:rgba(94,234,212,.07)}}
+.ch .n{position:relative;flex:0 0 44px;width:44px;height:44px}
+.ch .n svg{width:44px;height:44px;transform:rotate(-90deg)}
+.ch .n .bgc{fill:rgba(94,234,212,.08);stroke:rgba(125,211,252,.22);stroke-width:3}
+.ch .n .fgc{fill:none;stroke:var(--teal);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:100.5;stroke-dashoffset:100.5;transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.2,1)}
+.ch .n b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:900;color:#d8f6ff}
+.ch .txt{flex:1;min-width:0}
+.ch .txt b{display:block;font-size:15.5px;font-weight:800;letter-spacing:.4px}
+.ch .txt span{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ch .go{font-size:20px;color:#4f6b7e;transition:transform .18s ease,color .18s ease}
+@media(hover:hover){.ch:hover .go{transform:translateX(3px);color:var(--teal)}}
+
+/* ================= 两大类游戏 ================= */
+.game-grid{display:grid;gap:14px}.game-grid>a:only-child{grid-column:1/-1}
+@media(min-width:640px){.game-grid{grid-template-columns:1fr 1fr}}
+.game{position:relative;display:block;text-decoration:none;color:inherit;border-radius:24px;overflow:hidden;
+  min-height:210px;border:1px solid rgba(125,211,252,.3);
+  box-shadow:0 20px 48px rgba(0,0,0,.58);
+  transition:transform .22s cubic-bezier(.2,.9,.2,1),box-shadow .22s ease}
+.game:active{transform:scale(.985)}
+@media(hover:hover){.game:hover{transform:translateY(-4px)}}
+.game .art{position:absolute;inset:0;background-size:cover;background-position:center 42%;
+  transition:transform .8s cubic-bezier(.2,.9,.2,1)}
+.game:hover .art{transform:scale(1.08)}
+.game .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,16,.14) 0%,rgba(3,7,16,.62) 50%,rgba(3,7,16,.98) 100%)}
+.game .scan{position:absolute;left:-20%;top:0;width:140%;height:2px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent,rgba(125,211,252,.85),transparent);
+  animation:scan 3.6s linear infinite;opacity:.85}
+.game.war .scan{background:linear-gradient(90deg,transparent,rgba(251,191,36,.85),transparent)}
+@keyframes scan{0%{top:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+.game .body{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 18px}
+.game .k{font-size:10.5px;font-weight:900;letter-spacing:2.5px}
+.game.war .k{color:#fdba74}
+.game h3{margin-top:5px;font-size:30px;font-weight:900;letter-spacing:4px;text-shadow:0 6px 22px rgba(0,0,0,.7)}
+.game p{margin-top:5px;font-size:12.5px;color:#a9c0d0;letter-spacing:.3px}
+.game .cta{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;font-weight:900;letter-spacing:2px;
+  padding:9px 16px;border-radius:999px}
+.game.war .cta{color:#1b0b02;background:linear-gradient(180deg,#fcd34d,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.3)}
+.game.war{border-color:rgba(251,146,60,.32)}
+.game.war .art{background-image:url("./learning-engine-fengwei/field/atlas.webp");background-size:500% 400%;background-position:0% 0%;
+  animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:0% 0%}to{background-position:4% 8%}}
+.game .pulse{position:absolute;right:14px;top:14px;z-index:3;width:10px;height:10px;border-radius:50%;background:#7dd3fc;
+  box-shadow:0 0 0 0 rgba(125,211,252,.5);animation:pulse 2s ease-out infinite}
+.game.war .pulse{background:#fbbf24;box-shadow:0 0 0 0 rgba(251,191,36,.5)}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(125,211,252,0)}100%{box-shadow:0 0 0 0 rgba(125,211,252,0)}}
+
+/* ================= 页脚 ================= */
+.foot{margin-top:30px;text-align:center;font-size:11.5px;color:#5a7285;letter-spacing:1.5px}
+.foot b{color:#8fb3c9;font-weight:800}
+
+
+/* ================= 点击反馈 & 防误触 ================= */
+a,button{touch-action:manipulation}
+#tapping{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(3,6,13,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .16s ease;color:#cfeaff;font-size:14px;letter-spacing:2px;font-weight:800}
+#tapping.on{opacity:1;pointer-events:auto}
+#tapping .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(125,211,252,.25);border-top-color:#7dd3fc;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
 </style>
-<link rel="stylesheet" href="./lin-classroom/pathways.css?v=22">
 </head>
 <body>
-<svg class="icons" width="0" height="0" aria-hidden="true"><symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol></svg>
-<div class="shell">
-<header><h1>林老师数学教室</h1><span id="unit">七年级上册</span></header>
-<main>
-<p class="lead">今天想挑战哪一题？</p>
-<nav class="examRoutes" aria-label="直接听林老师讲题">
- <a href="./product.html">课程介绍</a>
- <a href="./lin-classroom/semester1/?path=rise&amp;paper=3&amp;all=list">广东专题</a>
- <a href="./lin-classroom/semester1/?path=full&amp;paper=1&amp;all=list">自编模拟卷</a>
- <a href="./lin-classroom/semester1/standards.html">分层与出处</a>
-</nav>
-<nav id="pathways" data-unit="0" aria-label="选择学习方式">
- <button data-r="chapter">章节目录</button><button data-r="rise">期末选编</button>
- <button data-r="mid">中档题</button><button data-r="plus">难题</button>
-</nav>
-<p id="flight"></p>
-<div class="chg">
-<a class="card" href="./lin-classroom/ct1128-chapter1/">
- <img src="./lin-classroom/ct1128-chapter1/labs/scenes/ch1_m0.jpg" alt="第一章 · 有理数">
- <span class="txt"><small>第一章</small><b>有理数</b><p>正负数 · 数轴 · 相反数与绝对值 · 生活场景实验室</p>
- <span class="prog"><span class="bar"><i data-bar="1"></i></span><span data-txt="1">读进度…</span></span></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/ct1128-chapter2/">
- <img src="./lin-classroom/ct1128-chapter2/labs/scenes/ch2_m0.jpg" alt="第二章 · 有理数的运算">
- <span class="txt"><small>第二章</small><b>有理数的运算</b><p>加减乘除 · 乘方 · 近似数 · 科学记数法 · 生活场景实验室</p>
- <span class="prog"><span class="bar"><i data-bar="2"></i></span><span data-txt="2">读进度…</span></span></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/ct1128-chapter3/">
- <img src="./lin-classroom/ct1128-chapter3/labs/scenes/ch3_m0.jpg" alt="第三章 · 代数式">
- <span class="txt"><small>第三章</small><b>代数式</b><p>列代数式 · 求值 · 整体代入 · 规律探究 · 生活场景实验室</p>
- <span class="prog"><span class="bar"><i data-bar="3"></i></span><span data-txt="3">读进度…</span></span></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/ct1128-chapter4/">
- <img src="./lin-classroom/ct1128-chapter4/labs/scenes/ch4_m0.jpg" alt="第四章 · 整式的加减">
- <span class="txt"><small>第四章</small><b>整式的加减</b><p>单项式 · 同类项 · 去括号 · 整式加减 · 生活场景实验室</p>
- <span class="prog"><span class="bar"><i data-bar="4"></i></span><span data-txt="4">读进度…</span></span></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/ct1128-chapter5/">
- <img src="./lin-classroom/ct1128-chapter5/labs/thumb-solve.jpg" alt="第五章 · 一元一次方程">
- <span class="txt"><small>第五章</small><b>一元一次方程</b><p>解方程 19 关 · 应用题 5 关 · 期末讲题</p>
- <span class="prog"><span class="bar"><i data-bar="5"></i></span><span data-txt="5">读进度…</span></span></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/ct1212-chapter6/">
- <img src="./lin-classroom/ct1212-chapter6/cube-nets.webp" alt="第六章 · 几何图形初步">
- <span class="txt"><small>第六章</small><b>几何图形初步</b><p>生活数学 · 易错题 · 期末考试 · 认识几何体</p>
- <span class="prog"><span class="bar"><i data-bar="6"></i></span><span data-txt="6">读进度…</span></span></span><i>›</i>
-</a>
-</div>
+<canvas id="stars"></canvas>
+<div class="glow"></div>
+<div class="floor"></div>
+<div class="vignette"></div>
 
-<h2 class="listTitle">专题 <small>实验 · 错题 · 期末</small></h2>
-<a class="card" href="./lin-classroom/everyday/">
- <img src="./lin-classroom/everyday/view-3.webp" alt="生活里的数学">
- <span class="txt"><small>七上六章 · 动手实验</small><b>生活里的数学</b><p>拨钟表、拆纸盒、试着把船开回来。</p></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/mistakes/">
- <span class="badge">错</span>
- <span class="txt"><small>六章 60 题</small><b>易错题复习</b><p>动手拆箱、追分、算球费，把错法摆出来看清楚。</p></span><i>›</i>
-</a>
-<a class="card" href="./lin-classroom/semester1/">
- <img class="face" src="./docs/visuals/lin-teacher.jpg" alt="林老师">
- <span class="txt"><small>林老师讲题 · 选编与自编分开看</small><b>七年级第一学期期末讲题</b><p>30 组公开选题，逐问看出处和难度。另有两套 120 分自编模拟卷，可打印。</p></span><i>›</i>
-</a>
+<div id="tapping"><div class="spin"></div><span id="tappingTxt">正在进入…</span></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="kicker"><i></i>峰玮的数学世界 · 001 入口</div>
+    <h1>今天去哪一章？<br><span class="shine">点开就开始。</span></h1>
+    <p>六章同步 · 期末讲题 · 易错复习 · 游戏 · 拍照解题 · 全部免费</p>
+  </header>
 
-<h2 class="listTitle">数学游戏 <small>学一章，打一局</small></h2>
-<a class="card" href="./learning-engine-fengwei/field/index.html">
- <img src="./learning-engine-fengwei/assets-ch5/art-1d3e3e36eb92.png" alt="烽火山河">
- <span class="txt"><small>游戏 02 · 第五章 一元一次方程</small><b>烽火山河</b><p data-game-note>一条线一直打 · 答对自动推进 · 决战接下一战</p></span><i>›</i>
-</a>
+  <div class="sec">课程介绍 <em>免费 · 六章 115 关</em></div>
+  <div class="ch14-wrap reveal" style="animation-delay:.03s">
+    <a class="ch" href="./product.html">
+      <span class="n"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:none"><rect x="3" y="4" width="18" height="16" rx="3" fill="rgba(125,211,252,.12)" stroke="#7dd3fc" stroke-width="1.6"/><path d="M7 9h10M7 13h10M7 17h6" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="txt"><b>七上六章 · 全部免费</b><span>课程内容 · 怎么用 · 常见问题 · 家长常问</span></span>
+      <span class="go" style="font-size:13px;font-weight:900;color:#7dd3fc">进入 ›</span>
+    </a>
+  </div>
 
-<h2 class="listTitle">拍照解题 <small>不会的题，拍下来问林老师</small></h2>
-<a class="card" href="./lin-classroom/help-me/">
- <span class="badge">拍</span>
- <span class="txt"><small>拍照解题 · 林老师帮帮我</small><b>林老师，帮帮我</b><p>拍下不会做的题，林老师一步一步讲给你听。</p></span><i>›</i>
-</a>
+  <div class="sec">章节学习 <em>先学后练 · 自动记进度</em></div>
+  <div class="big-grid">
+    <a class="card big g5 reveal" style="animation-delay:.06s" href="./lin-classroom/ct1128-chapter5/">
+      <div class="art"></div><div class="mask"></div><span class="sheen"></span>
+      <div class="top"><span class="tag">第五章</span><span class="ghost">05</span></div>
+      <div class="body">
+        <h2>一元一次方程</h2>
+        <div class="sub">解方程 19 关 · 应用题 5 关 · 期末讲题</div>
+        <div class="row">
+          <div class="ring">
+            <svg viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="18"></circle><circle class="fgc" data-ring="5" cx="23" cy="23" r="18"></circle></svg>
+            <b data-pct="5">0%</b>
+          </div>
+          <div class="pmeta"><b data-meta="5">读取进度…</b>已过 <span data-num="5">0</span> / 24 关</div>
+          <span class="cta">进入 ›</span>
+        </div>
+      </div>
+    </a>
 
-<p class="foot">林老师数学教室 · 学一章，打一局</p>
+    <a class="card big g6 reveal" style="animation-delay:.14s" href="./lin-classroom/ct1212-chapter6/">
+      <div class="art"></div><div class="mask"></div><span class="sheen"></span>
+      <div class="top"><span class="tag">第六章</span><span class="ghost">06</span></div>
+      <div class="body">
+        <h2>几何图形初步</h2>
+        <div class="sub">生活数学 · 易错题 · 期末考试 · 认识几何体</div>
+        <div class="row">
+          <div class="ring">
+            <svg viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="18"></circle><circle class="fgc" data-ring="6" cx="23" cy="23" r="18"></circle></svg>
+            <b data-pct="6">0%</b>
+          </div>
+          <div class="pmeta"><b data-meta="6">读取进度…</b>看过 <span data-num="6">0</span> / 39 项</div>
+          <span class="cta">进入 ›</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="ch14-wrap reveal" style="margin-top:14px;background:linear-gradient(114deg,#133c42,#122b3a);border-color:#79e3ce66;animation-delay:.16s">
+    <a class="ch" href="./lin-classroom/semester1/" id="term1"><img src="./docs/visuals/lin-teacher.jpg" alt="" width="48" height="48" style="object-fit:cover;object-position:50% 12%;border-radius:50%;border:2px solid #8eead9">
+      <span class="txt"><b style="color:#ffdb8d">七年级第一学期模拟题</b><span>林老师讲两套卷 · 读题、解题、避坑</span></span><span class="go" style="color:#80e1cc">›</span>
+    </a>
+    <a class="ch" href="./lin-classroom/mistakes/?case=cube" id="pitfalls" style="border-top:1px solid #79e3ce38;background:linear-gradient(104deg,#56392154,transparent)">
+      <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#ffdf9a"/><g stroke="#63401f" stroke-linejoin="round" stroke-width="1.8"><path d="m24 8 14 8v16l-14 8-14-8V16Z" fill="#ffeec8"/><path d="m24 24 14-8v16l-14 8Z" fill="#efaa40"/><path d="m24 24-14-8v16l14 8Z" fill="#ffd06c"/></g></svg>
+      <span class="txt"><b style="color:#ffdb8d">易错题复习</b><span>动手拆箱、追分、算球费 · 六章 60 题</span></span><span class="go" style="color:#ffdb8d">›</span>
+    </a>
+    <a class="ch" href="./lin-classroom/everyday/?c=6" id="everyday" style="border-top:1px solid #79e3ce38;background:linear-gradient(104deg,#12685849,transparent)">
+      <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#b9ebda"/><circle cx="24" cy="24" r="16" stroke="#1b6658" stroke-width="2.5" fill="#fffae7"/><path d="M24 24L35.6 27.1A12 12 0 0 1 24 36Z" fill="#ffc859"/><path d="M24 24l9.65 2.59" stroke="#155448" stroke-width="3" stroke-linecap="round"/><path d="M24 24v12" stroke="#ae4c26" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="#1e4033"/></svg>
+      <span class="txt"><b style="color:#a5eddc">生活里的数学</b><span>七上六章 · 拨钟表、拆纸盒、试着把船开回来</span></span><span class="go" style="color:#a5eddc">›</span>
+    </a>
+  </div>
+
+  <div class="sec">第一章 到 第四章 <em>有理数 · 代数式 · 整式</em></div>
+  <div class="ch14-wrap reveal" style="animation-delay:.2s">
+    <div class="ch14-grid" id="ch14"></div>
+  </div>
+
+  <div class="sec">数学游戏 <em>点开就打到底</em></div>
+  <div class="game-grid">
+    <a class="game war reveal" style="animation-delay:.32s" href="./learning-engine-fengwei/field/index.html">
+      <div class="art"></div><div class="shade"></div><div class="scan"></div><i class="pulse"></i>
+      <div class="body">
+        <div class="k">游戏 02 · 第五章 一元一次方程</div>
+        <h3>烽火山河</h3>
+        <p>一条线一直打 · 答对自动推进 · 决战接下一战</p>
+        <span class="cta">进入游戏 ›</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="sec">拍照解题 <em>不会的题，拍下来问林老师</em></div>
+  <div class="ch14-wrap reveal" style="animation-delay:.36s">
+    <a class="ch ask" href="./lin-classroom/help-me/">
+      <span class="n"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:none"><rect x="3" y="7" width="18" height="13" rx="3" fill="rgba(251,191,36,.12)" stroke="#fbbf24" stroke-width="1.6"/><circle cx="12" cy="13.5" r="3.2" fill="none" stroke="#fbbf24" stroke-width="1.6"/><path d="M8 7l1.4-2h5.2L16 7" fill="none" stroke="#fbbf24" stroke-width="1.6"/></svg></span>
+      <span class="txt"><b>拍照解题 · 林老师帮帮我</b><span>拍下不会的题，林老师讲给你听</span></span>
+      <span class="go" style="font-size:13px;font-weight:900;color:#fbbf24">进入 ›</span>
+    </a>
+  </div>
+
+  <div class="foot">峰玮的数学世界 · <b>学一章，打一局</b></div>
 </main>
-</div>
+
 <script>
-/* 各章进度：与章节页、实验室使用同一组 localStorage 键 */
-var CH=[
- {n:1,key:'ch1lab.done1',total:13,unit:'关'},
- {n:2,key:'ch2lab.done1',total:17,unit:'关'},
- {n:3,key:'ch3lab.done1',total:9,unit:'关'},
- {n:4,key:'ch4lab.done1',total:13,unit:'关'},
- {n:5,key:'ch5solve.done2',total:24,unit:'关'},
- {n:6,key:'lin6-seen-v3',total:39,unit:'个场景'}
+/* ================= 章节数据 & 进度 ================= */
+var RING=2*Math.PI*18;          /* 大卡进度环周长 */
+var RING_S=2*Math.PI*16;        /* 1-4 章环周长 */
+var CH14=[
+  {num:1,cn:'一',title:'有理数',step:'正负数 · 数轴 · 绝对值 · 实验室',url:'./lin-classroom/ct1128-chapter1/',key:'ch1lab.done1',total:13},
+  {num:2,cn:'二',title:'有理数的运算',step:'加减乘除 · 乘方 · 科学记数法 · 实验室',url:'./lin-classroom/ct1128-chapter2/',key:'ch2lab.done1',total:17},
+  {num:3,cn:'三',title:'代数式',step:'列代数式 · 求值 · 规律 · 实验室',url:'./lin-classroom/ct1128-chapter3/',key:'ch3lab.done1',total:9},
+  {num:4,cn:'四',title:'整式的加减',step:'单项式 · 同类项 · 去括号 · 实验室',url:'./lin-classroom/ct1128-chapter4/',key:'ch4lab.done1',total:13}
 ];
-function count(key,total){
-  if(key==='ch5solve.done2'&&total===24)return count(key,19)+count('ch5word.done',5);
-  if(key==='lin6-seen-v3'){try{return Math.min(total,Object.keys(JSON.parse(localStorage.getItem(key)||'{}')).filter(k=>k.startsWith('l-')).length)}catch(e){return 0}}
-  try{ var d=JSON.parse(localStorage.getItem(key)||'{}')||{},n=0; for(var i=0;i<total;i++) if(d[i]) n++; return n; }catch(e){ return 0; }
+var CH56={5:{key:'ch5solve.done2',total:24},6:{key:'lin6-seen-v3',total:39}};
+function done(key,total){
+  if(key==='lin6-seen-v3')try{return Math.min(total,Object.keys(JSON.parse(localStorage.getItem(key)||'{}')).filter(function(k){return k.indexOf('l-')===0}).length)}catch(e){return 0}
+  if(key==='ch5solve.done2'&&total===24)return done(key,19)+done('ch5word.done',5);
+  try{ var d=JSON.parse(localStorage.getItem(key)||'{}')||{},n=0; for(var i=0;i<total;i++) if(d[i]) n++; return n; }
+  catch(e){ return 0; }
 }
-CH.forEach(function(c){
-  var n=count(c.key,c.total), p=c.total?n/c.total:0;
-  var bar=document.querySelector('[data-bar="'+c.n+'"]');
-  var txt=document.querySelector('[data-txt="'+c.n+'"]');
-  if(bar) bar.style.width=Math.round(p*100)+'%';
-  if(txt) txt.textContent=(c.n===6?'看过 ':'试对 ')+n+' / '+c.total+' '+c.unit;
-});
-/* 游戏存档提示 */
-try{
-  var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');
-  if(fh && (typeof fh.last==='number' || fh.started)){
-    var dn=0,k; for(k=0;k<100;k++) if(fh[k]&&fh[k].done) dn++;
-    var li=Math.max(0,Number(fh.last)||0);
-    if(fh.started || li>0 || dn>0){
-      var el=document.querySelector('[data-game-note]');
-      if(el) el.textContent='已存档：第 '+(Math.floor(li/5)+1)+' 战 · 第 '+(li%5+1)+'/5 道军令 · 已攻下 '+dn+' 道 · 点进来继续';
+
+/* 游戏：已存档提示（点进来可继续上次） */
+(function(){
+  try{
+    var fh=JSON.parse(localStorage.getItem('fw_fenghuo_1')||'{}');
+    if(fh && (typeof fh.last==='number' || fh.started)){
+      var dn=0,k; for(k=0;k<100;k++) if(fh[k]&&fh[k].done) dn++;
+      var li=Math.max(0,Number(fh.last)||0);
+      if(fh.started || li>0 || dn>0){
+        var el2=document.querySelector('.game.war p');
+        if(el2) el2.textContent='已存档：第 '+(Math.floor(li/5)+1)+' 战 · 第 '+(li%5+1)+'/5 道军令 · 已攻下 '+dn+' 道 · 点进来继续';
+      }
     }
+  }catch(e){}
+})();
+
+/* 第五章 / 第六章 大卡进度 */
+Object.keys(CH56).forEach(function(k){
+  var c=CH56[k], n=done(c.key,c.total), p=n/c.total;
+  var fg=document.querySelector('[data-ring="'+k+'"]');
+  var pctEl=document.querySelector('[data-pct="'+k+'"]');
+  var metaEl=document.querySelector('[data-meta="'+k+'"]');
+  var numEl=document.querySelector('[data-num="'+k+'"]');
+  setTimeout(function(){
+    if(fg){ fg.style.strokeDasharray=RING.toFixed(1); fg.style.strokeDashoffset=(RING*(1-p)).toFixed(1); }
+    if(pctEl){ var cur=0, target=Math.round(p*100);
+      var t=setInterval(function(){ cur+=Math.max(1,Math.round(target/18)); if(cur>=target){cur=target;clearInterval(t);} pctEl.textContent=cur+'%'; },28); }
+    if(metaEl) metaEl.textContent = k==='6'?(n>=c.total?'已看完':n?'继续看':'从生活出发'):(n>=c.total?'已通关':'进行中');
+    if(numEl) numEl.textContent=n;
+  }, 420);
+});
+
+window.addEventListener('pageshow',function(event){
+  if(!event.persisted)return;
+  var total=CH56[6].total,n=done(CH56[6].key,total);
+  document.querySelector('[data-pct="6"]').textContent=Math.round(n*100/total)+'%';
+  document.querySelector('[data-ring="6"]').style.strokeDashoffset=RING*(1-n/total);
+  document.querySelector('[data-meta="6"]').textContent=n>=total?'已看完':n?'继续看':'从生活出发';
+  document.querySelector('[data-num="6"]').textContent=n;
+});
+
+/* 第一章到第四章 */
+var list=document.getElementById('ch14');
+CH14.forEach(function(c,i){
+  var n=done(c.key,c.total), p=n/c.total;
+  var a=document.createElement('a'); a.className='ch'; a.href=c.url;
+  a.innerHTML='<span class="n"><svg viewBox="0 0 44 44"><circle class="bgc" cx="22" cy="22" r="16"></circle><circle class="fgc" data-r14="'+i+'" cx="22" cy="22" r="16"></circle></svg><b>'+c.cn+'</b></span>'+
+    '<span class="txt"><b>第'+c.cn+'章 · '+c.title+'</b><span>'+(n>0?('已过 '+n+' / '+c.total+' 关'):c.step)+'</span></span>'+
+    '<span class="go">›</span>';
+  list.appendChild(a);
+  setTimeout(function(){
+    var fg=a.querySelector('[data-r14]'); if(fg){ fg.style.strokeDasharray=RING_S.toFixed(1); fg.style.strokeDashoffset=(RING_S*(1-p)).toFixed(1); }
+  }, 520+i*90);
+});
+
+/* ================= 桌面端：卡片悬浮光斑跟随 ================= */
+if(window.matchMedia('(hover:hover)').matches){
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('pointermove',function(e){
+      var r=card.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+      card.style.setProperty('--mx',(x*100).toFixed(1)+'%');
+      card.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    });
+  });
+}
+
+/* ================= 星空 + 流星 + 漂浮粒子 ================= */
+(function(){
+  var cv=document.getElementById('stars'), ctx=cv.getContext('2d'), W=0,H=0,dpr=1,stars=[],dust=[],shoot=null;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=Math.floor(W*dpr); cv.height=Math.floor(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    stars=[]; dust=[];
+    var n=Math.round(W*H/9000);
+    for(var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,a:Math.random()*6.28,s:Math.random()*.02+.006});
+    var m=Math.round(W*H/30000);
+    for(var j=0;j<m;j++) dust.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.6,vx:(Math.random()-.5)*.14,vy:-(Math.random()*.16+.04),a:Math.random()*.5+.2,h:Math.random()<.5?'125,211,252':'251,191,36'});
   }
-}catch(e){}
-window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i]; s.a+=s.s; var al=.28+.62*Math.abs(Math.sin(s.a));
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.2832);
+      ctx.fillStyle='rgba(185,228,255,'+al.toFixed(3)+')'; ctx.fill();
+    }
+    for(var j=0;j<dust.length;j++){
+      var d=dust[j]; d.x+=d.vx; d.y+=d.vy;
+      if(d.y<-10){d.y=H+10;d.x=Math.random()*W;}
+      if(d.x<-10)d.x=W+10; if(d.x>W+10)d.x=-10;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,6.2832);
+      ctx.fillStyle='rgba('+d.h+','+(d.a*.55).toFixed(2)+')'; ctx.fill();
+    }
+    if(!shoot && Math.random()<0.0045) shoot={x:W*(.14+Math.random()*.72),y:H*(.04+Math.random()*.24),dx:-(2.4+Math.random()*1.8),dy:1.4+Math.random()*.9,life:1};
+    if(shoot){
+      shoot.x+=shoot.dx*3.4; shoot.y+=shoot.dy*3.4; shoot.life-=.026;
+      var g=ctx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.dx*20,shoot.y-shoot.dy*20);
+      g.addColorStop(0,'rgba(200,240,255,'+Math.max(0,shoot.life)+')'); g.addColorStop(1,'rgba(200,240,255,0)');
+      ctx.strokeStyle=g; ctx.lineWidth=1.6; ctx.beginPath();
+      ctx.moveTo(shoot.x,shoot.y); ctx.lineTo(shoot.x-shoot.dx*20,shoot.y-shoot.dy*20); ctx.stroke();
+      if(shoot.life<=0) shoot=null;
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize',resize,{passive:true});
+  resize(); requestAnimationFrame(tick);
+})();
+
+/* ================= 统一点击跳转（不依赖 <a> 默认行为，App 内置浏览器也稳） ================= */
+(function(){
+  var mask=document.getElementById('tapping'), txt=document.getElementById('tappingTxt'), lock=false;
+  function show(label){
+    if(txt) txt.textContent=label||'正在进入…';
+    if(mask) mask.classList.add('on');
+  }
+  /* 不 preventDefault、不开 setTimeout：原生 <a> 跳转 + 同步 location.href 双保险，保留"用户手势"上下文，
+     在微信/豆包等 App 内置浏览器（手势校验较严）里也能进去 */
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a) return;
+    var h=a.getAttribute('href')||'';
+    if(!h || h.charAt(0)==='#') return;
+    if(lock) return; lock=true;
+    var name=(a.querySelector('h2,h3')||{}).textContent || a.textContent || '';
+    show('正在进入 '+name.trim().slice(0,8)+'…');
+    try{ window.location.href = h; }catch(err){}
+  }, false);
+  /* 兜底：点击/触摸目标若有 href 但 click 未触发（个别 webview 触摸异常），用 touchend 再判断一次 */
+  document.addEventListener('touchend', function(e){
+    if(lock) return;
+    var t=e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!t) return;
+    var h=t.getAttribute('href')||''; if(!h) return;
+    setTimeout(function(){
+      if(lock) return; lock=true; show('正在进入…');
+      try{ window.location.href = h; }catch(err){}
+    }, 80);
+  }, {passive:true});
+  /* 从 BFCache 返回时解锁 */
+  window.addEventListener('pageshow', function(){ lock=false; if(mask) mask.classList.remove('on'); });
+})();
+
 </script>
-<script src="./lin-classroom/semester1/selection.js?v=21"></script>
-<script src="./lin-classroom/pathways.js?v=22"></script>
 </body>
 </html>
