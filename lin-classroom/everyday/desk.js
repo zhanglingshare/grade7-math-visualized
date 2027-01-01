@@ -113,10 +113,9 @@ function select(n){
  $('related-title').textContent='第'+chapters[i]+'章 · '+source.chapter+'　'+related.length+' 道公开选题';
  $('related-items').innerHTML=related.map((q,n)=>'<a href="'+trail+'&amp;group=source&amp;case='+q.id+'"><small>'+('0'+(n+1)).slice(-2)+'</small><b>'+q.title+'</b><span>'+q.meta.kind+'</span></a>').join('');
  const training=$('train');
- training.href=i===4?'../ct1128-chapter5/':source.path+'#train-'+(source.k+1);
- training.setAttribute('aria-label','回本课 · '+source.lesson);
+ training.href='../semester1/?path=rise&unit='+(i+1);
+ training.setAttribute('aria-label',lesson+'的生活推理题');
  training.target=inClass?'_top':'_self';
- training.onclick=inClass&&i===original?e=>{e.preventDefault();closeLesson()}:null;
  $('sliderTitle').textContent=task.label;
  slider.min=task.min;slider.max=task.max;slider.step=task.step;
  $('choices').innerHTML=task.stops.map(([,label])=>'<button>'+label+'</button>').join('');

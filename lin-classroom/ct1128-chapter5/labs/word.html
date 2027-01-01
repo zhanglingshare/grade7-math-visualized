@@ -7,7 +7,7 @@
 <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
 <title>生活里的数学 · 第五章应用题 · 林老师数学教室</title>
 <link rel="stylesheet" href="../../everyday/life.css?v=3">
-<link rel="stylesheet" href="word.css?v=1">
+<link rel="stylesheet" href="word.css?v=20270102c">
 </head>
 <body data-lesson="word">
 <svg class="icons" width="0" height="0" aria-hidden="true">
@@ -46,8 +46,9 @@
   </div>
  </section>
  <section class="paper" aria-label="课件原题">
-   <div class="meta"><b id="source"></b><a id="train" href="../">回本课<svg><use href="#right"/></svg></a></div>
+   <div class="meta"><b id="source"></b><a id="train" href="../../semester1/?path=rise&amp;unit=5">本章选编<svg><use href="#right"/></svg></a></div>
    <p id="question"></p>
+   <button id="reason" hidden aria-haspopup="dialog"></button>
  </section>
  <section class="board" aria-label="同步板书">
   <div class="boardHead"><b>林老师的板书</b><span id="now"></span></div>
@@ -60,18 +61,34 @@
  </aside>
  <nav class="footer" aria-label="实验导航">
   <button id="prev"><svg><use href="#left"/></svg>上一个</button>
-  <a id="review" href="../../mistakes/">本章易错题</a>
+  <a id="review" href="../../mistakes/?ch=5">本章易错题</a>
   <button id="next">下一个<svg><use href="#right"/></svg></button>
  </nav>
 </main>
+<dialog id="explain" aria-labelledby="whyTitle">
+ <div class="head"><b>5.3　中档进阶</b><button id="returnLab">回到实验</button></div>
+ <h2 id="whyTitle"></h2>
+ <p id="premise"></p>
+ <section class="compare">
+  <div id="strip"></div>
+  <label for="attempt" id="knobName"></label>
+  <input aria-label="拖动比较" type="range" min="0" step="1" id="attempt">
+  <output id="both" for="attempt"></output>
+ </section>
+ <p id="ask"></p>
+ <details><summary>林老师给个提示</summary><p id="clue"></p></details>
+ <details><summary>看完整推理</summary><div id="calculation"></div><p id="defense"></p></details>
+ <div class="refs"><a id="basis" target="_blank" rel="noopener noreferrer"></a><a id="nearby"></a></div>
+</dialog>
 </div>
 <dialog id="menu" aria-labelledby="mTitle">
  <div class="head"><h2 id="mTitle">生活里的数学 · 5.3 应用题</h2><button id="close" aria-label="关闭选单"><svg><use href="#x"/></svg></button></div>
  <div id="lessons"></div>
  <p>选自第五章 5.3 实际问题。拖动画面或滑杆，看同一个量变了，等式两边怎样跟着变。</p>
 </dialog>
-<script src="word-voice.js?v=1"></script>
-<script src="word-art.js?v=1"></script>
-<script src="word.js?v=2"></script>
+<script src="lab-kit.js?v=1"></script>
+<script src="word-voice.js?v=20270102c"></script>
+<script src="word-art.js?v=20270102c"></script>
+<script src="word.js?v=20270102c"></script>
 </body>
 </html>

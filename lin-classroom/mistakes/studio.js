@@ -20,6 +20,7 @@ function diagram(id){
  if(id==='b19.2')return '<svg class="baseAB" role="img" aria-label="同一直线上的 A、B 两点，相距 12 厘米" viewBox="0 0 314 46"><path d="M10 32H304" stroke="#166253" stroke-width="2"/><circle cx="82" cy="32" r="4" fill="#166253"/><circle cx="232" cy="32" r="4" fill="#166253"/><g text-anchor="middle" font-size="17" fill="#173f36"><text x="82" y="22">A</text><text x="232" y="22">B</text><text x="157" y="22" font-size="15">12 厘米</text></g></svg>';
  return ''
 }
+const relatedMocks={a1:'A1',b6:'B8','a16.1':'A16',b3:'B5',a6:'B4',b4:'B7',b7:'A7',a12:'A8','a17.2':'A17',b20:'B21'};
 const src=q=>'卷'+(q.paper===1?'一':'二')+'第 '+q.number+' 题'+(q.part?'（'+q.part+'）':'');
 const read=(key,alt)=>{try{return JSON.parse(localStorage.getItem('lin-mistakes-1-'+key))??alt}catch{return alt}};
 const write=(key,v)=>{try{localStorage.setItem('lin-mistakes-1-'+key,JSON.stringify(v))}catch{}};
@@ -448,8 +449,11 @@ function question(n){
   const alt=onlySix?null:items.find(a=>a.id===q.match?.key);
   $('proof').innerHTML=fmt(q.proof)+(alt?'<section>'+fmt(q.match.note)+'<a href="?case='+alt.id+'&amp;group=source'+(inClass?'&amp;lesson=1':'')+'">对照第'+'一二三四五六'[alt.ch-1]+'章 · '+fmt(alt.title)+icon('out')+'</a></section>':'')
  }else{
-  $('origin').href='../semester1/?paper='+q.paper+'&q='+q.number+(onlySix?'&unit=6':'');
-  $('origin').innerHTML='模拟'+src(q)+icon('out');$('origin').setAttribute('aria-label','查看模拟'+src(q)+'原题')
+  const related=relatedMocks[q.id];
+  const target=related?('paper='+(related[0]==='A'?1:2)+'&q='+related.slice(1)):'paper='+q.paper+'&q='+q.number;
+  $('origin').href='../semester1/?unit='+q.ch+'&path=full&'+target;
+  const note=related?'往期题 · 看同类题':'模拟'+src(q);
+  $('origin').innerHTML=note+icon('out');$('origin').setAttribute('aria-label',note)
  }
  $('chapter').textContent=chapter(q.ch);
  $('setting').textContent=q.scene||scenes.place(q.id);
@@ -508,11 +512,14 @@ function list(g,c){
   b.setAttribute('aria-pressed',String(g===key));b.textContent=label+' '+pool(key).length;
   b.onclick=()=>list(key,key.startsWith('theme')?0:c)
  }
+ const chapterId=Number(c)||q.ch;
+ $('stepUp').innerHTML='<a href="../semester1/?path=mid&unit='+chapterId+'">第'+('一二三四五六'[chapterId-1])+'章 · 中档讲题 ›</a><a href="../semester1/?path=plus&unit='+chapterId+'&all=list">本章难题 ›</a>';
+ for(const a of $('stepUp').children)if(inClass)a.target='_top';
  $('guide').textContent=onlySix?'点“原题讲解”看错在哪一步。点题目旁的出处，可以核对原材料。':({
   all:'可以按章节找题，也可以直接进球馆、去户外或拆一件东西。',
   source:'公开试卷和讲评文章都可以查出处。题目下方会标清错法的来历。',
   errors:'专看有材料记录的误解、课堂回答、讲评错例和试卷里给出的错误步骤。',
-  mock:'数学教室两份模拟卷里的精选题。点击题目右上角，可回到原卷。',
+  mock:'这里有本期和往期模拟题。题目右上角可以打开原题或本期同类题。',
   marked:'把没想通的一步留在这里。下次可以只翻这些题。'
  })[g]||'可以跨章挑一个场景。点“原题讲解”看题目条件和林老师的三步板书。';
  $('chapters').innerHTML=['全册',...'一二三四五六'].map((label,k)=>{

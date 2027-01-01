@@ -84,7 +84,7 @@
    </div>
   </section>
   <aside id="paper" aria-label="题目和出处">
-   <div class="meta"><strong id="chapter"></strong><button id="trace" aria-haspopup="dialog" hidden></button><a id="origin" href="../semester1/" aria-label="查看对应模拟卷原题"></a></div>
+   <div class="meta"><strong id="chapter"></strong><button id="trace" aria-haspopup="dialog" hidden></button><a id="origin" href="../semester1/" aria-label="查看对应模拟题"></a></div>
    <div id="instruction"><span id="contextLabel">模拟情境</span><p id="scenario"></p></div>
    <div id="stem"></div>
    <div id="choices"></div>
@@ -113,6 +113,7 @@
 </div>
 <dialog id="drawer" aria-labelledby="listTitle">
  <div class="topline"><h2 id="listTitle">易错题复习</h2><button id="hide" aria-label="关闭选题"><svg><use href="#close"/></svg></button></div>
+ <div id="stepUp" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:14px;font-weight:700"></div>
  <p id="guide">先看错在哪一步，再看怎么算。题目右上角可以查出处。</p>
  <nav class="filters" aria-label="题目来源">
    <button id="every">全部</button><button id="sourced">有出处</button><button id="mistyped">带错解</button><button id="practice">模拟</button><button id="marked">标记再看</button>
@@ -127,11 +128,11 @@
  <div id="reference"></div>
  <p class="footnote">题干做了节选或改述，保留解题所需条件。试算、图解和验算用于讲解。不同地区的题按七上六章归类，不代表本校错题率。</p>
 </dialog>
-<script src="./review.js?v=1"></script>
+<script src="./review.js?v=11"></script>
 <script src="./field.js?v=4"></script>
 <script src="./field-art.js?v=4"></script>
 <script src="./scenes.js?v=4"></script>
 <script src="./experiments.js?v=4"></script>
-<script src="./studio.js?v=10"></script>
+<script src="./studio.js?v=11"></script>
 </body>
 </html>

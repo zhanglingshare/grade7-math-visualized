@@ -27,3 +27,25 @@ body[data-type="pick"] #tools{padding-top:10px}
 body[data-type="pick"] #choices{margin-top:2px}
 body[data-type="pick"] #choices button{min-height:48px;font-size:clamp(16px,1.3vw,21px);font-weight:750}
 body[data-type="pick"] #draw{cursor:default}
+
+#balance .moves,#balance .first-pair use{transition:transform .38s cubic-bezier(.18,.78,.34,1),opacity .32s}
+@media(prefers-reduced-motion:reduce){#balance .moves,#balance .first-pair use{transition:none}}
+#weigh:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#weigh button{border:1px solid #dbc9a6;background:#fcf5e3;color:#784219;font-size:clamp(14px,1.14vw,18px);padding:6px 4px}
+#weigh [aria-pressed=true]{color:#fafff8;background:#12675a;border-color:#0d5149}
+#weigh #trial{grid-column:1/-1;background:#f2eee4;color:#604e33}
+.guiding #tools .bar,.guiding #choices{display:none}
+body[data-lesson="solve"] .guiding #draw{cursor:default}
+body[data-lesson="solve"] #choices button.to-scale{color:#5d360a;background:#ffe3a1;font-weight:750}
+@media(max-width:610px){
+ #weigh:not([hidden]){gap:4px}
+ #weigh button{font-size:clamp(12px,3.7vw,15px);padding-inline:1px;min-height:36px}
+ body[data-type="pick"] #choices{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}
+ body[data-type="pick"] #choices button{min-height:35px}
+ body[data-lesson="solve"] #choices button{white-space:normal}
+ #now{font-size:13px}
+}
+@media(max-height:545px) and (orientation:landscape){
+ .large #weigh:not([hidden]){display:flex;flex-direction:column}
+ .large #weigh button{min-height:34px}
+}

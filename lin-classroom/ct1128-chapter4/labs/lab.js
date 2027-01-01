@@ -101,7 +101,7 @@ const models=[
   tip:'合并同类项：系数相加，字母和字母的指数不变；7x＋8 里的 8 是常数项，不能和 7x 合并。',
   v:{q:'水果店刚进了 7 筐苹果，每筐 x 个，另外还有散装 8 个，一共 29 个。拖一拖滑杆调每筐个数 x，让 7x 加 8 等于 29。',ok:'对啦！7 乘 3 加 8 等于 29，每筐 3 个。',fin:'看解法：7 筐是 7x 个，再加散装 8 个，7x 加 8 等于 29，7x 等于 21，x 等于 3 个。'}},
 
- {grp:'B',kind:'4.2 整式加减 · 基础',place:'游乐园 · 售票处',title:'全家 4 人门票一共 140 元', 
+ {grp:'B',kind:'4.2 整式加减 · 基础',place:'游乐园 · 售票处',title:'全家 4 人门票一共 140 元',
   source:'4.2 整式的加减 · 第 95 页',question:'游乐园门票每人 x 元，小明一家 4 人一共花了 140 元。滑杆调每张门票的价格 x：4x＝140。',
   label:'每张门票',min:10,max:60,step:5,start:20,answer:35,
   stops:[[20,'试 20 元'],[30,'试 30 元'],[35,'试 35 元'],[45,'试 45 元']],
@@ -263,14 +263,14 @@ function buildChoices(){
  if(t.type==='pick'){
   t.options.forEach((o,k)=>{
    const b=document.createElement('button');b.type='button';b.textContent=o.t;
-   b.onclick=()=>{picked=k;stage();if(k===t.answer)onSolved();voicePlay(PFX[i]+(k===t.answer?'.ok':'.q'))};
+   b.onclick=()=>{stop();picked=k;stage();if(k===t.answer&&!extra)onSolved();else voicePlay(PFX[i]+(extra?'.fin':'.q'))};
    box.appendChild(b);
   });
   return;
  }
  t.stops.forEach(([v,label])=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;
-  b.onclick=()=>{set(v,true)};
+  b.onclick=()=>{stop();set(v,true)};
   box.appendChild(b);
  });
 }
@@ -287,7 +287,7 @@ function stage(){
  if(t.type==='pick'){
   [...$('choices').children].forEach((el,j)=>{el.setAttribute('aria-pressed',String(j===c.p));el.textContent=t.options[j].t+(j===c.p?'　'+t.options[j].val:'');});
   $('now').textContent=c.live;
-  if(c.eq&&!extra&&!solved){solved=true;onSolved()}
+
   return;
  }
  slider.min=t.min;slider.max=t.max;slider.step=t.step;slider.value=value;
@@ -296,22 +296,30 @@ function stage(){
  $('value').textContent=t.value(value);
  $('sliderTitle').textContent=t.label;
  [...$('choices').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(t.stops[j][0]===value)));
- if(c.eq&&!extra&&!solved){solved=true;onSolved()}
+
 }
 function set(v,manual){
  const t=cur();if(t.type==='pick')return;
  const num=Math.max(t.min,Math.min(t.max,t.min+Math.round((v-t.min)/t.step)*t.step));
  if(!Number.isFinite(num))return;
- if(value!==num||manual){value=num;if(!calc(value,false).eq)solved=false;stage()}
+ if(value!==num||manual){value=num;stage()}
+ if(manual)checkAttempt()
+}
+function checkAttempt(){
+ if(cur().type!=='pick'&&!extra&&calc(value,false).eq)onSolved()
 }
 function onSolved(){
+ solved=true;
  doneMap[i]=1;saveDone();
  if(Object.keys(doneMap).length>=models.length&&!allFinPlayed){allFinPlayed=true;pendingFin=true}
  voicePlay(PFX[i]+'.ok');
 }
+let promptTimer;
 function applyModel(k){
+ clearTimeout(promptTimer);
  stop();voiceStop();i=(k+models.length)%models.length;extra=false;solved=false;pendingFin=false;picked=-1;
  const t=cur();
+ try{history.replaceState(null,'','?m='+i)}catch{}
  document.body.setAttribute('data-grp',t.grp);
  document.body.setAttribute('data-type',t.type==='pick'?'pick':'slide');
  value=t.start;
@@ -320,7 +328,7 @@ function applyModel(k){
  buildChoices();$('play').innerHTML='<svg><use href="#resume"/></svg>演示';
  stage();try{localStorage.setItem(KEY,String(i))}catch(e){}
  $('say').classList.remove('nudge');
- setTimeout(function(){const L=VOICE[PFX[i]+'.q'];if(L&&L.f&&!solved)voicePlay(PFX[i]+'.q')},320);
+ promptTimer=setTimeout(function(){const L=VOICE[PFX[i]+'.q'];if(L&&L.f&&!solved&&!playing&&!extra&&audio.paused&&!$('menu').open)voicePlay(PFX[i]+'.q')},320);
 }
 function playLabel(){$('play').innerHTML='<svg><use href="'+(playing?'#pause':'#resume')+'"/></svg>'+(playing?'暂停':elapsed?'继续':'演示')}
 function stop(reset=true){
@@ -350,13 +358,15 @@ function run(){
 }
 
 /* ---------- 事件 ---------- */
-slider.addEventListener('input',()=>{stop();set(+slider.value,true)});
-$('restore').onclick=()=>{stop();set(cur().start,true)};
+slider.addEventListener('input',()=>{stop();set(+slider.value,false)});
+slider.addEventListener('change',checkAttempt);
+$('restore').onclick=()=>{stop();set(cur().start,false)};
 $('play').onclick=run;
 $('switch').onclick=()=>{stop();voiceStop();extra=!extra;solved=false;stage();
  setTimeout(function(){voicePlay(extra?PFX[i]+'.fin':PFX[i]+'.q')},60);
 };
 $('say').onclick=()=>{
+ if(!audio.paused){voiceStop();return}
  const b=$('say');b.classList.remove('nudge');
  const c=calc(value,extra);
  let id;
@@ -367,7 +377,7 @@ $('say').onclick=()=>{
 };
 $('prev').onclick=()=>applyModel(i-1);
 $('next').onclick=()=>applyModel(i+1);
-$('choose').onclick=()=>{buildMenu();$('menu').showModal()};
+$('choose').onclick=()=>{stop();voiceStop();buildMenu();$('menu').showModal()};
 $('close').onclick=()=>$('menu').close();
 $('menu').addEventListener('click',e=>{if(e.target===$('menu'))$('menu').close()});
 $('zoom').onclick=()=>{large=!large;$('experiment').classList.toggle('large',large);$('zoom').setAttribute('aria-pressed',String(large))};
@@ -383,12 +393,13 @@ scene.addEventListener('pointerdown',e=>{
 scene.addEventListener('pointermove',e=>{
  if(!drag)return;
  const dv=Math.round((e.clientX-drag.x)/Math.max(60,drag.w)*(drag.t.max-drag.t.min));
- set(drag.v+dv,true);
+ if(dv)drag.moved=true;set(drag.v+dv,false);
 });
-const endDrag=()=>{drag=null};
+const endDrag=e=>{if(drag?.moved&&e.type==='pointerup')checkAttempt();drag=null};
 scene.addEventListener('pointerup',endDrag);
 scene.addEventListener('pointercancel',endDrag);
 window.addEventListener('keydown',e=>{
+ if(e.target===slider||$('menu').open)return;
  if(e.key==='ArrowLeft'){stop();set(value-cur().step,true)}
  else if(e.key==='ArrowRight'){stop();set(value+cur().step,true)}
 });
@@ -400,7 +411,7 @@ function buildMenu(){
  models.forEach((m,k)=>{
   if(m.grp!==g){g=m.grp;const h=document.createElement('div');h.className='grp';h.textContent=GROUPS.find(x=>x[0]===g)[1];box.appendChild(h)}
   const b=document.createElement('button');b.type='button';
-  b.innerHTML=m.title+'<span>'+m.kind+'</span>';
+  b.innerHTML=m.title+'<span>'+m.kind+(doneMap[k]?' · 已试对':'')+'</span>';
   if(k===i)b.setAttribute('aria-current','true');
   b.onclick=()=>{$('menu').close();applyModel(k)};
   box.appendChild(b);
@@ -410,5 +421,6 @@ function buildMenu(){
  box.appendChild(a);
 }
 
+window.addEventListener('pagehide',()=>{clearTimeout(promptTimer);stop();voiceStop()});
 applyModel(i);
 })();

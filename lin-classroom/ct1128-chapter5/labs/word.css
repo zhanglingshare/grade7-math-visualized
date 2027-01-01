@@ -16,3 +16,22 @@ body[data-lesson="word"] #choices button{white-space:nowrap}
 #say.nudge{background:#8a3d10;border-color:#ffd273;animation:nud 1.25s ease-in-out infinite}
 @keyframes nud{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
 @media(max-width:610px){#say{width:38px;height:38px}#say svg{width:19px;height:19px}}
+
+#reason{background:#f9e7bd;color:#764507;font-size:15px;margin-top:9px;min-height:35px;width:100%}
+#explain{width:min(94vw,590px);line-height:1.55}
+#explain h2{font-size:clamp(20px,3vw,26px);line-height:1.32;margin:13px 0 7px}
+#explain p{font-size:16px;color:#33483e;margin:6px 0 12px}
+#explain .head{color:#176052;font-size:15px}
+#explain .compare{margin:13px 0;background:#103f39;color:white;border-radius:14px;padding:14px;font-size:16px}
+#strip>div{display:grid;grid-template-columns:4.5em 1fr 4.6em;align-items:center;margin:6px 0}
+#strip i,#strip em{display:block;background:#355954;height:14px;border-radius:6px}
+#strip em{background:#80e2c3}#strip>div+div em{background:#ffce74}
+#strip b{text-align:right;font-variant-numeric:tabular-nums}
+#knobName{display:block;margin-top:12px}#attempt{width:100%;height:38px;accent-color:#ffcf6d}
+#both{color:#ffdc88;font-weight:700;display:block;text-align:center}
+#explain details{border-top:1px solid var(--rule)}
+#explain summary{cursor:pointer;color:#15594f;font-weight:700;padding:11px 0}
+#calculation{padding:10px 12px;background:#dfefe9;border-radius:10px;font-size:17px;overflow-wrap:anywhere}
+#explain .refs{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--teal);margin-top:12px}
+#explain .refs a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:380px){#explain .compare{font-size:14px;padding:10px}#explain p{font-size:15px}}

@@ -37,6 +37,7 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
 .q em{font-style:normal;font-size:12.5px;color:#8a7a5c;line-height:1.45}
 @media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .badge{width:100%;height:74px}.card i{display:none}.quiz{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../pathways.css?v=22">
 </head>
 <body>
 <svg class="icons" width="0" height="0" aria-hidden="true"><symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol></svg>
@@ -44,7 +45,8 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
 <header><a id="back" href="../../hub.html"><svg><use href="#left"/></svg><span>数学教室</span></a>
 <h1>第二章 · 有理数的运算</h1></header>
 <main>
-<p class="lead">冷库出库、零钱账单、水库放水、折纸……把加减乘除、乘方、科学记数法和近似数放进真实场景，拖一拖、点一点，看每一步运算对应什么。</p>
+<p class="lead">把顺序换一换，结果为什么差这么多？</p>
+<nav id="pathways" data-unit="2" aria-label="本章期末选编，按难度听讲"></nav>
 <a class="card" href="../everyday/?c=2">
  <span class="badge">生活</span>
  <span class="txt"><small>2.1.1 加法法则</small><b>生活里的数学</b><p>从零下到零上，升了几度？拖动终温，看温度计上走了几格。</p></span><i>›</i>
@@ -55,14 +57,15 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
 </a>
 <a class="card" href="../mistakes/?ch=2">
  <span class="badge">易错</span>
- <span class="txt"><small>本章易错题</small><b>第二章 · 易错题</b><p>减负数走反方向、奇数个负号、乘除顺序、括号漏乘、平方管错对象——8 道错题能拆能听，另有 2 道期末原题讲解。</p></span><i>›</i>
+ <span class="txt"><small>本章易错题</small><b>第二章 · 易错题</b><p>减负数走反方向、奇数个负号、乘除顺序、括号漏乘、平方管错对象——8 道错题能动手拆开看，另有 2 道模拟题讲解。</p></span><i>›</i>
 </a>
-<a class="card" href="../semester1/">
+<a class="card" href="../semester1/?unit=2&amp;path=full&amp;all=list">
  <span class="badge">期末</span>
- <span class="txt"><small>卷一 / 卷二 · 第 11、16、2、3 题等</small><b>第一学期模拟卷</b><p>卷一 / 卷二，读题、想法、解题、避坑四步看一道题，带晓晓读题和讲解。</p></span><i>›</i>
+ <span class="txt"><small>本章选题</small><b>本章自编模拟题</b><p>选一道题听林老师拆步骤。读题、思路和易错提醒都能回看。</p></span><i>›</i>
 </a>
+
 <h2 class="listTitle">按小节找题</h2>
-<p class="listNote">全章 34 条，每条点开就是那道题：运算实验室 17 · 生活里的数学 1 · 易错题 10 · 期末卷一、卷二 6。</p>
+<p class="listNote">点题名看讲解。</p>
 <ul class="secbar" aria-label="按小节跳转">
  <li><a href="#s211"><b>2.1.1</b>有理数的加法</a></li>
  <li><a href="#s212"><b>2.1.2</b>有理数的减法</a></li>
@@ -87,7 +90,7 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
   <a class="q" href="labs/lab.html?m=2"><span>运算 · 2.1.2 减法法则</span><b>冷藏 3℃、冷冻 −3℃，温差多少？</b><em>厨房 · 冰箱温度 · 拖滑杆</em></a>
   <a class="q" href="labs/lab.html?m=3"><span>运算 · 2.1.2 加减混合</span><b>前三笔对上了，最后一笔扣多少？</b><em>手机 · 零钱账单 · 拖滑杆</em></a>
   <a class="q" href="../mistakes/?ch=2&amp;case=subtract"><span>易错题 · 动手拆错</span><b>−1 再减 1，会到 0 吗？</b><em>讲评错例</em></a>
-  <a class="q" href="../mistakes/?ch=2&amp;q=2"><span>易错题 · 原题讲解</span><b>减去负数往哪走</b><em>期末原题 · 四步讲透</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=a16.1"><span>易错题 · 模拟题</span><b>减去负数往哪走</b><em>动手验证 · 看易错点</em></a>
  </div>
 </section>
 <section class="sec" id="s221">
@@ -102,7 +105,7 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
  </div>
 </section>
 <section class="sec" id="s222">
- <h3><b>2.2.2 有理数的除法</b><small>除法法则、分数化简、混合运算 · 9 条</small></h3>
+ <h3><b>2.2.2 有理数的除法</b><small>除法法则、分数化简、混合运算 · 6 条</small></h3>
  <div class="quiz">
   <a class="q" href="labs/lab.html?m=7"><span>运算 · 2.2.2 除法法则</span><b>每天降 0.13 米，几天降 6.5 米？</b><em>水库 · 水位标尺 · 拖滑杆</em></a>
   <a class="q" href="labs/lab.html?m=8"><span>运算 · 2.2.2 分数的化简</span><b>12 小时降 45℃，每小时降多少？</b><em>冷库 · 温度曲线 · 点选</em></a>
@@ -110,28 +113,22 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
   <a class="q" href="../mistakes/?ch=2&amp;case=order"><span>易错题 · 动手拆错</span><b>乘除排一起，先算谁？</b><em>卷中找错</em></a>
   <a class="q" href="../mistakes/?ch=2&amp;case=cancel"><span>易错题 · 动手拆错</span><b>这两个 92，合起来是多少？</b><em>讲评错例</em></a>
   <a class="q" href="../mistakes/?ch=2&amp;case=boat"><span>易错题 · 动手拆错</span><b>回到附近，油也省了吗？</b><em>讲评错例</em></a>
-  <a class="q" href="../semester1/?paper=1&amp;q=16"><span>期末卷A 第 16 题</span><b>混合运算的顺序</b><em>读题 · 想法 · 解题 · 避坑</em></a>
-  <a class="q" href="../semester1/?paper=2&amp;q=16"><span>期末卷B 第 16 题</span><b>分数混合运算</b><em>读题 · 想法 · 解题 · 避坑</em></a>
-  <a class="q" href="../semester1/?paper=2&amp;q=8"><span>期末卷B 第 8 题</span><b>读懂新运算</b><em>读题 · 想法 · 解题 · 避坑</em></a>
  </div>
 </section>
 <section class="sec" id="s231">
- <h3><b>2.3.1 有理数的乘方</b><small>乘方、含乘方的混合运算 · 5 条</small></h3>
+ <h3><b>2.3.1 有理数的乘方</b><small>乘方、含乘方的混合运算 · 4 条</small></h3>
  <div class="quiz">
   <a class="q" href="labs/lab.html?m=10"><span>运算 · 2.3.1 乘方</span><b>对折几次，层数到 64 层？</b><em>教室 · 折纸实验 · 拖滑杆</em></a>
   <a class="q" href="labs/lab.html?m=11"><span>运算 · 2.3.1 含乘方的混合运算</span><b>这一局最后得多少分？</b><em>游戏厅 · 闯关计分 · 点选</em></a>
   <a class="q" href="../mistakes/?ch=2&amp;case=power"><span>易错题 · 动手拆错</span><b>为什么会算出 9？</b><em>讲评错例</em></a>
-  <a class="q" href="../mistakes/?ch=2&amp;q=3"><span>易错题 · 原题讲解</span><b>平方管到负号了吗</b><em>期末原题 · 四步讲透</em></a>
-  <a class="q" href="../semester1/?paper=2&amp;q=3"><span>期末卷B 第 3 题</span><b>负号和平方</b><em>读题 · 想法 · 解题 · 避坑</em></a>
+  <a class="q" href="../mistakes/?ch=2&amp;case=b3"><span>易错题 · 模拟题</span><b>平方管到负号了吗</b><em>动手验证 · 看易错点</em></a>
  </div>
 </section>
 <section class="sec" id="s232">
- <h3><b>2.3.2 科学记数法</b><small>a×10ⁿ 的写法 · 4 条</small></h3>
+ <h3><b>2.3.2 科学记数法</b><small>a×10ⁿ 的写法 · 2 条</small></h3>
  <div class="quiz">
   <a class="q" href="labs/lab.html?m=12"><span>运算 · 2.3.2 科学记数法</span><b>光每秒走 3 亿米，写成 3×10ⁿ</b><em>天文馆 · 光速屏 · 拖滑杆</em></a>
   <a class="q" href="../mistakes/?ch=2&amp;case=power10"><span>易错题 · 动手拆错</span><b>488.5 万里的“万”呢？</b><em>讲评错例</em></a>
-  <a class="q" href="../semester1/?paper=1&amp;q=11"><span>期末卷A 第 11 题</span><b>大数缩写</b><em>读题 · 想法 · 解题 · 避坑</em></a>
-  <a class="q" href="../semester1/?paper=2&amp;q=2"><span>期末卷B 第 2 题</span><b>数字里有几个零</b><em>读题 · 想法 · 解题 · 避坑</em></a>
  </div>
 </section>
 <section class="sec" id="s233">
@@ -149,5 +146,7 @@ h2.listTitle{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-siz
 </section>
 </main>
 </div>
+<script src="../semester1/selection.js?v=21"></script>
+<script src="../pathways.js?v=22"></script>
 </body>
 </html>

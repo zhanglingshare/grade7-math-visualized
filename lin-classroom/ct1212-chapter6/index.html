@@ -7,6 +7,12 @@
 <link rel="icon" href="../../favicon.svg">
 <title>第六章 · 几何图形初步 | 林老师数学教室</title>
 <link rel="stylesheet" href="./six.css?v=2">
+<style>
+.six-routes{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.six-routes a{padding:9px 14px;border:1px solid #7bd5bd66;color:#caeee4;border-radius:11px;font-size:15px;font-weight:700}
+.six-routes a:last-child{background:#ffcf84;color:#193338}
+@media(max-width:600px){.six-routes{gap:5px}.six-routes a{font-size:13px;padding:9px 7px}#links{gap:4px}#links a{font-size:12px;white-space:normal;min-width:0}#links a:nth-child(2){flex:none}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -58,7 +64,7 @@
     <div id="model" role="img"></div>
     <div id="equations"></div>
     <div class="tip"><svg class="icon"><use href="#tips"/></svg><p id="hint"></p></div>
-    <div id="links"><a id="toReview"></a><a id="toExam"></a></div>
+    <div id="links"><a id="toReview"></a><a href="../semester1/?unit=6&amp;path=rise&amp;all=list">看选编</a><a id="toExam"></a></div>
    </section>
   </div>
   <div class="shelf">
@@ -71,6 +77,7 @@
  </article>
  <article id="library" hidden>
   <div class="listTitle"><div><div class="listHead"><h1 id="kind"></h1><button type="button" class="picker" id="pickItem" aria-haspopup="dialog">按小节找题　⌄</button></div><p id="about"></p></div><span id="count"></span></div>
+  <nav class="six-routes" aria-label="选择难度"><a href="../semester1/?unit=6&amp;path=rise&amp;all=list">期末选编 · 5 组</a><a href="../semester1/?unit=6&amp;path=mid&amp;all=list">中档 · 3 组</a><a href="../semester1/?unit=6&amp;path=plus&amp;all=list">难题 · 2 组</a></nav>
   <div id="filters" role="group" aria-label="选题范围"></div>
   <div id="catalog"></div>
  </article>
@@ -78,8 +85,9 @@
   <div class="outlineHead"><h2 id="outlineTitle">按小节找题</h2><button type="button" id="dismiss">返回课件</button></div>
   <div id="entries"></div>
  </dialog>
- <noscript>动手实验需要启用浏览器的 JavaScript。<a href="../mistakes/?unit=6&amp;ch=6">易错题</a>　<a href="../semester1/?unit=6&amp;paper=1&amp;q=4">期末考试</a></noscript>
+ <noscript>动手实验需要启用浏览器的 JavaScript。<a href="../mistakes/?unit=6&amp;ch=6">易错题</a>　<a href="../semester1/?unit=6&amp;path=rise&amp;all=list">期末考试</a></noscript>
 </main>
-<script src="./geometry.js?v=2"></script>
-<script src="./chapter.js?v=2"></script>
+<script src="../semester1/selection.js?v=21"></script>
+<script src="./geometry.js?v=22"></script>
+<script src="./chapter.js?v=22"></script>
 </body></html>

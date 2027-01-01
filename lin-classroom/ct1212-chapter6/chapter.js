@@ -10,7 +10,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const visited=()=>read('lin6-seen-v3',{});
 const bg=s=>s.bg==='river'?'../everyday/view-3.webp':'../mistakes/'+s.bg+'.webp';
 const reviewURL=id=>'../mistakes/?unit=6&ch=6&case='+id;
-const examURL=id=>'../semester1/?unit=6&paper='+id[0]+'&q='+id.slice(2);
+const examURL=id=>'../semester1/?unit=6&path=full&paper='+id[0]+'&q='+id.slice(2);
 const svgImage=s=>'<img decoding="async" alt="" draggable="false" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'">';
 const old=location.hash.match(/^#(?:train-|level-)(\d+)$/);
 if(old?.[1]==='1'){location.replace('./solid.html');return}
@@ -30,31 +30,35 @@ document.querySelector('[data-mode="'+mode+'"]').setAttribute('aria-current','pa
   ['fold',3,'两道折痕看起来垂直？','看着像直角，还得算一算。','万志建 · 例 3']
  ]:[
   ['1-4',1,'纸盒的对面','先固定一面，再折另五面。'],
-  ['1-8',1,'小数度换成度和分','28.35° 中的 0.35 怎么换？'],
-  ['1-19',1,'延长与中点','M 平分的是哪一条线段？'],
-  ['1-20',1,'平角里的两条平分线','一条射线在转，什么不变？'],
-  ['1-23',1,'相遇后还会相距四格吗？','动点综合 · 继续走，别漏掉另一次。'],
-  ['2-5',2,'从两个方向看积木','怎样保证每个位置都有积木？'],
-  ['2-10',2,'五条直线最多几个交点？','平行和三线共点会少算几个？'],
-  ['2-11',2,'度分相减','18′ 减不够时，先做哪一步？'],
-  ['2-12',2,'灯塔的方位角','哪两个角要从半圈里扣掉？'],
+  ['1-15',1,'两种位置的线段中点','两个中点分别在哪一段上？'],
+  ['1-19',1,'点 C 在直线 AB 上','BC 长 3 厘米，C 在 B 的哪一侧？'],
+  ['1-22',1,'平角上的两条平分线','转一整圈，哪些方向与 OA 夹 30°？'],
+  ['1-23',1,'相遇、相距与三等分点','数轴与线段综合。先相遇还是先到三等分点？'],
+  ['2-6',2,'从两个方向看积木','只知道各列最高层，怎样找到最少块数？'],
+  
   ['2-19',2,'直线上找点','画出 B 的两侧，再找中点。'],
-  ['2-22',2,'折返点藏在哪里？','动点综合 · 三次经过，有几个位置？'],
-  ['2-23',2,'会转动的三角板','越过中线，同样的角会再出现吗？']
+  ['2-22',2,'走到头再折回来','折返点前后，同一位置会经过几次？'],
+  ['2-23',2,'两条射线一起转','动射线越过 OB，同样的夹角会再出现吗？']
  ];
 
-// Keep direct links to the actual lessons. Grouping here does not renumber either paper.
 const byUnit={
- '6.1.1':[['cube','a4'],['1-4','2-5']],
- '6.2.1':[['ray'],['2-10']],
- '6.2.2':[['leaf','sticks','b19.2'],['1-19','1-23','2-19','2-22']],
- '6.3.1':[['minutes','compass'],['1-8','2-12']],
- '6.3.2':[['outer','fold'],['1-20','2-11','2-23']],
+ '6.1.1':[['cube','a4'],['1-4','2-6']],
+ '6.2.1':[['ray'],[]],
+ '6.2.2':[['leaf','sticks','b19.2'],['1-15','1-19','1-23','2-19','2-22']],
+ '6.3.1':[['minutes','compass'],[]],
+ '6.3.2':[['outer','fold'],['1-22','2-23']],
  '6.3.3':[['pair'],[]]
 };
+const sourced=(window.LinSelections||[]).flatMap((row,b)=>row.filter(q=>q.ch==='ch6').map(q=>({...q,b:b+1}))).sort((a,b)=>a.rank-b.rank);
+const realURL=(q,r='rise')=>'../semester1/?unit=6&path='+r+'&paper='+q.b+'&q='+q.n;
+function examSeen(id,seen){
+ const [book,no]=id.split('-').map(Number),q=(book===1?window.paperA:window.paperB)?.[no-1];
+ try{return !!seen['mock-v3-'+id]||!!(q&&localStorage.getItem('lin-semester1-view-mock-v3-'+q.title))}catch{return false}
+}
+function realSeen(t){try{return !!localStorage.getItem('lin-semester1-view-'+t.id)}catch{return false}}
 function openOutline(current){
  const views=visited();
- const link=(kind,id,url,title)=>'<a data-kind="'+kind+'" href="'+url+'"'+(current===id?' aria-current="page"':'')+'>'+(views[kind==='solid'?kind:kind+'-'+id]?'✓ ':'')+title+'</a>';
+ const link=(kind,id,url,title)=>'<a data-kind="'+kind+'" href="'+url+'"'+(current===id?' aria-current="page"':'')+'>'+((kind==='e'?examSeen(id,views):views[kind==='solid'?kind:kind+'-'+id])?'✓ ':'')+title+'</a>';
  const groups=Object.entries(chapters).map(([unit,name])=>{
   let body=unit==='6.1.1'?link('solid','solid','./solid.html','认识几何体'):'';
   for(const s of GeometrySix.scenes)if(s.unit===unit)body+=link('l',s.id,'?scene='+s.id,s.name+' · '+s.topic);
@@ -63,7 +67,7 @@ function openOutline(current){
   for(const [id,,title] of books(false))if(ee.includes(id))body+=link('e',id,examURL(id),'卷'+(id[0]==='1'?'一':'二')+'第'+id.slice(2)+'题 · '+title);
   return '<section><h3>'+unit+'　'+name+'</h3>'+body+'</section>'
  });
- $('entries').innerHTML=groups.join('');
+ $('entries').innerHTML='<section><h3>期末选编 · 按难度看</h3>'+sourced.map(t=>'<a href="'+realURL(t)+'">'+t.lv+' · '+t.title+'</a>').join('')+'</section>'+groups.join('');
  const dialog=$('outline');
  $('dismiss').onclick=()=>dialog.close();
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
@@ -127,9 +131,11 @@ function life(){
   $('note').textContent='改编自'+s.source;
   const review=$('toReview'),exam=$('toExam');
   review.href=s.review?reviewURL(s.review):'?mode=review';
-  exam.href=s.exam?examURL(s.exam):'?mode=exam';
+  const near=({duel:'A12',split:'B12',side:'A12',tools:'A12',ruler:'A12',lights:'B12',mid:'A6',twin:'B6',parts:'B6',sum:'A6',corner:'C6',equal:'C6',ratio:'C6'})[s.id];
+  const example=sourced.find(t=>t.code===near);
+  exam.href=example?realURL(example,example.rank===3?'plus':'mid'):s.exam?examURL(s.exam):'?mode=exam';
   review.innerHTML=(s.review?'相关易错题':'易错题目录')+icon('next');
-  exam.innerHTML=(s.exam?'期末卷'+(s.exam[0]==='1'?'一':'二')+' · 第 '+s.exam.slice(2)+' 题':'期末考试目录')+icon('next');
+  exam.innerHTML=(example?'相关'+example.lv:s.exam?'模拟卷'+(s.exam[0]==='1'?'一':'二')+' · 第 '+s.exam.slice(2)+' 题':'期末考试目录')+icon('next');
   $('equations').innerHTML='<div><span></span><b></b></div>'.repeat(3);
   slider.min=s.min;slider.max=s.max;slider.step=s.step;slider.setAttribute('aria-label',s.name+'，拖动观察变化');
   $('snaps').innerHTML=s.marks.map(([n,label])=>'<button value="'+n+'">'+label+'</button>').join('');
@@ -223,28 +229,30 @@ async function collection(){
  const title=review?'易错题':'期末考试';
  document.title='第六章 · '+title+' | 林老师数学教室';
  $('kind').textContent=title;
- $('about').textContent=review?'动手试一试，再看原题讲解。每题都有易错提醒。':'七上两份原创模拟卷。跟林老师读题、拆步骤、找易错点。';
+ $('about').textContent=review?'动手试一试，再看原题讲解。每题都有易错提醒。':'先读题，再找要分情况的地方。公开选题和自编卷分开看。';
  const cards=books(review);
  $('pickItem').onclick=()=>openOutline();
- const names=review?['全部','立体图形','线与线段','角','已标记']:['全部','模拟卷一','模拟卷二'];
+ const names=review?['全部','立体图形','线与线段','角','已标记']:['全部','自编卷一','自编卷二','期末选编'];
  let filter=0;
  function build(){
   const marks=read('lin-mistakes-1-marked',[]),seen=visited();
   const selected=cards.filter(([id,g])=>!filter||g===filter||(filter===4&&Array.isArray(marks)&&marks.includes(id)));
-  const key=id=>(review?'r-':'e-')+id;
-  $('count').textContent='看过 '+cards.filter(a=>seen[key(a[0])]).length+' / '+cards.length;
+  const real=review||filter&&filter!==3?[]:sourced;
+  const seenItem=id=>review?seen['r-'+id]:examSeen(id,seen);
+  $('count').textContent='看过 '+(cards.filter(a=>seenItem(a[0])).length+(review?0:sourced.filter(realSeen).length))+' / '+(cards.length+(review?0:sourced.length));
   $('filters').innerHTML=names.map((n,i)=>'<button aria-pressed="'+(filter===i)+'">'+n+'</button>').join('');
   [...$('filters').children].forEach((b,i)=>b.onclick=()=>{filter=i;build();$('filters').children[i].focus({preventScroll:true})});
-  $('catalog').innerHTML=selected.map(([id,g,hint,text,from])=>{
+  const badges={A6:'BC＝2',B6:'MN',C6:'40°',A12:'45°',B12:'100°'};
+  $('catalog').innerHTML=real.map(t=>'<a href="'+realURL(t)+'" data-source="'+t.code+'"><div class="thumb" aria-hidden="true"><b>'+badges[t.code]+'</b></div><div class="info"><small>'+t.lv+' · '+t.name.split(' · ')[0]+' '+t.no+(realSeen(t)?'　✓ 看过末步':'')+'</small><h2>'+t.title+'</h2><p>'+t.hint+'</p></div>'+icon('next')+'</a>').join('')+selected.map(([id,g,hint,text,from])=>{
    const url=review?reviewURL(id):examURL(id);
    const source=review?from:names[g]+' · 第 '+id.slice(2)+' 题';
-   return '<a href="'+url+'"><div class="thumb" data-id="'+id+'" aria-hidden="true">'+icon(review?'pen':'paper')+'</div><div class="info"><small>'+source+(seen[key(id)]?'　✓ 看过':'')+'</small><h2>'+hint+'</h2><p>'+text+'</p></div>'+icon('next')+'</a>'
+   return '<a href="'+url+'"><div class="thumb" data-id="'+id+'" aria-hidden="true">'+icon(review?'pen':'paper')+'</div><div class="info"><small>'+source+(seenItem(id)?'　✓ 看过':'')+'</small><h2>'+hint+'</h2><p>'+text+'</p></div>'+icon('next')+'</a>'
   }).join('')||'<p>在易错题里点「标记再看」，想回头看的题就留在这里。</p>';
   previews()
  }
  function previews(){
   for(const e of document.querySelectorAll('.thumb')){
-   const id=e.dataset.id;
+   const id=e.dataset.id;if(!id)continue;
    if(review&&window.LifeBench){
     const task=LifeBench.all[id];if(!task)continue;
     const art=LifeBench.sample(id,id==='a4'?38:task.start,{}).svg;
@@ -252,17 +260,18 @@ async function collection(){
     e.innerHTML=svgImage(art)
    }else if(!review&&window.drawLessonFigure){
     const q=(id[0]==='1'?window.paperA:window.paperB)[Number(id.slice(2))-1];
-    e.innerHTML=q.fig?svgImage(drawLessonFigure(q.fig,0,true)):'<b>'+(id==='1-8'?'28.35°':'32°18′<br>−14°46′')+'</b>'
+    const short={'1-19':'BC = 3','1-22':'∠MON','1-23':'PQ = 6','1-15':'MN ＝ ?','2-22':'A ⇄ B','2-23':'∠BOC'};
+    e.innerHTML=q?.fig?svgImage(drawLessonFigure(q.fig,0,true)):'<b>'+(short[id]||'几何')+'</b>'
    }
   }
  }
  build();window.addEventListener('pageshow',build);
  // Labels and question links remain usable even on a slow connection.
- const files=review?['mistakes/field-art.js?v=4','mistakes/scenes.js?v=4','mistakes/experiments.js?v=4']:['semester1/paper-a.js?v=3','semester1/paper-b.js?v=4','semester1/figures.js?v=3'];
+ const files=review?['mistakes/field-art.js?v=4','mistakes/scenes.js?v=4','mistakes/experiments.js?v=4']:['semester1/paper-a.js?v=21','semester1/paper-b.js?v=21','semester1/figures.js?v=3'];
  for(const path of files){
   const ok=await new Promise(res=>{const tag=document.createElement('script');tag.onload=()=>res(true);tag.onerror=()=>res(false);tag.src='../'+path;document.head.appendChild(tag)});
   if(!ok)return
  }
- previews()
+ build()
 }
 })();

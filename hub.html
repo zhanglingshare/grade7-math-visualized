@@ -33,16 +33,24 @@ h2.listTitle small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft 
 .foot{margin:26px 0 6px;text-align:center;font-size:13px;color:#8a7a5c}
 @media(max-width:610px){.card{flex-direction:column;align-items:stretch}.card img{width:100%;height:150px}.card .face{width:84px;height:84px}.card .badge{width:100%;height:64px}.card i{display:none}}
 </style>
+<link rel="stylesheet" href="./lin-classroom/pathways.css?v=22">
 </head>
 <body>
 <svg class="icons" width="0" height="0" aria-hidden="true"><symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol></svg>
 <div class="shell">
 <header><h1>林老师数学教室</h1><span id="unit">七年级上册</span></header>
 <main>
-<p class="lead">今天去哪一章？点开就开始。</p>
-<p class="note">生活里的数学 · 真实场景实验室 · 易错题 · 期末讲题 —— 先学后练，进度自动记在本机。</p>
-
-<h2 class="listTitle">章节学习 <small>先学后练 · 自动记进度</small></h2>
+<p class="lead">今天想挑战哪一题？</p>
+<nav class="examRoutes" aria-label="直接听林老师讲题">
+ <a href="./lin-classroom/semester1/?path=rise&amp;paper=3&amp;all=list">广东专题</a>
+ <a href="./lin-classroom/semester1/?path=full&amp;paper=1&amp;all=list">自编模拟卷</a>
+ <a href="./lin-classroom/semester1/standards.html">分层与出处</a>
+</nav>
+<nav id="pathways" data-unit="0" aria-label="选择学习方式">
+ <button data-r="chapter">章节目录</button><button data-r="rise">期末选编</button>
+ <button data-r="mid">中档题</button><button data-r="plus">难题</button>
+</nav>
+<p id="flight"></p>
 <div class="chg">
 <a class="card" href="./lin-classroom/ct1128-chapter1/">
  <img src="./lin-classroom/ct1128-chapter1/labs/scenes/ch1_m0.jpg" alt="第一章 · 有理数">
@@ -66,7 +74,7 @@ h2.listTitle small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft 
 </a>
 <a class="card" href="./lin-classroom/ct1128-chapter5/">
  <img src="./lin-classroom/ct1128-chapter5/labs/thumb-solve.jpg" alt="第五章 · 一元一次方程">
- <span class="txt"><small>第五章</small><b>一元一次方程</b><p>19 个真实场景 · 生活里的数学 · 易错题</p>
+ <span class="txt"><small>第五章</small><b>一元一次方程</b><p>解方程 19 关 · 应用题 5 关 · 期末讲题</p>
  <span class="prog"><span class="bar"><i data-bar="5"></i></span><span data-txt="5">读进度…</span></span></span><i>›</i>
 </a>
 <a class="card" href="./lin-classroom/ct1212-chapter6/">
@@ -77,7 +85,7 @@ h2.listTitle small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft 
 </div>
 
 <h2 class="listTitle">专题 <small>实验 · 错题 · 期末</small></h2>
-<a class="card" href="./lin-classroom/everyday/?c=6">
+<a class="card" href="./lin-classroom/everyday/">
  <img src="./lin-classroom/everyday/view-3.webp" alt="生活里的数学">
  <span class="txt"><small>七上六章 · 动手实验</small><b>生活里的数学</b><p>拨钟表、拆纸盒、试着把船开回来。</p></span><i>›</i>
 </a>
@@ -87,7 +95,7 @@ h2.listTitle small{font-family:system-ui,-apple-system,"PingFang SC","Microsoft 
 </a>
 <a class="card" href="./lin-classroom/semester1/">
  <img class="face" src="./docs/visuals/lin-teacher.jpg" alt="林老师">
- <span class="txt"><small>林老师讲两套卷</small><b>七年级第一学期模拟题</b><p>读题、解题、避坑，一题一题讲评。</p></span><i>›</i>
+ <span class="txt"><small>林老师讲题 · 选编与自编分开看</small><b>七年级第一学期期末讲题</b><p>30 组公开选题，逐问看出处和难度。另有两套 120 分自编模拟卷，可打印。</p></span><i>›</i>
 </a>
 
 <h2 class="listTitle">数学游戏 <small>学一章，打一局</small></h2>
@@ -112,11 +120,12 @@ var CH=[
  {n:2,key:'ch2lab.done1',total:17,unit:'关'},
  {n:3,key:'ch3lab.done1',total:9,unit:'关'},
  {n:4,key:'ch4lab.done1',total:13,unit:'关'},
- {n:5,key:'ch5solve.done2',total:19,unit:'关'},
- {n:6,key:'lin6-seen-v3',total:63,unit:'项'}
+ {n:5,key:'ch5solve.done2',total:24,unit:'关'},
+ {n:6,key:'lin6-seen-v3',total:39,unit:'个场景'}
 ];
 function count(key,total){
-  if(key==='lin6-seen-v3'){ try{ return Math.min(total,Object.keys(JSON.parse(localStorage.getItem(key)||'{}')).length); }catch(e){ return 0; } }
+  if(key==='ch5solve.done2'&&total===24)return count(key,19)+count('ch5word.done',5);
+  if(key==='lin6-seen-v3'){try{return Math.min(total,Object.keys(JSON.parse(localStorage.getItem(key)||'{}')).filter(k=>k.startsWith('l-')).length)}catch(e){return 0}}
   try{ var d=JSON.parse(localStorage.getItem(key)||'{}')||{},n=0; for(var i=0;i<total;i++) if(d[i]) n++; return n; }catch(e){ return 0; }
 }
 CH.forEach(function(c){
@@ -124,7 +133,7 @@ CH.forEach(function(c){
   var bar=document.querySelector('[data-bar="'+c.n+'"]');
   var txt=document.querySelector('[data-txt="'+c.n+'"]');
   if(bar) bar.style.width=Math.round(p*100)+'%';
-  if(txt) txt.textContent = n<=0 ? ('还没开始 · 共 '+c.total+' '+c.unit) : (n>=c.total ? ('已全部完成 '+n+' / '+c.total+' '+c.unit) : ('已过 '+n+' / '+c.total+' '+c.unit));
+  if(txt) txt.textContent=(c.n===6?'看过 ':'试对 ')+n+' / '+c.total+' '+c.unit;
 });
 /* 游戏存档提示 */
 try{
@@ -140,5 +149,7 @@ try{
 }catch(e){}
 window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
 </script>
+<script src="./lin-classroom/semester1/selection.js?v=21"></script>
+<script src="./lin-classroom/pathways.js?v=22"></script>
 </body>
 </html>

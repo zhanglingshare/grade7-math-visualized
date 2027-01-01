@@ -29,9 +29,9 @@ function card(x,y,w,label,kind='light',size=28,h=50){
 }
 const autow=(t,sz)=>Math.max(120,Math.round(String(t).length*sz*1.02)+44);
 const shade=(x,y,w,h=18)=>oval(x,y,w,h,gr('shade'));
-const eqBand=(eqText,live,ok,y=550)=>rect(170,y,620,86,gr('card'),20,'#d8c9a6',2)+opacity(rect(164,y+4,632,94,'#351702',22),.10)+text(480,y+30,eqText,ink,33,760)+rect(280,y+48,400,30,ok?'#bff2df':'#f6ecd2',15,ok?'#57b99b':'#dcc9a3',2)+text(480,y+63,live,ok?'#0c5546':'#7a5a1f',21,760);
+const eqBand=(eqText,live,ok,y=550)=>rect(170,y,620,86,gr('card'),20,'#d8c9a6',2)+opacity(rect(164,y+4,632,94,'#351702',22),.10)+text(480,y+30,eqText,ink,33,760)+rect(280,y+48,400,30,ok?'#bff2df':'#f6ecd2',15,ok?'#57b99b':'#dcc9a3',2)+text(480,y+63,live,ok?'#0c5546':'#7a5a1f',24,760);
 const fmtNum=v=>{const r=Math.round(v*100)/100;return String(r).replace('-','−')};
-const EQT=['2x＋3＝11','3x−4＝8','4x＝2x＋6','3x＋20＝4x−25','4x−3＝2x＋5','7x−1＝4x＋8','3(x＋2)＝15','2(x＋x＋3)＝18','2x＋(x−3)＝21','x/2＋x/3＋5＝x','x/4−x/12＝1','4/12＋4/x＝1','3x−1＝8','5x−2x＋4＝16','0.8x＋0.5(x−1)＝4.7','18＋0.2(x−50)＝0.3x','哪一张是一元一次方程？','3(x−2)−2(x＋1)＝2','(2x−1)/3 − (x＋1)/2 ＝ 1'];
+const EQT=['2x＋3＝11','3x−4＝8','4x＝2x＋6','3x＋20＝4x−25','4x−3＝2x＋5','7x−1＝4x＋8','3(x＋2)＝15','2(x＋x＋3)＝18','2x＋(x−3)＝21','x/2＋x/3＋5＝x','x/4−x/12＝1','2x/3＝4','3x−1＝8','5x−2x＋4＝16','0.8x＋0.5(x−1)＝4.7','18＋0.2(x−50)＝0.3x','哪一张是一元一次方程？','3(x−2)−2(x＋1)＝2','(2x−1)/3 − (x＋1)/2 ＝ 1'];
 const nd=v=>String(v).replace('-','−');
 const px=v=>(v<0?'('+nd(v)+')':nd(v));
 const fmt=v=>String(Math.round(v*100)/100).replace('-','−');
@@ -102,18 +102,107 @@ function s0(t,c){
 /* 1 · 水果店后仓：3x−4＝8 */
 function s1(t,c){
  let s=photo('ch5_m1.jpg');
- s+=box(24,136,336,'水果店后仓 · 3 箱苹果',[['3 箱共',fmt(c.x*3)+' 个'],['吃掉 4 个',fmt(c.l)+' 个',c.eq?'#8ff0cf':'#ffd273'],['还剩','8 个']]);
- s+=chip(752,470,190,42,'每箱 '+nd(c.x)+' 个',19);
+ s+=dark(32,201,896,301);
+ for(let k=0;k<3;k++){
+  const x=56+294*k;
+  s+=rect(x,236,260,163,'#b07945',15,'#f1c77d',4);
+  for(let j=0;j<c.x;j++){
+   const ax=x+38+j%4*61,ay=276+Math.floor(j/4)*69,eaten=k*c.x+j<4&&!c.invalid;
+   s+=eaten?oval(ax,ay,24,24,'none','#ffdca2',2)+line(ax-19,ay+17,ax+19,ay-17,'#ffdfab',4):
+    oval(ax,ay,25,25,'#db4934','#922c1d')+oval(ax-8,ay-8,6,5,'#ffb486')+path('M'+ax+' '+(ay-20)+' q0 -17 20 -13 q-4 12 -20 13','#91c86a');
+  }
+ }
+ s+=text(480,450,c.invalid?'只有 '+3*c.x+' 个，拿不出 4 个':'共 '+3*c.x+' 个　拿走 4 个　还剩 '+c.l+' 个',white,35,770);
+
+ s+=card(481,201,328,'每箱 '+c.x+' 个','light',30,54);
  return s;
 }
 
-/* 2 · 仓库大秤：4x＝2x＋6 */
-function s2(t,c){
- let s=photo('ch5_m2.jpg');
- s+=box(24,136,336,'仓库大秤 · 称箱重',[['左边 4 箱',fmt(c.l)+' 千克'],['右边 2 箱＋6',fmt(c.r)+' 千克',c.eq?'#8ff0cf':'#ffd273']]);
- s+=chip(170,410,190,42,'左 '+fmt(c.l)+' 千克',19);
- s+=chip(602,410,190,42,'右 '+fmt(c.r)+' 千克',19);
- return s;
+/* 2 · 仓库大秤。横梁绕支点转，两个秤盘随梁端升降，吊绳始终竖直。 */
+function warehouse(){
+ let rack=rect(0,410,960,230,gr('bench'));
+ let windows='';
+ for(let k=0;k<8;k++){
+  const x=k*128-28;
+  windows+=rect(x,36,119,251,gr('window'),4)+rect(x,158,119,7,'#668178');
+ }
+ for(const x of [-150,798]){
+  for(let j=0;j<3;j++){
+   const y=150+98*j;
+   for(let n=0;n<4;n++)rack+=rect(x+12+72*n,y+17,67,73,j===1?'#b28a57':'#d4ae7b',3)+rect(x+38+72*n,y+17,13,73,'#f7d9a2');
+   rack+=rect(x,y+90,328,12,'#996b3a');
+  }
+  for(let n=0;n<3;n++)rack+=rect(x+n*154,126,13,315,'#4e625c');
+ }
+ for(let y=437;y<640;y+=45)rack+=line(0,y,960,y,'#8b603e38',2);
+ return '<defs>'+linear('hall',['#314743','#a6b3a5','#e8d6ae'])+
+  linear('window',['#688581','#f7ebc8'])+linear('bench',['#ac8158','#edc992','#c99265'])+
+  linear('beam',['#f6daa0','#bb7f31','#895026','#ecad51'])+linear('brass',['#b47a3d','#f6d499','#b5732e','#754421'],1,0)+
+  linear('iron',['#507a6f','#17453e','#092c29','#2f6356'],1,0)+
+  linear('crate',['#ffdea1','#dca05d'])+radial('pin',['#fff1bc','#e9b353','#86541c'],.34,.24)+
+  '<filter id="depth"><feGaussianBlur stdDeviation="5"/></filter>'+
+  '<g id="parcel">'+
+  path('M-42 -58 l16 -10 h80 l-12 10z','#ffe2a4','#9d672f',1.6)+
+  path('M42 -58 l12 -10 v58 L42 0Z','#b97c43','#955627',1.6)+
+  rect(-42,-58,84,58,gr('crate'),3,'#a96d35',1.6)+
+  path('M-11 -58l16 -10h20l-14 10v18l-5 -3l-5 3l-6 -3l-6 3Z','#ffefc1')+
+  rect(-30,-29,35,18,'#fff1cd',2)+[0,1,2,3,4,5,6].map(k=>line(-26+k*4,-26,-26+k*4,-14,'#836442',k%2?1:2)).join('')+
+  path('M18 -12v-15m-4 5l4 -5l4 5 M29 -12v-15m-4 5l4 -5l4 5','none','#875c37',2.5)+'</g></defs>'+
+  rect(0,0,960,640,gr('hall'))+group(windows+rect(0,282,960,135,'#82958d')+rack, 'filter="url(#depth)"')+
+  rect(0,0,960,430,'#18332633')+rect(0,0,960,640,gr('topshade'))+
+  oval(480,514,362,22,gr('shade'))+rect(358,477,244,36,gr('iron'),12,'#20392c')+
+  rect(370,472,220,12,gr('beam'),6)+path('M417 471 L460 169 Q480 126 500 169 L543 471Z',gr('iron'),'#18453d',3)+
+  path('M446 456L470 231H490L514 456Z',gr('brass'))+oval(480,296,13,13,gr('pin'));
+}
+function balance(){
+ const rope=(x)=>line(0,2,x,227,'#4c361d',5)+line(0,2,x,227,'#f3d68e',2);
+ function pan(side){
+  const left=side==='left';
+  return '<g id="pan-'+side+'" class="moves">'+
+   rope(-154)+rope(154)+oval(0,0,10,10,gr('pin'),'#734421')+
+   oval(0,226,164,15,'#946333')+oval(0,220,164,13,'#f8d596','#cb913d')+
+   '<g id="cargo-'+side+'" class="moves">'+
+   '<g class="first-pair"><use href="#parcel" x="-59" y="220"/><use href="#parcel" x="33" y="220"/></g>'+
+   (left?'<g class="second-pair moves"><use href="#parcel" x="-59" y="157"/><use href="#parcel" x="33" y="157"/></g>':'')+
+   '</g>'+
+   (left?'':'<g id="mass" class="moves">'+
+   rect(-17,121,34,22,'none',9,'#153f38',9)+path('M-36 150 Q-34 140 -25 140 H25 Q34 140 36 150 L47 212 Q47 220 38 220 H-38 Q-47 220 -47 212Z',gr('iron'),'#143b31',2)+
+   rect(-46,207,92,6,gr('brass'),3)+
+   '<text id="mass-text" x="0" y="189" text-anchor="middle" fill="#ffeaad" font-size="24" font-weight="800"></text></g>')+
+   rect(-161,220,322,16,gr('beam'),7,'#88541d',2)+
+   rect(-130,248,260,52,'#123e38',19,'#f7da9c',2)+
+   '<text id="label-'+side+'" y="284" fill="#fff7db" font-size="30" font-weight="750" text-anchor="middle"></text></g>';
+ }
+ return '<g id="balance">'+warehouse()+
+  '<g id="arm" class="moves">'+rect(-276,-11,552,22,gr('beam'),8,'#73441d',2)+
+  rect(-259,-6,518,3,'#ffebbe',2)+path('M-8 0L0 -58 L8 0Z','#fdce66','#825a1e')+'</g>'+
+  pan('left')+pan('right')+
+  oval(480,180,28,28,'#07342f','#ffc35e',3)+oval(480,180,17,17,gr('pin'))+
+  rect(141,531,678,92,'#fff9e8',20,'#c6a26b',2)+
+  '<text id="beam-eq" x="480" y="570" font-size="37" font-weight="840" fill="#143c34" text-anchor="middle"></text>'+
+  '<text id="beam-note" x="480" y="608" font-size="29" font-weight="730" fill="#8a4a18" text-anchor="middle"></text></g>';
+}
+function weigh(host,c,step){
+ const get=id=>host.querySelector('#'+id);
+ const guide=step>=0,angle=guide?0:Math.max(-11,Math.min(11,-2*c.d));
+ const theta=angle*Math.PI/180,dx=267*Math.cos(theta),dy=267*Math.sin(theta);
+ const move=(id,x,y)=>{get(id).style.transform='translate('+x+'px,'+y+'px)'};
+ get('arm').style.transform='translate(480px,180px) rotate('+angle+'deg)';
+ move('pan-left',480-dx,180-dy);
+ move('pan-right',480+dx,180+dy);
+ const split=step===2,removed=step>0;
+ move('cargo-right',removed?-22:-53,0);
+ get('cargo-right').style.opacity=removed?0:1;
+ move('cargo-left',split?53:0,0);
+ get('cargo-left').querySelector('.second-pair').style.opacity=removed?0:1;
+ get('cargo-left').querySelector('.first-pair use:last-child').style.opacity=split?0:1;
+ move('mass',removed?0:87,0);
+ get('mass-text').textContent=split?'3千克':'6千克';
+ get('label-left').textContent=guide?['左 4 箱','左 2 箱','左 1 箱'][step]:'左 '+c.l+' 千克';
+ get('label-right').textContent=guide?['右 2 箱＋6 千克','右 6 千克','右 3 千克'][step]:'右 '+c.r+' 千克';
+ get('beam-eq').textContent=guide?['4x＝2x＋6','2x＝6','x＝3'][step]:c.l+(c.eq?' ＝ ':c.d>0?' ＞ ':' ＜ ')+c.r+' 千克';
+ get('beam-note').textContent=guide?['按题意，原来两边一样重','两边各拿走两箱，还是平衡','两边各取一半，每箱 3 千克'][step]:
+  c.eq?'正好平衡，试试两边同时拿走两箱':(c.d>0?'左':'右')+'边重 '+Math.abs(c.d)+' 千克，往下沉';
 }
 
 /* 3 · 教室图书角：3x＋20＝4x−25 */
@@ -155,6 +244,7 @@ function s7(t,c){
 /* 8 · 学校食堂：2x＋(x−3)＝21 */
 function s8(t,c){
  let s=photo('ch5_m8.jpg');
+ if(c.invalid)return s+dark(100,321,760,143)+text(480,365,'甲 '+c.x+' 元，乙要再便宜 3 元',white,34)+text(480,418,'钱不够减，试着提高甲的单价','#ffda90',32);
  s+=box(24,136,336,'学校食堂 · 两种套餐',[['2 份甲',fmt(c.x*2)+' 元'],['1 份乙 x−3',fmt(c.x-3)+' 元'],['合起来',fmt(c.l)+' 元',c.eq?'#8ff0cf':'#ffd273']]);
  s+=chip(84,376,190,40,'甲 '+nd(c.x)+' 元/份',18);
  s+=chip(606,376,190,40,'乙 '+nd(c.x-3)+' 元/份',18);
@@ -171,17 +261,23 @@ function s9(t,c){
 /* 10 · 上学路：x/4−x/12＝1 */
 function s10(t,c){
  let s=photo('ch5_m10.jpg');
- s+=box(24,136,336,'上学路 · 步行与骑车',[['步行 x÷4',fmt(c.x/4)+' 小时'],['骑车 x÷12',fmt(c.x/12)+' 小时'],['相差',fmt(c.l)+' 小时',c.eq?'#8ff0cf':'#ffd273']]);
- s+=chip(282,470,190,40,'步行 '+fmt(c.x/4)+' h',18);
- s+=chip(492,450,190,40,'骑车 '+fmt(c.x/12)+' h',18);
+ s+=box(24,136,336,'上学路 · 步行与骑车',[['步行时间',(c.x*15)+' 分钟'],['骑车时间',(c.x*5)+' 分钟'],['相差',(c.x*10)+' 分钟',c.eq?'#8ff0cf':'#ffd273']]);
+ s+=chip(282,470,190,40,'步行 '+(c.x*15)+' 分钟',18);
+ s+=chip(492,450,190,40,'骑车 '+(c.x*5)+' 分钟',18);
  return s;
 }
 
-/* 11 · 修路工地：4/12＋4/x＝1 */
+/* 11 · 一段给甲，两段给乙，比较乙修这两段的用时与 4 天。 */
 function s11(t,c){
- let s=photo('ch5_m11.jpg');
- s+=box(24,136,336,'修路工地 · 两队合做 4 天',[['甲做 4 天',fmt(4/12)+' 条'],['乙做 4 天',fmt(4/c.x)+' 条'],['合起来',fmt(c.l)+' 条',c.eq?'#8ff0cf':'#ffd273']]);
- s+=chip(240,404,196,42,'乙单独要 '+nd(c.x)+' 天',19);
+ let s=photo('ch5_m11.jpg')+dark(56,260,848,256);
+ s+=text(480,304,'整条路分 3 等份，甲乙同时开工',white,30);
+ for(let k=0;k<3;k++){
+  const x=92+260*k;
+  s+=rect(x,341,253,65,gr(k?'goldg':'mintg'),10)+text(x+126,373,k?'乙修 1/3':'甲修 1/3',ink,30);
+ }
+ s+=path('M352 417v12h514v-12','none','#ffe3a0',4);
+ s+=text(609,470,'乙用 '+c.parts+' 天，目标 4 天','#ffe3a0',30);
+ s+=text(217,470,'甲用 4 天','#a7f3d8',30);
  return s;
 }
 
@@ -195,7 +291,7 @@ function s12(t,c){
 /* 13 · 文具店礼盒：5x−2x＋4＝16 */
 function s13(t,c){
  let s=photo('ch5_m13.jpg');
- s+=box(24,136,336,'文具店礼盒 · 合并同类项',[['5 盒',nd(c.x*5)+' 支'],['卖出 2 盒','3x＝'+nd(c.x*3)+' 支'],['＋4 支散的',fmt(c.l)+' 支',c.eq?'#8ff0cf':'#ffd273'],['礼盒共','16 支']]);
+ s+=box(24,136,336,'文具店礼盒 · 合并同类项',[['5 盒',nd(c.x*5)+' 支'],['卖后剩 3 盒','3x＝'+nd(c.x*3)+' 支'],['＋4 支散的',fmt(c.l)+' 支',c.eq?'#8ff0cf':'#ffd273'],['目标','16 支']]);
  s+=chip(366,346,200,40,'剩 3x＝'+nd(c.x*3)+' 支',18);
  s+=chip(614,378,196,40,'散的 ＋4 支',18);
  return s;
@@ -204,7 +300,7 @@ function s13(t,c){
 /* 14 · 水果摊：0.8x＋0.5(x−1)＝4.7 */
 function s14(t,c){
  let s=photo('ch5_m14.jpg');
- s+=box(24,136,336,'水果摊 · 小数分母',[['0.8 kg 苹果',fmt(0.8*c.x)+' 元'],['0.5 kg 橙子',fmt(0.5*(c.x-1))+' 元'],['合起来',fmt(c.l)+' 元',c.eq?'#8ff0cf':'#ffd273']]);
+ s+=box(24,136,336,'水果摊 · 小数系数',[['0.8 kg 苹果',fmt(0.8*c.x)+' 元'],['0.5 kg 橙子',fmt(0.5*(c.x-1))+' 元'],['合起来',fmt(c.l)+' 元',c.eq?'#8ff0cf':'#ffd273']]);
  s+=chip(742,304,204,42,'秤上 '+fmt(c.l)+' 元',19);
  return s;
 }
@@ -226,25 +322,37 @@ function s16(t,c){
 /* 17 · 学校合唱节：3(x−2)−2(x＋1)＝2 */
 function s17(t,c){
  let s=photo('ch5_m17.jpg');
- s+=box(24,136,336,'学校合唱节 · 分名额',[['六年级 3 班',fmt(3*(c.x-2))+' 人'],['五年级 2 班',fmt(2*(c.x+1))+' 人'],['相差',fmt(c.l)+' 人',c.eq?'#8ff0cf':'#ffd273']]);
+ s+=box(24,136,336,'学校合唱节 · 分名额',[['六年级 3 个班',fmt(3*(c.x-2))+' 人'],['五年级 2 个班',fmt(2*(c.x+1))+' 人'],[c.l<0?'六年级少':'六年级多',Math.abs(c.l)+' 人',c.eq?'#8ff0cf':'#ffd273']]);
  s+=chip(376,168,190,40,'六 '+nd(3*(c.x-2))+' 人',18);
  s+=chip(634,236,190,40,'五 '+nd(2*(c.x+1))+' 人',18);
  return s;
 }
 
-/* 18 · 零件车间：(2x−1)/3−(x＋1)/2＝1 */
+/* 18 · 两种切法共用一把尺。颜色最亮的一段就是要比较的长度。 */
 function s18(t,c){
- let s=photo('ch5_m18.jpg');
- s+=box(24,136,348,'零件车间 · 两位师傅',[['张 (2x−1)/3',fmt((2*c.x-1)/3)+' 个'],['李 (x＋1)/2',fmt((c.x+1)/2)+' 个'],['张比李多',fmt(c.l)+' 个',c.eq?'#8ff0cf':'#ffd273']]);
- s+=chip(566,316,196,42,'订单共 '+nd(c.x)+' 个',19);
- return s;
+ let s=photo('ch5_m18.jpg')+dark(40,179,880,346);
+ const bar=(y,total,n,name,expr,value,fill,color)=>{
+  const unit=25,segment=total*unit/n;
+  let p=text(84,y-38,name+'　'+expr+'＝'+total+' 厘米',white,28,720,'start');
+  p+=text(878,y-38,'每段 '+value+' 厘米',color,29,780,'end');
+  for(let j=0;j<n;j++){
+   p+=rect(85+j*segment,y,segment,40,gr(fill),4,'#12372e',2);
+   if(j)p+=rect(85+j*segment,y,segment,40,'#091a1f66',3);
+  }
+  return p;
+ };
+ s+=bar(262,2*c.x-1,3,'张','2×'+c.x+'−1',c.parts[0],'mintg','#8ef3d3');
+ s+=bar(410,c.x+1,2,'李',c.x+'＋1',c.parts[1],'goldg','#ffda8a');
+ const a=85+25*(2*c.x-1)/3,b=85+25*(c.x+1)/2;
+ s+=line(a,302,a,465,'#a8ffe2',2,'5 7')+line(b,450,b,465,'#fff4aa',2)+line(a,465,b,465,white,4);
+ return s+text(482,487,'看亮色的第一段，比的是每段的长度',white,26);
 }
 
-const SCENES=[s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18];
+const SCENES=[s0,s1,balance,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18];
 function art(i,t,c,extra){
  let body='';
- try{body=SCENES[i](t,c)}catch(e){}
- return '<svg viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" font-family="system-ui,Microsoft YaHei,sans-serif">'+defs+body+eqBand(EQT[i],c.live,c.eq)+rect(0,0,960,640,gr('topshade'))+'</svg>';
+ body=SCENES[i](t,c);
+ return '<svg viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" font-family="system-ui,Microsoft YaHei,sans-serif">'+defs+body+(i===2?'':eqBand(i===15&&c.x<=50?'18＝0.3x ？':EQT[i],c.live,c.eq)+rect(0,0,960,640,gr('topshade')))+'</svg>';
 }
-return {art};
+return {art,weigh};
 })();
