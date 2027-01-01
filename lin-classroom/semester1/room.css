@@ -369,3 +369,37 @@ article{padding:12px 0;break-inside:avoid}
 .lv-m{color:#92400e;background:#fef3c7}
 .lv-h{color:#9f1239;background:#ffe4e6}
 @media(max-width:420px){#qid .lv{display:none}}
+
+#paths{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:16px;padding:3px;background:#dce8e2;border-radius:12px}
+#paths button{min-height:36px;color:#395e5c;padding:0 4px;font-size:14px}
+#paths button[aria-pressed=true]{background:#145852;color:white;border-radius:9px;box-shadow:0 2px 4px #07201e22}
+#pair{margin-top:14px;min-height:32px;padding:3px 10px;text-align:left;color:#105752;border:1px solid #92bdb0;font-size:14px;white-space:normal;background:#e6f0e7}
+#steps{overflow:auto;justify-content:safe center;flex-shrink:0;position:relative;scrollbar-width:thin;scrollbar-color:#88ada9 transparent}
+#steps button{flex-shrink:0}
+#panel{overflow:auto;justify-content:safe center;scrollbar-width:thin;scrollbar-color:#88ada9 transparent}
+#panel h2,#panel .math{flex-shrink:0}
+.explorer{width:min(100%,580px);flex:none;display:grid;gap:4px;background:#08252455;border-radius:14px;padding:6px 12px 10px;font-size:14px}
+.explorer svg{display:block;width:100%;max-height:180px}
+.explorer label{display:flex;align-items:center;gap:12px;white-space:nowrap;color:#bce3db}
+.explorer input{flex:1;min-width:0;accent-color:#ffcc75;cursor:ew-resize;height:25px}
+.explorer output{min-width:3.7em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gold)}
+#panel:has(.explorer){gap:10px}
+#panel .explorer+.math{font-size:clamp(19px,1.85vw,30px);gap:4px;line-height:1.25}
+#panel .explorer+.math>div{max-width:100%}
+@media(max-width:850px),(max-aspect-ratio:9/10){
+ #paths{margin-bottom:7px}
+ #paths button{min-height:30px;font-size:13px}
+ #pair{margin-top:6px;min-height:29px;font-size:13px}
+ #panel:has(.explorer){gap:6px}
+ .explorer{padding:3px 6px;font-size:12px}
+ .explorer svg{max-height:120px}
+ #panel .explorer+.math{font-size:clamp(16px,4.4vw,22px)}
+ #steps{flex-wrap:wrap}
+ .lesson:has(.explorer){grid-template-rows:minmax(338px,1fr) auto auto}
+ .topic{white-space:normal;text-align:left}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .lesson:has(.explorer){grid-template-rows:minmax(145px,1fr) auto auto}
+}
+@media(max-width:380px){.indexbar button,.sheetEnd button{font-size:12px}.topic small{font-size:11px}}
+@media(max-width:850px) and (orientation:portrait){.controls{position:relative;bottom:auto}.lesson:has(.explorer){grid-template-rows:auto auto auto}.lesson:has(.explorer) #blackboard{min-height:310px}.explorer label{min-height:32px}}

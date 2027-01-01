@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../../favicon.svg">
 <title>七年级第一学期模拟题 · 林老师数学教室</title>
-<link rel="stylesheet" href="./room.css?v=3">
+<link rel="stylesheet" href="./room.css?v=11">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,7 +35,11 @@
     <span id="qid"></span>
     <button id="read" aria-label="朗读题干"><svg><use href="#voice"/></svg><span>读题干</span></button>
   </div>
-  <div id="question"></div>
+  <div id="question">
+   <nav id="paths" aria-label="选择讲题路线"><button data-path="full">按题号</button><button data-path="rise">中档起步</button><button data-path="plus">进阶卷</button></nav>
+   <div id="prompt"></div>
+   <button id="pair" hidden></button>
+  </div>
   <nav id="ask" aria-label="问问林老师" hidden>
     <strong>问问林老师</strong>
     <button id="why" aria-label="为什么这样想？"><span>为什么这样想？</span><em>为什么？</em></button>
@@ -84,13 +88,15 @@
 </dialog>
 <div id="printDeck" aria-hidden="true"></div>
 <noscript>请开启 JavaScript 后听林老师讲题。</noscript>
-<script src="./paper-a.js?v=3"></script>
-<script src="./paper-b.js?v=4"></script>
+<script src="./paper-a.js?v=11"></script>
+<script src="./paper-b.js?v=11"></script>
 <script src="./figures.js?v=3"></script>
 <script src="./voice-audio.js?v=2"></script>
 <script src="./narrate.js?v=4"></script>
 <script src="./coach.js?v=3"></script>
 <script src="./caseboard.js?v=1"></script>
-<script src="./room.js?v=7"></script>
+<script src="./deeper.js?v=1"></script>
+<script src="./models.js?v=1"></script>
+<script src="./room.js?v=11"></script>
 </body>
 </html>
