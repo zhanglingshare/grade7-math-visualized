@@ -15,7 +15,7 @@ window.showModel=(()=>{
   if(id==='A22'&&!plus&&step<5)return;
   const spin=id==='A22',crewN=plus?34:35;
   const [min,max,den,start,unit]=stack?[1,6,1,1,'排法']:discount?[21,220,1,70,'原价 / 元']:crew?[0,crewN,1,13,'做螺钉 / 人']:stores?[1,170,1,50,'复印 / 份']:
-    [0,({A10:plus?10:4,A22:24,A23:6,B22:16,B23:30})[id],id==='A10'?12:b===1?3:4,0,'时间 / 秒'];
+    [0,({A10:20,A22:24,A23:6,B22:16,B23:30})[id],id==='A10'?12:b===1?3:4,0,'时间 / 秒'];
   const box=document.createElement('div');box.className='explorer';
   const height=rays?178:stack?142:106;
   box.innerHTML='<svg viewBox="0 0 480 '+height+'" aria-hidden="true"></svg><label><span>'+unit+'</span><input type="range" min="'+min*den+'" max="'+max*den+'" step="1" value="'+(saved.get(key)??start*den)+'"><output></output></label>';
@@ -57,7 +57,7 @@ window.showModel=(()=>{
     s+=dot(x,y,white,4)+label(x-14,y+18,'O',muted,15)+label(355,68,result,gold,22)+label(355,111,other,mint,22);result+='，'+other;
    }else{
     const back=id==='B22',mid=id==='A23',left=back?-10:-6,right=back?6:mid?12:6;
-    const p=back?-10+2*Math.min(t,16-t):Math.min(plus&&!mid?4:12,-6+3*t),q=back?(plus?-10+t:6):(mid?12:4)-t;
+    const a10=id==='A10',p=back?-10+2*Math.min(t,16-t):a10?Math.min(4,-6+3*t):Math.min(plus&&!mid?4:12,-6+3*t),q=a10?(t<=10?4-t:Math.min(4,t-16)):back?(plus?-10+t:6):(mid?12:4)-t;
     const X=v=>42+(v-left)*396/(right-left);
     s+=line(24,52,457,52,muted,2);
     for(let j=left;j<=right;j+=2)s+=line(X(j),47,X(j),57,j===0?white:muted,j===0?4:1.5)+label(X(j),77,j,muted,15);
