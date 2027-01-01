@@ -361,3 +361,11 @@ article{padding:12px 0;break-inside:avoid}
  .mentored #caption{font-size:14px}
  .mentored .lesson{grid-template-rows:minmax(269px,1fr) auto auto;gap:5px}
 }
+
+/* 难度徽标 */
+.lv{display:inline-block;font-style:normal;font-size:12px;line-height:1.5;padding:1px 7px;margin-left:8px;border-radius:999px;font-weight:600;white-space:nowrap;vertical-align:middle}
+#qid .lv{font-size:11px;margin-left:6px}
+.lv-b{color:#166534;background:#dcfce7}
+.lv-m{color:#92400e;background:#fef3c7}
+.lv-h{color:#9f1239;background:#ffe4e6}
+@media(max-width:420px){#qid .lv{display:none}}

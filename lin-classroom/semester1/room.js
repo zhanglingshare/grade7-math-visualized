@@ -13,6 +13,10 @@ function notation(s){
 const display=s=>notation(s).replaceAll('~','<br>');
 const fx=(key,i,print=false)=>window.drawLessonFigure(key,i,print);
 const qnum=i=>String(i+1).padStart(2,'0');
+const lvTag=q=>q&&q.lv?'<i class="lv lv-'+(q.lv==='基础'?'b':q.lv==='中档'?'m':'h')+'">'+q.lv+' '+Number(q.dl).toFixed(2)+'</i>':'';
+const paperStat=b=>{const P=papers[b].filter(x=>x&&x.dl);const tot=P.reduce((a,x)=>a+(x.sc||0),0)||1;const sum=k=>P.filter(x=>x.lv===k).reduce((a,x)=>a+x.sc,0);const w=P.reduce((a,x)=>a+x.dl*x.sc,0)/tot;
+ return {base:sum('基础'),mid:sum('中档'),hard:sum('难'),total:tot,avg:w}};
+
 function stem(q,showFig=false){
  const words=q.stem.split('~').map(p=>'<p>'+notation(p).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</p>').join('');
  const pic=showFig&&['net','compare','stacks','segment'].includes(q.fig)?'<div class="questionArt">'+fx(q.fig,0,true)+'</div>':'';
@@ -220,7 +224,7 @@ function openQuestion(b,i){
  reader.stop();stopMotion();mode='';branch=null;resumeKind='';part=0;book=b;num=i;q=papers[b][i];step=0;
  paused=readOnly=finished=false;
  $('one').setAttribute('aria-pressed',String(b===0));$('two').setAttribute('aria-pressed',String(b===1));
- $('qid').textContent=type(i)+' · '+qnum(i);
+ $('qid').innerHTML=type(i)+' · '+qnum(i)+(q.lv?'<i class="lv lv-'+(q.lv==='基础'?'b':q.lv==='中档'?'m':'h')+'">'+q.lv+' '+Number(q.dl).toFixed(2)+'</i>':'');
  $('question').innerHTML=stem(q);
  $('prevQ').disabled=geometry?i===geometry[b][0]:!i;
  $('nextQ').innerHTML=(lastInSet()?'本卷选题':'下一题')+svg('next');
@@ -270,11 +274,13 @@ function filters(b){
 }
 function picker(b){
  return filters(b)+papers[b].map((p,i)=>geometry&&!geometry[b].includes(i)?'':((geometry?!geometry[b].some(j=>j<i&&type(j)===type(i)):[0,10,15,17].includes(i))?'<h3>'+type(i)+'</h3>':'')+
- '<button class="topic '+(b===book&&num===i?'active':'')+'" data-jump="'+i+'"><b>'+qnum(i)+'</b><span>'+esc(p.title)+(p.coach?'<i>精讲</i>':'')+'</span><small>'+p.steps.length+' 步讲解</small>'+svg('next')+'</button>').join('')
+ '<button class="topic '+(b===book&&num===i?'active':'')+'" data-jump="'+i+'"><b>'+qnum(i)+'</b><span>'+esc(p.title)+(p.coach?'<i>精讲</i>':'')+'</span><small>'+(p.lv?p.lv+' '+Number(p.dl).toFixed(2)+' · ':'')+p.steps.length+' 步讲解</small>'+svg('next')+'</button>').join('')
 }
 function packet(b){
  const cuts=[0,5,10,15,19,21,23];
- return filters(b)+'<p class="qline">七年级上册 · 原创模拟卷　 选择题、填空题、计算题、解答题</p>'+
+ const st=paperStat(b);
+ const sumLine=st.total?('　满分 '+st.total+' 分 · 基础 '+st.base+' 分 / 中档 '+st.mid+' 分 / 难题 '+st.hard+' 分 · 整卷预计难度系数 '+st.avg.toFixed(2)):'';
+ return filters(b)+'<p class="qline">七年级上册 · 原创模拟卷　 选择题、填空题、计算题、解答题'+sumLine+'</p>'+
  cuts.slice(0,-1).map((start,k)=>{
   const part=papers[b].slice(start,cuts[k+1]);
   if(geometry&&!geometry[b].some(n=>n>=start&&n<cuts[k+1]))return '';
