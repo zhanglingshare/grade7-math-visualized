@@ -1,5 +1,13 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第六章 · 几何图形初步</title>
-<meta http-equiv="refresh" content="0;url=./?scene=lights"><link rel="canonical" href="./?scene=lights">
-</head><body><a href="./?scene=lights">进入第六章</a></body></html>
+<script>
+(()=>{
+ const targets={"count":"fans","ports":"ports","hands":"hands","sides":"side","tools":"tools","bisect":"split","balance":"ratio"};
+ const k=new URLSearchParams(location.search).get('topic');
+ const scene=Object.prototype.hasOwnProperty.call(targets,k)?targets[k]:null;
+ location.replace(scene?'./?scene='+scene:'./?outline=1')
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=./?outline=1"></noscript>
+</head><body><a href="./?outline=1">按小节找题</a></body></html>

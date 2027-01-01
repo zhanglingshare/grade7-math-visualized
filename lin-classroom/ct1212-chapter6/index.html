@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#102a30">
 <link rel="icon" href="../../favicon.svg">
 <title>第六章 · 几何图形初步 | 林老师数学教室</title>
-<link rel="stylesheet" href="./six.css?v=1">
+<link rel="stylesheet" href="./six.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -37,7 +37,7 @@
   <div class="demo">
    <section class="photo" id="photo" aria-label="生活场景">
     <div class="caption">
-     <div class="tagline"><span id="where"></span><span id="fraction"></span><label class="picker">按小节选场景　⌄<select id="pickScene" aria-label="按小节选场景"></select></label></div>
+     <div class="tagline"><span id="where"></span><span id="fraction"></span><button class="picker" type="button" id="pickScene" aria-haspopup="dialog">按小节找题　⌄</button></div>
      <h1 id="prompt"></h1>
     </div>
     <button id="zoom" class="circle" aria-label="放大场景" title="放大场景"><svg class="icon"><use href="#large"/></svg></button>
@@ -70,12 +70,16 @@
   </div>
  </article>
  <article id="library" hidden>
-  <div class="listTitle"><div><h1 id="kind"></h1><p id="about"></p></div><span id="count"></span></div>
+  <div class="listTitle"><div><div class="listHead"><h1 id="kind"></h1><button type="button" class="picker" id="pickItem" aria-haspopup="dialog">按小节找题　⌄</button></div><p id="about"></p></div><span id="count"></span></div>
   <div id="filters" role="group" aria-label="选题范围"></div>
   <div id="catalog"></div>
  </article>
+ <dialog id="outline" aria-labelledby="outlineTitle">
+  <div class="outlineHead"><h2 id="outlineTitle">按小节找题</h2><button type="button" id="dismiss">返回课件</button></div>
+  <div id="entries"></div>
+ </dialog>
  <noscript>动手实验需要启用浏览器的 JavaScript。<a href="../mistakes/?unit=6&amp;ch=6">易错题</a>　<a href="../semester1/?unit=6&amp;paper=1&amp;q=4">期末考试</a></noscript>
 </main>
-<script src="./geometry.js?v=1"></script>
-<script src="./chapter.js?v=1"></script>
+<script src="./geometry.js?v=2"></script>
+<script src="./chapter.js?v=2"></script>
 </body></html>

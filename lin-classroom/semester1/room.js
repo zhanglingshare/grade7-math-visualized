@@ -21,7 +21,7 @@ function stem(q,showFig=false){
 }
 const url=new URLSearchParams(location.search);
 // Use the original question indices so the figures, narration and print numbering agree.
-const geometry=url.get('unit')==='6'?[[3,7,18,19],[4,9,10,11,18,22]]:null;
+const geometry=url.get('unit')==='6'?[[3,7,18,19,22],[4,9,10,11,18,21,22]]:null;
 const within=(v,max)=>Number.isInteger(+v)&&+v>=1&&+v<=max?+v-1:0;
 const memory=(k,def='')=>{try{return localStorage.getItem('lin-semester1-'+k)||def}catch(_){return def}};
 const keep=(k,v)=>{try{localStorage.setItem('lin-semester1-'+k,String(v))}catch(_){}};

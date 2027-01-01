@@ -304,7 +304,9 @@ if(labs){
 }
 
 
-const pool=(g,ch=0)=>items.filter(a=>(onlySix?a.ch===6:!ch||a.ch===ch)&&groups[g][2](a));
+const sixOrder=['cube','a4','ray','leaf','sticks','b19.2','minutes','compass','outer','pair','fold'];
+const sixItems=onlySix?items.filter(a=>a.ch===6).sort((a,b)=>sixOrder.indexOf(a.id)-sixOrder.indexOf(b.id)):null;
+const pool=(g,ch=0)=>(sixItems||items).filter(a=>(onlySix||!ch||a.ch===ch)&&groups[g][2](a));
 let group=Object.prototype.hasOwnProperty.call(groups,params.get('group'))?params.get('group'):'all';
 let ch=onlySix?6:/^[1-6]$/.test(params.get('ch'))?+params.get('ch'):0;
 const legacy=window.reviewItems[Number(params.get('q'))-1];

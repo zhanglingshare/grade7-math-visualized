@@ -11,11 +11,67 @@ const visited=()=>read('lin6-seen-v3',{});
 const bg=s=>s.bg==='river'?'../everyday/view-3.webp':'../mistakes/'+s.bg+'.webp';
 const reviewURL=id=>'../mistakes/?unit=6&ch=6&case='+id;
 const examURL=id=>'../semester1/?unit=6&paper='+id[0]+'&q='+id.slice(2);
-const svgImage=s=>'<img alt="" draggable="false" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'">';
+const svgImage=s=>'<img decoding="async" alt="" draggable="false" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'">';
 const old=location.hash.match(/^#(?:train-|level-)(\d+)$/);
 if(old?.[1]==='1'){location.replace('./solid.html');return}
 document.querySelector('[data-mode="'+mode+'"]').setAttribute('aria-current','page');
+ const chapters={'6.1.1':'立体图形与平面图形','6.1.2':'点、线、面、体','6.2.1':'直线、射线、线段','6.2.2':'线段的比较与运算','6.3.1':'角与度量','6.3.2':'角的比较与运算','6.3.3':'余角与补角','数学活动':'画星与折纸'};
+ const books=review=>review?[
+  ['cube',1,'少一块，表面积一定变小？','别忘了新露出的面。','万志建 · 例 1'],
+  ['a4',1,'折起纸盒，谁在“东”的对面？','相邻面和相对面要分清。','模拟卷一 · 第 4 题'],
+  ['ray',2,'射线 OA 能倒着写吗？','第一个字母是端点。','吴晓丽 · 概念辨析'],
+  ['leaf',2,'剪去叶尖，周长为什么变短？','先辨清问的是条数还是长短。','万志建 · 例 2'],
+  ['sticks',2,'两根木条的中点隔多远？','一端重合，也能朝相反方向。','丰台期末 · 第 17 题'],
+  ['b19.2',2,'距 B 四厘米，C 在哪儿？','直线上要看 B 的两边。','模拟卷二 · 第 19 题'],
+  ['minutes',3,'0′ 不够减 15′，向谁借？','借 1 度，要换成 60 分。','东莞中学 · 第 11 题'],
+  ['compass',3,'故宫的两条视线夹多少度？','先认清从北量还是从南量。','丰台期末 · 第 9 题'],
+  ['outer',3,'平分线落在了哪一边？','圈出“角外”，再决定加减。','丰台期末 · 第 25 题'],
+  ['pair',3,'图里还藏着一个余角？','凑成 90° 就行，不必挨在一起。','朝阳期末 · 第 21 题'],
+  ['fold',3,'两道折痕看起来垂直？','看着像直角，还得算一算。','万志建 · 例 3']
+ ]:[
+  ['1-4',1,'纸盒的对面','先固定一面，再折另五面。'],
+  ['1-8',1,'小数度换成度和分','28.35° 中的 0.35 怎么换？'],
+  ['1-19',1,'延长与中点','M 平分的是哪一条线段？'],
+  ['1-20',1,'平角里的两条平分线','一条射线在转，什么不变？'],
+  ['1-23',1,'相遇后还会相距四格吗？','动点综合 · 继续走，别漏掉另一次。'],
+  ['2-5',2,'从两个方向看积木','怎样保证每个位置都有积木？'],
+  ['2-10',2,'五条直线最多几个交点？','平行和三线共点会少算几个？'],
+  ['2-11',2,'度分相减','18′ 减不够时，先做哪一步？'],
+  ['2-12',2,'灯塔的方位角','哪两个角要从半圈里扣掉？'],
+  ['2-19',2,'直线上找点','画出 B 的两侧，再找中点。'],
+  ['2-22',2,'折返点藏在哪里？','动点综合 · 三次经过，有几个位置？'],
+  ['2-23',2,'会转动的三角板','越过中线，同样的角会再出现吗？']
+ ];
+
+// Keep direct links to the actual lessons. Grouping here does not renumber either paper.
+const byUnit={
+ '6.1.1':[['cube','a4'],['1-4','2-5']],
+ '6.2.1':[['ray'],['2-10']],
+ '6.2.2':[['leaf','sticks','b19.2'],['1-19','1-23','2-19','2-22']],
+ '6.3.1':[['minutes','compass'],['1-8','2-12']],
+ '6.3.2':[['outer','fold'],['1-20','2-11','2-23']],
+ '6.3.3':[['pair'],[]]
+};
+function openOutline(current){
+ const views=visited();
+ const link=(kind,id,url,title)=>'<a data-kind="'+kind+'" href="'+url+'"'+(current===id?' aria-current="page"':'')+'>'+(views[kind==='solid'?kind:kind+'-'+id]?'✓ ':'')+title+'</a>';
+ const groups=Object.entries(chapters).map(([unit,name])=>{
+  let body=unit==='6.1.1'?link('solid','solid','./solid.html','认识几何体'):'';
+  for(const s of GeometrySix.scenes)if(s.unit===unit)body+=link('l',s.id,'?scene='+s.id,s.name+' · '+s.topic);
+  const [rr,ee]=byUnit[unit]||[[],[]];
+  for(const [id,,title] of books(true))if(rr.includes(id))body+=link('r',id,reviewURL(id),'易错 · '+title);
+  for(const [id,,title] of books(false))if(ee.includes(id))body+=link('e',id,examURL(id),'卷'+(id[0]==='1'?'一':'二')+'第'+id.slice(2)+'题 · '+title);
+  return '<section><h3>'+unit+'　'+name+'</h3>'+body+'</section>'
+ });
+ $('entries').innerHTML=groups.join('');
+ const dialog=$('outline');
+ $('dismiss').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ dialog.showModal();dialog.scrollTop=0;
+}
+
 if(mode==='life')life();else collection();
+if(params.has('outline'))openOutline();
 
 function life(){
  const {scenes,frame}=window.GeometrySix;
@@ -23,11 +79,10 @@ function life(){
  let index=-1,task,value,raf=0,drag=null,large=false;
  const slider=$('slide'),stage=$('art'),preview=$('model'),links=$('scenes');
  const last=read('lin6-position-v3',{});
- const routes=['','solid','blocks','box','printer','printer','beam','mid','park','mid','mid','lights','clock','compass','ruler','lights','corner','box'];
+ const routes=['','solid','blocks','box','printer','spin','beam','copy','park','sum','mid','fans','clock','compass','side','split','corner','star'];
  const requested=params.get('scene')||routes[+old?.[1]]||(location.hash==='#three-views'?'blocks':last.id);
- const chapters={'6.1.1':'立体图形与平面图形','6.1.2':'点、线、面、体','6.2.1':'直线、射线、线段','6.2.2':'线段的比较与运算','6.3.1':'角与度量','6.3.2':'角的比较与运算','6.3.3':'余角与补角'};
- $('pickScene').innerHTML=Object.entries(chapters).map(([k,title])=>'<optgroup label="'+k+'　'+title+'">'+scenes.map((s,i)=>s.unit===k?'<option value="'+i+'">'+s.place+' · '+s.name+'</option>':'').join('')+'</optgroup>').join('');
- $('pickScene').onchange=()=>choose(+$('pickScene').value);
+ $('pickScene').onclick=()=>{stop();openOutline(task.id)};
+ $('outline').addEventListener?.('close',()=>{if(!large)$('pickScene').focus({preventScroll:true})});
  const pos=Math.max(0,scenes.findIndex(s=>s.id===requested));
  const remembered=!params.has('scene')&&last.id===scenes[pos].id&&Number.isFinite(last.v)?last.v:null;
  links.innerHTML=scenes.map((s,i)=>'<a href="?scene='+s.id+'" data-index="'+i+'" aria-label="'+s.place+' · '+s.name+'"><span style="background-image:url('+bg(s)+')">'+svgImage(frame(s,s.start).scene)+'</span><b>'+s.name+'</b></a>').join('');
@@ -63,7 +118,7 @@ function life(){
  }
  function choose(i,v=null){
   stop();drag=null;index=(i+scenes.length)%scenes.length;task=scenes[index];
-  const s=task;$('pickScene').value=String(index);
+  const s=task;
   $('photo').style.setProperty('--photo','url("'+bg(s)+'")');
   $('photo').dataset.scene=s.id;
   $('prompt').textContent=s.title;$('action').textContent=s.how;
@@ -71,13 +126,19 @@ function life(){
   $('concept').textContent=s.unit+'　'+s.topic;
   $('note').textContent='改编自'+s.source;
   const review=$('toReview'),exam=$('toExam');
-  review.href=reviewURL(s.review);exam.href=examURL(s.exam);
-  review.innerHTML='相关易错题'+icon('next');exam.innerHTML='期末卷'+(s.exam[0]==='1'?'一':'二')+' · 第 '+s.exam.slice(2)+' 题'+icon('next');
+  review.href=s.review?reviewURL(s.review):'?mode=review';
+  exam.href=s.exam?examURL(s.exam):'?mode=exam';
+  review.innerHTML=(s.review?'相关易错题':'易错题目录')+icon('next');
+  exam.innerHTML=(s.exam?'期末卷'+(s.exam[0]==='1'?'一':'二')+' · 第 '+s.exam.slice(2)+' 题':'期末考试目录')+icon('next');
   $('equations').innerHTML='<div><span></span><b></b></div>'.repeat(3);
   slider.min=s.min;slider.max=s.max;slider.step=s.step;slider.setAttribute('aria-label',s.name+'，拖动观察变化');
   $('snaps').innerHTML=s.marks.map(([n,label])=>'<button value="'+n+'">'+label+'</button>').join('');
   for(const b of $('snaps').children)b.onclick=()=>{stop();update(+b.value);remember()};
-  const seen=visited();seen['l-'+s.id]=Date.now();save('lin6-seen-v3',seen);mark();
+  function viewed(){
+   const seen=visited();seen['l-'+s.id]=Date.now();save('lin6-seen-v3',seen);mark();
+  }
+  if(params.has('outline')&&!params.has('scene'))$('outline').onclose=()=>{params.delete('outline');viewed();$('outline').onclose=null};
+  else viewed();
   buttons.forEach((b,k)=>k===index?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   const active=buttons[index];
   links.scrollLeft=active.offsetLeft-(links.clientWidth-active.offsetWidth)/2;
@@ -120,16 +181,18 @@ function life(){
  stage.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(task.id==='park')update(drag.start-dy*100/(Math.min(stage.clientWidth/720,stage.clientHeight/420)*140));
-  else if(['lights','ruler','clock','compass','corner'].includes(task.id)){
+  if(task.id==='wrap'&&drag.start>=100&&Math.abs(dy)>Math.abs(dx)){
+   update(Math.max(100,drag.start+dy/(Math.min(stage.clientWidth/720,stage.clientHeight/420)*2.5)))
+  }else if(task.id==='park')update(drag.start-dy*100/(Math.min(stage.clientWidth/720,stage.clientHeight/420)*140));
+  else if(['lights','ruler','clock','compass','corner','gauge','split'].includes(task.id)){
    const r=stage.getBoundingClientRect(),f=Math.min(r.width/720,r.height/420);
    const x=(e.clientX-r.left-r.width/2)/f+360,y=(e.clientY-r.top-r.height/2)/f+210;
-   const [cx,cy]=({corner:[360,329],lights:[360,336],ruler:[283,355],clock:[357,206],compass:[353,212]})[task.id];
+   const [cx,cy]=({gauge:[360,343],split:[350,300],corner:[360,329],lights:[360,336],ruler:[283,355],clock:[357,206],compass:[353,212]})[task.id];
    if(Math.hypot(cx-x,cy-y)<28)return;
    let a=Math.atan2(cy-y,x-cx)*180/Math.PI;
    if(task.id==='clock'){if(x<cx)return;update((90-a)/6)}
    if(task.id==='corner')update(a);
-   if(task.id==='lights')update(y>cy?(x<cx?180:0):a);
+   if(['lights','gauge','split'].includes(task.id))update(y>cy?(x<cx?180:0):a);
    if(task.id==='ruler')update((a-30)/5);
    if(task.id==='compass')update(x<cx?task.min:90+a)
   }else update(drag.start+dx*(task.max-task.min)/Math.min(stage.clientWidth*.63,480))
@@ -161,30 +224,8 @@ async function collection(){
  document.title='第六章 · '+title+' | 林老师数学教室';
  $('kind').textContent=title;
  $('about').textContent=review?'动手试一试，再看原题讲解。每题都有易错提醒。':'七上两份原创模拟卷。跟林老师读题、拆步骤、找易错点。';
- const cards=review?[
-  ['cube',1,'少一块，表面积一定变小？','别忘了新露出的面。','万志建 · 例 1'],
-  ['a4',1,'折起纸盒，谁在“东”的对面？','相邻面和相对面要分清。','模拟卷一 · 第 4 题'],
-  ['ray',2,'射线 OA 能倒着写吗？','第一个字母是端点。','吴晓丽 · 概念辨析'],
-  ['leaf',2,'剪去叶尖，周长为什么变短？','先辨清问的是条数还是长短。','万志建 · 例 2'],
-  ['sticks',2,'两根木条的中点隔多远？','一端重合，也能朝相反方向。','丰台期末 · 第 17 题'],
-  ['b19.2',2,'距 B 四厘米，C 在哪儿？','直线上要看 B 的两边。','模拟卷二 · 第 19 题'],
-  ['minutes',3,'0′ 不够减 15′，向谁借？','借 1 度，要换成 60 分。','东莞中学 · 第 11 题'],
-  ['compass',3,'故宫的两条视线夹多少度？','先认清从北量还是从南量。','丰台期末 · 第 9 题'],
-  ['outer',3,'平分线落在了哪一边？','圈出“角外”，再决定加减。','丰台期末 · 第 25 题'],
-  ['pair',3,'图里还藏着一个余角？','凑成 90° 就行，不必挨在一起。','朝阳期末 · 第 21 题'],
-  ['fold',3,'两道折痕看起来垂直？','看着像直角，还得算一算。','万志建 · 例 3']
- ]:[
-  ['1-4',1,'纸盒的对面','先固定一面，再折另五面。'],
-  ['1-8',1,'小数度换成度和分','28.35° 中的 0.35 怎么换？'],
-  ['1-19',1,'延长与中点','M 平分的是哪一条线段？'],
-  ['1-20',1,'平角里的两条平分线','一条射线在转，什么不变？'],
-  ['2-5',2,'从两个方向看积木','怎样保证每个位置都有积木？'],
-  ['2-10',2,'五条直线最多几个交点？','平行和三线共点会少算几个？'],
-  ['2-11',2,'度分相减','18′ 减不够时，先做哪一步？'],
-  ['2-12',2,'灯塔的方位角','哪两个角要从半圈里扣掉？'],
-  ['2-19',2,'直线上找点','画出 B 的两侧，再找中点。'],
-  ['2-23',2,'会转动的三角板','越过中线，同样的角会再出现吗？']
- ];
+ const cards=books(review);
+ $('pickItem').onclick=()=>openOutline();
  const names=review?['全部','立体图形','线与线段','角','已标记']:['全部','模拟卷一','模拟卷二'];
  let filter=0;
  function build(){
