@@ -9,8 +9,8 @@ window.showModel=(()=>{
  const dot=(x,y,c,r=6)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#163932" stroke-width="2"/>';
  const saved=new Map();
  return function(panel,b,i,plus,step,interrupt){
-  const id='AB'[b]+(i+1),key=id+(plus?'+':''),crew=id==='A21',stores=id==='B20',rays=id==='A22'||id==='B23',stack=key==='B8+',discount=key==='B5+';
-  if(!['A10','A21','A22','A23','B20','B22','B23'].includes(id)&&!discount&&!stack)return;
+  const id='AB'[b]+(i+1),key=id+(plus?'+':''),crew=id==='A20',stores=id==='B21',rays=id==='A22'||id==='B23',stack=key==='B7+',discount=key==='B8+';
+  if(!['A10','A20','A22','A23','B21','B22','B23'].includes(id)&&!discount&&!stack)return;
   if(stack&&step<2)return;
   if(id==='A22'&&!plus&&step<5)return;
   const spin=id==='A22',crewN=plus?34:35;
