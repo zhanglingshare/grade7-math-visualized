@@ -370,10 +370,9 @@ article{padding:12px 0;break-inside:avoid}
 .lv-h{color:#9f1239;background:#ffe4e6}
 @media(max-width:420px){#qid .lv{display:none}}
 
-#paths{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:16px;padding:3px;background:#dce8e2;border-radius:12px}
+#paths{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:16px;padding:3px;background:#dce8e2;border-radius:12px}
 #paths button{min-height:36px;color:#395e5c;padding:0 4px;font-size:14px}
 #paths button[aria-pressed=true]{background:#145852;color:white;border-radius:9px;box-shadow:0 2px 4px #07201e22}
-#pair{margin-top:14px;min-height:32px;padding:3px 10px;text-align:left;color:#105752;border:1px solid #92bdb0;font-size:14px;white-space:normal;background:#e6f0e7}
 #steps{overflow:auto;justify-content:safe center;flex-shrink:0;position:relative;scrollbar-width:thin;scrollbar-color:#88ada9 transparent}
 #steps button{flex-shrink:0}
 #panel{overflow:auto;justify-content:safe center;scrollbar-width:thin;scrollbar-color:#88ada9 transparent}
@@ -389,7 +388,6 @@ article{padding:12px 0;break-inside:avoid}
 @media(max-width:850px),(max-aspect-ratio:9/10){
  #paths{margin-bottom:7px}
  #paths button{min-height:30px;font-size:13px}
- #pair{margin-top:6px;min-height:29px;font-size:13px}
  #panel:has(.explorer){gap:6px}
  .explorer{padding:3px 6px;font-size:12px}
  .explorer svg{max-height:120px}
@@ -403,3 +401,13 @@ article{padding:12px 0;break-inside:avoid}
 }
 @media(max-width:380px){.indexbar button,.sheetEnd button{font-size:12px}.topic small{font-size:11px}}
 @media(max-width:850px) and (orientation:portrait){.controls{position:relative;bottom:auto}.lesson:has(.explorer){grid-template-rows:auto auto auto}.lesson:has(.explorer) #blackboard{min-height:310px}.explorer label{min-height:32px}}
+#evidence{margin-top:15px;color:#536b67;font-size:13px;line-height:1.8;border-top:1px solid #14211f1a;padding-top:9px}
+#evidence summary{cursor:pointer;font-weight:700;color:#8c480d;list-style-position:inside}
+#evidence p{margin:2px 0 6px;color:#414947;font-size:15px}
+#evidence a,.src{color:#12625b;text-decoration:underline;text-decoration-color:#4b948888;text-underline-offset:3px}
+.citation{display:block;font-size:12px;margin-top:6px}
+#qid .lv{display:inline-block}
+@media(max-width:850px){#evidence{margin-top:6px;padding-top:4px;font-size:12px;line-height:1.55}#evidence summary{line-height:2}#paths button{padding:0 1px}}
+@media print{.citation{font-size:8.5pt} .citation .src{text-decoration:none;color:#333}.printpage article{break-inside:avoid}}
+#evidence details{display:inline-block;vertical-align:top;margin-right:1em}#evidence details[open]{display:block}.hint summary{color:#156158!important}.hint p{background:#e5f1ea;padding:8px 12px;border-radius:8px}
+.explorer{min-width:0;grid-template-columns:minmax(0,1fr)}.explorer label{min-width:0}.explorer input{width:0;flex:1 1 0}@media(max-width:365px){.explorer label{gap:5px}.explorer output{min-width:2.8em}}
