@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>林老师数学教室 · 七年级上册 | 六章动手学，免费</title>
+<meta name="description" content="七年级上册数学，六章 115 个动手关卡、30 组广东期末真题选编、2 套 120 分自编模拟卷、60 道易错题，全部免费，无需注册。">
+<meta property="og:title" content="林老师数学教室 · 七年级上册">
+<meta property="og:description" content="把一学期的数学，装进一间能动手的教室。六章 115 个关卡，全部免费。">
+<style>
+:root{
+  --bg:#f7f4ec;--card:#fffdf6;--line:#dcd6c7;--line2:#e9e2d2;
+  --ink:#21302d;--muted:#7b6c53;--green:#0f5a4c;--green2:#2f8f7a;--mint:#7fc7a8;
+  --amber:#b9772a;--soft:#f3ecdc;--shadow:0 12px 30px rgba(101,67,33,.08);
+  --serif:"STSong","Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --sans:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:19px;letter-spacing:.02em}
+.brand svg{width:28px;height:28px;flex:none}
+.brand small{font:700 12px/1 var(--sans);color:var(--green);background:#e7f1e9;border:1px solid #cfe2d2;border-radius:99px;padding:4px 8px;letter-spacing:.04em}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14.5px;font-weight:600;color:var(--muted)}
+.top nav a:hover{color:var(--green)}
+.top .go{background:var(--green);color:#fffdf6;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14.5px;box-shadow:0 6px 16px rgba(15,90,76,.22)}
+.top .go:hover{filter:brightness(1.08);color:#fffdf6}
+@media(max-width:760px){.top nav a:not(.go){display:none}.top .wrap{height:54px}}
+@media(max-width:560px){.brand{font-size:16.5px;white-space:nowrap;gap:8px}.brand small{display:none}.top .go{padding:8px 13px;font-size:13.5px;white-space:nowrap}.top .wrap{gap:8px}}
+
+/* Hero */
+.hero{padding:52px 0 20px;display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--green);background:#e7f1e9;border:1px solid #cfe2d2;border-radius:99px;padding:6px 12px}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.6vw,50px);line-height:1.22;letter-spacing:.01em;margin:18px 0 14px}
+.hero h1 em{font-style:normal;color:var(--green);background:linear-gradient(transparent 62%,#cfe6d3 62%)}
+.hero p.sub{font-size:clamp(15px,1.3vw,17.5px);color:#4a5a52;line-height:1.8;max-width:33em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:16px;border-radius:14px;padding:14px 22px;transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:scale(.98)}
+.btn.main{background:var(--green);color:#fffdf6;box-shadow:0 12px 26px rgba(15,90,76,.24)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--green);color:var(--green)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts span::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--green2)}
+
+.heroCard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.heroCard figure{border-radius:16px;overflow:hidden;background:var(--soft);position:relative}
+.heroCard figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.heroCard figcaption{display:flex;align-items:center;gap:12px;padding:14px 6px 2px}
+.heroCard figcaption img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #e3d9c4}
+.heroCard figcaption b{display:block;font-family:var(--serif);font-size:17px}
+.heroCard figcaption span{font-size:12.5px;color:var(--muted);font-weight:600}
+.heroStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.heroStats div{background:#f6f0e2;border:1px solid var(--line2);border-radius:14px;padding:10px 8px;text-align:center}
+.heroStats b{display:block;font-family:var(--serif);font-size:22px;color:var(--green);line-height:1.2}
+.heroStats span{font-size:12px;color:var(--muted);font-weight:700}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:34px;gap:26px}}
+
+/* 通用段 */
+section{padding:54px 0 0}
+.kicker{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--green2);text-transform:uppercase}
+h2.sec{font-family:var(--serif);font-weight:900;font-size:clamp(24px,3vw,34px);line-height:1.3;margin:8px 0 10px}
+p.secsub{color:var(--muted);font-size:15.5px;max-width:44em;line-height:1.8}
+
+/* 痛点 */
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.pain{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px;box-shadow:0 8px 20px rgba(101,67,33,.05)}
+.pain i{display:inline-flex;width:36px;height:36px;border-radius:11px;align-items:center;justify-content:center;font-style:normal;font-family:var(--serif);font-weight:900;font-size:18px;color:var(--green);background:#e7f1e9;border:1px solid #cfe2d2;margin-bottom:12px}
+.pain b{display:block;font-family:var(--serif);font-size:18.5px;margin-bottom:6px}
+.pain p{font-size:14.5px;color:#5b6a61;line-height:1.7}
+@media(max-width:820px){.pains{grid-template-columns:1fr}}
+
+/* 六章 */
+.books{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.book{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 10px 24px rgba(101,67,33,.06);transition:transform .14s ease,box-shadow .14s ease;min-height:100%}
+.book:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(101,67,33,.1);border-color:#c9d8cc}
+.book figure{position:relative;background:var(--soft)}
+.book figure img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.book figure span{position:absolute;left:12px;top:12px;background:rgba(255,253,246,.92);border:1px solid var(--line);color:var(--green);font:800 12px/1 var(--sans);letter-spacing:.06em;border-radius:99px;padding:6px 10px}
+.book .body{padding:16px 16px 14px;display:flex;flex-direction:column;flex:1}
+.book h3{font-family:var(--serif);font-size:21px;font-weight:900;margin:2px 0 6px}
+.book p.why{font-size:14px;color:#5b6a61;line-height:1.7;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 12px}
+.chips span{font-size:12.5px;font-weight:700;color:#6a5c44;background:#f4eedf;border:1px solid var(--line2);border-radius:99px;padding:3px 9px}
+.book .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:12px;font-size:13.5px;font-weight:800}
+.book .foot span{color:var(--green2)}
+.book .foot i{font-style:normal;color:var(--green);font-size:20px;line-height:1}
+@media(max-width:900px){.books{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.books{grid-template-columns:1fr}}
+
+/* 模块 */
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}
+.mod{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;transition:border-color .14s ease}
+.mod:hover{border-color:#c9d8cc}
+.mod .ic{flex:none;width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#e7f1e9;border:1px solid #cfe2d2;font-family:var(--serif);font-weight:900;font-size:21px;color:var(--green)}
+.mod b{display:block;font-family:var(--serif);font-size:19px;margin-bottom:4px}
+.mod b small{font:800 12px/1 var(--sans);color:var(--green2);margin-left:8px;letter-spacing:.04em}
+.mod p{font-size:14.5px;color:#5b6a61;line-height:1.7}
+.mod a.more{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:800;color:var(--green);border-bottom:1px solid #bcd2c1}
+@media(max-width:760px){.mods{grid-template-columns:1fr}}
+
+/* 三步 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;position:relative}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--serif);font-weight:900;font-size:30px;color:#cbdccd;display:block;margin-bottom:8px}
+.step b{display:block;font-family:var(--serif);font-size:18.5px;margin-bottom:6px}
+.step p{font-size:14.5px;color:#5b6a61;line-height:1.7}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+
+/* 免费面板 */
+.free{margin-top:56px;background:linear-gradient(160deg,#0f5a4c,#17423a);color:#f4f1e6;border-radius:28px;padding:36px 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;box-shadow:0 20px 40px rgba(15,60,50,.22)}
+.free .kicker{color:#9fd3bd}
+.free h2{font-family:var(--serif);font-weight:900;font-size:clamp(24px,3vw,34px);line-height:1.3;margin:8px 0 10px}
+.free p{font-size:15px;color:#cfe3d8;line-height:1.85;max-width:34em}
+.free ul{list-style:none;display:grid;gap:10px}
+.free li{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;font-weight:700;color:#e9f2ea;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 14px}
+.free li::before{content:"";flex:none;width:7px;height:7px;border-radius:99px;background:#8fd6b6;margin-top:8px}
+.free .btn.light{background:#f7f4ec;color:var(--green);margin-top:20px;box-shadow:none}
+@media(max-width:820px){.free{grid-template-columns:1fr;padding:28px 22px}}
+
+/* FAQ */
+.faq{margin-top:22px;display:grid;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 18px}
+summary{list-style:none;cursor:pointer;font-weight:800;font-family:var(--serif);font-size:17px;padding:15px 26px 15px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:2px;top:12px;font:400 22px/1 var(--sans);color:var(--green2)}
+details[open] summary::after{content:"–"}
+details p{font-size:14.5px;color:#5b6a61;line-height:1.8;padding:0 0 16px}
+
+/* 页脚 */
+footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 44px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;justify-content:space-between}
+footer p{font-size:13px;color:#8a7a5c}
+footer nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;font-weight:700;color:var(--muted)}
+footer nav a:hover{color:var(--green)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./hub.html">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0f5a4c"/><text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#f7f4ec">林</text></svg>
+      林老师数学教室<small>七上 · 人教版</small>
+    </a>
+    <nav aria-label="页面导航">
+      <a href="#chapters">六章内容</a>
+      <a href="#more">配套模块</a>
+      <a href="#how">怎么用</a>
+      <a href="#faq">常见问题</a>
+      <a class="go" href="./hub.html">免费开始 ›</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Hero -->
+  <section class="hero" style="padding-top:44px" id="top">
+    <div>
+      <span class="eyebrow">七年级上册 · 全六章 · 永久免费</span>
+      <h1>把一学期的数学，<br>装进一间<em>能动手的教室</em>。</h1>
+      <p class="sub">不背题、不刷屏。每个知识点先在一个真实场景里摸一遍，再进关卡练，错题当场拆开看错在哪，期末用广东各地真题和两套 120 分模拟卷验收。</p>
+      <div class="cta">
+        <a class="btn main" href="./hub.html">免费开始学 ›</a>
+        <a class="btn ghost" href="#chapters">先看六章内容</a>
+      </div>
+      <div class="facts">
+        <span>全程免费</span><span>不用注册</span><span>没有广告</span><span>手机、电脑、平板上都能用</span>
+      </div>
+    </div>
+
+    <aside class="heroCard" aria-label="课程速览">
+      <figure>
+        <img src="./lin-classroom/ct1128-chapter1/labs/scenes/ch1_m0.jpg" alt="生活场景实验室：数轴与温度" loading="lazy">
+      </figure>
+      <figcaption>
+        <img src="./docs/visuals/lin-teacher.jpg" alt="林老师">
+        <div><b>林老师</b><span>七年级数学 · 一个知识一个场景</span></div>
+      </figcaption>
+      <div class="heroStats">
+        <div><b>115</b><span>动手关卡</span></div>
+        <div><b>30</b><span>真题选编组</span></div>
+        <div><b>2</b><span>套模拟卷</span></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 痛点 -->
+  <section id="why">
+    <span class="kicker">为什么是这间教室</span>
+    <h2 class="sec">初一数学丢分，多半卡在这三处</h2>
+    <p class="secsub">我们对着这三处来设计每一页内容。</p>
+    <div class="pains">
+      <div class="pain"><i>一</i><b>会背不会用</b><p>负数、方程、角，背得出定义，一到生活题就不知道从哪下手。这里每个知识点都从一个能上手摆弄的场景开始。</p></div>
+      <div class="pain"><i>二</i><b>错了还错</b><p>同一类题反复栽在同一个坑里，因为错法没被摆出来。错题页先把常见错法演一遍，再让你亲手改。</p></div>
+      <div class="pain"><i>三</i><b>难题没头绪</b><p>动点、动角、新定义，一看就懵。期末选编把每道题拆成小问，按难度分档，先看得懂，再做得完。</p></div>
+    </div>
+  </section>
+
+  <!-- 六章 -->
+  <section id="chapters">
+    <span class="kicker">六章内容</span>
+    <h2 class="sec">一章一间实验室，整整一学期</h2>
+    <p class="secsub">按人教版 2024 新教材七年级上册编排：每章一条主线，场景、关卡、错题、期末题一层层往上走。</p>
+    <div class="books">
+
+      <a class="book" href="./lin-classroom/ct1128-chapter1/">
+        <figure><img src="./lin-classroom/ct1128-chapter1/labs/scenes/ch1_m0.jpg" alt="第一章 有理数" loading="lazy"><span>第一章</span></figure>
+        <div class="body">
+          <h3>有理数</h3>
+          <p class="why">正负数不是"多了一个负号"，是温度、楼层、账本。先在生活里看懂相反意义的量，再上数轴比远近。</p>
+          <div class="chips"><span>正负数</span><span>数轴</span><span>相反数</span><span>绝对值</span></div>
+          <div class="foot"><span>13 关</span><i>›</i></div>
+        </div>
+      </a>
+
+      <a class="book" href="./lin-classroom/ct1128-chapter2/">
+        <figure><img src="./lin-classroom/ct1128-chapter2/labs/scenes/ch2_m0.jpg" alt="第二章 有理数的运算" loading="lazy"><span>第二章</span></figure>
+        <div class="body">
+          <h3>有理数的运算</h3>
+          <p class="why">符号先定、顺序不乱。加减乘除和乘方，一步一个脚印，科学记数法和近似数一起过。</p>
+          <div class="chips"><span>加减乘除</span><span>乘方</span><span>科学记数法</span><span>近似数</span></div>
+          <div class="foot"><span>17 关</span><i>›</i></div>
+        </div>
+      </a>
+
+      <a class="book" href="./lin-classroom/ct1128-chapter3/">
+        <figure><img src="./lin-classroom/ct1128-chapter3/labs/scenes/ch3_m0.jpg" alt="第三章 代数式" loading="lazy"><span>第三章</span></figure>
+        <div class="body">
+          <h3>代数式</h3>
+          <p class="why">用字母代替数，是初一最大的坎。从列式、求值到整体代入、找规律，一关关把"字母"变熟。</p>
+          <div class="chips"><span>列代数式</span><span>求值</span><span>整体代入</span><span>规律探究</span></div>
+          <div class="foot"><span>9 关</span><i>›</i></div>
+        </div>
+      </a>
+
+      <a class="book" href="./lin-classroom/ct1128-chapter4/">
+        <figure><img src="./lin-classroom/ct1128-chapter4/labs/scenes/ch4_m0.jpg" alt="第四章 整式的加减" loading="lazy"><span>第四章</span></figure>
+        <div class="body">
+          <h3>整式的加减</h3>
+          <p class="why">单项式、同类项、去括号：三件小事决定后面分数高低。每一关都从"哪里能合并、哪里要变号"开始。</p>
+          <div class="chips"><span>单项式</span><span>同类项</span><span>去括号</span><span>整式加减</span></div>
+          <div class="foot"><span>13 关</span><i>›</i></div>
+        </div>
+      </a>
+
+      <a class="book" href="./lin-classroom/ct1128-chapter5/">
+        <figure><img src="./lin-classroom/ct1128-chapter5/labs/thumb-solve.jpg" alt="第五章 一元一次方程" loading="lazy"><span>第五章</span></figure>
+        <div class="body">
+          <h3>一元一次方程</h3>
+          <p class="why">整学期的主菜：19 关解方程打底，5 个应用题场景跟上，配套、行程、工程、方案一次吃透。</p>
+          <div class="chips"><span>解方程 19 关</span><span>应用题 5 关</span><span>期末讲题</span></div>
+          <div class="foot"><span>24 关</span><i>›</i></div>
+        </div>
+      </a>
+
+      <a class="book" href="./lin-classroom/ct1212-chapter6/">
+        <figure><img src="./lin-classroom/ct1212-chapter6/cube-nets.webp" alt="第六章 几何图形初步" loading="lazy"><span>第六章</span></figure>
+        <div class="body">
+          <h3>几何图形初步</h3>
+          <p class="why">立体展开图拆给你看，角和平分线动手转。39 个场景，认识几何体、易错题、期末题都在这一章。</p>
+          <div class="chips"><span>认识几何体</span><span>展开图</span><span>线段与角</span><span>易错题</span></div>
+          <div class="foot"><span>39 个场景</span><i>›</i></div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- 配套模块 -->
+  <section id="more">
+    <span class="kicker">不止是六章</span>
+    <h2 class="sec">学完一章，还有四样东西接着用</h2>
+    <p class="secsub">每一样都挂在同一条学习线上：先动手，再复习，最后拿期末题验收。</p>
+    <div class="mods">
+      <div class="mod">
+        <div class="ic">实</div>
+        <div><b>生活里的数学<small>四类动手实验</small></b><p>拨钟表、拆纸盒、试着把船开回来——把六章的知识揉进能上手摆弄的小实验里。</p><a class="more" href="./lin-classroom/everyday/">进入实验 ›</a></div>
+      </div>
+      <div class="mod">
+        <div class="ic">错</div>
+        <div><b>易错题复习<small>六章 60 题</small></b><p>把最常见的错法演一遍：动手拆箱、追分、算球费，错在哪一眼看得见。</p><a class="more" href="./lin-classroom/mistakes/">去复习错题 ›</a></div>
+      </div>
+      <div class="mod">
+        <div class="ic">期</div>
+        <div><b>期末讲题 + 自编模拟卷<small>30 组真题选编 · 2 套 120 分卷</small></b><p>广东多地 2025—2026 期末真题按难度分档，每问标出处；另有两套 120 分、23 题的原创模拟卷，可打印。</p><a class="more" href="./lin-classroom/semester1/?path=rise&amp;paper=3&amp;all=list">看期末讲题 ›</a></div>
+      </div>
+      <div class="mod">
+        <div class="ic">玩</div>
+        <div><b>烽火山河<small>第五章 · 一元一次方程</small></b><p>学一章，打一局：一条线一直打，答对自动推进，把方程练成功夫。</p><a class="more" href="./learning-engine-fengwei/field/index.html">进入游戏 ›</a></div>
+      </div>
+      <div class="mod">
+        <div class="ic">问</div>
+        <div><b>林老师，帮帮我<small>拍照解题</small></b><p>不会的题拍下来问林老师，一步一步讲给你听。</p><a class="more" href="./lin-classroom/help-me/">去提问 ›</a></div>
+      </div>
+      <div class="mod">
+        <div class="ic">看</div>
+        <div><b>分层与出处<small>公开可查</small></b><p>每道期末选编题的来源、难度依据都写在明处，先看标准再做题。</p><a class="more" href="./lin-classroom/semester1/standards.html">看分层标准 ›</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 怎么用 -->
+  <section id="how">
+    <span class="kicker">怎么用</span>
+    <h2 class="sec">三步走完一章</h2>
+    <div class="steps">
+      <div class="step"><b>先动手，看懂场景</b><p>进章节页，先挑一个生活场景玩一遍——温度、账本、钟表、纸盒，都是课本里的那个知识点。</p></div>
+      <div class="step"><b>再过一关，练到会</b><p>每关都有分步提示，错一步就告诉你错在哪；进度自动存在自己的设备上，下次接着来。</p></div>
+      <div class="step"><b>错题回炉，期末验收</b><p>一章学完去错题页拆错法；期末去选编题和两套 120 分卷里挑题做，按难度一层层来。</p></div>
+    </div>
+  </section>
+
+  <!-- 免费 -->
+  <section class="free" id="free" aria-label="免费说明">
+    <div>
+      <span class="kicker">免费，一直免费</span>
+      <h2>整间教室，全部开放</h2>
+      <p>六章 115 个动手关卡、30 组期末选题、2 套自编模拟卷、60 道易错题、生活实验和烽火山河游戏，一页不锁。不设付费墙，也没有需要解锁的内容。</p>
+      <a class="btn light" href="./hub.html">现在就去学 ›</a>
+    </div>
+    <ul>
+      <li>不用注册、不用登录，点开就学</li>
+      <li>没有广告，也不收集个人信息</li>
+      <li>学习进度只存在这台设备的浏览器里</li>
+      <li>内容持续更新，已学过的章节不会消失</li>
+    </ul>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <span class="kicker">常见问题</span>
+    <h2 class="sec">家长和学生常问的</h2>
+    <div class="faq">
+      <details open>
+        <summary>适合什么阶段的孩子？</summary>
+        <p>七年级（初一）上学期，对应人教版 2024 新教材七年级上册六章：有理数、有理数的运算、代数式、整式的加减、一元一次方程、几何图形初步。预习、同步、期末复习都能用。</p>
+      </details>
+      <details>
+        <summary>真的要付钱吗？</summary>
+        <p>不用。整间教室全部免费：六章关卡、期末真题选编、两套自编模拟卷、错题复习和生活实验都能直接打开，没有付费入口，也没有广告。</p>
+      </details>
+      <details>
+        <summary>需要注册账号吗？我的进度会被收集吗？</summary>
+        <p>不用注册，也不收集个人信息。学习进度只保存在当天使用的手机或电脑的浏览器里，换设备不会同步。</p>
+      </details>
+      <details>
+        <summary>期末材料是什么来路？</summary>
+        <p>选编题来自公开可查的 2025—2026 学年七年级上学期期末卷，按难度分档、标注出处；另有两套原创 120 分模拟卷（每套 23 题，按中等 50%、中上 30%、难题 20% 分布），可以直接打印。</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>林老师数学教室 · 学一章，打一局</p>
+    <nav aria-label="底部导航">
+      <a href="./hub.html">教室入口</a>
+      <a href="./lin-classroom/semester1/standards.html">分层与出处</a>
+      <a href="./lin-classroom/everyday/">生活里的数学</a>
+      <a href="./lin-classroom/mistakes/">易错题复习</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
