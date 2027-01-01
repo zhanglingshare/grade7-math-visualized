@@ -1,12 +1,12 @@
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),papers=[window.paperA,window.paperB],titles=['卷一','卷二'];
+const $=id=>document.getElementById(id),papers=[window.paperA,window.paperB],titles=['卷一','卷二','广东专题'];
 const extras=window.LinSelections;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const svg=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const type=i=>i<10?'选择题':i<15?'填空题':i<17?'计算题':'解答题';
 function notation(s){
- return esc(s).replace(/x\^\{([^}]+)\}/g,'x<sup>$1</sup>').replace(/(3πa²b|3π|[0-9]+|a|\([^()]+?\))\/(a|[0-9]+)/g,(_,a,b)=>{
+ return esc(s).replace(/([xy])\^\{([^}]+)\}/g,'$1<sup>$2</sup>').replace(/(3πa²b|3π|[0-9]+|a|\([^()]+?\))\/(a|[0-9]+)/g,(_,a,b)=>{
    const t=a[0]==='('?a.slice(1,-1):a;
    return '<span class="frac" aria-label="'+a+' 除以 '+b+'"><span>'+t+'</span><span>'+b+'</span></span>'
  })
@@ -14,10 +14,16 @@ function notation(s){
 const display=s=>notation(s).replaceAll('~','<br>');
 const fx=(key,i,print=false)=>window.drawLessonFigure(key,i,print);
 const qnum=i=>String(i+1).padStart(2,'0');
-const tierOf=q=>q.id?q.lv:'自编模拟';
-const lvTag=q=>q.id?'<i class="lv lv-'+(q.rank===3?'h':'m')+'">'+q.lv+'</i>':'';
+const tierOf=q=>q.id?q.lv:['基础','中档','中档进阶','难题'][q.review.rank];
+const lvTag=q=>'<i class="lv lv-'+((q.rank??q.review.rank)===3?'h':q.review?.rank===0?'b':'m')+'">'+tierOf(q)+'</i>';
+function reviewCard(q){
+ const r=q.review, p=extras.flat().find(t=>t.code===r.related);
+ const target=p?'./?path=rise&paper='+('ABC'.indexOf(p.code[0])+1)+'&q='+p.n:'./?unit='+q.ch.slice(2)+'&path=rise&all=list';
+ const hint=q.steps[0][1]+'。'+q.steps[0][3];
+ return '<details class="hint"><summary>林老师给个提示</summary><p>'+esc(hint)+'</p></details><details><summary>分层依据</summary><p>'+esc(r.why)+'</p></details><div>自编模拟 · <a href="'+target+'">'+(p?'对照原卷选题 · '+esc(p.title):'看本章期末选编')+' ↗</a></div>';
+}
 const cite=p=>'<a class="src" href="'+p.url+'" target="_blank" rel="noopener noreferrer">'+esc(p.name)+' · 原题 '+esc(p.no)+' ↗</a>';
-const source=p=>(p.id?'<details class="hint"><summary>林老师给个提示</summary><p>'+esc(p.hint)+'</p></details><details><summary>为什么分到'+p.lv+'？</summary><p>'+esc(p.parts)+'<br>'+esc(p.why)+'</p></details><div>'+cite(p)+'</div><span>题意转述 · 本页讲解与分层</span>':'<span>往期自编模拟卷，不参与选编分层</span>')+'　<a href="./standards.html">分层标准与原卷 ↗</a>';
+const source=p=>(p.id?'<details class="hint"><summary>林老师给个提示</summary><p>'+esc(p.hint)+'</p></details><details><summary>为什么分到'+p.lv+'？</summary><p>'+esc(p.parts)+'<br>'+esc(p.why)+'</p></details><div>'+cite(p)+'</div><span>题意转述 · 本页讲解与分层</span>':reviewCard(p))+'　<a href="./standards.html">分层标准与原卷 ↗</a>';
 function stem(q,showFig=false){
  const words=q.stem.split('~').map(p=>'<p>'+notation(p).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</p>').join('');
  const pic=showFig&&['net','compare','stacks','segment'].includes(q.fig)?'<div class="questionArt">'+fx(q.fig,0,true)+'</div>':'';
@@ -28,7 +34,7 @@ const url=new URLSearchParams(location.search);
 const unit=/^[1-6]$/.test(url.get('unit'))?Number(url.get('unit')):0;
 let path=['rise','mid','plus','full'].includes(url.get('path'))?url.get('path'):(url.has('q')||url.has('paper')?'full':'rise');
 const label=()=>unit?'第'+'一二三四五六'[unit-1]+'章':'';
-const active=(b,r=path)=>r==='full'?papers[b]:extras[b];
+const active=(b,r=path)=>r==='full'?(papers[b]||[]):extras[b];
 const indices=(b,r=path)=>active(b,r).flatMap((p,i)=>{
  const crossing=r==="full"&&unit===6&&((b===0&&i===22)||(b===1&&i===21));
  return (!unit||p.ch==='ch'+unit||crossing)&&(r==='plus'?p.rank===3:r==='mid'?p.rank<3:true)?[i]:[];
@@ -36,8 +42,8 @@ const indices=(b,r=path)=>active(b,r).flatMap((p,i)=>{
 const within=(v,max)=>Number.isInteger(+v)&&+v>=1&&+v<=max?+v-1:0;
 const memory=(k,def='')=>{try{return localStorage.getItem('lin-semester1-'+k)||def}catch(_){return def}};
 const keep=(k,v)=>{try{localStorage.setItem('lin-semester1-'+k,String(v))}catch(_){}};
-let book=within(url.get('paper')||(!unit&&memory('pick-v2'+path))||1,2),
- num=within(url.get('q')||(!unit&&!url.has('paper')&&memory('last-v2'+path+book))||1,23),step=0,q,mode='',readOnly=false,paused=false,finished=false,
+let book=within(url.get('paper')||(!unit&&memory('pick-v3'+path))||1,3),
+ num=within(url.get('q')||(!unit&&!url.has('paper')&&memory('last-v3'+path+book))||1,23),step=0,q,mode='',readOnly=false,paused=false,finished=false,
  pace=within(memory('pace','1'),3);
 if(unit){
  const home=document.querySelector('.home');
@@ -145,7 +151,7 @@ function renderStep(anim=true){
  $('panel').scrollTop=0;
  if(!branch&&!readOnly){if(q.code)window.showSelected($("panel"),q.code,step,pause);else window.showModel($("panel"),book,num,false,step,pause)}
  $('caption').textContent=readOnly?q.read:talk;
- if(!readOnly&&!branch&&step===q.steps.length-1)keep('view-'+(q.id||('std'+book+'-'+num)),1);
+ if(!readOnly&&!branch&&step===q.steps.length-1)keep('view-'+(q.id||('mock-v3-'+q.title)),1);
  $('speakstate').textContent=readOnly?'读题干':branch?(sandbox()?'看变化':'答疑'):(step+1)+' / '+q.steps.length+' 步';
  buttons();
  if(anim&&window.requestAnimationFrame&&second()&&!branch&&!readOnly)cases.animate(q.coach,step,$('scene'));
@@ -228,22 +234,22 @@ $('ratio').onclick=()=>{
 
 const pathBtns=[...document.querySelectorAll('#paths button')];
 function openQuestion(b,i){
- if(!indices(b).length)b=1-b;
+ if(!indices(b).length)b=[0,1,2].find(v=>indices(v).length);
  const group=indices(b);
  if(!group.includes(i))i=group[0];
  reader.stop();stopMotion();mode='';branch=null;resumeKind='';part=0;book=b;num=i;q=active(b)[i];step=0;
  paused=readOnly=finished=false;
  const plus=!!q.id;
- for(const [k,id] of ['one','two'].entries()){
-   $(id).setAttribute('aria-pressed',String(k===b));$(id).disabled=!indices(k).length;
+ for(const [k,id] of ['one','two','three'].entries()){
+   $(id).hidden=k===2&&!plus;$(id).setAttribute('aria-pressed',String(k===b));$(id).disabled=!indices(k).length;
  }
  for(const btn of pathBtns){
   const r=btn.dataset.path;
   btn.setAttribute('aria-pressed',String(path===r));
-  btn.title='两卷合计 '+(indices(0,r).length+indices(1,r).length)+' 题';
+  btn.title='合计 '+(indices(0,r).length+indices(1,r).length+indices(2,r).length)+' 题';
  }
  $('whole').lastChild.textContent=plus||unit?'看选集':'看整卷';
- document.querySelector('.top h1').textContent=(unit?label()+' · ':'七上 · ')+(plus?'期末选编':'往期自编模拟卷');
+ document.querySelector('.top h1').textContent=(unit?label()+' · ':'七上 · ')+(plus?'期末选编':'自编模拟卷');
  $('qid').innerHTML=(plus?'选编 ':type(i)+' ')+qnum(i)+lvTag(q);
  $('prompt').innerHTML=stem(q);
  $('evidence').innerHTML=source(q);
@@ -255,10 +261,10 @@ function openQuestion(b,i){
  renderStep();
  if(unit===6){
   try{const seen=JSON.parse(localStorage.getItem('lin6-seen-v3')||'{}');
-   seen[(plus?'source-':'e-')+(b+1)+'-'+(i+1)]=Date.now();localStorage.setItem('lin6-seen-v3',JSON.stringify(seen))
+   seen[(plus?'source-':'mock-v3-')+(b+1)+'-'+(i+1)]=Date.now();localStorage.setItem('lin6-seen-v3',JSON.stringify(seen))
   }catch{}
  }
- if(!unit){keep('pick-v2'+path,b+1);keep('last-v2'+path+b,i+1)}
+ if(!unit){keep('pick-v3'+path,b+1);keep('last-v3'+path+b,i+1)}
  try{history.replaceState(null,'',location.pathname+'?paper='+(b+1)+'&q='+(i+1)+'&path='+path+(unit?'&unit='+unit:''))}catch(_){}
  if(window.scrollY>0)window.scrollTo(0,0);
  document.querySelector('.sheet').scrollTop=0
@@ -272,7 +278,7 @@ for(const btn of pathBtns)btn.onclick=()=>{if(path!==btn.dataset.path){
  const previous=path;path=btn.dataset.path;
  openQuestion(book,previous==='full'||path==='full'?-1:num)
 }};
-for(const [k,id] of ['one','two'].entries())$(id).onclick=()=>{if(book!==k)openQuestion(k,unit?-1:within(memory('last-v2'+path+k,'1'),23))};
+for(const [k,id] of ['one','two','three'].entries())$(id).onclick=()=>{if(book!==k)openQuestion(k,unit?-1:within(memory('last-v3'+path+k,'1'),23))};
 $('prevQ').onclick=()=>adjacent(-1);
 $('nextQ').onclick=next;
 $('prev').onclick=()=>selectStep(readOnly?step:step-1,!!mode&&!readOnly);
@@ -294,11 +300,11 @@ $('read').onclick=()=>{if(readOnly&&mode){selectStep(step);return}branch=null;pl
 $('speed').onclick=()=>{pace=(pace+1)%3;keep('pace',pace+1);if(mode)play(mode,part);else buttons()};
 const modal=$('drawer');
 function filters(b){
- return '<div class="filters">'+[0,1].map(v=>'<button data-paper="'+v+'" '+(indices(v).length?'':'disabled')+' class="'+(v===b?'active':'')+'">'+titles[v]+' · '+indices(v).length+' 题</button>').join('')+'</div>'
+ return '<div class="filters">'+(path==='full'?[0,1]:[0,1,2]).map(v=>'<button data-paper="'+v+'" '+(indices(v).length?'':'disabled')+' class="'+(v===b?'active':'')+'">'+titles[v]+' · '+indices(v).length+' 题</button>').join('')+'</div>'
 }
 function picker(b){
- return filters(b)+indices(b).map(i=>{
-  const p=active(b)[i],seen=memory('view-'+(p.id||('std'+b+'-'+i)));
+ return filters(b)+(path==='full'?'<a class="tierRef" href="./standards.html#mock">自编卷逐题复核 · 看真实试卷的对照 ↗</a>':'')+indices(b).map(i=>{
+  const p=active(b)[i],seen=memory('view-'+(p.id||('mock-v3-'+p.title)));
   return '<button class="topic '+(b===book&&num===i?'active':'')+'" data-jump="'+i+'"><b>'+qnum(i)+'</b><span>'+esc(p.title)+(seen?'<i>看过末步</i>':'')+'</span><small>'+tierOf(p)+' · '+p.steps.length+' 步讲解</small>'+svg('next')+'</button>'
  }).join('')
 }
@@ -318,7 +324,7 @@ function packet(b){
  }).join('')+'</section>').join('')
 }
 function script(){
- return '<div class="transcript">'+stem(q,true)+(q.id?cite(q):'往期自编模拟卷')+'</div>'+q.steps.map(([tag,heading,m,t],i)=>'<section class="detail"><button data-step="'+i+'">'+svg('voice')+(i+1)+' · '+tag+'　'+esc(heading)+'</button><p class="eq">'+display(m)+'</p><p>'+esc(t)+'</p></section>').join('')
+ return '<div class="transcript">'+stem(q,true)+(q.id?cite(q):'自编模拟卷')+'</div>'+q.steps.map(([tag,heading,m,t],i)=>'<section class="detail"><button data-step="'+i+'">'+svg('voice')+(i+1)+' · '+tag+'　'+esc(heading)+'</button><p class="eq">'+display(m)+'</p><p>'+esc(t)+'</p></section>').join('')
 }
 function show(view,b=book){
  pause();

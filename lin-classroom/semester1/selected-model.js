@@ -12,12 +12,18 @@ window.showSelected=(()=>{
  function live(panel,code,step,interrupt){
   const flip=code==='A7'&&step>=2, k=code+'/'+(flip?1:0);
   const [min,max,den,start,unit,ht=131]=({
+   A4:[0,4,1,[0,1,4,2][step],'逐项看'],A8:[0,4,1,[0,1,3,4][step],'看说法'],A11:[10,70,1,step<2?30:40,'进价 / 元'],
+   B2:step<2?[-1,3,1,0,'试 a，b 为 2']:[0,4,1,2,'试 b，a 为 1'],B4:[0,1,1,0,'代入 x'],B8:[0,1,1,0,'划个位'],B9:[0,5,1,step?0:3,'试乘数 m'],B11:[1,5,1,step<2?2:3,'解相差几格'],
+   C1:step===0?[0,1,1,0,'比较']:[0,16,1,[0,2,10,14][step],'时间 / 秒'],C2:[1,6,1,step>1?6:2,'看前几组',161],
+   C3:step===0?[0,1,1,0,'看中点']:step===1?[-10,-4,1,-5,'位置 c']:[0,6,1,1,'时间 / 秒'],
+   C4:[0,4,1,0,'试起点'],C5:step===0?[0,2,1,1,'用券张数']:[301,700,1,step===1?350:430,'消费 / 元'],
+   C6:[0,1,1,step>=2?1:0,'换条件',180],
    A1:[0,3,4,0,'经过 / 秒'],A2:[1,20,1,1,'换一种取法'],A3:[1,23,1,[3,8,17,23][step],'里程 / 千米'],
    A5:[0,45,1,step<2?15:20,'做镜框的人数'],A6:[0,1,1,step===2?1:0,'换方向'],
    A7:flip?[0,14,3,step===2?0:14,'相向 / 秒']:[0,18,1,step===0?0:11,'同向 / 秒'],
    A9:[0,160,1,step<2?0:80,'倒出 / 立方厘米',152],A10:[1,100,1,3,'原数是 9 的几倍'],
    A12:[1,59,1,[28,21,54,45][step],'∠AON / 度',198],
-   B1:[0,2,1,step===0?0:2,'向左移动 / 格'],B3:step<2?[1,8,1,step===0?1:8,'左侧物体数',149]:[],
+   B1:[0,2,1,step===0?0:2,'向左移动 / 格'],B3:step<2?[1,8,1,step===0?1:8,'左侧物体数',149]:[2,10,1,4,'左侧物体数',150],
    B5:[0,50,1,6,'长跳绳 / 根'],B6:[14,86,1,37,'AC 占比'],
    B7:[-4,4,1,1,'A 的位置',153],B10:[1,10,1,[1,6,4,1][step],'第几项'],
    B12:step<2?[0,1,1,step,'显示半角',190]:[2,98,1,68,'∠BOC / 度',202]
@@ -46,9 +52,106 @@ window.showSelected=(()=>{
       s+=label(64,y+6,j?tb:ta,c)+line(132,y,362,y,'#335757',12)+(z?line(132,y,132+z*mult,y,c,12):'')+label(420,y+7,round(z),white,21);
      });
    };
-   if(code==='A1'||code==='A7'){
+   const row=(i,text,c=mint)=>label(240,28+i*38,text,c,21);
+   function chain(terms,focus){
+    const w=442/terms.length;
+    terms.forEach((name,j)=>{
+     const x=19+j*w;
+     s+='<rect x="'+x+'" y="27" width="'+(w-9)+'" height="48" rx="11" fill="'+(j===focus?gold:'#265154')+'"/>'+label(x+(w-9)/2,58,name,j===focus?'#173531':mint,20)
+    })
+   }
+   if(code==='C1'&&step===0){
+    axis(-2,4,[['A',-1,gold],['B',1,mint],['P',3,pink,1]]);
+    s+=line(101,59,379,59,gold,4)+line(240,66,379,66,mint,4);
+    result=v?'PA 是 PB 的两倍':'PA＝4，PB＝2';value=v?'比长度':'读位置'
+   }else if(code==='C1'){
+    axis(-5,17,[['C',-4,gold],['D',5,mint],['P',t,pink,1]]);
+    const x=a=>32+(a+5)*416/22;
+    s+=line(x(-4),43,x(t),43,gold,6)+line(x(5),70,x(t),70,mint,5);
+    result='PC＝'+(t+4)+'　PD＝'+Math.abs(5-t)+([2,14].includes(t)?'　正好两倍':t===5?'　到达 D':'')
+   }else if(code==='C2'){
+    const dif=[-3,-2,-1.5,0,2,2.5],qty=[1,4,2,3,5,5];
+    let sum=0;
+    dif.forEach((d,i)=>{
+     const c=i<v?(d<0?pink:d>0?mint:white):muted,p=58+i*73;
+     if(i<v)sum+=d*qty[i];
+     s+=label(p,22,(d>0?'+':'')+round(d),c)+label(p,97,qty[i]+' 筐',c,16);
+     for(let k=0;k<qty[i];k++)s+='<rect x="'+(p-21)+'" y="'+(71-9*k)+'" width="42" height="7" rx="2" fill="'+c+'" opacity="'+(i<v?1:.22)+'"/>'
+    });
+    result='前 '+v+' 组累计偏差   '+(sum>0?'＋':'')+round(sum)+' 千克'
+   }else if(code==='C3'){
+    if(step<2){
+      const i=step===0?1:t;
+      if(!step){axis(0,6,[['M',3,mint,1],['A',1,gold],['B',5,gold]]);result=v?'1＋5＝2×3':'到 M 的距离相等';value=v?'列式':'看图'}
+      else{axis(-11,17,[['C',i,pink,1],['O',0,muted],['M',3,muted],['D',-i,mint,1],['E',6-i,mint,1]]);
+       result='D 在 '+(-i)+'　E 在 '+(6-i)+'　DE＝6'}
+    }else{
+     const k=step===2?2:1,p=3+t,q=-2+k*t,g=5+2*t,h=1+2*(q-p);
+     axis(-11,19,[['G',g,gold],['F',1,mint],['H',h,pink],['P',p,gold,1],['Q',q,pink,1]]);
+     result='试 k＝'+k+'　两中心相距 '+Math.abs(p-q)+'　FH＝'+Math.abs(h-1)
+    }
+   }else if(code==='C4'){
+    const input=[52,1,0,-3,0.5][v],f=input*5;
+    chain([input,f,round(f-7),round(2*(f-7)),10*input],step===0?0:4);
+    result='依次 ×5、−7、×2、＋14'+(Number.isInteger(input)?'':'　·　检验非整数');value=round(input)
+   }else if(code==='C5'){
+    let bill=t,qty=Math.min(3,Math.floor(bill/100)),a=bill-21*qty,b=0.9*bill;
+    if(step===0){bill=210;a=210-21*v;bars(210,a,'原价','用券实付');result='用了 '+v+' 张券　省 '+21*v+' 元'}
+    else{bars(a,b,'用满三张','整单九折');result=b>a?'用券少付 '+round(b-a)+' 元':a>b?'九折少付 '+round(a-b)+' 元':'两种方案同价'}
+   }else if(code==='C6'){
+    const sum=v?90:180,half=(sum-40)/2,cx=119,cy=120;
+    const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];
+    for(const [a,name,col,r] of [[0,'A',white,104],[40,'B',mint,105],[sum,'C',white,104],[40+half,'D',gold,81]]){
+     const [x,y]=pt(a,r);s+=line(cx,cy,...pt(a,r-13),col)+label(x,y+6,name,col)
+    }
+    s+=dot(cx,cy,white,4)+label(cx,142,'O',muted)+label(355,51,'∠BOC＝'+(sum-40)+'°',mint,22)+label(355,101,'∠COD＝'+half+'°',gold,22);
+    result='相邻放置，平分第二个角';value=v?'互余':'互补'
+   }else if(code==='A4'){
+    chain(['a²b','−4b²','−2ab','＋4b²','＋2a²b'],[1,3,2,0,4][v]);
+    result=['先找到 −4b²','负二分配后出现 ＋4b²','−2ab 没有同类项','同类项看字母和指数','1 份加 2 份等于 3 份'][v]
+   }else if(code==='A8'){
+    const rows=[['3 与 4','3×4＋3＋4','按定义代入'],['0 与 2','0×2＋0＋2','先算最里面'],['2 与 2','2×2＋2＋2','内层结果用在外层'],['a 与 b 交换','ab＋a＋b ＝ ba＋b＋a','乘法与加法都能交换'],['a＝b＝c＝0','0 ⊗ 0 ＝ 0 ＋ 0','一组反例足够']];
+    s+=row(0,rows[v][0])+row(1,rows[v][1],gold);result=rows[v][2];value=['A','B 内','B 外','C','D'][v]
+   }else if(code==='A11'){
+    bars(80*0.5*t,20*0.35*t,'首批利润','余下利润');
+    result='合计 '+47*t+' 元　与 1880 元相差 '+Math.abs(47*t-1880)+' 元'
+   }else if(code==='B2'){
+    const a=step<2?v:1,b=step<2?2:v;
+    bars((3*a-3)**2,Math.abs(2-b),'平方','绝对值');
+    result='试 a＝'+a+'，b＝'+b+'　和＝'+((3*a-3)**2+Math.abs(2-b))
+   }else if(code==='B4'){
+    chain([v===0?'＋a²':'−a²',v===0?'＋a':'−a','−1'],v===0?0:2);
+    result=v===0?'x＝1　原条件的式子':'x＝−1　常数项不动';value=v===0?'1':'−1'
+   }else if(code==='B8'){
+    const n=[532,57][v],u=Math.floor(n/10),c=n%10,m=u+2*c;
+    s+=row(0,n+' ＝ 10 × '+u+' ＋ '+c)+row(1,'M ＝ '+u+' ＋ 2 × '+c+' ＝ '+m,gold);
+    result='10 × '+m+' − '+n+' ＝ 19 × '+c;value=v?'第二次':'第一次'
+   }else if(code==='B9'){
+    const m=[-2,-1,-.5,.5,1,2][v],a=-4*m+1,b=4*m+1;
+    axis(-9,11,[['A′',a,gold],['B′',b,mint,1]]);
+    result='示例　−4 与 4，右移 1 格　新长度 '+Math.abs(b-a);value=round(m)
+   }else if(code==='B11'){
+    s+=row(0,step<2?'2u ＋ m ＝ 0':'av ＋ c ＝ 1')+row(1,step<2?'2(u＋'+t+') ＋ m ＋ n ＝ 0':'a(v＋'+t+') ＋ b ＝ 1',gold);
+    result=step<2?'试移 '+t+' 格，n＝'+round(-2*t):'试移 '+t+' 格，c−b＝'+t+'a'
+   }else if(code==='B3'&&step>=2){
+    const left=310-420/v;
+    s+=line(30,50,450,50,white,5)+'<path d="M310 53l-14 34h28Z" fill="'+muted+'"/>';
+    [left,450].forEach((x,i)=>{s+=line(x,50,x,85,i?gold:mint)+label(i?425:x,28,i?'l ÷ 3':'l ÷ '+v,white,16)+dot(x,89,i?gold:mint,17)+label(x,95,i?3:v,'#0b302d',16)});
+    result='按题设规律　左边和右边的乘积相等'
+   }else if(code==='A1'||code==='A7'){
     let a=code==='A1'?-5+3*t:-6+2*t,b=code==='A1'?-1+t:flip?8-t:8+t;
     axis(-6,code==='A1'?5:flip?8:30,[['P '+fmt(a,den),a,gold],['Q '+fmt(b,den),b,mint,1]]);
+    if(flip){
+     let elapsed=0,pos=0,dir=-1;
+     if(t>=14/3)pos=10/3;
+     else for(let j=0;j<90&&elapsed<t;j++){
+      const leg=dir<0?(pos-(-6+2*elapsed))/7:((8-elapsed)-pos)/6;
+      const delta=Math.min(t-elapsed,leg);
+      pos+=dir*5*delta;elapsed+=delta;dir*=-1
+     }
+     const px=32+(pos+6)*416/14;
+     s+=line(px,44,px,58,pink,1)+dot(px,44,pink,6)+label(px+18,48,'M',pink,15)
+    }
     result=flip?'M 的总路程  '+fmt(5*t,den)+' 格':'间距  '+round(Math.abs(a-b))+' 格';
     if(Math.abs(a-b)<1e-9)result+='   ·   P、Q 相遇';
    }else if(code==='A2'){
