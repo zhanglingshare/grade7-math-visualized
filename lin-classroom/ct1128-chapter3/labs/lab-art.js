@@ -102,8 +102,24 @@ function s4(t,c){let s=photo('ch3_m4.jpg');s+=dark(22,404,330,136);s+=text(187,4
 function s5(t,c){let s=photo('ch3_m5.jpg');s+=rc(t,c,600,122,332,214,['底 6 厘米，高 '+c.x+' 厘米','面积 6×'+c.x+'÷2＝'+fmt(c.l)+' cm²']);return s;}
 function s6(t,c){let s=photo('ch3_m6.jpg');s+=rc(t,c,596,122,336,214,['摆 '+c.x+' 个正方形','3×'+c.x+'＋1＝'+fmt(c.l)+' 根火柴']);return s;}
 
-const SCENES=[s0,s1,s2,s3,s4,s5,s6];
-const EQT=['2(a＋b)','8＋2.4(x−3)','3x−1 表示什么？','5x＝60','2x＋1','6x÷2','3x＋1'];
+/* 7 · 水果店：一箱＋一篮一起称（整体代入，拖滑杆） */
+function s7(t,c){
+ let s=photo('ch3_m7.jpg');
+ s+=rc(t,c,400,104,360,146,['4×'+nd(c.x)+'＝'+fmt(c.l)+' 千克（目标 12）']);
+ s+=dark(232,176,164,46); s+=text(314,199,'一箱：? 千克','#cdeef7',19,780);
+ s+=dark(586,256,176,46); s+=text(674,279,'一篮：? 千克','#cdeef7',19,780);
+ s+=dark(392,308,178,58); s+=text(481,337,'合称 4 千克','#ffd273',21,820);
+ return s;
+}
+/* 8 · 山顶气象站：T＝3−0.6x 代入负数（拖滑杆） */
+function s8(t,c){
+ let s=photo('ch3_m8.jpg');
+ s+=rc(t,c,608,104,332,214,['山脚 3℃，每 100 米降 0.6℃','T＝3−0.6×'+nd(c.x)+'＝'+fmt(c.l)+'℃','目标 −6℃ → x＝15']);
+ return s;
+}
+
+const SCENES=[s0,s1,s2,s3,s4,s5,s6,s7,s8];
+const EQT=['2(a＋b)','8＋2.4(x−3)','3x−1 表示什么？','5x＝60','2x＋1','6x÷2','3x＋1','4x ＝ 12','T ＝ 3−0.6x'];
 function art(i,t,c,extra){
  let body='';
  try{body=SCENES[i](t,c)}catch(e){}

@@ -107,8 +107,24 @@ function s8(t,c){let s=photo('ch4_m8.jpg');s+=rc(t,c,596,122,336,214,['每元 4 
 function s9(t,c){let s=photo('ch4_m9.jpg');s+=rc(t,c,596,122,336,214,['礼盒 40a ＋ 彩带 5×6','40×'+c.x+'＋30＝'+fmt(c.l)+' 元']);return s;}
 function s10(t,c){let s=photo('ch4_m10.jpg');s+=pk(t,c,24,120,568,'两位数 10a＋b 与 10b＋a 的和一定是？',1);return s;}
 
-const SCENES=[s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10];
-const EQT=['πr²h 的系数与次数','3a＋2b＋5 的项','单项式与多项式（整式）','60−2x','合并同类项：字母与次数相同','7x＋8','4x','8＋2.4(y−3)','4a−6','40a＋30','(10a＋b)＋(10b＋a)'];
+/* 11 · 快递驿站货堆：多项式的次数（点选） */
+function s11(t,c){
+ let s=photo('ch4_m11.jpg');
+ s+=dark(560,104,348,56); s+=text(734,132,'3x²y − 2xy ＋ 5','#ffd273',26,820);
+ s+=pk(t,c,24,120,470,'3x²y−2xy＋5 是几次几项式？',1);
+ return s;
+}
+/* 12 · 水果店：苹果比柠檬多多少（去括号变号，点选） */
+function s12(t,c){
+ let s=photo('ch4_m12.jpg');
+ s+=dark(204,196,198,46); s+=text(303,219,'苹果 3x＋4 千克','#cdeef7',19,780);
+ s+=dark(560,186,204,46); s+=text(662,209,'柠檬 x−2 千克','#cdeef7',19,780);
+ s+=pkRow(t,c,24,446,912,null,76);
+ return s;
+}
+
+const SCENES=[s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12];
+const EQT=['πr²h 的系数与次数','3a＋2b＋5 的项','单项式与多项式（整式）','60−2x','合并同类项：字母与次数相同','7x＋8','4x','8＋2.4(y−3)','4a−6','40a＋30','(10a＋b)＋(10b＋a)','3x²y − 2xy ＋ 5','(3x＋4)−(x−2) ＝ ？'];
 function art(i,t,c,extra){
  let body='';
  try{body=SCENES[i](t,c)}catch(e){}
