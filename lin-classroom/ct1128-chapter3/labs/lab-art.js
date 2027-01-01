@@ -34,7 +34,7 @@ function bandcard(y,label,kind,size,h){return card(480,y,autow(label,size||22),l
 const nd=v=>String(v).replace('-','−');
 const px=v=>(v<0?'('+nd(v)+')':nd(v));
 const fmt=v=>String(Math.round(v*100)/100).replace('-','−');
-const photo=n=>'<image href="scenes/'+n+'" x="0" y="0" width="960" height="640" preserveAspectRatio="xMidYMid slice"/>';
+const photo=n=>'<image href="scenes/'+n+'?v=2" x="0" y="0" width="960" height="640" preserveAspectRatio="xMidYMid slice"/>';
 const panel=(x,y,w,h,op,fill,edge)=>opacity(rect(x,y,w,h,fill||'#fffdf4',20,edge||'#d8c9a6',2.6),op||.93);
 const dark=(x,y,w,h)=>opacity(rect(x,y,w,h,'#12211d',20,'#0b1512',3),.9);
 
