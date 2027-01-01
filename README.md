@@ -5,7 +5,7 @@
 > **如果孩子能像练球一样主动练数学，会发生什么？**  
 > 让孩子从“听懂老师讲题”，走向“独立解决从未见过的问题”。
 
-[**立即体验新版数学教室 →**](https://zhanglingshare.github.io/grade7-math-visualized/math-home/)　·　[课程预览](#课程可视化一览)　·　[合作与支持](#下一步共同探索什么)
+[**立即体验新版数学教室 →**](https://zhanglingshare.github.io/grade7-math-visualized/hub.html)　·　[课程预览](#课程可视化一览)　·　[合作与支持](#下一步共同探索什么)
 
 **免费体验 · 非商业使用 · [版权声明](LICENSE.md)**
 
@@ -58,37 +58,31 @@
 
 ![第一章 · 有理数：方向 · 位置 · 距离 · 数的结构](docs/visuals/01-rational-numbers.svg)
 
-[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter1/)
+[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter1/)
 
 #### 第二章 · 有理数的运算
 
 ![第二章 · 有理数的运算：数形结合 · 运算规律 · 符号与结构](docs/visuals/02-operations.svg)
 
-[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter2/)
+[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter2/)
 
 #### 第三章 · 代数式
 
 ![第三章 · 代数式：从数量变化到抽象表达与空间模型](docs/visuals/03-algebra.svg)
 
-[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter3/)
+[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter3/)
 
 #### 第四章 · 整式的加减
 
 ![第四章 · 整式的加减：分类 · 等价变换 · 结构识别](docs/visuals/04-polynomials.svg)
 
-[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter4/)
+[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter4/)
 
 #### 第五章 · 一元一次方程
 
 ![第五章 · 一元一次方程：等量关系 · 建模 · 求解 · 验证](docs/visuals/05-equations.svg)
 
-[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter5/)
-
-#### 综合实践 · 数字文明实验室
-
-![综合实践 · 数字文明实验室：位权 · 进制转换 · 二进制运算](docs/visuals/06-number-bases.svg)
-
-[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-number-bases/)
+[进入对应课堂](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter5/)
 
 ## 核心教育理念：从心流体验到独立思考
 
@@ -223,19 +217,21 @@ flowchart TD
 
 ## 四、目前的新版课程
 
-**主学习入口：[林老师数学教室](https://zhanglingshare.github.io/grade7-math-visualized/math-home/)**
+**主学习入口：[林老师数学教室](https://zhanglingshare.github.io/grade7-math-visualized/hub.html)**
 
 | 课程 | 训练重点 | 访问 |
 | --- | --- | --- |
-| 第一章 · 有理数 | 方向、位置、距离、数的分类与比较 | [27个主题 · 81道挑战](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter1/) |
-| 第二章 · 有理数的运算 | 运算规则的形成、符号、简算与运算顺序 | [47个主题 · 141道挑战](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter2/) |
-| 第三章 · 代数式 | 从具体数量到抽象表达、识别结构 | [40个主题 · 200道练习](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter3/) |
-| 第四章 · 整式的加减 | 同类项、去括号与代数结构变换 | [34个主题 · 170道练习](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter4/) |
-| 第五章 · 一元一次方程 | 等量关系、等价变形、建模与验算 | [24个主题 · 72道挑战](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-chapter5/) |
-| 综合实践 · 进位制 | 数字位权、进制转换、二进制加法 | [8个主题 · 24道挑战](https://zhanglingshare.github.io/grade7-math-visualized/ct1128-number-bases/) |
-| 期中错题训练 | 从考试失误回溯概念与解题策略 | [进入训练](https://zhanglingshare.github.io/grade7-math-visualized/ct1127/) |
+| 第一章 · 有理数 | 正负数、数轴、相反数与绝对值、比较大小 | [生活场景实验室 13 关 · 章页 30 题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter1/) |
+| 第二章 · 有理数的运算 | 加减乘除、乘方、近似数、科学记数法 | [生活场景实验室 17 关 · 章页 34 题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter2/) |
+| 第三章 · 代数式 | 列代数式、求值、整体代入、规律探究 | [生活场景实验室 9 关 · 章页 23 题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter3/) |
+| 第四章 · 整式的加减 | 单项式、同类项、去括号、整式加减 | [生活场景实验室 13 关 · 章页 31 题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter4/) |
+| 第五章 · 一元一次方程 | 等量关系、等价变形、应用题建模与验算 | [解方程 19 关 · 应用题 5 关 · 章页 48 题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1128-chapter5/) |
+| 第六章 · 几何图形初步 | 认识几何体、展开图、截面与三视图 | [生活实验 12 个 · 易错 11 题 · 几何讲题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/ct1212-chapter6/) |
+| 第一学期模拟题 | 两套期末卷逐题讲评：读题、解题、避坑 | [进入期末讲题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/semester1/) |
+| 易错题复习 | 从错题回溯概念与解题策略 | [进入易错题](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/mistakes/) |
+| 生活里的数学 | 七上六章动手实验 | [进入实验](https://zhanglingshare.github.io/grade7-math-visualized/lin-classroom/everyday/) |
 
-上述数量是新版课程的内容规模，并非评价孩子水平的指标，也不代表全部教材习题已逐题收录。项目保留旧课程、小学桥梁、单元测试与历史实验，但不将旧版第五章作为新门户的课程入口。
+上述数量是新版课程（生活里的数学 · 真实场景实验室 · 易错题 · 期末讲题）的内容规模，并非评价孩子水平的指标，也不代表全部教材习题已逐题收录。旧版深色课件、高手挑战与综合压轴等旧形式页面已全部下线，只保留当前暖色新形式课程。
 
 
 
