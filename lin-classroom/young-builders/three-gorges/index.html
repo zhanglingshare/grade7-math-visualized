@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082b39">
+<title>三峡升船机 · 少年造物局</title>
+<meta name="description" content="接一艘大船，换一种装货顺序，看看水去了哪里。三峡升船机互动工程课。">
+<link rel="icon" href="data:,">
+<link rel="preload" href="gorge.png" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2.3-6.5-2.5-10-1.4V19c3.5-1.1 7-1 10 1.3 3-2.3 6.5-2.4 10-1.3V4.6C18.5 3.5 15 3.7 12 6ZM12 6v14"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 5v5h5"/><path d="M3.5 10a8.7 8.7 0 1 1 .2 5M12 7v5l3 1.8"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.6 8.6 0 1 1 1 7"/></symbol>
+<symbol id="dot" viewBox="0 0 24 24"><path d="M20 10c0 6.1-8 12-8 12S4 16.1 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="idea" viewBox="0 0 24 24"><path d="M9 17C9 14 5 13.6 5 9a7 7 0 1 1 14 0c0 4.6-4 5-4 8ZM10 21h4M12 17v-6m-2-1 2 1.5 2-1.5"/></symbol>
+<symbol id="boat" viewBox="0 0 24 24"><path d="M2 20c3 1.5 5 1.5 7.5-.2 1.5-.9 3.5-.9 5 0C17 21.5 19 21.5 22 20M5 18l-3-7 10-3.5L22 11l-3 7M12 8v9M5 10V5h14v5M10 4V2h4v2"/></symbol>
+<symbol id="water" viewBox="0 0 24 24"><path d="M12 2c-2 3-7.5 8.2-7.5 12.1a7.5 7.5 0 0 0 15 0C19.5 10.2 14 5 12 2Z"/><path d="M8 14a4 4 0 0 0 3 4"/></symbol>
+<symbol id="scale" viewBox="0 0 24 24"><path d="M4 6h16M12 3v17M7 21h10M6 6l-4 9c1.8 2.3 6.2 2.3 8 0L6 6ZM2 15h8M18 6l-4 9c1.8 2.3 6.2 2.3 8 0l-4-9ZM14 15h8"/></symbol>
+<symbol id="dial" viewBox="0 0 24 24"><path d="M3.6 18a10 10 0 1 1 16.8 0ZM12 14l4-6M5 12h1m6-6V5m6 7h1"/><circle cx="12" cy="14" r="1.1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="switches" viewBox="0 0 24 24"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5v11l-10 4-10-4Zm0 0 10 5 10-5M12 12v10M7 4.5l10 5V14"/></symbol>
+<symbol id="gate" viewBox="0 0 24 24"><path d="M2 20h20M4 20V3h16v17M7 20V6h10v14M7 10h10M7 14h10"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="step" viewBox="0 0 24 24"><path d="M4 4v16l11-8ZM19 5v14"/></symbol>
+</svg>
+<main id="app">
+  <section id="stage" aria-label="三峡升船机动态剖面">
+    <div class="land"></div>
+    <canvas id="river" aria-label="左边是下游，中央是有水的承船厢，右边是上游。船厢上升时两侧配重下降。" role="img"></canvas>
+    <header>
+      <div class="brand"><svg viewBox="0 0 54 44" aria-hidden="true"><path fill="#ef641d" d="M8 24 34 1l-8 23Z"/><path fill="#ffb526" d="M36 5 32 24h15Z"/><path fill="#103a4a" d="m1 24 15 15h21l16-15-25 5Z"/><path fill="#1a8891" d="M13 42h24l4-3H16Z"/></svg>少年造物局</div>
+      <nav aria-label="工具"><a class="homeLink" aria-label="返回数学首页" title="返回数学首页" href="../../../hub.html#young-builders"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10 12 2l9.5 8M5 8v13h5v-7h4v7h5V8"/></svg><span>数学首页</span></a><button id="log" title="航行记录" aria-label="航行记录"><svg class="icon"><use href="#history"/></svg><span>航行记录</span></button>
+        <button id="bookBtn" aria-label="工程手册" title="工程手册"><svg class="icon"><use href="#book"/></svg><span>工程手册</span></button>
+        <button id="restart" title="本航次重来" aria-label="本航次重来"><svg class="icon"><use href="#reset"/></svg></button>
+      </nav>
+    </header>
+    <div class="mast">
+      <div class="kicker"><svg class="icon"><use href="#dot"/></svg>湖北 · 宜昌</div>
+      <h1>三峡升船机</h1>
+      <div id="mission">送一艘大船爬升 <b>113</b> 米</div>
+    </div>
+    <div id="tagShip" class="tag"></div>
+    <div id="tagCargo" class="tag cargo"></div>
+    <div id="tagGate" class="tag gate"></div>
+    <div id="tagAction" class="tag event"></div>
+    <div id="tagTank"></div><div class="model"><span>原理模拟 · </span>装货和抽水为实验设定</div>
+  </section>
+  <div class="dock">
+    <div class="ledger" id="ledger" role="group" aria-label="以空船厢装满规定水量时为起点，读数单位为吨">
+      <div class="counter ship"><svg class="icon"><use href="#boat"/></svg><div><span>入厢船和货</span><strong id="vShip">0</strong><small>吨</small></div></div>
+      <b class="op">+</b>
+      <div class="counter water"><svg class="icon"><use href="#water"/></svg><div><span>厢内水量变化</span><strong id="vWater">0</strong><small>吨</small></div></div>
+      <b class="op">=</b>
+      <div class="counter delta"><svg class="icon"><use href="#scale"/></svg><div><span>总重变化</span><strong id="vDelta">0</strong><small>吨</small></div></div>
+      <div class="counter total"><svg class="icon"><use href="#dial"/></svg><div><span>船厢总重</span><strong id="vTotal">15,500</strong><small>吨</small></div></div>
+    </div>
+    <section id="console" aria-label="操纵台">
+      <div class="guidance">
+        <div class="topic"><span id="phase">下游接船</span><button id="hint"><svg class="icon"><use href="#idea"/></svg>林老师提示</button></div>
+        <div id="prompt" aria-live="polite" aria-atomic="true">船开进去，船厢会变重吗？</div>
+      </div>
+      <div id="tuner"></div>
+      <div id="actions"></div>
+    </section>
+  </div>
+</main>
+<dialog id="panel" aria-labelledby="dialogName">
+  <div class="panelTop"><h2 id="dialogName"></h2><button class="close" aria-label="关闭" title="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
+  <div id="panelBody"></div>
+</dialog>
+<noscript>需要启用浏览器的脚本功能，才能操纵升船机。</noscript>
+<script>
+if (new URLSearchParams(location.search).get('from') === 'classroom') {
+  document.querySelector('.homeLink').href = '../../math-home/#young-builders';
+}
+</script>
+<script src="mechanics.js"></script>
+<script src="river.js"></script>
+<script src="voyage.js"></script>
+</body></html>
