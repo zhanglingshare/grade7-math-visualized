@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寒假作业对赌营·第二次数学作业 · 全题图文解析</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --paper:#f6f0e4;
+    --card:#fffdf8;
+    --ink:#1f1a17;
+    --muted:#6d6152;
+    --line:#e4d8c4;
+    --accent:#b45309;
+    --accent-soft:#fdf3e3;
+    --ok:#15803d;
+    --ok-soft:#eef7ee;
+    --bad:#b91c1c;
+    --bad-soft:#fdf0ef;
+    --blue:#1d4ed8;
+    --purple:#6d28d9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.78;font-size:16px;letter-spacing:.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:
+      radial-gradient(900px 420px at 82% -4%, rgba(180,83,9,.10), transparent 60%),
+      radial-gradient(700px 380px at -10% 18%, rgba(21,128,61,.08), transparent 60%);
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  /* ===== 顶栏 ===== */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(246,240,228,.90);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:10px;height:54px}
+  .brand{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;letter-spacing:.04em;white-space:nowrap}
+  .brand i{font-style:normal;color:var(--accent)}
+  .topbar .sp{flex:1}
+  .btn{border:1px solid #c9b89f;background:#fffdf8;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;color:#3b3227;white-space:nowrap}
+  .btn:hover{border-color:#9b8668}
+  .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ===== 头部 ===== */
+  .hero{padding:50px 0 16px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+  .kicker::before{content:"";width:22px;height:2px;background:var(--accent);display:inline-block}
+  h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1.22;margin:.28em 0 .25em;letter-spacing:.01em}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:17px;color:#57493a;max-width:780px;margin:0}
+  .statbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:13px;color:var(--muted);display:flex;align-items:baseline;gap:8px}
+  .stat b{font-family:"Noto Serif SC",serif;font-size:22px;color:var(--ink);line-height:1}
+  .stat.bad b{color:var(--bad)}
+  .stat.good b{color:var(--ok)}
+
+  /* ===== 题号索引 ===== */
+  .index-block{margin:26px 0 8px}
+  .index-label{font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .index{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+  .idx{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 4px 7px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:inherit;transition:.15s}
+  .idx:hover{transform:translateY(-2px);border-color:#b9a68a}
+  .idx b{font-family:"Noto Serif SC",serif;font-size:20px;line-height:1.15}
+  .idx span{font-size:11px;color:var(--muted);line-height:1.4;text-align:center}
+  .idx.ok{border-color:#c5dbc7}
+  .idx.ok b::after{content:" ✓";font-size:13px;color:var(--ok);font-family:"Noto Sans SC",sans-serif}
+  .idx.bad{border-color:#e5b3b3;background:var(--bad-soft)}
+  .idx.bad b{color:var(--bad)}
+  .idx.bad b::after{content:" ✗";font-size:13px;color:var(--bad);font-family:"Noto Sans SC",sans-serif}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:0}
+
+  /* ===== 大题分组 ===== */
+  .sec{margin:40px 0}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+  .sec-k{font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;color:var(--accent);line-height:1}
+  .sec-head h2{margin:0;font-family:"Noto Serif SC",serif;font-size:24px;font-weight:900}
+  .sec-sub{margin-left:auto;font-size:13px;color:var(--muted)}
+
+  /* ===== 题卡 ===== */
+  .q{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 28px 22px;margin:24px 0;box-shadow:0 12px 30px rgba(90,60,20,.06);scroll-margin-top:70px;position:relative;overflow:hidden}
+  .q::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#d8c8ad}
+  .q.is-wrong::before{background:linear-gradient(var(--bad),#e07373)}
+  .q-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .q-num{font-family:"Noto Serif SC",serif;font-weight:900;font-size:36px;line-height:1;color:var(--accent);letter-spacing:.02em}
+  .q.is-wrong .q-num{color:var(--bad)}
+  .q-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid #d8c8ad;color:#5a4c3a;background:#fbf5e9;white-space:nowrap;line-height:1.7}
+  .tag.kp{background:#f1ece2}
+  .tag.lv-basic{color:#15803d;border-color:#bfdcc4;background:#eff8f0}
+  .tag.lv-mid{color:#1d4ed8;border-color:#bfcff0;background:#eff3fd}
+  .tag.lv-adv{color:#b45309;border-color:#e8c797;background:#fdf3e2}
+  .tag.lv-hard{color:#b91c1c;border-color:#e7b4b4;background:#fdf0ef}
+  .tag.res-ok{color:#15803d;border-color:#bfdcc4;background:#eff8f0;font-weight:700}
+  .tag.res-bad{color:#fff;border-color:#b91c1c;background:#b91c1c;font-weight:700}
+  .q-title{font-family:"Noto Serif SC",serif;font-size:21px;font-weight:700;margin:2px 0 12px;line-height:1.4}
+  .q-text{font-size:16.5px;line-height:1.95;margin:0 0 8px}
+  .q-text .blank{display:inline-block;border-bottom:1.5px solid var(--ink);min-width:58px;height:1.05em;vertical-align:-3px}
+  .opts{display:grid;gap:2px 18px;margin:4px 0 6px;font-size:16px}
+  .opts.c2{grid-template-columns:1fr 1fr}
+  .opts.c4{grid-template-columns:repeat(4,1fr)}
+  .opts span{white-space:normal}
+  .sub-q{margin:6px 0 2px;font-weight:600}
+  .sub-q .n{display:inline-block;min-width:1.6em;color:var(--accent);font-weight:700}
+
+  /* ===== 图 ===== */
+  figure.fig{margin:14px 0 6px;background:linear-gradient(180deg,#fffefb,#fcf7ea);border:1px dashed #d6c5a9;border-radius:16px;padding:14px 12px 8px;text-align:center}
+  figure.fig svg{width:100%;height:auto;max-width:660px;display:inline-block}
+  figure.fig figcaption{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
+  .fig-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end}
+  .fig-row figure.fig{flex:1 1 240px;margin:8px 0 0}
+  .fig-row figure.fig svg{max-width:230px}
+
+  /* ===== 解答区 ===== */
+  .solve{margin-top:12px}
+  .think{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:10px 14px;margin:8px 0 14px;font-size:15.5px}
+  .think b{color:var(--accent);margin-right:6px}
+  ol.steps{margin:0 0 14px;padding-left:0;list-style:none;counter-reset:st}
+  ol.steps>li{position:relative;padding-left:38px;margin:9px 0;counter-increment:st}
+  ol.steps>li::before{content:counter(st);position:absolute;left:0;top:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif}
+  .eq{display:block;font-family:"Times New Roman","STIX Two Math","Noto Serif SC",serif;font-size:17px;line-height:1.9;margin:2px 0 2px 4px}
+  .eq em{font-style:italic}
+  .hl{background:#fff3c4;padding:0 3px;border-radius:3px}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-0.5em;line-height:1.02;font-size:.8em;margin:0 .15em}
+  .frac .num{padding:0 .16em;border-bottom:1.2px solid currentColor}
+  .halo{paint-order:stroke;stroke:#fffdf8;stroke-width:4px;stroke-linejoin:round}
+  .ans{display:flex;align-items:baseline;gap:10px;background:var(--ok-soft);border:1px solid #c5dbc7;border-radius:12px;padding:10px 16px;margin:12px 0 10px;font-size:16px}
+  .ans .lab{font-size:12px;font-weight:700;color:#fff;background:var(--ok);padding:2px 10px;border-radius:999px;letter-spacing:.05em}
+  .ans b{font-size:18px}
+  .ans.multi b{font-size:17px}
+  .wrongbox{background:var(--bad-soft);border:1px solid #ecc0be;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+  .wrongbox .lab{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--bad);padding:1px 9px;border-radius:999px;margin-right:6px}
+  .tip{font-size:14.5px;color:#5a4c3a;border-top:1px dashed #d6c5a9;padding-top:10px;margin-top:10px}
+  .tip b{color:var(--accent)}
+
+  /* ===== 运算流程 ===== */
+  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0 12px}
+  .pipe .pbox{flex:1 1 150px;background:#fbf5e9;border:1px solid #d8c8ad;border-radius:12px;padding:8px 12px;font-size:14px;min-width:0}
+  .pipe .pbox .k{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700;display:block}
+  .pipe .pbox .v{font-family:"Times New Roman","Noto Serif SC",serif;font-size:15.5px;word-break:break-word}
+  .pipe .arrow{align-self:center;color:#b9a68a;font-size:18px}
+
+  /* ===== 表格 ===== */
+  table.tprice{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 4px;background:#fff}
+  table.tprice th,table.tprice td{border:1px solid #cdbb9f;padding:6px 8px;text-align:center}
+  table.tprice th{background:#f6eddc;font-weight:700}
+  table.tprice tr.hl td{background:#fff6d8}
+  .note{font-size:13.5px;color:var(--muted);margin:4px 0}
+
+  /* ===== 小结 ===== */
+  .summary{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 28px;margin:36px 0 48px;box-shadow:0 12px 30px rgba(90,60,20,.06)}
+  .summary h2{font-family:"Noto Serif SC",serif;font-size:24px;margin:0 0 6px}
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+  .sum-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fffef9}
+  .sum-card h3{margin:0 0 6px;font-size:15px;font-family:"Noto Serif SC",serif}
+  .sum-card ul{margin:0;padding-left:18px;font-size:14px}
+  .bar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0 6px;font-size:12px;color:#fff;font-weight:700}
+  .bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .b-basic{background:#4d9d68}
+  .b-mid{background:#4d6fd4}
+  .b-adv{background:#cf8a2e}
+  .b-hard{background:#c24a4a}
+  .barnote{font-size:12.5px;color:var(--muted)}
+  .wronglist{display:grid;gap:8px}
+  .wrongitem{border:1px solid #ecc0be;background:var(--bad-soft);border-radius:12px;padding:10px 14px;font-size:14.5px}
+  .wrongitem a{color:var(--bad);font-weight:700;text-decoration:none}
+  .wrongitem a:hover{text-decoration:underline}
+  footer{padding:10px 0 40px;font-size:12.5px;color:#8b7d69;text-align:center}
+
+  /* ===== 隐藏解答 / 只看错题 ===== */
+  body.hide-solve .solve{display:none}
+  body.only-wrong #sec-choice{display:none}
+  body.only-wrong .q:not(.is-wrong){display:none}
+  body.only-wrong .sec-sub{display:none}
+
+  @media (max-width:720px){
+    .q{padding:20px 16px 18px;border-radius:18px}
+    .opts.c2,.opts.c4{grid-template-columns:1fr 1fr}
+    .sum-grid{grid-template-columns:1fr}
+    .sec-sub{display:none}
+    .brand{display:none}
+    .topbar .wrap{height:50px;gap:8px}
+    .btn{padding:5px 10px;font-size:12px}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.index-block,.btn{display:none}
+    .q{box-shadow:none;break-inside:avoid}
+    body.hide-solve .solve{display:block}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 顶栏 ============ -->
+<div class="topbar">
+  <div class="wrap">
+    <span class="brand">林老师数学教室 · <i>真实试卷全解</i></span>
+    <span class="sp"></span>
+    <button class="btn" id="btn-wrong" type="button">只看做错的 3 题</button>
+    <button class="btn" id="btn-hide" type="button">盖住解答，先自己做</button>
+  </div>
+</div>
+
+<!-- ============ 头部 ============ -->
+<header class="hero wrap">
+  <div class="kicker">寒假作业对赌营 · 第二次数学作业</div>
+  <h1>12 道题，<em>每题一张图</em><br>把“怎么想出来的”画给你看</h1>
+  <p class="lead">这是那套真实试卷的逐题图文解析：题干照原卷、图形重新画过，每题给出「一句话思路 → 分步解法 → 答案 → 易错点」。做错的第 6、11(2)、12(3) 题放在最显眼的位置——先看错在哪，再对一遍。</p>
+  <div class="statbar">
+    <div class="stat"><b>12</b> 道题 / 16 个小问</div>
+    <div class="stat good"><b>13</b> 小问做对</div>
+    <div class="stat bad"><b>3</b> 小问待订正</div>
+    <div class="stat">难度：基础 3 · 中档 7 · 进阶 5 · 难 1</div>
+  </div>
+
+  <div class="index-block">
+    <div class="index-label">跳题索引<span>（✓ 做对 / ✗ 做错，点一下直接跳到该题）</span></div>
+    <div class="index">
+      <a class="idx ok" href="#q1"><b>1</b><span>基础</span></a>
+      <a class="idx ok" href="#q2"><b>2</b><span>中档进阶</span></a>
+      <a class="idx ok" href="#q3"><b>3</b><span>中档进阶</span></a>
+      <a class="idx ok" href="#q4"><b>4</b><span>基础</span></a>
+      <a class="idx ok" href="#q5"><b>5</b><span>中档</span></a>
+      <a class="idx bad" href="#q6"><b>6</b><span>中档进阶</span></a>
+      <a class="idx ok" href="#q7"><b>7</b><span>中档</span></a>
+      <a class="idx ok" href="#q8"><b>8</b><span>中档</span></a>
+      <a class="idx ok" href="#q9"><b>9</b><span>中档</span></a>
+      <a class="idx ok" href="#q10"><b>10</b><span>中档</span></a>
+      <a class="idx bad" href="#q11"><b>11</b><span>进阶·(2)错</span></a>
+      <a class="idx bad" href="#q12"><b>12</b><span>难题·(3)错</span></a>
+    </div>
+    <div class="legend">
+      <span><i style="background:#4d9d68"></i>基础：直接套定义</span>
+      <span><i style="background:#4d6fd4"></i>中档：连几条条件，常规方法</span>
+      <span><i style="background:#cf8a2e"></i>中档进阶：同一方法多做一次判断</span>
+      <span><i style="background:#c24a4a"></i>难题：要自己找分类边界</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============================================================ -->
+<!-- 一、单选题 -->
+<!-- ============================================================ -->
+<section class="sec" id="sec-choice">
+  <div class="sec-head"><span class="sec-k">一</span><h2>单选题</h2><span class="sec-sub">第 1–3 题 · 每题 1 个小问</span></div>
+
+  <!-- ================= Q1 ================= -->
+  <article class="q" id="q1">
+    <div class="q-top">
+      <div class="q-num">01</div>
+      <div class="q-tags">
+        <span class="tag kind">单选题</span>
+        <span class="tag kp">线段的性质</span>
+        <span class="tag lv-basic">基础</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">一桥飞架南北 → 两点之间，线段最短</div>
+    <p class="q-text">1. 毛泽东主席在《水调歌头·游泳》中写道“一桥飞架南北，天堑变通途”。意思就是南北两岸架一座桥，就可以缩短两地的路程，这其中蕴含的数学道理是（　　）</p>
+    <div class="opts c2">
+      <span>A. 两点确定一条直线</span>
+      <span>B. 经过一点，有无数条直线</span>
+      <span>C. 点动成线，线动成面</span>
+      <span>D. 两点之间线段最短</span>
+    </div>
+    <figure class="fig">
+      <svg viewBox="0 0 640 250" role="img" aria-label="两岸之间架直桥，比绕行路线短">
+        <defs>
+          <linearGradient id="w1" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#d8efff"/><stop offset="1" stop-color="#bfe3fb"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="70" width="640" height="110" fill="url(#w1)"/>
+        <line x1="0" y1="70" x2="640" y2="70" stroke="#8a6d4a" stroke-width="3"/>
+        <line x1="0" y1="180" x2="640" y2="180" stroke="#8a6d4a" stroke-width="3"/>
+        <text x="14" y="61" font-size="14" fill="#6b5a45">北岸</text>
+        <text x="14" y="200" font-size="14" fill="#6b5a45">南岸</text>
+        <!-- 绕行路线 -->
+        <polyline points="110,180 250,42 540,70" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="9 7"/>
+        <circle cx="250" cy="42" r="4.5" fill="#64748b"/>
+        <text x="262" y="36" font-size="14" fill="#475569">C（绕行要拐弯）</text>
+        <!-- 直桥 -->
+        <line x1="110" y1="180" x2="540" y2="70" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+        <text x="330" y="112" font-size="15" font-weight="700" fill="#b45309" text-anchor="middle" transform="rotate(-14.3 330 112)" class="halo">直桥 AB（线段，最短）</text>
+        <text x="392" y="158" font-size="14" fill="#475569" class="halo">绕行 AC + CB 更长</text>
+        <circle cx="110" cy="180" r="7" fill="#1f1a17"/><text x="84" y="207" font-size="18" font-weight="700" fill="#1f1a17">A</text>
+        <circle cx="540" cy="70" r="7" fill="#1f1a17"/><text x="557" y="70" font-size="18" font-weight="700" fill="#1f1a17">B</text>
+      </svg>
+      <figcaption>把两岸看成点 A、B，桥就是连接两点的线段 AB —— 两点之间，线段最短。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>抓关键词“缩短路程”：两岸＝两个点，桥＝连接两点的线段。“两点确定一条直线”说的是画法，“两点之间线段最短”说的才是距离。</div>
+      <ol class="steps">
+        <li>抽象：南岸 A、北岸 B 是两个点；</li>
+        <li>桥：连接 A、B 的线段 AB，比绕道 A→C→B 直、短；</li>
+        <li>依据：两点之间的所有连线中，线段最短。</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>D</b></div>
+      <div class="tip"><b>易错：</b>“两点确定一条直线”是“几条线”的画法依据，不是“哪条最短”；别只看到“两点”就选 A。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q2 ================= -->
+  <article class="q" id="q2">
+    <div class="q-top">
+      <div class="q-num">02</div>
+      <div class="q-tags">
+        <span class="tag kind">单选题</span>
+        <span class="tag kp">共线 · 枚举</span>
+        <span class="tag lv-adv">中档进阶</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">五子棋里的“共线”：5 条线怎么数齐</div>
+    <p class="q-text">2. 嘉琪同学在路边看老人下五子棋时出现了如图所示的画面（部分），棋盘上有黑、白两色棋子若干，善于思考的她想要找出颜色相同的三颗棋子在同一条直线上的所有直线。请你根据图示，判断满足这种条件的直线共有（　　）</p>
+    <div class="opts c4">
+      <span>A. 5条</span><span>B. 4条</span><span>C. 3条</span><span>D. 2条</span>
+    </div>
+    <figure class="fig">
+      <svg viewBox="0 0 720 365" role="img" aria-label="五子棋棋盘上的五条同色三子共线">
+        <!-- 虚线棋盘 -->
+        <g stroke="#999" stroke-width="1.4" stroke-dasharray="6 6" fill="none">
+          <path d="M50 40 H260 M50 110 H260 M50 180 H260 M50 250 H260 M50 320 H260"/>
+          <path d="M50 40 V320 M120 40 V320 M190 40 V320 M260 40 V320"/>
+        </g>
+        <!-- 5 条共线（画在棋子下面） -->
+        <line x1="50" y1="110" x2="50" y2="320" stroke="#f97316" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+        <line x1="50" y1="110" x2="260" y2="320" stroke="#dc2626" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+        <line x1="120" y1="110" x2="120" y2="320" stroke="#0284c7" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+        <line x1="120" y1="110" x2="260" y2="250" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+        <line x1="260" y1="40" x2="120" y2="320" stroke="#15803d" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+        <!-- 棋子 -->
+        <g fill="#111">
+          <circle cx="120" cy="40" r="15"/><circle cx="50" cy="110" r="15"/><circle cx="260" cy="110" r="15"/>
+          <circle cx="50" cy="180" r="15"/><circle cx="120" cy="180" r="15"/><circle cx="50" cy="320" r="15"/><circle cx="260" cy="320" r="15"/>
+        </g>
+        <g fill="#fff" stroke="#111" stroke-width="2">
+          <circle cx="260" cy="40" r="15"/><circle cx="120" cy="110" r="15"/><circle cx="190" cy="180" r="15"/>
+          <circle cx="120" cy="250" r="15"/><circle cx="260" cy="250" r="15"/><circle cx="120" cy="320" r="15"/><circle cx="190" cy="320" r="15"/>
+        </g>
+        <!-- 图例 -->
+        <g font-size="15" fill="#1f1a17">
+          <text x="330" y="42" font-size="16" font-weight="700">同色三子共线的直线（共 5 条）</text>
+          <circle cx="342" cy="76" r="9" fill="#f97316"/><text x="360" y="81">① 黑 · 第 1 列：(2,1)(3,1)(5,1)</text>
+          <circle cx="342" cy="118" r="9" fill="#dc2626"/><text x="360" y="123">② 黑 · 斜线：(2,1)(3,2)(5,4)</text>
+          <circle cx="342" cy="160" r="9" fill="#0284c7"/><text x="360" y="165">③ 白 · 第 2 列：(2,2)(4,2)(5,2)</text>
+          <circle cx="342" cy="202" r="9" fill="#7c3aed"/><text x="360" y="207">④ 白 · 对角线：(2,2)(3,3)(4,4)</text>
+          <circle cx="342" cy="244" r="9" fill="#15803d"/><text x="360" y="249">⑤ 白 · 斜线：(1,4)(3,3)(5,2)</text>
+          <text x="330" y="300" font-size="16" font-weight="700" fill="#b45309">黑 2 条 + 白 3 条 = 5 条 → 选 A</text>
+          <text x="330" y="330" font-size="13" fill="#6d6152">（括号里是 行,列；棋盘共 4 列 × 5 行）</text>
+        </g>
+      </svg>
+      <figcaption>先按颜色分，再按方向（横、竖、45°、斜向“跳一格”）逐条找，5 条一条不漏。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>分别对黑、白两色，从每个棋子出发看“还有没有两枚同色棋子与它共线”。横竖好找，最容易漏的是第 ⑤ 条：每向下 2 行、向左 1 列——它不是 45° 斜线。</div>
+      <ol class="steps">
+        <li><b>黑子（7 枚）：</b>第 1 列（2,1）（3,1）（5,1）→ ①；斜线（2,1）（3,2）（5,4）→ ②；共 2 条。</li>
+        <li><b>白子（7 枚）：</b>第 2 列（2,2）（4,2）（5,2）→ ③；主对角线（2,2）（3,3）（4,4）→ ④；斜线（1,4）（3,3）（5,2）→ ⑤；共 3 条。</li>
+        <li>合计 2 + 3 = <b>5 条</b> → 选 A。</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>A（5 条）</b></div>
+      <div class="tip"><b>易错：</b>只数横竖和 45° 会数成 4 条，漏掉 ⑤。数完横竖，要专门检查“跳行斜线”。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q3 ================= -->
+  <article class="q" id="q3">
+    <div class="q-top">
+      <div class="q-num">03</div>
+      <div class="q-tags">
+        <span class="tag kind">单选题</span>
+        <span class="tag kp">幻方 · 代数推理</span>
+        <span class="tag lv-adv">中档进阶</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">幻方：设两个字母，把“相等”翻译成等式</div>
+    <p class="q-text">3. “幻方”最早记载于春秋时期的《大戴礼》中，现将 1、2、3、4、5、7、8、9 这 8 个数字填入如图 1 所示的“幻方”中，使得每个三角形的三个顶点上的数字之和都与中间正方形四个顶点上的数字之和相等。现有如图 2 所示的“幻方”，则 (<i>x</i>−<i>y</i>)<sup>2025</sup> 的值是（　　）</p>
+    <div class="opts c4">
+      <span>A. −27</span><span>B. −1</span><span>C. 27</span><span>D. 1</span>
+    </div>
+    <div class="fig-row">
+      <figure class="fig">
+        <svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="图1 幻方">
+          <g stroke="#111" stroke-width="1.6" fill="none">
+            <rect x="60" y="60" width="80" height="80"/>
+            <path d="M100 18 L60 60 M100 18 L140 60 M182 100 L140 60 M182 100 L140 140"/>
+            <path d="M100 182 L60 140 M100 182 L140 140 M18 100 L60 60 M18 100 L60 140"/>
+          </g>
+          <g fill="#fff" stroke="#111" stroke-width="1.4">
+            <circle cx="100" cy="18" r="17"/><circle cx="182" cy="100" r="17"/><circle cx="100" cy="182" r="17"/><circle cx="18" cy="100" r="17"/>
+            <circle cx="60" cy="60" r="17"/><circle cx="140" cy="60" r="17"/><circle cx="140" cy="140" r="17"/><circle cx="60" cy="140" r="17"/>
+          </g>
+          <g font-size="19" text-anchor="middle" dominant-baseline="central" font-family="Times New Roman,serif">
+            <text x="100" y="19">9</text><text x="183" y="101">8</text><text x="100" y="183">4</text><text x="17" y="101">5</text>
+            <text x="60" y="61">1</text><text x="140" y="61">3</text><text x="140" y="141">2</text><text x="60" y="141">7</text>
+          </g>
+        </svg>
+        <figcaption>图 1：三角和 = 1+3+9 = 13，正方形和 = 1+3+2+7 = 13，相等。</figcaption>
+      </figure>
+      <figure class="fig">
+        <svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="图2 幻方 设 p、q">
+          <g stroke="#111" stroke-width="1.6" fill="none">
+            <rect x="60" y="60" width="80" height="80"/>
+            <path d="M100 18 L60 60 M100 18 L140 60 M182 100 L140 60 M182 100 L140 140"/>
+            <path d="M100 182 L60 140 M100 182 L140 140 M18 100 L60 60 M18 100 L60 140"/>
+          </g>
+          <g fill="#fff" stroke="#111" stroke-width="1.4">
+            <circle cx="100" cy="18" r="17"/><circle cx="182" cy="100" r="17"/><circle cx="100" cy="182" r="17"/><circle cx="18" cy="100" r="17"/>
+            <circle cx="60" cy="60" r="17"/><circle cx="140" cy="60" r="17"/><circle cx="140" cy="140" r="17"/><circle cx="60" cy="140" r="17"/>
+          </g>
+          <!-- 设的两个未知：右上 p，左下 q -->
+          <g fill="#fff7e0" stroke="#b45309" stroke-width="1.8" stroke-dasharray="4 3">
+            <circle cx="140" cy="60" r="17"/><circle cx="60" cy="140" r="17"/>
+          </g>
+          <g font-size="19" text-anchor="middle" dominant-baseline="central" font-family="Times New Roman,serif" font-style="italic">
+            <text x="100" y="19">y</text><text x="183" y="101">x</text><text x="100" y="183">n</text><text x="17" y="101">m</text>
+          </g>
+          <g font-size="19" text-anchor="middle" dominant-baseline="central" font-family="Times New Roman,serif">
+            <text x="60" y="61">2</text><text x="140" y="141">1</text>
+          </g>
+          <g font-size="18" text-anchor="middle" dominant-baseline="central" font-family="Times New Roman,serif" font-style="italic" fill="#b45309">
+            <text x="140" y="61">p</text><text x="60" y="141">q</text>
+          </g>
+        </svg>
+        <figcaption>图 2：两个空格先记作 p、q（右上 p，左下 q）。</figcaption>
+      </figure>
+    </div>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>把“每个三角形三个顶点之和 = 中间正方形四个顶点之和”写成同一句“和 = S”，四个三角形各列一个等式，用 S 把 y、x、m、n 都用 p、q 表示出来。</div>
+      <ol class="steps">
+        <li>设右上空格为 <i>p</i>，左下空格为 <i>q</i>，则中间正方形四数之和
+          <span class="eq">S = 2 + 1 + <i>p</i> + <i>q</i> = <i>p</i> + <i>q</i> + 3</span>
+        </li>
+        <li>四个三角形分别列式，把 y、x、m、n 解出来：
+          <span class="eq">上：<i>y</i> + 2 + <i>p</i> = S → <i>y</i> = <i>q</i> + 1</span>
+          <span class="eq">右：<i>x</i> + <i>p</i> + 1 = S → <i>x</i> = <i>q</i> + 2</span>
+          <span class="eq">左：<i>m</i> + 2 + <i>q</i> = S → <i>m</i> = <i>p</i> + 1</span>
+          <span class="eq">下：<i>n</i> + <i>q</i> + 1 = S → <i>n</i> = <i>p</i> + 2</span>
+        </li>
+        <li>8 个数是 1、2、<i>p</i>、<i>q</i>、<i>p</i>+1、<i>p</i>+2、<i>q</i>+1、<i>q</i>+2。去掉 1、2 后剩 {3,4,5,7,8,9}，正好是两段连续整数 {3,4,5} 与 {7,8,9}，所以 <i>p</i>、<i>q</i> 一个取 3、一个取 7。</li>
+        <li>于是 <i>x</i> − <i>y</i> = (<i>q</i>+2) − (<i>q</i>+1) = <b>1</b>，与 q 取 3 还是 7 无关；1<sup>2025</sup> = 1 → 选 D。</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>D（1）</b></div>
+      <div class="tip"><b>易错：</b>看到“幻方”不要瞎试数。先设未知数，把“相等”写成等式，再让“8 个数正好是给定的 8 个数”去卡范围。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ============================================================ -->
+<!-- 二、填空题 -->
+<!-- ============================================================ -->
+<section class="sec" id="sec-fill">
+  <div class="sec-head"><span class="sec-k">二</span><h2>填空题</h2><span class="sec-sub">第 4–7 题 · 每题 1 个小问</span></div>
+
+  <!-- ================= Q4 ================= -->
+  <article class="q" id="q4">
+    <div class="q-top">
+      <div class="q-num">04</div>
+      <div class="q-tags">
+        <span class="tag kind">填空题</span>
+        <span class="tag kp">度分秒运算</span>
+        <span class="tag lv-basic">基础</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">度分秒相加：满 60 进 1</div>
+    <p class="q-text">4. 计算（用度、分、秒表示结果）：32°45′ + 27°30′ = <span class="blank"></span>。</p>
+    <figure class="fig">
+      <svg viewBox="0 0 470 250" role="img" aria-label="两个角拼成一个角">
+        <!-- 两段角拼合 -->
+        <line x1="50" y1="215" x2="232" y2="215" stroke="#1f1a17" stroke-width="2.4"/>
+        <line x1="50" y1="215" x2="201.4" y2="117.7" stroke="#b45309" stroke-width="2.4"/>
+        <line x1="50" y1="215" x2="139.2" y2="58.7" stroke="#0f766e" stroke-width="2.4"/>
+        <path d="M130 215 A80 80 0 0 0 117.3 171.8" fill="none" stroke="#b45309" stroke-width="2.2"/>
+        <path d="M138.3 158.2 A105 105 0 0 0 102 123.8" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+        <path d="M185 215 A135 135 0 0 0 116.9 97.7" fill="none" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6 5"/>
+        <!-- 标注 -->
+        <text x="146" y="197" font-size="15" font-weight="700" fill="#b45309" text-anchor="middle" class="halo">32°45′</text>
+        <text x="136" y="135" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle" class="halo">27°30′</text>
+        <text x="216" y="150" font-size="14" font-weight="700" fill="#6d28d9" text-anchor="middle" class="halo">合起来？</text>
+        <text x="204" y="112" font-size="14" fill="#1f1a17">OA</text>
+        <text x="137" y="46" font-size="14" fill="#1f1a17">OB</text>
+        <text x="238" y="222" font-size="14" fill="#1f1a17">OX</text>
+        <text x="30" y="236" font-size="16" font-weight="700">O</text>
+        <!-- 竖式 -->
+        <g font-family="Times New Roman,Noto Serif SC,serif" font-size="17">
+          <text x="330" y="70">32° 45′</text>
+          <text x="330" y="98">+ 27° 30′</text>
+          <line x1="326" y1="108" x2="450" y2="108" stroke="#1f1a17" stroke-width="1.6"/>
+          <text x="330" y="134">= 59° 75′</text>
+          <text x="330" y="162" fill="#b45309" font-weight="700">75′ = 1° 15′</text>
+          <text x="330" y="196" font-size="19" font-weight="700" fill="#b45309">= 60° 15′</text>
+        </g>
+      </svg>
+      <figcaption>两个角拼起来：度加度、分加分；分满 60 就进位成 1°。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>同单位相加减：度加度、分加分，分那一栏满 60 就进 1 度。</div>
+      <ol class="steps">
+        <li>度：32 + 27 = 59°</li>
+        <li>分：45′ + 30′ = 75′</li>
+        <li>75′ = 60′ + 15′ = 1°15′，进 1°</li>
+        <li>59° + 1°15′ = <b>60°15′</b></li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>60°15′</b></div>
+      <div class="tip"><b>易错：</b>度分秒是 60 进制，不是 100 进制——75′ 不能写成 0°75′ 或 0.75°。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q5 ================= -->
+  <article class="q" id="q5">
+    <div class="q-top">
+      <div class="q-num">05</div>
+      <div class="q-tags">
+        <span class="tag kind">填空题</span>
+        <span class="tag kp">一元一次方程 · 古算</span>
+        <span class="tag lv-mid">中档</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">古算诗分蜀锦：4<i>x</i> + 8 = 6<i>x</i></div>
+    <p class="q-text">5. 有一首古算诗：“邻舍蚕娘分蜀锦，不知人数不知缯。每人四匹多八匹，每人六匹恰无剩。”其大意是：邻居家的养蚕妇人分蜀地织成的锦缎，不知道有多少人和多少匹锦缎。若每人分 4 匹锦缎，会多出 8 匹；若每人分 6 匹锦缎，恰好能分完所有锦缎。设共有 <i>x</i> 人，则根据题意可列方程为 <span class="blank"></span>。</p>
+    <figure class="fig">
+      <svg viewBox="0 0 680 215" role="img" aria-label="两种分法的条形图：4x+8 与 6x 相等">
+        <text x="14" y="53" font-size="15" font-weight="700" fill="#1f1a17">每人 4 匹</text>
+        <g font-size="15" text-anchor="middle">
+          <rect x="130" y="26" width="62" height="40" rx="8" fill="#e6f0ff" stroke="#4d6fd4"/><text x="161" y="52" fill="#1d4ed8">4 匹</text>
+          <rect x="200" y="26" width="62" height="40" rx="8" fill="#e6f0ff" stroke="#4d6fd4"/><text x="231" y="52" fill="#1d4ed8">4 匹</text>
+          <rect x="270" y="26" width="62" height="40" rx="8" fill="#e6f0ff" stroke="#4d6fd4"/><text x="301" y="52" fill="#1d4ed8">4 匹</text>
+          <text x="352" y="54" font-size="20" fill="#6d6152">…</text>
+          <rect x="378" y="26" width="84" height="40" rx="8" fill="#fff3c4" stroke="#b45309" stroke-dasharray="5 4"/>
+          <text x="420" y="52" fill="#b45309">多 8 匹</text>
+        </g>
+        <text x="14" y="131" font-size="15" font-weight="700" fill="#1f1a17">每人 6 匹</text>
+        <g font-size="15" text-anchor="middle">
+          <rect x="130" y="104" width="62" height="40" rx="8" fill="#eaf7ee" stroke="#4d9d68"/><text x="161" y="130" fill="#15803d">6 匹</text>
+          <rect x="200" y="104" width="62" height="40" rx="8" fill="#eaf7ee" stroke="#4d9d68"/><text x="231" y="130" fill="#15803d">6 匹</text>
+          <rect x="270" y="104" width="62" height="40" rx="8" fill="#eaf7ee" stroke="#4d9d68"/><text x="301" y="130" fill="#15803d">6 匹</text>
+          <text x="352" y="132" font-size="20" fill="#6d6152">…</text>
+          <text x="420" y="131" font-size="15" font-weight="700" fill="#15803d">正好分完</text>
+        </g>
+        <line x1="120" y1="78" x2="120" y2="180" stroke="#c9b89f" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <text x="120" y="198" font-size="14" fill="#6d6152" text-anchor="middle">共 x 人（每行 x 个格子）</text>
+        <text x="540" y="98" font-size="17" font-weight="700" fill="#b45309">总锦缎：</text>
+        <text x="540" y="128" font-size="18" font-family="Times New Roman,serif" fill="#b45309">4x + 8 = 6x</text>
+        <text x="540" y="160" font-size="14" fill="#6d6152">解出 x = 4（人）</text>
+      </svg>
+      <figcaption>“每人 4 匹多 8 匹”就是 x 个 4 再加 8；“每人 6 匹恰无剩”就是 x 个 6，两者都等于锦缎总数。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>两个分法说的是同一堆锦缎：左边 4<i>x</i> + 8，右边 6<i>x</i>，用等号连起来。</div>
+      <ol class="steps">
+        <li>每人 4 匹共发 4<i>x</i> 匹，还多 8 匹 → 锦缎总数 = 4<i>x</i> + 8；</li>
+        <li>每人 6 匹正好分完 → 锦缎总数 = 6<i>x</i>；</li>
+        <li>相等：<span class="eq">4<i>x</i> + 8 = 6<i>x</i></span></li>
+        <li>（顺带解出：2<i>x</i> = 8 → <i>x</i> = 4 人，锦缎 24 匹，代回检验成立）</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>4<i>x</i> + 8 = 6<i>x</i></b></div>
+      <div class="tip"><b>易错：</b>“多 8 匹”是加在总数上；不要写成 4<i>x</i> − 8 或 4(<i>x</i>+8)。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q6 ================= -->
+  <article class="q is-wrong" id="q6">
+    <div class="q-top">
+      <div class="q-num">06</div>
+      <div class="q-tags">
+        <span class="tag kind">填空题</span>
+        <span class="tag kp">一元一次方程 · 行程</span>
+        <span class="tag lv-adv">中档进阶</span>
+        <span class="tag res-bad">✗ 做错 · 原答 100</span>
+      </div>
+    </div>
+    <div class="q-title">火车过隧道 + 一盏灯：10 秒走的是车长</div>
+    <p class="q-text">6. 一列火车匀速行驶，经过一条长 200 m 的隧道需要 20 s 的时间，隧道的顶上有一盏灯，垂直向下发光，灯光照在火车上的时间是 10 s。则这列火车的长度是 <span class="blank"></span> m。</p>
+    <figure class="fig">
+      <svg viewBox="0 0 720 470" role="img" aria-label="火车过隧道与灯光照车的路程示意">
+        <!-- ① 过隧道 -->
+        <text x="20" y="26" font-size="15" font-weight="700" fill="#1f1a17">① 过隧道 20 s：从“车头进洞”到“车尾出洞”</text>
+        <rect x="220" y="52" width="290" height="64" rx="18" fill="#ece0cb" stroke="#a38962" stroke-width="2"/>
+        <text x="365" y="91" font-size="16" font-weight="700" fill="#6b5537" text-anchor="middle">隧道 200 m</text>
+        <rect x="110" y="68" width="110" height="34" rx="7" fill="#1d4ed8" opacity="0.85"/>
+        <text x="165" y="90" font-size="13" fill="#fff" text-anchor="middle">车头→</text>
+        <rect x="510" y="68" width="110" height="34" rx="7" fill="#1d4ed8" opacity="0.32"/>
+        <text x="565" y="90" font-size="13" fill="#1d4ed8" text-anchor="middle">→车头</text>
+        <text x="512" y="122" font-size="12.5" fill="#1e40af">结束：车尾出洞</text>
+        <text x="18" y="146" font-size="14" fill="#1d4ed8">20 s</text>
+        <line x1="220" y1="150" x2="620" y2="150" stroke="#1d4ed8" stroke-width="2"/>
+        <path d="M220 150 l10 -6 v12 z" fill="#1d4ed8"/>
+        <path d="M620 150 l-10 -6 v12 z" fill="#1d4ed8"/>
+        <text x="420" y="141" font-size="14.5" font-weight="700" fill="#1d4ed8" text-anchor="middle" class="halo">路程 = 200 + 车长 L</text>
+
+        <!-- 分隔线 -->
+        <line x1="20" y1="182" x2="700" y2="182" stroke="#e4d8c4" stroke-width="1.5" stroke-dasharray="8 6"/>
+
+        <!-- ② 灯光 -->
+        <text x="20" y="212" font-size="15" font-weight="700" fill="#1f1a17">② 灯光照在火车上 10 s：从“车头到灯下”到“车尾离开灯”</text>
+        <!-- 顶棚与灯 -->
+        <line x1="200" y1="236" x2="470" y2="236" stroke="#8a6d4a" stroke-width="3"/>
+        <rect x="318" y="236" width="24" height="10" rx="3" fill="#5c4a32"/>
+        <path d="M324 246 H336 L388 304 H272 Z" fill="#fde68a" opacity="0.55"/>
+        <line x1="330" y1="246" x2="330" y2="304" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5 5"/>
+        <text x="342" y="260" font-size="13" fill="#92400e">灯</text>
+        <!-- 开始：车头在灯下 -->
+        <text x="222" y="292" font-size="13" fill="#1d4ed8" class="halo">开始：车头在灯下</text>
+        <rect x="220" y="300" width="110" height="32" rx="7" fill="#1d4ed8" opacity="0.85"/>
+        <!-- 结束：车尾在灯下 -->
+        <text x="334" y="348" font-size="13" fill="#1d4ed8" class="halo">结束：车尾在灯下</text>
+        <rect x="330" y="356" width="110" height="32" rx="7" fill="#1d4ed8" opacity="0.32" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+        <!-- 辅助虚线 -->
+        <line x1="330" y1="304" x2="330" y2="418" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <line x1="440" y1="304" x2="440" y2="418" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <!-- L 箭头 -->
+        <line x1="330" y1="408" x2="440" y2="408" stroke="#1d4ed8" stroke-width="2"/>
+        <path d="M330 408 l10 -5 v10 z" fill="#1d4ed8"/>
+        <path d="M440 408 l-10 -5 v10 z" fill="#1d4ed8"/>
+        <text x="385" y="432" font-size="14.5" font-weight="700" fill="#1d4ed8" text-anchor="middle">路程 = 车长 L</text>
+        <text x="18" y="318" font-size="14" fill="#1d4ed8">10 s</text>
+        <!-- 关键提醒 -->
+        <rect x="510" y="252" width="190" height="146" rx="12" fill="#fdf3e3" stroke="#e8c797"/>
+        <text x="526" y="278" font-size="14" font-weight="700" fill="#b45309">一句话记牢</text>
+        <text x="526" y="304" font-size="13" fill="#6b4a12">过隧道 → 走“隧道 + 车长”</text>
+        <text x="526" y="326" font-size="13" fill="#6b4a12">灯光照 → 只走“车长”</text>
+        <text x="526" y="348" font-size="13" fill="#6b4a12">同一个 v，列两个等式</text>
+        <text x="526" y="376" font-size="12.5" fill="#8a5a13">（L = 10v，L + 200 = 20v）</text>
+      </svg>
+      <figcaption>同一列车、同一个速度 v：20 s 走“200 + L”，10 s 走“L”。把这两段路写出来，方程就出来了。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>先问自己：灯光照在火车上的 10 秒，火车走的是哪段路？——是<b>车长 L</b>，不是隧道。两个时间、同一速度，列两个方程一联立。</div>
+      <ol class="steps">
+        <li>设火车长 <i>L</i> m、速度 <i>v</i> m/s。</li>
+        <li>过隧道（20 s）：<span class="eq"><i>L</i> + 200 = 20<i>v</i></span></li>
+        <li>灯光照在车上（10 s）：<span class="eq"><i>L</i> = 10<i>v</i></span></li>
+        <li>代入：10<i>v</i> + 200 = 20<i>v</i> → 10<i>v</i> = 200 → <i>v</i> = 20 m/s</li>
+        <li><i>L</i> = 10 × 20 = <b>200 m</b>（检验：200 + 200 = 400 = 20 × 20 ✓）</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>200 m</b></div>
+      <div class="wrongbox"><span class="lab">错在哪</span>原答 100。他拿 200 ÷ 20 = 10 当车速——可 200 ÷ 20 算的是“(隧道 + 车长) ÷ 时间”，不是 v。用 v = 10 代回：L = 100，L + 200 = 300 ≠ 20 × 10 = 200，矛盾。</div>
+      <div class="tip"><b>易错：</b>灯光照的时间只跟车长有关；遇到“火车过桥/过隧道/灯照”先画出行程图，再列式。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q7 ================= -->
+  <article class="q" id="q7">
+    <div class="q-top">
+      <div class="q-num">07</div>
+      <div class="q-tags">
+        <span class="tag kind">填空题</span>
+        <span class="tag kp">计数 · 数线段</span>
+        <span class="tag lv-mid">中档</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">火车票有多少种：7 站 = 21 种</div>
+    <p class="q-text">7. 如图：火车从 <i>A</i> 地到 <i>B</i> 地途经 <i>C</i>、<i>D</i>、<i>E</i>、<i>F</i>、<i>G</i> 五个车站，且相邻两站之间的距离各不相同，则售票员应准备 <span class="blank"></span> 种票价的车票。</p>
+    <figure class="fig">
+      <svg viewBox="0 0 680 150" role="img" aria-label="七站线段与计数">
+        <line x1="20" y1="48" x2="600" y2="48" stroke="#1f1a17" stroke-width="2.6"/>
+        <g stroke="#1f1a17" stroke-width="2.4">
+          <line x1="40" y1="36" x2="40" y2="60"/>
+          <line x1="110" y1="36" x2="110" y2="60"/>
+          <line x1="180" y1="36" x2="180" y2="60"/>
+          <line x1="245" y1="36" x2="245" y2="60"/>
+          <line x1="380" y1="36" x2="380" y2="60"/>
+          <line x1="455" y1="36" x2="455" y2="60"/>
+          <line x1="545" y1="36" x2="545" y2="60"/>
+        </g>
+        <g font-size="18" font-style="italic" font-family="Times New Roman,serif" text-anchor="middle">
+          <text x="40" y="30">A</text><text x="110" y="30">C</text><text x="180" y="30">D</text>
+          <text x="245" y="30">E</text><text x="380" y="30">F</text><text x="455" y="30">G</text><text x="545" y="30">B</text>
+        </g>
+        <!-- 起点对应的票数 -->
+        <g font-size="17" font-weight="700" font-family="Times New Roman,serif" text-anchor="middle" fill="#b45309">
+          <text x="40" y="84">6</text><text x="110" y="84">5</text><text x="180" y="84">4</text>
+          <text x="245" y="84">3</text><text x="380" y="84">2</text><text x="455" y="84">1</text><text x="545" y="84">0</text>
+        </g>
+        <text x="320" y="118" font-size="15" text-anchor="middle" fill="#6d6152">以每个站为起点向右数：6 + 5 + 4 + 3 + 2 + 1 + 0</text>
+        <text x="320" y="142" font-size="17" font-weight="700" text-anchor="middle" fill="#b45309">= 21（种）　也可以 7 × 6 ÷ 2 = 21</text>
+      </svg>
+      <figcaption>7 个站任意两站之间一种票价（各段距离不同，所以票价都不重复）。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>“几种票价”就是在 7 个站里选 2 个站——每两个站之间都有一种票。固定起点，逐个数。</div>
+      <ol class="steps">
+        <li>站数：A、C、D、E、F、G、B，共 <b>7</b> 个站；</li>
+        <li>以 A 为起点：到 C、D、E、F、G、B，6 种；C 为起点：5 种；D：4 种；E：3 种；F：2 种；G：1 种；B：0 种；</li>
+        <li>相加：6 + 5 + 4 + 3 + 2 + 1 = <b>21</b>；或 7 × 6 ÷ 2 = 21。</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>21 种</b></div>
+      <div class="tip"><b>易错：</b>“A 到 B”和“B 到 A”是同一票价，不能乘 2；也不要漏掉“相邻两站票价也各不相同”这句话的作用——它保证不会重价。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ============================================================ -->
+<!-- 三、解答题 -->
+<!-- ============================================================ -->
+<section class="sec" id="sec-answer">
+  <div class="sec-head"><span class="sec-k">三</span><h2>解答题</h2><span class="sec-sub">第 8–12 题 · 共 9 个小问</span></div>
+
+  <!-- ================= Q8 ================= -->
+  <article class="q" id="q8">
+    <div class="q-top">
+      <div class="q-num">08</div>
+      <div class="q-tags">
+        <span class="tag kind">解答题</span>
+        <span class="tag kp">尺规作图</span>
+        <span class="tag lv-mid">中档</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">尺规作图：把“差”变成“截一段”</div>
+    <p class="q-text">8. 如图，已知点 <i>A</i> 和线段 <i>BC</i>，请用直尺和圆规：画直线 <i>AB</i>、射线 <i>AC</i>，并在线段 <i>BC</i> 上取点 <i>E</i>，使得 <i>BE</i> = <i>BC</i> − <i>AB</i>。（不写作法，保留作图痕迹）</p>
+    <figure class="fig">
+      <svg viewBox="-50 -238 410 332" role="img" aria-label="尺规作图：直线AB、射线AC、以C为圆心截BE=BC-AB">
+        <!-- 延长 AB：过 A、B 的直线 -->
+        <line x1="-18.5" y1="34.3" x2="113.4" y2="-210.6" stroke="#1f1a17" stroke-width="2.4"/>
+        <!-- 射线 AC 延长过 C -->
+        <line x1="84" y1="-156" x2="299" y2="39" stroke="#1f1a17" stroke-width="2.4"/>
+        <!-- 线段 BC -->
+        <line x1="0" y1="0" x2="256" y2="0" stroke="#1f1a17" stroke-width="3.4"/>
+        <!-- 圆规弧：圆心 C，半径 AB≈177.2，交 BC 于 E -->
+        <path d="M110.8 -101.7 A177.2 177.2 0 0 0 84.8 45.9" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="7 5"/>
+        <!-- 点 -->
+        <circle cx="0" cy="0" r="4.6" fill="#1f1a17"/>
+        <circle cx="256" cy="0" r="4.6" fill="#1f1a17"/>
+        <circle cx="84" cy="-156" r="4.6" fill="#1f1a17"/>
+        <circle cx="78.8" cy="0" r="4.6" fill="#b45309"/>
+        <!-- 标注 -->
+        <g font-size="22" font-style="italic" font-family="Times New Roman,serif">
+          <text x="-22" y="22">B</text>
+          <text x="264" y="30">C</text>
+          <text x="60" y="-160">A</text>
+        </g>
+        <text x="50" y="16" font-size="21" font-weight="700" fill="#b45309">E</text>
+        <!-- 步骤标记 -->
+        <text x="10" y="-222" font-size="15" fill="#6d6152">① 直线 AB（向两端延长）</text>
+        <text x="196" y="-92" font-size="15" fill="#6d6152" class="halo">② 射线 AC</text>
+        <text x="350" y="78" font-size="15" fill="#b45309" text-anchor="end">③ 以 C 为圆心、AB 为半径画弧</text>
+        <!-- CE = AB 的 bracket -->
+        <line x1="78.8" y1="36" x2="256" y2="36" stroke="#b45309" stroke-width="1.4"/>
+        <line x1="78.8" y1="30" x2="78.8" y2="42" stroke="#b45309" stroke-width="1.4"/>
+        <line x1="256" y1="30" x2="256" y2="42" stroke="#b45309" stroke-width="1.4"/>
+        <text x="167" y="52" font-size="14" fill="#b45309" text-anchor="middle" class="halo">CE = AB → BE = BC − AB</text>
+      </svg>
+      <figcaption>关键转化：要 BE = BC − AB，就是让 CE = AB —— 用圆规把 AB 的长度“搬”到 C 的左边。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>“BE = BC − AB”读起来绕，换个说法：BC 上被 E 分成 BE 和 EC，要让 BE = BC − AB，只要让 <b>CE = AB</b>。</div>
+      <ol class="steps">
+        <li>用直尺过 A、B 作<b>直线 AB</b>（向两端延长，画成直线）；</li>
+        <li>以 A 为端点过 C 作<b>射线 AC</b>（过 C 后继续延伸）；</li>
+        <li>用圆规量出 AB 的长，以 <b>C 为圆心</b>、AB 为半径画弧，交 BC 于 E → CE = AB；</li>
+        <li>所以 BE = BC − CE = BC − AB，点 E 即为所求（保留弧痕）。</li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>作图如图所示（E 在 BC 上，CE = AB）</b></div>
+      <div class="tip"><b>易错：</b>①弧要交在“线段 BC 上”，不是延长线；②“直线”要出头，“射线”只出一头；③题目说“不写作法”但必须保留作图痕迹。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q9 ================= -->
+  <article class="q" id="q9">
+    <div class="q-top">
+      <div class="q-num">09</div>
+      <div class="q-tags">
+        <span class="tag kind">解答题</span>
+        <span class="tag kp">有理数混合运算</span>
+        <span class="tag lv-mid">中档</span>
+        <span class="tag res-ok">✓ 两小问都对</span>
+      </div>
+    </div>
+    <div class="q-title">有理数混合运算：先乘方，再乘除，后加减</div>
+    <p class="q-text"><span class="sub-q"><span class="n">9.</span>计算：</span></p>
+    <p class="q-text"><span class="sub-q"><span class="n">(1)</span>−1.5 + 1.4 − (−3.6) − 1.4 + (−5.2)；</span></p>
+    <p class="q-text"><span class="sub-q"><span class="n">(2)</span>−2² + (−7) ÷ 7 + |−<span class="frac"><span class="num">1</span><span class="den">9</span></span>| × (−3)²。</span></p>
+    <figure class="fig">
+      <div class="pipe">
+        <div class="pbox"><span class="k">① 化符号</span><span class="v">−1.5 + 1.4 <b style="color:#b45309">+ 3.6</b> − 1.4 − 5.2</span></div>
+        <div class="arrow">→</div>
+        <div class="pbox"><span class="k">② 凑整</span><span class="v">(1.4 − 1.4) + (−1.5 + 3.6 − 5.2)</span></div>
+        <div class="arrow">→</div>
+        <div class="pbox"><span class="k">③ 求和</span><span class="v">0 + (−3.1) = <b>−3.1</b></span></div>
+      </div>
+      <div class="pipe">
+        <div class="pbox"><span class="k">① 乘方 / 绝对值</span><span class="v">−2² = <b>−4</b>；|−1/9| = 1/9；(−3)² = 9</span></div>
+        <div class="arrow">→</div>
+        <div class="pbox"><span class="k">② 乘除</span><span class="v">(−7)÷7 = −1；(1/9)×9 = 1</span></div>
+        <div class="arrow">→</div>
+        <div class="pbox"><span class="k">③ 加减</span><span class="v">−4 + (−1) + 1 = <b>−4</b></span></div>
+      </div>
+      <figcaption>两题的“流程图”：先处理乘方和绝对值，再算乘除，最后做加减。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>混合运算先看“运算级别”：乘方 → 乘除 → 加减；别急着从左往右算。</div>
+      <ol class="steps">
+        <li><b>(1) 解：</b>
+          <span class="eq">原式 = −1.5 + 1.4 + 3.6 − 1.4 − 5.2</span>
+          <span class="eq">= (1.4 − 1.4) + (−1.5 + 3.6 − 5.2)</span>
+          <span class="eq">= 0 − 3.1 = <b>−3.1</b></span>
+        </li>
+        <li><b>(2) 解：</b>
+          <span class="eq">原式 = −4 + (−1) + 1/9 × 9</span>
+          <span class="eq">= −4 − 1 + 1 = <b>−4</b></span>
+        </li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>(1) −3.1　　(2) −4</b></div>
+      <div class="tip"><b>易错：</b>−2² = −(2²) = −4，不是 4；(−3)² = 9（负号在括号里被平方掉了）；−(−3.6) 变号成 +3.6。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q10 ================= -->
+  <article class="q" id="q10">
+    <div class="q-top">
+      <div class="q-num">10</div>
+      <div class="q-tags">
+        <span class="tag kind">解答题</span>
+        <span class="tag kp">整式化简求值</span>
+        <span class="tag lv-mid">中档</span>
+        <span class="tag res-ok">✓ 做对</span>
+      </div>
+    </div>
+    <div class="q-title">整式化简求值：去括号 → 合并 → 代入</div>
+    <p class="q-text">10. 先化简，再求值：3(<i>x</i>² − 2<i>x</i>) − 2(2<i>x</i>² − 3<i>x</i> + 1)，其中 <i>x</i> = −2。</p>
+    <figure class="fig">
+      <div class="pipe">
+        <div class="pbox"><span class="k">① 去括号</span><span class="v">3x² − 6x − 4x² + 6x − 2</span></div>
+        <div class="arrow">→</div>
+        <div class="pbox"><span class="k">② 合并同类项</span><span class="v">−x² − 2</span></div>
+        <div class="arrow">→</div>
+        <div class="pbox"><span class="k">③ 代入 x = −2</span><span class="v">−(−2)² − 2 = −4 − 2 = <b>−6</b></span></div>
+      </div>
+      <figcaption>先去括号（分配律，特别注意 −2 乘每一项都要变号），合并到最简式再代入。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>“先化简，再求值”——一定先化到最简式 −<i>x</i>² − 2，再代；代入负数要加括号。</div>
+      <ol class="steps">
+        <li>去括号：<span class="eq">3<i>x</i>² − 6<i>x</i> − 4<i>x</i>² + 6<i>x</i> − 2</span>（−2×(−3x)=+6x，−2×1=−2）</li>
+        <li>合并同类项：<span class="eq">(3<i>x</i>² − 4<i>x</i>²) + (−6<i>x</i> + 6<i>x</i>) − 2 = −<i>x</i>² − 2</span></li>
+        <li>代入 <i>x</i> = −2：<span class="eq">−(−2)² − 2 = −4 − 2 = <b>−6</b></span></li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>化简得 −<i>x</i>² − 2，值为 −6</b></div>
+      <div class="tip"><b>易错：</b>−<i>x</i>² 里平方只对 <i>x</i> 起作用，所以 −(−2)² = −4；若写成 (−2)² = 4 就错了。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q11 ================= -->
+  <article class="q is-wrong" id="q11">
+    <div class="q-top">
+      <div class="q-num">11</div>
+      <div class="q-tags">
+        <span class="tag kind">解答题</span>
+        <span class="tag kp">数轴 · 绝对值化简</span>
+        <span class="tag lv-adv">中档进阶</span>
+        <span class="tag res-bad">✗ (2) 错 · 原答 0</span>
+      </div>
+    </div>
+    <div class="q-title">数轴 + 绝对值：先判号，再脱绝对值</div>
+    <p class="q-text">11. 若用点 <i>A</i>、<i>B</i>、<i>C</i> 分别表示有理数 <i>a</i>、<i>b</i>、<i>c</i>，如图：</p>
+    <p class="q-text"><span class="sub-q"><span class="n">(1)</span>判断下列各式的符号：<i>a</i> + <i>b</i> <span class="blank" style="min-width:44px"></span> 0；<i>c</i> − <i>b</i> <span class="blank" style="min-width:44px"></span> 0。</span></p>
+    <p class="q-text"><span class="sub-q"><span class="n">(2)</span>化简 |<i>a</i> + <i>b</i>| − |<i>c</i> − <i>b</i>| − (<i>c</i> − <i>a</i>)</span></p>
+    <figure class="fig">
+      <svg viewBox="0 0 680 160" role="img" aria-label="数轴：a在左远处，c在左，0原点，b在右">
+        <!-- 轴 -->
+        <line x1="30" y1="72" x2="640" y2="72" stroke="#1f1a17" stroke-width="2.4"/>
+        <path d="M640 72 l-12 -6 v12 z" fill="#1f1a17"/>
+        <!-- 刻度 -->
+        <g stroke="#1f1a17" stroke-width="2.4">
+          <line x1="130" y1="72" x2="130" y2="64"/>
+          <line x1="225" y1="72" x2="225" y2="64"/>
+          <line x1="430" y1="72" x2="430" y2="64"/>
+          <line x1="545" y1="72" x2="545" y2="64"/>
+        </g>
+        <!-- 字母 -->
+        <g font-size="18" font-style="italic" font-family="Times New Roman,serif" text-anchor="middle" font-weight="700">
+          <text x="130" y="56">A</text><text x="225" y="56">C</text><text x="545" y="56">B</text>
+        </g>
+        <text x="430" y="56" font-size="18" font-family="Times New Roman,serif" text-anchor="middle">0</text>
+        <g font-size="17" font-style="italic" font-family="Times New Roman,serif" text-anchor="middle" fill="#b45309">
+          <text x="130" y="96">a</text><text x="225" y="96">c</text><text x="545" y="96">b</text>
+        </g>
+        <!-- 距离 |a| 与 |b| -->
+        <line x1="130" y1="128" x2="430" y2="128" stroke="#b45309" stroke-width="1.6"/>
+        <line x1="130" y1="121" x2="130" y2="135" stroke="#b45309" stroke-width="1.6"/>
+        <line x1="430" y1="121" x2="430" y2="135" stroke="#b45309" stroke-width="1.6"/>
+        <text x="280" y="150" font-size="14" fill="#b45309" text-anchor="middle">|a|（长）</text>
+
+        <line x1="430" y1="36" x2="545" y2="36" stroke="#0f766e" stroke-width="1.6"/>
+        <line x1="430" y1="29" x2="430" y2="43" stroke="#0f766e" stroke-width="1.6"/>
+        <line x1="545" y1="29" x2="545" y2="43" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="487" y="24" font-size="14" fill="#0f766e" text-anchor="middle">|b|（短）</text>
+
+        <text x="300" y="118" font-size="14.5" fill="#6d6152" text-anchor="middle" class="halo">a &lt; c &lt; 0 &lt; b，且 |a| &gt; |b| → 负数占优</text>
+      </svg>
+      <figcaption>看图三句话：a&lt;c&lt;0&lt;b；|a| 比 |b| 长；所以 a+b 是负的。</figcaption>
+    </figure>
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>去绝对值前必须先把“里面到底是正还是负”写出来：|X| = X（X≥0）或 −X（X&lt;0）。</div>
+      <ol class="steps">
+        <li><b>(1)</b> a&lt;0、b&gt;0，且 A 离原点比 B 远（|a|&gt;|b|）→ 负数占优 → <b>a+b &lt; 0</b>；c&lt;0、b&gt;0 → <b>c−b &lt; 0</b>。</li>
+        <li><b>(2)</b> 由 (1)：a+b&lt;0 → |a+b| = −(a+b)；c−b&lt;0 → |c−b| = −(c−b) = b−c。</li>
+        <li>代入原式：
+          <span class="eq">原式 = −(a+b) − (b−c) − (c−a)</span>
+          <span class="eq">= −a − b − b + c − c + a</span>
+          <span class="eq">= <b>−2b</b></span>
+        </li>
+      </ol>
+      <div class="ans"><span class="lab">答案</span><b>(1) &lt;，&lt;　　(2) −2b</b></div>
+      <div class="wrongbox"><span class="lab">错在哪</span>原答 0：第一项把 |a+b| 写成了 b−a（符号错，应为 −a−b）。<br>红笔订正也错：把 |c−b| 写成了 (c−b)，忘了 c−b&lt;0 要取相反数 b−c。<br>正确结果：−2b。</div>
+      <div class="tip"><b>易错：</b>脱绝对值这一步，每一步都写“因为……&lt;0，所以 |…| = −(…)”，宁可多写一行，也别在心里跳步。</div>
+    </div>
+  </article>
+
+  <!-- ================= Q12 ================= -->
+  <article class="q is-wrong" id="q12">
+    <div class="q-top">
+      <div class="q-num">12</div>
+      <div class="q-tags">
+        <span class="tag kind">解答题</span>
+        <span class="tag kp">分段计费 · 一元一次方程</span>
+        <span class="tag lv-hard">难题</span>
+        <span class="tag res-bad">✗ (3) 错 · 原答 26.5</span>
+      </div>
+    </div>
+    <div class="q-title">阶梯水价：正向会算，逆推会列，平均价要分类讨论</div>
+    <p class="q-text">12. 某城市为倡导全民节水，居民生活用水按户收费，并按阶梯计价，收费标准（户内人口不超过 4 人）如下表：</p>
+    <table class="tprice">
+      <tr><th style="width:20%">收费方式</th><th>月用水量/m³</th><th style="width:28%">单价（元/m³）</th></tr>
+      <tr><td>第一阶梯</td><td>不超过 15 m³ 的部分</td><td>5.5</td></tr>
+      <tr><td>第二阶梯</td><td>超过 15 m³ 但不超过 20 m³ 的部分</td><td>7</td></tr>
+      <tr><td>第三阶梯</td><td>超过 20 m³ 的部分</td><td>9</td></tr>
+    </table>
+    <p class="note">注：①公摊水费：每户每月 10 元；②每月实际应交水费 = 阶梯水费 + 公摊水费。</p>
+    <p class="q-text"><span class="sub-q"><span class="n">(1)</span>若小明家某月用水 17 立方米，则小明家该月实际应交水费多少元？</span></p>
+    <p class="q-text"><span class="sub-q"><span class="n">(2)</span>已知某户居民某月的实际应交水费为 172.5 元，则这户居民该月用水量是多少立方米？</span></p>
+    <p class="q-text"><span class="sub-q"><span class="n">(3)</span>若某户某月实际应交水费平均每立方米 7.5 元，求该户该月用水量。</span></p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 680 330" role="img" aria-label="阶梯水价图：0到15为5.5，15到20为7，20以上为9">
+        <!-- 背景色带 -->
+        <rect x="70" y="50" width="180" height="210" fill="#ecfdf5"/>
+        <rect x="250" y="50" width="60" height="210" fill="#fff7e6"/>
+        <rect x="310" y="50" width="240" height="210" fill="#fef2f2"/>
+        <!-- 坐标轴 -->
+        <line x1="70" y1="260" x2="590" y2="260" stroke="#1f1a17" stroke-width="2"/>
+        <line x1="70" y1="260" x2="70" y2="50" stroke="#1f1a17" stroke-width="2"/>
+        <text x="600" y="264" font-size="13" fill="#6d6152">m³</text>
+        <text x="40" y="46" font-size="13" fill="#6d6152">元/m³</text>
+        <!-- 阶梯折线 -->
+        <path d="M70 150 H250 V120 H310 V80 H550" fill="none" stroke="#b45309" stroke-width="4"/>
+        <!-- 虚线 -->
+        <line x1="250" y1="260" x2="250" y2="150" stroke="#b45309" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <line x1="310" y1="260" x2="310" y2="120" stroke="#b45309" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <!-- 轴刻度 -->
+        <g font-size="14" text-anchor="middle" fill="#1f1a17">
+          <text x="70" y="282">0</text>
+          <text x="250" y="282" font-weight="700">15</text>
+          <text x="310" y="282" font-weight="700">20</text>
+          <text x="430" y="282">30</text>
+          <text x="550" y="282">40</text>
+        </g>
+        <!-- 单价 -->
+        <text x="160" y="140" font-size="15" font-weight="700" fill="#15803d" text-anchor="middle">5.5 元/m³</text>
+        <text x="282" y="108" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">7 元/m³</text>
+        <text x="470" y="70" font-size="15" font-weight="700" fill="#b91c1c" text-anchor="middle">9 元/m³</text>
+        <!-- 示例点 -->
+        <circle cx="274" cy="120" r="5.5" fill="#1d4ed8"/>
+        <text x="242" y="100" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="end" class="halo">17 m³ → 106.5 元</text>
+        <circle cx="370" cy="80" r="5.5" fill="#1d4ed8"/>
+        <text x="380" y="106" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="start" class="halo">25 m³ → 172.5 元</text>
+        <!-- 公摊说明 -->
+        <rect x="86" y="292" width="280" height="28" rx="8" fill="#fdf3e3" stroke="#e8c797"/>
+        <text x="226" y="311" font-size="13.5" fill="#8a5a13" text-anchor="middle">实际应交 = 阶梯水费 + 公摊 10 元</text>
+      </svg>
+      <figcaption>先把“阶梯”画成台阶：15 m³ 以内 5.5 元，15–20 之间 7 元，20 以上 9 元；每月另加 10 元公摊。</figcaption>
+    </figure>
+
+    <div class="solve">
+      <div class="think"><b>一句话思路</b>阶梯题先判断“落在第几档”，再分段算；第 (3) 问只知道“平均价”，不知道水量在哪一段，就必须<b>分三种情况讨论</b>。</div>
+
+      <ol class="steps">
+        <li><b>(1) 17 m³ 落在第二阶梯（15 ＜ 17 ≤ 20）：</b>
+          <span class="eq">5.5 × 15 = 82.5（元）</span>
+          <span class="eq">7 × (17 − 15) = 14（元）</span>
+          <span class="eq">实际应交 = 82.5 + 14 + 10 = <b>106.5 元</b></span>
+        </li>
+        <li><b>(2) 已知总费 172.5 元，逆推水量：</b>
+          <span class="eq">先减公摊：172.5 − 10 = 162.5（元）</span>
+          <span class="eq">用满 15 m³ 要 82.5 元；用满 20 m³ 要 82.5 + 7×5 = 117.5 元</span>
+          <span class="eq">162.5 ＞ 117.5 → 进入第三阶梯</span>
+          <span class="eq">162.5 − 117.5 = 45（元），45 ÷ 9 = 5（m³）</span>
+          <span class="eq">水量 = 20 + 5 = <b>25 m³</b></span>
+        </li>
+      </ol>
+
+      <p class="q-text" style="margin-top:8px"><b>(3) 设用水量为 <i>x</i> m³，则实际总水费为 7.5<i>x</i> 元，分三种情况：</b></p>
+      <table class="tprice">
+        <tr><th style="width:26%">情形</th><th>列方程</th><th style="width:26%">解</th></tr>
+        <tr class="hl"><td>① <i>x</i> ≤ 15</td><td>5.5<i>x</i> + 10 = 7.5<i>x</i></td><td>2<i>x</i> = 10 → <b><i>x</i> = 5</b> ✓</td></tr>
+        <tr><td>② 15 ＜ <i>x</i> ≤ 20</td><td>82.5 + 7(<i>x</i> − 15) + 10 = 7.5<i>x</i></td><td><i>x</i> = −25 ✗（舍）</td></tr>
+        <tr class="hl"><td>③ <i>x</i> ＞ 20</td><td>117.5 + 9(<i>x</i> − 20) + 10 = 7.5<i>x</i></td><td>1.5<i>x</i> = 52.5 → <b><i>x</i> = 35</b> ✓</td></tr>
+      </table>
+      <p class="note">检验：<i>x</i>=5 时 5.5×5+10 = 37.5，37.5 ÷ 5 = 7.5 ✓；<i>x</i>=35 时 82.5+35+135+10 = 262.5，262.5 ÷ 35 = 7.5 ✓</p>
+
+      <div class="ans multi"><span class="lab">答案</span><b>(1) 106.5 元　(2) 25 m³　(3) 5 m³ 或 35 m³</b></div>
+      <div class="wrongbox"><span class="lab">错在哪</span>原答 (3) 写 26.5：没列方程直接拼数，没用“平均 = 总费 ÷ 水量”。<br>红笔订正 7.5<i>x</i> = 82.5 → <i>x</i> = 11 也不对：82.5 只是 15 m³ 的水费，还没加 10 元公摊；代回 70.5 ÷ 11 ≈ 6.4 ≠ 7.5。<br>正确：<b>5 m³ 或 35 m³</b>（两个答案都要写）。</div>
+      <div class="tip"><b>易错：</b>“平均每立方米 7.5 元”＝ 总水费 ÷ 用水量 = 7.5，总水费含 10 元公摊；水量落在哪一档不知道时，必须分三段列方程，再检验。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ============================================================ -->
+<!-- 全卷小结 -->
+<!-- ============================================================ -->
+<section class="summary" id="recap">
+  <h2>全卷小结 · 错在哪，下一步练什么</h2>
+  <p class="note" style="margin:4px 0 0">这份卷 16 个小问：基础、中档全对；3 个错都落在“多做一次判断”的地方——不是不会算，是没发现题目没说出口的那句话。</p>
+
+  <div class="sum-grid">
+    <div class="sum-card">
+      <h3>难度分布（16 小问）</h3>
+      <div class="bar">
+        <span class="b-basic" style="width:18.75%">基础 3</span>
+        <span class="b-mid" style="width:43.75%">中档 7</span>
+        <span class="b-adv" style="width:31.25%">进阶 5</span>
+        <span class="b-hard" style="width:6.25%">难 1</span>
+      </div>
+      <p class="barnote">基础 18.8% · 中档 43.8% · 中档进阶 31.3% · 难题 6.3%。<br>做对：基础 3/3、中档 7/7、进阶 3/5、难 0/1。</p>
+    </div>
+
+    <div class="sum-card">
+      <h3>3 道错题一句话</h3>
+      <div class="wronglist">
+        <div class="wrongitem"><a href="#q6">第 6 题</a>：10 s 灯光照的是<b>车长</b>（不是隧道），L=10v，L+200=20v → L=200 m。</div>
+        <div class="wrongitem"><a href="#q11">第 11(2) 题</a>：先判号：a+b&lt;0、c−b&lt;0 → |a+b|=−(a+b)，|c−b|=b−c → 结果 −2b。</div>
+        <div class="wrongitem"><a href="#q12">第 12(3) 题</a>：平均 7.5 元要分 3 段列方程 → x = 5 或 35 m³。</div>
+      </div>
+    </div>
+
+    <div class="sum-card">
+      <h3>这份卷考了什么（12 个考点）</h3>
+      <ul>
+        <li>线段的性质：两点之间线段最短（1）</li>
+        <li>共线 / 数直线：枚举要含“跳行斜线”（2）</li>
+        <li>幻方：设元、列等式、凑数（3）</li>
+        <li>度分秒运算：60 进制（4）</li>
+        <li>古算诗列方程：4x+8=6x（5）</li>
+        <li>行程：火车过隧道 / 灯照（6）</li>
+        <li>计数：数线段 C(7,2)（7）</li>
+        <li>尺规作图：截取转化（8）</li>
+        <li>有理数混合运算（9）</li>
+        <li>整式化简求值（10）</li>
+        <li>数轴与绝对值化简（11）</li>
+        <li>分段计费：正向、逆推、分类（12）</li>
+      </ul>
+    </div>
+
+    <div class="sum-card">
+      <h3>下一步怎么练</h3>
+      <ul>
+        <li><b>第 6 题：</b>再练 2 道“火车过桥 / 过隧道 / 灯照”，每次都画线段图，标出“走的是哪一段”。</li>
+        <li><b>第 11(2) 题：</b>再练 3 道“数轴 + 绝对值化简”，强制写出“因为…&lt;0，所以 |…| = −(…)”这一句。</li>
+        <li><b>第 12(3) 题：</b>再练 2 道“平均价 / 分段计费”，先列三种情形再解。</li>
+        <li><b>答题习惯：</b>算完代回检验（如 172.5 元 → 25 m³ 代回 162.5+10 ✓）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  林老师数学教室 · 真实试卷图文解析 · 2027-01-02
+</footer>
+
+<script>
+  (function(){
+    var body = document.body;
+    var btnHide = document.getElementById('btn-hide');
+    var btnWrong = document.getElementById('btn-wrong');
+
+    btnHide.addEventListener('click', function(){
+      body.classList.toggle('hide-solve');
+      var on = body.classList.contains('hide-solve');
+      btnHide.classList.toggle('on', on);
+      btnHide.textContent = on ? '显示全部解答' : '盖住解答，先自己做';
+    });
+
+    btnWrong.addEventListener('click', function(){
+      body.classList.toggle('only-wrong');
+      var on = body.classList.contains('only-wrong');
+      btnWrong.classList.toggle('on', on);
+      btnWrong.textContent = on ? '显示全部 12 题' : '只看做错的 3 题';
+      if(on && body.classList.contains('hide-solve')) { /* 错题模式默认显示解答 */ }
+    });
+  })();
+</script>
+</body>
+</html>
